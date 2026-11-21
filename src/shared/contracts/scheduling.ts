@@ -16,7 +16,7 @@ export interface AvailabilityRecord {
   rule_id?: string;
 }
 
-export type ServingPreferenceRuleType = "allowed_time_window" | "allowed_service_scope";
+export type ServingPreferenceRuleType = "allowed_time_window" | "allowed_service_scope" | "allowed_specific_service_date";
 
 export interface ServingPreferenceRecord {
   id: string;
@@ -27,6 +27,7 @@ export interface ServingPreferenceRecord {
   end_time?: string | null;
   location_id?: string | null;
   service_names?: string[] | null;
+  specific_service_date?: string | null;
   notes?: string | null;
   active: boolean;
   effective_from?: string | null;

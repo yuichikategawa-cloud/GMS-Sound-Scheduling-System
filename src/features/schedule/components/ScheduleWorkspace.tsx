@@ -39,6 +39,7 @@ type ScheduleWorkspaceProps = {
   onEditSchedule: (schedule: ScheduleView) => void;
   onPublishSchedule: (schedule: ScheduleView) => void;
   onDeleteSchedule: (schedule: ScheduleView) => void;
+  onSwapAssignments: (firstAssignmentId:string,secondAssignmentId:string)=>Promise<boolean>;
   onGenerate: (date: string, weeks: number, templateIds: string[], mode: "add" | "replace") => void;
   onAddTemplate: (locationId: string, day: number, name: string, start: string, end: string) => Promise<void>;
   onDeleteTemplate: (template: any) => Promise<void>;
@@ -54,7 +55,7 @@ export default function ScheduleWorkspace({
   scheduleGenerationErrors, locations, templates, loading, myServant, aiWorkerUrl, aiAccessToken, onOpenNewSchedule,
   onAddLocation, onAddRecurringTemplate, onPublishLocation, onUnpublishLocation,
   onDeleteLocationSchedules, onApplyBulkAssignments, onApplyMonthlyPlan, onEditSchedule,
-  onPublishSchedule, onDeleteSchedule, onGenerate, onAddTemplate,
+  onPublishSchedule, onDeleteSchedule, onSwapAssignments, onGenerate, onAddTemplate,
   onDeleteTemplate, onExportCsv, onExportScheduleHistory,
   onConfirmAssignment, onSubmitServingRequest, onOpenRequests
 }: ScheduleWorkspaceProps) {
@@ -121,7 +122,7 @@ export default function ScheduleWorkspace({
                 <ChevronDown size={20} aria-hidden="true"/>
               </summary>
               <div className="assignment-tools-content">
-                <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} disabled={loading} onApply={onApplyBulkAssignments} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule}/>
+                <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} disabled={loading} onApply={onApplyBulkAssignments} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule} onSwapAssignments={onSwapAssignments}/>
                 <GeneratePanel templates={templates} locations={locations} onGenerate={onGenerate} onAddTemplate={onAddTemplate} onDeleteTemplate={onDeleteTemplate}/>
               </div>
             </details>
@@ -148,7 +149,7 @@ export default function ScheduleWorkspace({
             </details>
             <details className="collapsible-panel">
               <summary><span><b>{calendarView === "week" ? "Weekly calendar" : "Monthly calendar"} · Daily overview</b><small>{dailyGroups.length} days · summary by church location</small></span><ChevronDown size={20}/></summary>
-              {calendarSections.length > 0 ? calendarSections.map(section => <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={isAdmin}/>)}</div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Draft and unpublished schedules remain available in Assignment management.</p></div>}
+              {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={isAdmin}/>)}</div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={isAdmin}/>)}</div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Draft and unpublished schedules remain available in Assignment management.</p></div>}
             </details>
           </section>}
         </>
@@ -173,7 +174,7 @@ export default function ScheduleWorkspace({
             </details>
             <details className="collapsible-panel">
               <summary><span><b>{calendarView === "week" ? "Weekly calendar" : "Monthly calendar"} · Daily overview</b><small>{dailyGroups.length} days · summary by church location</small></span><ChevronDown size={20}/></summary>
-              {calendarSections.length > 0 ? calendarSections.map(section => <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={false}/>)}</div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div>}
+              {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={false}/>)}</div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={false}/>)}</div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div>}
           </details>
         </>
       )}

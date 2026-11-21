@@ -2680,3 +2680,14 @@
     justify-content:flex-start;
   }
 }
+
+
+.bulk-swap-action{
+  display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:6px 8px;
+  border:1px solid #8b82e9;border-radius:8px;background:#f0efff;color:#4940a8;
+  font:inherit;font-size:10px;font-weight:750;cursor:pointer;text-align:left;
+}
+.bulk-swap-action:disabled{opacity:.55;cursor:not-allowed}
+.bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}
+:root[data-theme="dark"] .bulk-swap-action{background:#34345f;border-color:#7773c8;color:#eeecff}
+@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}

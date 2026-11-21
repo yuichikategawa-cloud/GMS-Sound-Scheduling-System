@@ -4,7 +4,7 @@ import { today, fmtDate, errorText, dayNameForTemplate } from "../../../shared/f
 import { ROLES } from "../constants";
 import { validateScheduleAssignment } from "../services/assignmentValidation";
 import { buildWeekendScheduleRows } from "../services/weekendGeneration";
-import { applyMonthlySchedulePlan as persistMonthlySchedulePlan, archiveScheduleServiceTemplate, createScheduleLocation, deleteLocationSchedules, deleteScheduleById, saveBulkScheduleAssignments, saveScheduleWithAssignments, updateSchedulePublication, upsertGeneratedSchedules, upsertScheduleServiceTemplate, type MonthlyPlanApplyInput } from "../services/schedulePersistence";
+import { applyMonthlySchedulePlan as persistMonthlySchedulePlan, archiveScheduleServiceTemplate, createScheduleLocation, deleteLocationSchedules, deleteScheduleById, saveBulkScheduleAssignments, saveScheduleWithAssignments, swapSameDayAssignments as persistSameDayAssignmentSwap, updateSchedulePublication, upsertGeneratedSchedules, upsertScheduleServiceTemplate, type MonthlyPlanApplyInput } from "../services/schedulePersistence";
 
 type ScheduleModalMode = "schedule" | "person" | null;
 type AskAction = (title: string, message: string, confirmLabel?: string, danger?: boolean) => Promise<boolean>;
@@ -283,9 +283,31 @@ export function useScheduleActions({
     setMessage(`${template.service_name} was removed from active templates. Existing schedules were preserved.`);
   }
 
+  async function swapSameDayAssignments(firstAssignmentId:string,secondAssignmentId:string):Promise<boolean>{
+    if(!client||!isAdmin)return false;
+    if(!firstAssignmentId||!secondAssignmentId||firstAssignmentId===secondAssignmentId){
+      setMessage("Choose two different existing assignments before swapping.");
+      return false;
+    }
+    setLoading(true);
+    setMessage("");
+    try{
+      const {error}=await persistSameDayAssignmentSwap(client,firstAssignmentId,secondAssignmentId);
+      if(error)throw error;
+      await loadData();
+      setMessage("Assignments swapped successfully. Both servants' confirmations have been reset to pending.");
+      return true;
+    }catch(error){
+      setMessage("The swap was not applied. "+errorText(error));
+      return false;
+    }finally{
+      setLoading(false);
+    }
+  }
+
   return {
     saveSchedule, generateWeekend, deleteSchedule, publishSchedule,
-    bulkSetLocationStatus, applyBulkAssignments, applyMonthlyPlan, deleteAllLocationSchedules,
+    bulkSetLocationStatus, applyBulkAssignments, applyMonthlyPlan, deleteAllLocationSchedules, swapSameDayAssignments,
     addLocation, addRecurringTemplate, addServiceTemplate, archiveServiceTemplate
   };
 }

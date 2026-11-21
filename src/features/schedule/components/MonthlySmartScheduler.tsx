@@ -291,6 +291,7 @@ export default function MonthlySmartScheduler({
   const [specialServiceEnd, setSpecialServiceEnd] = useState("12:00");
   const [teamPatternOverrides, setTeamPatternOverrides] = useState<Record<string, MonthlyServingTeamPattern>>({});
   const [preview, setPreview] = useState<PreviewData | null>(null);
+  const [reviewLocationId, setReviewLocationId] = useState("");
   const [error, setError] = useState("");
   const [acknowledgedPreferNot, setAcknowledgedPreferNot] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -738,6 +739,13 @@ export default function MonthlySmartScheduler({
       .filter((group) => group.slots.length > 0);
   }, [preview, locations, selectedLocationIds]);
 
+  useEffect(() => {
+    if (!previewChurchGroups.some(group => group.location.id === reviewLocationId)) {
+      setReviewLocationId(previewChurchGroups[0]?.location.id ?? "");
+    }
+  }, [previewChurchGroups, reviewLocationId]);
+  const activePreviewChurchGroup = previewChurchGroups.find(group => group.location.id === reviewLocationId) ?? previewChurchGroups[0];
+
   const addSpecialService = () => {
     const normalizedName = specialServiceName.trim();
     if (!normalizedName || !specialServiceLocation || !specialServiceDate ||
@@ -1117,55 +1125,46 @@ export default function MonthlySmartScheduler({
 
           <div className="monthly-smart-section">
             <h4>Service-by-service review</h4>
-            {previewChurchGroups.map(({ location, slots }) => (
-              <div className="monthly-smart-church-group" key={location.id}>
-                <div className="monthly-smart-church-heading">
-                  <h5>{location.name}</h5>
-                  <span>{slots.length} services · {fmtDate(slots[0].service_date)} to {fmtDate(slots[slots.length - 1].service_date)}</span>
-                </div>
-                <div className="monthly-smart-table-wrap">
-                  <table className="monthly-smart-table">
-                    <thead>
-                      <tr><th>Date</th><th>Service</th><th>FOH</th><th>Monitor</th><th>Assistant</th></tr>
-                    </thead>
-                    <tbody>
-                      {slots.map((slot) => {
-                        const generated = generatedBySlot.get(slot.key);
-                        const unfilled = unfilledBySlot.get(slot.key);
-                        return (
-                          <tr key={slot.key}>
-                            <td><b>{fmtDate(slot.service_date)}</b><small>{slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)}</small></td>
-                            <td>
-                              <b>{slot.service_name}</b>
-                              {servingTeamBySlot.has(slot.key) && <small className="monthly-smart-team-chip">{servingTeamBySlot.get(slot.key)}</small>}
-                              {slot.status === "new_special" && <small className="monthly-smart-special-label">One-off special service</small>}
-                              {slot.template_id === null && slot.status !== "new_special" && <small className="monthly-smart-special-label">Existing custom service</small>}
-                              {slot.blocked_reason && <small className="monthly-smart-lock-label">Preserved · {slot.blocked_reason === "published" ? "published" : "pending request"}</small>}
-                            </td>
-                            {ROLES.map((role) => (
-                              <td key={role}>
-                                <GeneratedOrExistingRole
-                                  slot={slot}
-                                  role={role}
-                                  generated={generated?.get(role)}
-                                  unfilled={unfilled?.get(role)}
-                                  includeAssistant={includeAssistant}
-                                  candidateOptions={candidateOptionsByRole.get(slot.key + "|" + role) ?? []}
-                                  servants={servants}
-                                  onManualChange={(servantId) => handleManualChange(slot.key, role, servantId)}
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+            <div className="monthly-smart-church-tabs" role="tablist" aria-label="Review one church at a time">
+              {previewChurchGroups.map(({location,slots})=><button type="button" role="tab" aria-selected={activePreviewChurchGroup?.location.id===location.id} className={activePreviewChurchGroup?.location.id===location.id?"selected":""} key={location.id} onClick={()=>setReviewLocationId(location.id)}><b>{location.name}</b><span>{slots.length} services</span></button>)}
+            </div>
+            {activePreviewChurchGroup&&<div className="monthly-smart-church-group" key={activePreviewChurchGroup.location.id}>
+              <div className="monthly-smart-church-heading">
+                <h5>{activePreviewChurchGroup.location.name}</h5>
+                <span>{activePreviewChurchGroup.slots.length} services · {fmtDate(activePreviewChurchGroup.slots[0].service_date)} to {fmtDate(activePreviewChurchGroup.slots[activePreviewChurchGroup.slots.length-1].service_date)}</span>
               </div>
-            ))}
+              <div className="monthly-smart-table-wrap">
+                <table className="monthly-smart-table">
+                  <thead><tr><th>Date</th><th>Service</th><th>FOH</th><th>Monitor</th><th>Assistant</th></tr></thead>
+                  <tbody>
+                    {activePreviewChurchGroup.slots.map((slot) => {
+                      const generated = generatedBySlot.get(slot.key);
+                      const unfilled = unfilledBySlot.get(slot.key);
+                      return (
+                        <tr key={slot.key}>
+                          <td><b>{fmtDate(slot.service_date)}</b><small>{slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)}</small></td>
+                          <td>
+                            <b>{slot.service_name}</b>
+                            {servingTeamBySlot.has(slot.key) && <small className="monthly-smart-team-chip">{servingTeamBySlot.get(slot.key)}</small>}
+                            {slot.status === "new_special" && <small className="monthly-smart-special-label">One-off special service</small>}
+                            {slot.template_id === null && slot.status !== "new_special" && <small className="monthly-smart-special-label">Existing custom service</small>}
+                            {slot.blocked_reason && <small className="monthly-smart-lock-label">Preserved · {slot.blocked_reason === "published" ? "published" : "pending request"}</small>}
+                          </td>
+                          {ROLES.map((role) => (
+                            <td key={role}>
+                              <GeneratedOrExistingRole slot={slot} role={role} generated={generated?.get(role)} unfilled={unfilled?.get(role)}
+                                includeAssistant={includeAssistant} candidateOptions={candidateOptionsByRole.get(slot.key + "|" + role) ?? []}
+                                servants={servants} onManualChange={(servantId) => handleManualChange(slot.key, role, servantId)}/>
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>}
           </div>
-
           <div className="monthly-smart-section">
             <h4>Workload balance</h4>
             {preview.result.workloads.length ? (

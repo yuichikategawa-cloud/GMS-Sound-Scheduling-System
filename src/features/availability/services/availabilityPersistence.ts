@@ -33,6 +33,7 @@ export interface ServingPreferencePayload {
   end_time: string | null;
   location_id: string | null;
   service_names: string[];
+  specific_service_date: string | null;
   notes: string;
   active: boolean;
 }

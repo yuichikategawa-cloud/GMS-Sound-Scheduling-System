@@ -200,3 +200,29 @@ Deno.test("statistics sorting does not mutate source servant or schedule arrays"
   assertEqual(schedules.map(item => item.id), scheduleOrder, "Schedule input order must not be changed.");
   assertEqual(schedules[0].assignments.map(item => item.servant_id), assignmentOrder, "Assignment order must not be changed.");
 });
+
+
+Deno.test("unique serving days count distinct calendar dates, not assignment rows", () => {
+  const result = calculateServingStatistics([
+    {
+      ...schedule("same-day-1", "GMS Alam Sutera", [
+        { role: "FOH", servant_id: "a", servant_name: "Alex" },
+      ]),
+      service_date: "2026-12-05",
+    },
+    {
+      ...schedule("same-day-2", "GMS Alam Sutera", [
+        { role: "Monitor", servant_id: "a", servant_name: "Alex" },
+      ]),
+      service_date: "2026-12-05",
+    },
+    {
+      ...schedule("next-day", "GMS Alam Sutera", [
+        { role: "FOH", servant_id: "a", servant_name: "Alex" },
+      ]),
+      service_date: "2026-12-06",
+    },
+  ], [servant("a", "Alex")]);
+  assertEqual(result.rows[0]?.total, 3, "All three assignments remain visible in total assignments.");
+  assertEqual(result.rows[0]?.uniqueDays, 2, "Two services on one date count as one unique serving day.");
+});
