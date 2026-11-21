@@ -564,7 +564,6 @@ export default function MonthlySmartScheduler({
       }
       setPreview(null);
       setAcknowledgedPreferNot(false);
-      setSpecialServices([]);
     } finally {
       setApplying(false);
     }
@@ -806,8 +805,6 @@ export default function MonthlySmartScheduler({
           <input type="month" value={month} onChange={(event) => {
             const nextMonth = event.target.value;
             setMonth(nextMonth);
-            setSpecialServiceDate(nextMonth ? nextMonth + "-25" : "");
-            setSpecialServices([]);
             setTeamPatternOverrides({});
             setPreview(null);
           }} disabled={Boolean(inputErrors.length)}/>

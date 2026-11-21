@@ -137,8 +137,10 @@ Deno.test("Service creation stays in the dedicated Service Setup workspace", asy
   assert(!monthlyScheduler.includes("monthly-smart-special-service") &&
     !monthlyScheduler.includes("Add one-off / special service") &&
     !monthlyScheduler.includes("addSpecialService") &&
-    !monthlyScheduler.includes("MonthlySpecialServiceInput"),
-    "The Build Schedule monthly generator must not contain service-creation controls.");
+    !monthlyScheduler.includes("MonthlySpecialServiceInput") &&
+    !monthlyScheduler.includes("setSpecialServices") &&
+    !monthlyScheduler.includes("setSpecialServiceDate"),
+    "The Build Schedule monthly generator must not contain service-creation controls or stale service-creation state.");
   assert(monthlyScheduler.includes("existingSchedules: schedules"),
     "The monthly generator must use already-saved one-off services supplied as existing schedules.");
 });
