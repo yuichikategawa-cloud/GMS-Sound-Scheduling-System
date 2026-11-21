@@ -71,7 +71,15 @@ export function calculateServingStatistics(
           .filter(schedule => schedule.assignments.some(assignment => assignment.servant_id === servant.id))
           .map(schedule => schedule.service_date),
       ).size;
-      return { id: servant.id, name: servant.full_name, ...count, uniqueDays };
+      return {
+        id: servant.id,
+        name: servant.full_name,
+        total: count.total,
+        uniqueDays,
+        FOH: count.FOH,
+        Monitor: count.Monitor,
+        Assistant: count.Assistant,
+      };
     })
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
