@@ -154,8 +154,10 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   const scopeRules=prefs.filter(rule=>rule.rule_type==="allowed_service_scope");
   const specificDateRules=preferences.filter(rule=>rule.servant_id===servantId&&rule.active!==false&&rule.rule_type==="allowed_specific_service_date"&&rule.location_id===schedule.location_id&&(rule.service_names??[]).includes(schedule.service_name));
   if(timeRules.length&&!timeRules.some(rule=>(!rule.days_of_week?.length||rule.days_of_week.includes(dow))&&shortTime(schedule.start_time)>=String(rule.start_time).slice(0,5)&&shortTime(schedule.end_time)<=String(rule.end_time).slice(0,5)))blockers.push("Outside saved serving day/time restrictions");
-  if(scopeRules.length&&!scopeRules.some(rule=>rule.location_id===schedule.location_id&&(!rule.service_names?.length||rule.service_names.includes(schedule.service_name))))blockers.push("Outside saved church/service restrictions");
-  if(specificDateRules.length&&!specificDateRules.some(rule=>rule.specific_service_date===schedule.service_date))blockers.push("Outside specific-date serving eligibility");
+  const serviceAllowed=specificDateRules.length
+    ? specificDateRules.some(rule=>rule.specific_service_date===schedule.service_date)
+    : !scopeRules.length||scopeRules.some(rule=>rule.location_id===schedule.location_id&&(!rule.service_names?.length||rule.service_names.includes(schedule.service_name)));
+  if(!serviceAllowed)blockers.push(specificDateRules.length?"Outside specific-date serving eligibility":"Outside saved church/service restrictions");
   const from=new Date(`${schedule.service_date}T12:00:00`);from.setDate(from.getDate()-30);const fromDate=from.toLocaleDateString("en-CA");
   const days=new Set(schedules.filter(item=>item.service_date>=fromDate&&item.service_date<schedule.service_date&&item.assignments.some(a=>a.servant_id===servantId)).map(item=>item.service_date)).size;
   if(days>=5)warnings.push(`High workload: ${days} serving days in the previous 30 days`);
@@ -198,10 +200,11 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
    const scopeRules=prefs.filter(p=>p.rule_type==="allowed_service_scope");
    const specificDateRules=preferences.filter(p=>p.servant_id===servantId&&p.active!==false&&p.rule_type==="allowed_specific_service_date"&&p.location_id===schedule.location_id&&(p.service_names??[]).includes(schedule.service_name));
    const timeBlocked=timeRules.length>0&&!timeRules.some(p=>(!p.days_of_week?.length||p.days_of_week.includes(dow))&&shortTime(schedule.start_time)>=String(p.start_time).slice(0,5)&&shortTime(schedule.end_time)<=String(p.end_time).slice(0,5));
-   const scopeBlocked=scopeRules.length>0&&!scopeRules.some(p=>p.location_id===schedule.location_id&&(!p.service_names?.length||p.service_names.includes(schedule.service_name)));
-   const specificDateBlocked=specificDateRules.length>0&&!specificDateRules.some(p=>p.specific_service_date===schedule.service_date);
+   const scopeBlocked=specificDateRules.length>0
+     ? !specificDateRules.some(p=>p.specific_service_date===schedule.service_date)
+     : scopeRules.length>0&&!scopeRules.some(p=>p.location_id===schedule.location_id&&(!p.service_names?.length||p.service_names.includes(schedule.service_name)));
    const overlapping=upcoming.some(other=>other.id!==id&&other.service_date===schedule.service_date&&other.location_id===schedule.location_id&&otherHasServant(other)&&Number(schedule.start_time.slice(0,2))*60+Number(schedule.start_time.slice(3,5))<Number(other.end_time.slice(0,2))*60+Number(other.end_time.slice(3,5))&&Number(schedule.end_time.slice(0,2))*60+Number(schedule.end_time.slice(3,5))>Number(other.start_time.slice(0,2))*60+Number(other.start_time.slice(3,5)));
-   const reason=unavailable?"Unavailable":duplicate?"Duplicate role":cross?"Other church assignment":overlapping?"Overlapping service":timeBlocked?"Time-window restriction":scopeBlocked?"Service/location restriction":specificDateBlocked?"Specific-date eligibility":"";
+   const reason=unavailable?"Unavailable":duplicate?"Duplicate role":cross?"Other church assignment":overlapping?"Overlapping service":timeBlocked?"Time-window restriction":scopeBlocked?(specificDateRules.length?"Specific-date eligibility":"Service/location restriction"):"";
    return reason?[`${person?.full_name??"Servant"} · ${schedule.service_name} · ${reason}`]:[];
   });
  });

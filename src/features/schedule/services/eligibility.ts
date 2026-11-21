@@ -33,14 +33,16 @@ export function validateScheduleEligibility(input: ScheduleEligibilityInput): Sc
       input.startTime >= String(rule.start_time).slice(0, 5) &&
       input.endTime <= String(rule.end_time).slice(0, 5)
     );
-    const serviceAllowed = !serviceRules.length || serviceRules.some(rule =>
-      rule.location_id === input.locationId &&
-      (!rule.service_names?.length || rule.service_names.includes(input.serviceName))
-    );
-    const specificDateAllowed = !specificDateRules.length || specificDateRules.some(rule =>
-      rule.specific_service_date === input.serviceDate
-    );
-    return !timeAllowed || !serviceAllowed || !specificDateAllowed;
+    // Exact-date rules are a narrow allow-list for their own church/service
+    // scope. They override a broader service-scope rule for that same scope,
+    // without blocking unrelated services that have their own general rules.
+    const serviceAllowed = specificDateRules.length
+      ? specificDateRules.some(rule => rule.specific_service_date === input.serviceDate)
+      : !serviceRules.length || serviceRules.some(rule =>
+          rule.location_id === input.locationId &&
+          (!rule.service_names?.length || rule.service_names.includes(input.serviceName))
+        );
+    return !timeAllowed || !serviceAllowed;
   }).map(entry => entry.id);
   return { duplicateServantId: duplicate?.id ?? null, blockedServantIds: [...new Set(blocked)] };
 }

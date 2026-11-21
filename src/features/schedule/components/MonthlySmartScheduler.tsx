@@ -966,7 +966,11 @@ export default function MonthlySmartScheduler({
         </section>
       )}
 
-      <div className="monthly-smart-special-service">
+      <details className="monthly-smart-special-service">
+        <summary className="monthly-smart-special-heading">
+          <div><b>Add one-off service to this monthly plan</b><p>Preview-only service for Christmas, Good Friday, Easter, conferences or weekdays. It is not a recurring template.</p></div>
+          <span>Monthly plan only</span>
+        </summary>
         <div className="monthly-smart-special-heading">
           <div>
             <b>Add one-off / special service</b>
@@ -1037,7 +1041,7 @@ export default function MonthlySmartScheduler({
             ))}
           </div>
         )}
-      </div>
+      </details>
 
       <div className="monthly-smart-rule-summary">
         <div><b>Missing availability</b><span>Eligible</span></div>

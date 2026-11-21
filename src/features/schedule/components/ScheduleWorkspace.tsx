@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
+import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown, Wrench } from "lucide-react";
 import "./ScheduleWorkspace.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
@@ -45,7 +45,6 @@ type ScheduleWorkspaceProps = {
   onDeleteTemplate: (template: any) => Promise<void>;
   onExportCsv: () => void;
   onExportScheduleHistory: () => void;
-  onConfirmAssignment: (schedule: ScheduleView, status: "confirmed" | "declined") => void;
   onSubmitServingRequest: (schedule: ScheduleView, kind: "replacement" | "swap") => void;
   onOpenRequests: (requestId?: string) => void;
 };
@@ -57,7 +56,7 @@ export default function ScheduleWorkspace({
   onDeleteLocationSchedules, onApplyBulkAssignments, onApplyMonthlyPlan, onEditSchedule,
   onPublishSchedule, onDeleteSchedule, onSwapAssignments, onGenerate, onAddTemplate,
   onDeleteTemplate, onExportCsv, onExportScheduleHistory,
-  onConfirmAssignment, onSubmitServingRequest, onOpenRequests
+  onSubmitServingRequest, onOpenRequests
 }: ScheduleWorkspaceProps) {
   const {
     adminScheduleView, setAdminScheduleView,
@@ -67,7 +66,7 @@ export default function ScheduleWorkspace({
     serviceFilter, setServiceFilter,
     fromDate, setFromDate,
     toDate, setToDate,
-    myDaysServed, nextMySchedule, myUpcomingSchedules,
+    upcomingUniqueServingDays, nextMonthLabel, nextMySchedule, myUpcomingSchedules,
     dailyGroups, calendarSections
   } = workspace;
   const clearFilters = () => {
@@ -81,14 +80,15 @@ export default function ScheduleWorkspace({
   return (
     <Suspense fallback={<div className="workspace-loading"><span className="spinner" aria-hidden="true"/>Loading schedule tools…</div>}>
     <>
-      {!isAdmin && <MyScheduleSummary daysServed={myDaysServed} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
-      {!isAdmin && <MyUpcomingAssignments items={myUpcomingSchedules} servantId={myServant?.id ?? ""} onConfirm={onConfirmAssignment} onRequest={onSubmitServingRequest}/>}
+      {!isAdmin && <MyScheduleSummary upcomingUniqueServingDays={upcomingUniqueServingDays} nextMonthLabel={nextMonthLabel} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
+      {!isAdmin && <MyUpcomingAssignments items={myUpcomingSchedules} servantId={myServant?.id ?? ""} onRequest={onSubmitServingRequest}/>}
       {isAdmin ? (
         <>
           <div className="toolbar schedule-page-heading"><div><h2>Schedule management</h2><p className="subtle">Manage coverage, servant assignments and service calendars across all church locations.</p></div></div>
           <div className="schedule-workspace-tabs" role="tablist" aria-label="Schedule workspace">
             <button type="button" role="tab" aria-selected={adminScheduleView === "overview"} className={adminScheduleView === "overview" ? "selected" : ""} onClick={() => setAdminScheduleView("overview")}><BarChart3 size={16}/> Overview</button>
             <button type="button" role="tab" aria-selected={adminScheduleView === "assignments"} className={adminScheduleView === "assignments" ? "selected" : ""} onClick={() => setAdminScheduleView("assignments")}><Users size={16}/> Build schedule</button>
+            <button type="button" role="tab" aria-selected={adminScheduleView === "setup"} className={adminScheduleView === "setup" ? "selected" : ""} onClick={() => setAdminScheduleView("setup")}><Wrench size={16}/> Service setup</button>
             <button type="button" role="tab" aria-selected={adminScheduleView === "calendar"} className={adminScheduleView === "calendar" ? "selected" : ""} onClick={() => setAdminScheduleView("calendar")}><CalendarDays size={16}/> View calendar</button>
           </div>
           {adminScheduleView === "overview" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule overview">
@@ -96,22 +96,8 @@ export default function ScheduleWorkspace({
           </section>}
           {adminScheduleView === "assignments" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Assignment management">
             <div className="toolbar assignment-workspace-heading">
-              <div><h2>Assignment management</h2><p className="subtle">Create services, manage church-wide actions and assign servants across multiple services.</p></div>
-              <div className="toolbar-actions assignment-management-actions">
-                <button className="btn primary" onClick={onOpenNewSchedule}><Plus size={16}/> Add special service</button>
-                <button className="btn secondary" onClick={onAddLocation}><Plus size={16}/> Add church</button>
-                <button className="btn secondary" onClick={onAddRecurringTemplate}><Plus size={16}/> Add recurring service</button>
-              </div>
+              <div><h2>Build schedule</h2><p className="subtle">Generate a balanced monthly proposal, review service assignments and manage manual coverage. Use Service setup to create recurring templates or one-off services.</p></div>
             </div>
-            <details className="assignment-tools-section church-wide-actions">
-              <summary className="assignment-tools-summary">
-                <div><h2>Church-wide actions</h2><p>Publish, unpublish or permanently delete schedules for one church or all church locations.</p></div>
-                <ChevronDown size={20} aria-hidden="true"/>
-              </summary>
-              <div className="assignment-tools-content">
-                <ChurchBulkActions locations={locations} disabled={loading} onPublish={onPublishLocation} onUnpublish={onUnpublishLocation} onDelete={onDeleteLocationSchedules}/>
-              </div>
-            </details>
             <MonthlySmartScheduler locations={locations} templates={templates} schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} inputErrors={scheduleGenerationErrors} aiWorkerUrl={aiWorkerUrl} aiAccessToken={aiAccessToken} onApplyPlan={onApplyMonthlyPlan}/>
             <details className="assignment-tools-section assignment-tools-manual">
               <summary className="assignment-tools-summary" aria-label="Expand or collapse manual assignment tools">
@@ -123,8 +109,26 @@ export default function ScheduleWorkspace({
               </summary>
               <div className="assignment-tools-content">
                 <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} disabled={loading} onApply={onApplyBulkAssignments} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule} onSwapAssignments={onSwapAssignments}/>
-                <GeneratePanel templates={templates} locations={locations} onGenerate={onGenerate} onAddTemplate={onAddTemplate} onDeleteTemplate={onDeleteTemplate}/>
+
               </div>
+            </details>
+          </section>}
+          {adminScheduleView === "setup" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Service setup">
+            <div className="toolbar assignment-workspace-heading">
+              <div><h2>Service setup</h2><p className="subtle">Create one-off services, configure recurring templates and generate weekend slots. This workspace is separate from servant assignment planning.</p></div>
+              <div className="toolbar-actions assignment-management-actions">
+                <button className="btn primary" onClick={onOpenNewSchedule}><Plus size={16}/> Add special service</button>
+                <button className="btn secondary" onClick={onAddLocation}><Plus size={16}/> Add church</button>
+                <button className="btn secondary" onClick={onAddRecurringTemplate}><Plus size={16}/> Add recurring service</button>
+              </div>
+            </div>
+            <details className="assignment-tools-section church-wide-actions">
+              <summary className="assignment-tools-summary"><div><h2>Church-wide actions</h2><p>Publish, unpublish or permanently delete schedules for one church or all church locations.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
+              <div className="assignment-tools-content"><ChurchBulkActions locations={locations} disabled={loading} onPublish={onPublishLocation} onUnpublish={onUnpublishLocation} onDelete={onDeleteLocationSchedules}/></div>
+            </details>
+            <details className="assignment-tools-section assignment-tools-manual">
+              <summary className="assignment-tools-summary"><div><h2>Recurring service templates</h2><p>Manage each church's weekly services and generate recurring weekend slots.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
+              <div className="assignment-tools-content"><GeneratePanel templates={templates} locations={locations} onGenerate={onGenerate} onAddTemplate={onAddTemplate} onDeleteTemplate={onDeleteTemplate}/></div>
             </details>
           </section>}
           {adminScheduleView === "calendar" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule calendar">

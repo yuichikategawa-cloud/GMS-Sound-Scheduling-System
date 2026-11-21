@@ -83,30 +83,8 @@ BEGIN
     RETURN false;
   END IF;
 
-  SELECT count(*) INTO v_count
-  FROM public.servant_serving_preferences
-  WHERE servant_id = p_servant_id
-    AND active
-    AND rule_type = 'allowed_service_scope'
-    AND (effective_from IS NULL OR effective_from <= p_service_date)
-    AND (effective_until IS NULL OR effective_until >= p_service_date);
-
-  IF v_count > 0 AND NOT EXISTS (
-    SELECT 1
-    FROM public.servant_serving_preferences r
-    WHERE r.servant_id = p_servant_id
-      AND r.active
-      AND r.rule_type = 'allowed_service_scope'
-      AND (r.effective_from IS NULL OR r.effective_from <= p_service_date)
-      AND (r.effective_until IS NULL OR r.effective_until >= p_service_date)
-      AND r.location_id = p_location_id
-      AND p_service_name = ANY(r.service_names)
-  ) THEN
-    RETURN false;
-  END IF;
-
-  -- A specific-date rule applies only to its selected church/service scope.
-  -- For that scope, one matching rule must name the exact service date.
+  -- A specific-date allow-list takes precedence only for its own
+  -- church/service scope; unrelated general service scopes remain usable.
   SELECT count(*) INTO v_count
   FROM public.servant_serving_preferences r
   WHERE r.servant_id = p_servant_id
@@ -115,17 +93,41 @@ BEGIN
     AND r.location_id = p_location_id
     AND p_service_name = ANY(r.service_names);
 
-  IF v_count > 0 AND NOT EXISTS (
-    SELECT 1
-    FROM public.servant_serving_preferences r
-    WHERE r.servant_id = p_servant_id
-      AND r.active
-      AND r.rule_type = 'allowed_specific_service_date'
-      AND r.location_id = p_location_id
-      AND p_service_name = ANY(r.service_names)
-      AND r.specific_service_date = p_service_date
-  ) THEN
-    RETURN false;
+  IF v_count > 0 THEN
+    IF NOT EXISTS (
+      SELECT 1
+      FROM public.servant_serving_preferences r
+      WHERE r.servant_id = p_servant_id
+        AND r.active
+        AND r.rule_type = 'allowed_specific_service_date'
+        AND r.location_id = p_location_id
+        AND p_service_name = ANY(r.service_names)
+        AND r.specific_service_date = p_service_date
+    ) THEN
+      RETURN false;
+    END IF;
+  ELSE
+    SELECT count(*) INTO v_count
+    FROM public.servant_serving_preferences
+    WHERE servant_id = p_servant_id
+      AND active
+      AND rule_type = 'allowed_service_scope'
+      AND (effective_from IS NULL OR effective_from <= p_service_date)
+      AND (effective_until IS NULL OR effective_until >= p_service_date);
+
+    IF v_count > 0 AND NOT EXISTS (
+      SELECT 1
+      FROM public.servant_serving_preferences r
+      WHERE r.servant_id = p_servant_id
+        AND r.active
+        AND r.rule_type = 'allowed_service_scope'
+        AND (r.effective_from IS NULL OR r.effective_from <= p_service_date)
+        AND (r.effective_until IS NULL OR r.effective_until >= p_service_date)
+        AND r.location_id = p_location_id
+        AND p_service_name = ANY(r.service_names)
+    ) THEN
+      RETURN false;
+    END IF;
   END IF;
 
   RETURN true;

@@ -1,9 +1,8 @@
 import { useState } from "react";
-import type { CSSProperties } from "react";
 import { CalendarDays, Pencil, Trash2, ChevronDown, AlertTriangle } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, shortTime } from "../../../shared/formatters";
-import { DAILY_CATEGORY_TINTS, dailyChurchColor, dailyServiceCategory, dailyTeamTint } from "../services/dailyDisplay";
+import { dailyServiceCategory } from "../services/dailyDisplay";
 import { ROLES } from "../constants";
 
 export function MyUpcomingAssignments({items,servantId,onRequest}:{items:ScheduleView[];servantId:string;onRequest:(s:ScheduleView,kind:"replacement"|"swap")=>void}){
@@ -50,7 +49,7 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
         <div><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span></div>
         {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
        </div>
-       <div className="daily-service-role-grid">
+       <div className={`daily-service-role-grid roles-${roles.length}`}>
         {roles.map(role=>{
           const assignment=item.assignments.find(a=>a.role===role);
           const missing=!assignment&&role!=="Assistant";
@@ -67,7 +66,7 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
  </details>;
 }
 
-export function ScheduleCard({item,isAdmin,onEdit,onDelete,onPublish,myServantId,onConfirm,onRequest}:{item:ScheduleView;isAdmin:boolean;onEdit:()=>void;onDelete:()=>void;onPublish:()=>void;myServantId:string;onRequest:(kind:"replacement"|"swap")=>void}){
+export function ScheduleCard({item,isAdmin,onEdit,onDelete,onPublish,myServantId,onRequest}:{item:ScheduleView;isAdmin:boolean;onEdit:()=>void;onDelete:()=>void;onPublish:()=>void;myServantId:string;onRequest:(kind:"replacement"|"swap")=>void}){
  const own=item.assignments.find(a=>a.servant_id===myServantId);
  return <details className="schedule-card" open><summary className="schedule-card-summary"><div><div className="date-text">{fmtDate(item.service_date)} {isAdmin&&<span className={`status-chip ${item.status||"draft"}`}>{item.status||"draft"}</span>}</div><div className="location-text">{item.location_name}</div><div className="service-title">{item.service_name}</div><div className="time-text">{shortTime(item.start_time)} – {shortTime(item.end_time)}</div></div><ChevronDown size={19}/></summary>
   <div className="role-grid">{(item.status==="published"&&!item.assignments.some(a=>a.role==="Assistant")?["FOH","Monitor"]:ROLES).map(r=>{const a=item.assignments.find(x=>x.role===r);return <div className={`role-box ${r==="Assistant"?"optional":""}`} key={r}><small>{r}{r==="Assistant"?" · optional":""}</small><b>{a?.servant_name??"Unassigned"}</b></div>;})}</div>

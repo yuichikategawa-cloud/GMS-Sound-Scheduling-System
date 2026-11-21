@@ -67,7 +67,7 @@ Deno.test("statistics count assignments by role for active servants only", () =>
     servant("active-2", "Jordan"),
   ], {
     rows: [
-      { id: "active-1", name: "Alex", total: 2, FOH: 1, Monitor: 1, Assistant: 0 },
+      { id: "active-1", name: "Alex", total: 2, uniqueDays: 1, FOH: 1, Monitor: 1, Assistant: 0 },
     ],
     totalAssignments: 2,
     notScheduled: 1,

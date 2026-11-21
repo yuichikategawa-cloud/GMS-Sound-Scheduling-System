@@ -18,6 +18,7 @@ Deno.test("serving preference validation returns actionable messages instead of 
     endTime: "11:00",
     locationId: "",
     serviceNames: [],
+    specificDate: "2026-12-25",
   };
   assertEqual(validateServingPreferenceInput({ ...base, servantSelected: false }), "Select a servant before saving this serving preference.", "A missing servant needs feedback.");
   assertEqual(validateServingPreferenceInput({ ...base, daysOfWeek: [] }), "Select at least one allowed day.", "An empty weekday selection needs feedback.");
@@ -26,6 +27,9 @@ Deno.test("serving preference validation returns actionable messages instead of 
   assertEqual(validateServingPreferenceInput({ ...base, ruleType: "allowed_service_scope", locationId: "" }), "Choose a church location.", "A missing location needs feedback.");
   assertEqual(validateServingPreferenceInput({ ...base, ruleType: "allowed_service_scope", locationId: "loc-1", serviceNames: [] }), "Select at least one allowed service.", "An empty service selection needs feedback.");
   assertEqual(validateServingPreferenceInput(base), null, "A complete time preference should pass.");
+  assertEqual(validateServingPreferenceInput({ ...base, ruleType: "allowed_specific_service_date", locationId: "loc-1", serviceNames: [], specificDate: "" }), "Select at least one allowed service.", "A specific-date rule needs at least one service.");
+  assertEqual(validateServingPreferenceInput({ ...base, ruleType: "allowed_specific_service_date", locationId: "loc-1", serviceNames: ["Service 3"], specificDate: "2026-12-25" }), null, "A complete specific-date eligibility rule should pass.");
+  assertEqual(validateServingPreferenceInput({ ...base, ruleType: "allowed_specific_service_date", locationId: "loc-1", serviceNames: ["Service 3"], specificDate: "2026-02-30" }), "Choose a valid specific service date.", "Impossible specific service dates must be rejected.");
 });
 
 Deno.test("bulk availability date range count is inclusive, rejects invalid ranges, and exposes the 370-day limit", () => {
