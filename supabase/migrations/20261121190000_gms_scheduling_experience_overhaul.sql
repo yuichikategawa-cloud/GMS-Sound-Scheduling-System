@@ -329,6 +329,425 @@ BEGIN
 END
 $schedule$;
 
+-- 2b) Retire the H-1 "please confirm tomorrow" reminder. Assignment
+-- confirmation is automatic at the H-7 checkpoint. Preserve the unrelated
+-- profile-verification and availability-deadline reminders, including their
+-- idempotent event keys and the existing 30-day notification cleanup.
+CREATE OR REPLACE FUNCTION public.gms_generate_daily_serving_reminders()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  a record;
+  deadline_date date;
+  profile_due_date date;
+  days_left integer;
+  total integer := 0;
+  jakarta_today date := (pg_catalog.now() AT TIME ZONE 'Asia/Jakarta')::date;
+BEGIN
+  -- Member profile verification: due 90 days after last verification.
+  -- Notify at D-3, D-1 and D-0. event_key makes each reminder idempotent.
+  FOR a IN
+    SELECT mp.user_id,
+           ((mp.last_verified_at AT TIME ZONE 'Asia/Jakarta')::date + 90) AS due_date
+    FROM public.member_profiles mp
+    JOIN public.servants v ON v.auth_user_id = mp.user_id AND v.active = true
+    WHERE v.auth_user_id IS NOT NULL
+  LOOP
+    profile_due_date := a.due_date;
+    days_left := profile_due_date - jakarta_today;
+    IF days_left IN (3, 1, 0) THEN
+      PERFORM public.gms_emit_serving_notification(
+        a.user_id,
+        CASE
+          WHEN days_left = 0 THEN 'Profile verification due today'
+          WHEN days_left = 1 THEN 'Profile verification due tomorrow'
+          ELSE 'Profile verification reminder'
+        END,
+        CASE
+          WHEN days_left = 0 THEN 'Your member information verification is due today. Please review and update your information.'
+          WHEN days_left = 1 THEN 'Your member information verification is due tomorrow. Please review and update your information.'
+          ELSE 'Your member information verification is due in 3 days. Please review and update your information.'
+        END,
+        'profile_verification_reminder',
+        'profile-verification:' || a.user_id || ':' || profile_due_date || ':' || days_left,
+        null,
+        null
+      );
+      total := total + 1;
+    END IF;
+  END LOOP;
+
+  -- Existing availability deadline reminders: D-3, D-1 and D-0.
+  SELECT value::date
+    INTO deadline_date
+  FROM public.system_settings
+  WHERE key = 'availability_deadline'
+    AND value ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}
+-- trigger normally rejects intermediate swap states. It bypasses that one
+-- check only while the private admin RPC runs; all other assignment triggers
+-- (including overlap and availability/eligibility guards) continue to run.
+CREATE OR REPLACE FUNCTION public.prevent_cross_location_same_day_assignment()
+RETURNS trigger
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  v_new_date date;
+  v_new_location uuid;
+  v_old_date date;
+  v_old_servant_id uuid;
+BEGIN
+  SELECT s.service_date, s.location_id
+    INTO v_new_date, v_new_location
+  FROM public.schedules s
+  WHERE s.id = NEW.schedule_id;
+
+  IF TG_OP = 'UPDATE' THEN
+    SELECT s.service_date
+      INTO v_old_date
+    FROM public.schedules s
+    WHERE s.id = OLD.schedule_id;
+
+    v_old_servant_id := OLD.servant_id;
+  END IF;
+
+  PERFORM public.gms_lock_assignment_conflict_keys(
+    v_old_servant_id,
+    v_old_date,
+    NEW.servant_id,
+    v_new_date
+  );
+
+  IF EXISTS (
+    SELECT 1
+    FROM gms_internal.assignment_operation_context ctx
+    WHERE ctx.transaction_id = txid_current()
+      AND ctx.allow_same_day_swap
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.assignments a
+    JOIN public.schedules s ON s.id = a.schedule_id
+    WHERE a.servant_id = NEW.servant_id
+      AND a.id <> NEW.id
+      AND s.service_date = v_new_date
+      AND s.location_id <> v_new_location
+  ) THEN
+    RAISE EXCEPTION
+      'Serving conflict: this person is already assigned at another church location on %.',
+      v_new_date
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.admin_swap_same_day_assignments(
+  p_first_assignment_id uuid,
+  p_second_assignment_id uuid
+)
+RETURNS void
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  v_first public.assignments%rowtype;
+  v_second public.assignments%rowtype;
+  v_first_schedule public.schedules%rowtype;
+  v_second_schedule public.schedules%rowtype;
+  v_first_schedule_id uuid;
+  v_second_schedule_id uuid;
+  v_first_servant public.servants%rowtype;
+  v_second_servant public.servants%rowtype;
+  v_service_date date;
+  v_other_days integer;
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Only administrators can perform direct assignment swaps'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_first_assignment_id IS NULL
+     OR p_second_assignment_id IS NULL
+     OR p_first_assignment_id = p_second_assignment_id THEN
+    RAISE EXCEPTION 'Choose two different assignments to swap';
+  END IF;
+
+  -- Read the parent schedule IDs first, then lock both schedules and
+  -- assignments in stable order. Re-read and verify the relation after locking.
+  SELECT a.schedule_id INTO v_first_schedule_id
+  FROM public.assignments a WHERE a.id = p_first_assignment_id;
+  SELECT a.schedule_id INTO v_second_schedule_id
+  FROM public.assignments a WHERE a.id = p_second_assignment_id;
+
+  IF v_first_schedule_id IS NULL OR v_second_schedule_id IS NULL THEN
+    RAISE EXCEPTION 'One of the selected assignments no longer exists';
+  END IF;
+
+  PERFORM s.id
+  FROM public.schedules s
+  WHERE s.id IN (v_first_schedule_id, v_second_schedule_id)
+  ORDER BY s.id
+  FOR UPDATE OF s;
+
+  PERFORM a.id
+  FROM public.assignments a
+  WHERE a.id IN (p_first_assignment_id, p_second_assignment_id)
+  ORDER BY a.id
+  FOR UPDATE OF a;
+
+  SELECT * INTO v_first FROM public.assignments WHERE id = p_first_assignment_id;
+  SELECT * INTO v_second FROM public.assignments WHERE id = p_second_assignment_id;
+
+  -- Another writer may have moved an assignment while this transaction waited
+  -- for its original schedule lock. Do not proceed with a schedule row we did
+  -- not lock; abort and let the administrator refresh and retry.
+  IF v_first.schedule_id IS DISTINCT FROM v_first_schedule_id
+     OR v_second.schedule_id IS DISTINCT FROM v_second_schedule_id THEN
+    RAISE EXCEPTION 'One of the assignments changed while preparing the swap. Refresh the schedule and try again.'
+      USING ERRCODE = '40001';
+  END IF;
+
+  SELECT * INTO v_first_schedule FROM public.schedules WHERE id = v_first.schedule_id;
+  SELECT * INTO v_second_schedule FROM public.schedules WHERE id = v_second.schedule_id;
+
+  IF v_first.id IS NULL OR v_second.id IS NULL
+     OR v_first_schedule.id IS NULL OR v_second_schedule.id IS NULL THEN
+    RAISE EXCEPTION 'One of the selected services or assignments no longer exists';
+  END IF;
+
+  IF v_first.servant_id IS NULL OR v_second.servant_id IS NULL
+     OR v_first.servant_id = v_second.servant_id THEN
+    RAISE EXCEPTION 'Both roles must have different assigned servants before they can be swapped';
+  END IF;
+
+  IF v_first_schedule.status <> 'published' OR v_second_schedule.status <> 'published' THEN
+    RAISE EXCEPTION 'Both services must still be published';
+  END IF;
+
+  IF v_first_schedule.service_date <> v_second_schedule.service_date
+     OR v_first_schedule.location_id = v_second_schedule.location_id THEN
+    RAISE EXCEPTION 'Direct swap is only available between two different church locations on the same service date';
+  END IF;
+
+  v_service_date := v_first_schedule.service_date;
+
+  IF (v_first_schedule.service_date + v_first_schedule.start_time) AT TIME ZONE 'Asia/Jakarta' <= pg_catalog.now()
+     OR (v_second_schedule.service_date + v_second_schedule.start_time) AT TIME ZONE 'Asia/Jakarta' <= pg_catalog.now() THEN
+    RAISE EXCEPTION 'Both services must still be in the future';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.serving_requests r
+    WHERE r.status = 'pending'
+      AND (
+        r.assignment_id IN (v_first.id, v_second.id)
+        OR r.target_assignment_id IN (v_first.id, v_second.id)
+        OR r.schedule_id IN (v_first_schedule.id, v_second_schedule.id)
+        OR r.target_schedule_id IN (v_first_schedule.id, v_second_schedule.id)
+      )
+  ) THEN
+    RAISE EXCEPTION 'A pending swap or replacement request already exists for one of these services. Resolve it first.';
+  END IF;
+
+  SELECT * INTO v_first_servant FROM public.servants WHERE id = v_first.servant_id;
+  SELECT * INTO v_second_servant FROM public.servants WHERE id = v_second.servant_id;
+
+  IF coalesce(v_first_servant.active, false) = false
+     OR coalesce(v_second_servant.active, false) = false THEN
+    RAISE EXCEPTION 'Both servants must still be active';
+  END IF;
+
+  PERFORM public.gms_lock_assignment_conflict_keys(
+    v_first.servant_id, v_service_date, v_second.servant_id, v_service_date
+  );
+  PERFORM public.gms_lock_availability_servants(v_first.servant_id, v_second.servant_id);
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.servant_location_roles lr
+    WHERE lr.servant_id = v_second.servant_id
+      AND lr.location_id = v_first_schedule.location_id
+      AND lr.role = v_first.role
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.servant_location_roles lr
+    WHERE lr.servant_id = v_first.servant_id
+      AND lr.location_id = v_second_schedule.location_id
+      AND lr.role = v_second.role
+  ) THEN
+    RAISE EXCEPTION 'The swap would assign at least one servant to a role they are not qualified for at the destination church';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id = a.schedule_id
+    WHERE a.servant_id = v_first.servant_id
+      AND s.service_date = v_service_date
+      AND s.location_id <> v_second_schedule.location_id
+      AND a.id NOT IN (v_first.id, v_second.id)
+  ) OR EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id = a.schedule_id
+    WHERE a.servant_id = v_second.servant_id
+      AND s.service_date = v_service_date
+      AND s.location_id <> v_first_schedule.location_id
+      AND a.id NOT IN (v_first.id, v_second.id)
+  ) THEN
+    RAISE EXCEPTION 'The swap would leave a servant assigned at more than one church on the same day';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a
+    WHERE a.schedule_id = v_first_schedule.id
+      AND a.servant_id = v_second.servant_id
+      AND a.id <> v_first.id
+  ) OR EXISTS (
+    SELECT 1 FROM public.assignments a
+    WHERE a.schedule_id = v_second_schedule.id
+      AND a.servant_id = v_first.servant_id
+      AND a.id <> v_second.id
+  ) THEN
+    RAISE EXCEPTION 'The swap would duplicate a servant within a service';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id = a.schedule_id
+    WHERE a.servant_id IN (v_first.servant_id, v_second.servant_id)
+      AND s.service_date IN (v_service_date - 1, v_service_date + 1)
+      AND a.id NOT IN (v_first.id, v_second.id)
+  ) THEN
+    RAISE EXCEPTION 'The swap would violate the no-consecutive-days serving rule';
+  END IF;
+
+  SELECT count(DISTINCT a.schedule_id) INTO v_other_days
+  FROM public.assignments a
+  JOIN public.schedules s ON s.id = a.schedule_id
+  WHERE a.servant_id = v_first.servant_id
+    AND s.service_date = v_service_date
+    AND a.id NOT IN (v_first.id, v_second.id);
+
+  IF v_other_days + 1 > 4 THEN
+    RAISE EXCEPTION 'The swap would exceed the maximum of four services in one day for the first servant';
+  END IF;
+
+  SELECT count(DISTINCT a.schedule_id) INTO v_other_days
+  FROM public.assignments a
+  JOIN public.schedules s ON s.id = a.schedule_id
+  WHERE a.servant_id = v_second.servant_id
+    AND s.service_date = v_service_date
+    AND a.id NOT IN (v_first.id, v_second.id);
+
+  IF v_other_days + 1 > 4 THEN
+    RAISE EXCEPTION 'The swap would exceed the maximum of four services in one day for the second servant';
+  END IF;
+
+  INSERT INTO gms_internal.assignment_operation_context
+    (transaction_id, allow_same_day_swap)
+  VALUES (txid_current(), true)
+  ON CONFLICT (transaction_id) DO UPDATE
+    SET allow_same_day_swap = true;
+
+  UPDATE public.assignments a
+     SET servant_id = CASE
+       WHEN a.id = v_first.id THEN v_second.servant_id
+       WHEN a.id = v_second.id THEN v_first.servant_id
+       ELSE a.servant_id
+     END,
+     confirmation_status = 'pending'
+   WHERE a.id IN (v_first.id, v_second.id);
+
+  DELETE FROM gms_internal.assignment_operation_context
+  WHERE transaction_id = txid_current();
+
+  INSERT INTO public.serving_notifications
+    (recipient_user_id, title, body, notification_type, schedule_id, is_read, event_key)
+  SELECT
+    sv.auth_user_id,
+    'Your serving assignment was swapped',
+    'An administrator swapped your assignment at ' || l.name || ' for ' ||
+      s.service_name || ' on ' || s.service_date ||
+      '. Please review your updated assignment in the GMS schedule.',
+    'same_day_assignment_swapped',
+    s.id,
+    false,
+    'same-day-swap:' || a.id::text || ':' || pg_catalog.txid_current()::text
+  FROM public.assignments a
+  JOIN public.schedules s ON s.id = a.schedule_id
+  JOIN public.locations l ON l.id = s.location_id
+  JOIN public.servants sv ON sv.id = a.servant_id
+  WHERE a.id IN (v_first.id, v_second.id)
+    AND sv.auth_user_id IS NOT NULL
+  ON CONFLICT (event_key) WHERE event_key IS NOT NULL DO NOTHING;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.admin_swap_same_day_assignments(uuid, uuid)
+  FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.admin_swap_same_day_assignments(uuid, uuid)
+  TO authenticated;
+
+COMMENT ON FUNCTION public.admin_swap_same_day_assignments(uuid, uuid) IS
+  'Admin-only atomic same-day swap between two churches. Revalidates active status, church-role qualifications, same-day church exclusivity, no-consecutive-day, four-services-per-day, request state and database assignment guards.';
+
+COMMIT;
+;
+
+  IF deadline_date IS NOT NULL THEN
+    days_left := deadline_date - jakarta_today;
+    IF days_left IN (3, 1, 0) THEN
+      FOR a IN
+        SELECT id, auth_user_id
+        FROM public.servants
+        WHERE active = true AND auth_user_id IS NOT NULL
+      LOOP
+        PERFORM public.gms_emit_serving_notification(
+          a.auth_user_id,
+          'Availability deadline reminder',
+          CASE
+            WHEN days_left = 0 THEN 'Today is the availability submission deadline. Please update your availability if needed.'
+            WHEN days_left = 1 THEN 'The availability submission deadline is tomorrow. Please update your availability if needed.'
+            ELSE 'The availability submission deadline is in 3 days. Please update your availability if needed.'
+          END,
+          'availability_deadline',
+          'availability-deadline:' || deadline_date || ':' || days_left || ':' || a.id,
+          null,
+          null
+        );
+        total := total + 1;
+      END LOOP;
+    END IF;
+  END IF;
+
+  -- Preserve the currently configured 30-day notification retention.
+  DELETE FROM public.serving_notifications
+  WHERE created_at < pg_catalog.now() - interval '30 days';
+
+  DELETE FROM public.serving_push_queue
+  WHERE processed_at IS NOT NULL
+    AND processed_at < pg_catalog.now() - interval '30 days';
+
+  RETURN total;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.gms_generate_daily_serving_reminders()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+COMMENT ON FUNCTION public.gms_generate_daily_serving_reminders() IS
+  'Daily profile-verification and availability-deadline reminders. H-1 assignment confirmation reminders are retired; assignments confirm automatically at H-7.';
+
+-- The old D-1 routine is no longer a valid confirmation path.
+REVOKE ALL ON FUNCTION public.auto_confirm_d1_assignments()
+  FROM PUBLIC, anon, authenticated, service_role;
+
 -- 3) Same-day, cross-church swaps must be atomic. The existing cross-location
 -- trigger normally rejects intermediate swap states. It bypasses that one
 -- check only while the private admin RPC runs; all other assignment triggers
