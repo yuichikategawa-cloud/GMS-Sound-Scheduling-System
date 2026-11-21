@@ -5,6 +5,25 @@
 
 BEGIN;
 
+-- Private transaction-scoped capabilities. These rows are writable only by
+-- the migration/function owner. Do not use user-settable custom GUC flags as
+-- authorization to bypass assignment guards.
+CREATE SCHEMA IF NOT EXISTS gms_internal AUTHORIZATION postgres;
+REVOKE ALL ON SCHEMA gms_internal FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE TABLE IF NOT EXISTS gms_internal.assignment_operation_context (
+  transaction_id bigint PRIMARY KEY,
+  allow_h7_confirmation boolean NOT NULL DEFAULT false,
+  allow_same_day_swap boolean NOT NULL DEFAULT false
+);
+ALTER TABLE gms_internal.assignment_operation_context OWNER TO postgres;
+ALTER TABLE gms_internal.assignment_operation_context ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE gms_internal.assignment_operation_context
+  FROM PUBLIC, anon, authenticated, service_role;
+
+COMMENT ON TABLE gms_internal.assignment_operation_context IS
+  'Private transaction-scoped markers used only by SECURITY DEFINER scheduling routines. Not exposed to the Data API.';
+
 -- 1) Exact-date service eligibility.
 ALTER TABLE public.servant_serving_preferences
   ADD COLUMN IF NOT EXISTS specific_service_date date;
@@ -164,7 +183,12 @@ BEGIN
     END IF;
 
     IF NEW.confirmation_status IS DISTINCT FROM OLD.confirmation_status THEN
-      IF coalesce(current_setting('gms.internal_h7_confirmation', true), 'off') <> 'on' THEN
+      IF NOT EXISTS (
+        SELECT 1
+        FROM gms_internal.assignment_operation_context ctx
+        WHERE ctx.transaction_id = txid_current()
+          AND ctx.allow_h7_confirmation
+      ) THEN
         RAISE EXCEPTION 'Assignments are automatically confirmed at H-7; manual servant confirmation is disabled.'
           USING ERRCODE = '42501';
       END IF;
@@ -195,7 +219,11 @@ DECLARE
   v_jakarta_today date := (pg_catalog.now() AT TIME ZONE 'Asia/Jakarta')::date;
   v_affected integer := 0;
 BEGIN
-  PERFORM pg_catalog.set_config('gms.internal_h7_confirmation', 'on', true);
+  INSERT INTO gms_internal.assignment_operation_context
+    (transaction_id, allow_h7_confirmation)
+  VALUES (txid_current(), true)
+  ON CONFLICT (transaction_id) DO UPDATE
+    SET allow_h7_confirmation = true;
 
   WITH due AS MATERIALIZED (
     SELECT
@@ -264,7 +292,9 @@ BEGIN
   )
   SELECT count(*) INTO v_affected FROM updated;
 
-  PERFORM pg_catalog.set_config('gms.internal_h7_confirmation', 'off', true);
+  DELETE FROM gms_internal.assignment_operation_context
+  WHERE transaction_id = txid_current();
+
   RETURN v_affected;
 END;
 $function$;
@@ -274,8 +304,6 @@ REVOKE ALL ON FUNCTION public.auto_confirm_h7_assignments()
 
 COMMENT ON FUNCTION public.auto_confirm_h7_assignments() IS
   'Server-side H-7 confirmation for published assignments. Runs in the Asia/Jakarta calendar and never exposes a servant-facing confirmation action.';
-
-CREATE EXTENSION IF NOT EXISTS pg_cron;
 
 DO $schedule$
 DECLARE
@@ -339,8 +367,12 @@ BEGIN
     v_new_date
   );
 
-  IF coalesce(current_setting('gms.internal_same_day_swap', true), 'off') = 'on'
-     AND public.is_admin() THEN
+  IF EXISTS (
+    SELECT 1
+    FROM gms_internal.assignment_operation_context ctx
+    WHERE ctx.transaction_id = txid_current()
+      AND ctx.allow_same_day_swap
+  ) THEN
     RETURN NEW;
   END IF;
 
@@ -378,6 +410,8 @@ DECLARE
   v_second public.assignments%rowtype;
   v_first_schedule public.schedules%rowtype;
   v_second_schedule public.schedules%rowtype;
+  v_first_schedule_id uuid;
+  v_second_schedule_id uuid;
   v_first_servant public.servants%rowtype;
   v_second_servant public.servants%rowtype;
   v_service_date date;
@@ -394,19 +428,20 @@ BEGIN
     RAISE EXCEPTION 'Choose two different assignments to swap';
   END IF;
 
-  -- Fetch schedule IDs, then lock schedules and assignment rows in stable order.
-  SELECT a.schedule_id INTO v_first_schedule.id
+  -- Read the parent schedule IDs first, then lock both schedules and
+  -- assignments in stable order. Re-read and verify the relation after locking.
+  SELECT a.schedule_id INTO v_first_schedule_id
   FROM public.assignments a WHERE a.id = p_first_assignment_id;
-  SELECT a.schedule_id INTO v_second_schedule.id
+  SELECT a.schedule_id INTO v_second_schedule_id
   FROM public.assignments a WHERE a.id = p_second_assignment_id;
 
-  IF v_first_schedule.id IS NULL OR v_second_schedule.id IS NULL THEN
+  IF v_first_schedule_id IS NULL OR v_second_schedule_id IS NULL THEN
     RAISE EXCEPTION 'One of the selected assignments no longer exists';
   END IF;
 
   PERFORM s.id
   FROM public.schedules s
-  WHERE s.id IN (v_first_schedule.id, v_second_schedule.id)
+  WHERE s.id IN (v_first_schedule_id, v_second_schedule_id)
   ORDER BY s.id
   FOR UPDATE OF s;
 
@@ -558,7 +593,11 @@ BEGIN
     RAISE EXCEPTION 'The swap would exceed the maximum of four services in one day for the second servant';
   END IF;
 
-  PERFORM pg_catalog.set_config('gms.internal_same_day_swap', 'on', true);
+  INSERT INTO gms_internal.assignment_operation_context
+    (transaction_id, allow_same_day_swap)
+  VALUES (txid_current(), true)
+  ON CONFLICT (transaction_id) DO UPDATE
+    SET allow_same_day_swap = true;
 
   UPDATE public.assignments a
      SET servant_id = CASE
@@ -569,7 +608,8 @@ BEGIN
      confirmation_status = 'pending'
    WHERE a.id IN (v_first.id, v_second.id);
 
-  PERFORM pg_catalog.set_config('gms.internal_same_day_swap', 'off', true);
+  DELETE FROM gms_internal.assignment_operation_context
+  WHERE transaction_id = txid_current();
 
   INSERT INTO public.serving_notifications
     (recipient_user_id, title, body, notification_type, schedule_id, is_read, event_key)

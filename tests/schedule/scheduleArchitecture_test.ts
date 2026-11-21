@@ -121,3 +121,24 @@ Deno.test("Bulk assignment review explains empty selection and church-wide delet
   assert(actions.includes("To change a service's publication status, use its Publish/Unpublish action."),
     "A no-op bulk assignment save must clarify that publication status is managed separately.");
 });
+
+
+Deno.test("Service creation stays in the dedicated Service Setup workspace", async () => {
+  const [workspace, monthlyScheduler] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+  ]);
+  const setupIndex = workspace.indexOf('adminScheduleView === "setup"');
+  const specialServiceIndex = workspace.indexOf("Add special service", setupIndex);
+  const recurringServiceIndex = workspace.indexOf("Add recurring service", setupIndex);
+  const generatorIndex = workspace.indexOf("<GeneratePanel", setupIndex);
+  assert(setupIndex >= 0 && specialServiceIndex > setupIndex && recurringServiceIndex > setupIndex && generatorIndex > setupIndex,
+    "Special services, recurring services and template generation must live in Service Setup.");
+  assert(!monthlyScheduler.includes("monthly-smart-special-service") &&
+    !monthlyScheduler.includes("Add one-off / special service") &&
+    !monthlyScheduler.includes("addSpecialService") &&
+    !monthlyScheduler.includes("MonthlySpecialServiceInput"),
+    "The Build Schedule monthly generator must not contain service-creation controls.");
+  assert(monthlyScheduler.includes("existingSchedules: schedules"),
+    "The monthly generator must use already-saved one-off services supplied as existing schedules.");
+});

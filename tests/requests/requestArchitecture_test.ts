@@ -91,11 +91,15 @@ Deno.test("Assignment confirmation is owned by the server-side H-7 workflow", as
 
   assert(migration.includes("CREATE OR REPLACE FUNCTION public.auto_confirm_h7_assignments()") &&
     migration.includes("'gms-auto-confirm-h7'") &&
-    migration.includes("gms.internal_h7_confirmation"),
+    migration.includes("gms_internal.assignment_operation_context") &&
+    migration.includes("allow_h7_confirmation") &&
+    migration.includes("allow_same_day_swap") &&
+    !migration.includes("set_config"),
     "The database migration must own and schedule H-7 automatic confirmation.");
-  assert(migration.includes("Assignments are automatically confirmed at H-7; manual servant confirmation is disabled."),
-    "The database trigger must reject manual servant status changes.");
+  assert(migration.includes("Assignments are automatically confirmed at H-7; manual servant confirmation is disabled.") &&
+    migration.includes("ctx.allow_h7_confirmation"),
+    "The database trigger must reject manual servant status changes and trust only its private scheduled-job context.");
   assert(migration.includes("REVOKE ALL ON FUNCTION public.auto_confirm_h7_assignments()") &&
-    migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_h7_assignments()"),
-    "The H-7 job function must not be directly callable by ordinary authenticated clients.");
+    !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_h7_assignments()"),
+    "The H-7 job function must remain owner-only for the scheduled Cron invocation.");
 });

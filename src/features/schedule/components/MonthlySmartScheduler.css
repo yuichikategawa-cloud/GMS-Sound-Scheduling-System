@@ -791,6 +791,3 @@
 :root[data-theme="dark"] .monthly-smart-church-tabs button span{color:#c0cce0}
 @media(max-width:520px){.monthly-smart-church-tabs{display:grid;grid-template-columns:1fr}.monthly-smart-church-tabs button{width:100%}}
 
-.monthly-smart-special-service>summary{cursor:pointer;list-style:none}
-.monthly-smart-special-service>summary::-webkit-details-marker{display:none}
-.monthly-smart-special-service[open]>.monthly-smart-special-heading{margin-bottom:12px}
