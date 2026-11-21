@@ -339,7 +339,8 @@ BEGIN
     v_new_date
   );
 
-  IF coalesce(current_setting('gms.internal_same_day_swap', true), 'off') = 'on' THEN
+  IF coalesce(current_setting('gms.internal_same_day_swap', true), 'off') = 'on'
+     AND public.is_admin() THEN
     RETURN NEW;
   END IF;
 
