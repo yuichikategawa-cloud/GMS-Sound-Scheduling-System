@@ -142,3 +142,17 @@ Deno.test("Service creation stays in the dedicated Service Setup workspace", asy
   assert(monthlyScheduler.includes("existingSchedules: schedules"),
     "The monthly generator must use already-saved one-off services supplied as existing schedules.");
 });
+
+
+Deno.test("Per-row Save persists assignment edits without publishing the service", async () => {
+  const panels = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url));
+  const start = panels.indexOf("const handleRowSave=async(schedule:ScheduleView)=>{");
+  const end = panels.indexOf("const assignmentFeedback=", start);
+  assert(start >= 0 && end > start, "The row-level Save action must have its own handler.");
+  const handler = panels.slice(start, end);
+  assert(handler.includes("await onApply(serviceRows)"), "The row Save action must persist its assignment values.");
+  assert(!handler.includes("onPublishSchedule") && !handler.includes("handleRowPublish"),
+    "The row Save action must not publish or unpublish the service as a side effect.");
+  assert(panels.includes('title="Save assignment changes"') && panels.includes("onClick={()=>void handleRowSave(s)}"),
+    "Each editable row must expose a direct Save action.");
+});

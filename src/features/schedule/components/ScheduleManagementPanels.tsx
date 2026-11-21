@@ -120,11 +120,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
    return;
   }
   const serviceRows=ROLES.map(role=>({schedule_id:schedule.id,role,servant_id:draft[schedule.id]?.[role]||null}));
-  const saved=await onApply(serviceRows);
-  if(!saved)return;
-  // Pass the staged assignments to the publisher so required-role checks use
-  // the just-saved values rather than the stale pre-edit schedule snapshot.
-  await onPublishSchedule(scheduleWithDraftAssignments(schedule));
+  await onApply(serviceRows);
  };
  const assignmentFeedback=(schedule:ScheduleView,role:string,servantId:string)=>{
   const blockers:string[]=[];const warnings:string[]=[];
