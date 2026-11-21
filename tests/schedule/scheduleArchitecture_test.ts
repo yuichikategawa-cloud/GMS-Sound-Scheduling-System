@@ -149,7 +149,7 @@ Deno.test("Service creation stays in the dedicated Service Setup workspace", asy
 Deno.test("Per-row Save persists assignment edits without publishing the service", async () => {
   const panels = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url));
   const start = panels.indexOf("const handleRowSave=async(schedule:ScheduleView)=>{");
-  const end = panels.indexOf("const assignmentFeedback=", start);
+  const end = panels.indexOf("const handleRowPublish=", start);
   assert(start >= 0 && end > start, "The row-level Save action must have its own handler.");
   const handler = panels.slice(start, end);
   assert(handler.includes("await onApply(serviceRows)"), "The row Save action must persist its assignment values.");
