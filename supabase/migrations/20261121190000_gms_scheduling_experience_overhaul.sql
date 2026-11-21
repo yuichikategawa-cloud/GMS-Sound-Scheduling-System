@@ -417,6 +417,16 @@ BEGIN
 
   SELECT * INTO v_first FROM public.assignments WHERE id = p_first_assignment_id;
   SELECT * INTO v_second FROM public.assignments WHERE id = p_second_assignment_id;
+
+  -- Another writer may have moved an assignment while this transaction waited
+  -- for its original schedule lock. Do not proceed with a schedule row we did
+  -- not lock; abort and let the administrator refresh and retry.
+  IF v_first.schedule_id IS DISTINCT FROM v_first_schedule_id
+     OR v_second.schedule_id IS DISTINCT FROM v_second_schedule_id THEN
+    RAISE EXCEPTION 'One of the assignments changed while preparing the swap. Refresh the schedule and try again.'
+      USING ERRCODE = '40001';
+  END IF;
+
   SELECT * INTO v_first_schedule FROM public.schedules WHERE id = v_first.schedule_id;
   SELECT * INTO v_second_schedule FROM public.schedules WHERE id = v_second.schedule_id;
 

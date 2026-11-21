@@ -84,8 +84,9 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   })
  });
  const getSameDaySwapTarget=(schedule:ScheduleView,role:string,servantId:string)=>{
+  if(schedule.status!=="published")return null;
   const sourceAssignment=schedule.assignments.find(assignment=>assignment.role===role&&!!assignment.id&&!!assignment.servant_id);
-  const targetSchedule=upcoming.find(other=>other.id!==schedule.id&&other.service_date===schedule.service_date&&other.location_id!==schedule.location_id&&other.assignments.some(assignment=>assignment.servant_id===servantId));
+  const targetSchedule=upcoming.find(other=>other.id!==schedule.id&&other.status==="published"&&other.service_date===schedule.service_date&&other.location_id!==schedule.location_id&&other.assignments.some(assignment=>assignment.servant_id===servantId));
   const targetAssignment=targetSchedule?.assignments.find(assignment=>assignment.servant_id===servantId&&!!assignment.id);
   if(!sourceAssignment?.id||!targetSchedule||!targetAssignment?.id)return null;
   return {sourceAssignment,targetSchedule,targetAssignment};
