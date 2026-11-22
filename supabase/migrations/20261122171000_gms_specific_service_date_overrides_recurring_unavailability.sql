@@ -46,6 +46,10 @@ DECLARE
   v_count integer;
   v_expected_count integer;
 BEGIN
+  -- Production uses admin_replace_generated_weekend_schedules(jsonb). The
+  -- atomic legacy RPC exists in the current Staging catalog, but not in
+  -- Production. Patch that compatibility RPC only when it is present; all
+  -- required scheduling functions above and below remain fail-closed.
   FOR v_target IN
     SELECT *
     FROM (VALUES
@@ -86,6 +90,8 @@ BEGIN
         1
       )
     ) AS targets(signature, old_fragment, new_fragment, expected_count)
+    WHERE targets.signature <> 'public.admin_replace_weekend_schedules_atomic(jsonb)'
+       OR pg_catalog.to_regprocedure(targets.signature) IS NOT NULL
   LOOP
     v_definition := pg_catalog.pg_get_functiondef(v_target.signature::regprocedure);
     v_old := v_target.old_fragment;
