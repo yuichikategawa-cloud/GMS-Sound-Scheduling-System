@@ -8,7 +8,6 @@ const AssignmentOverview = lazy(() => import("./ScheduleManagementPanels").then(
 const BulkAssignmentCenter = lazy(() => import("./ScheduleManagementPanels").then((module) => ({ default: module.BulkAssignmentCenter })));
 const ChurchBulkActions = lazy(() => import("./ScheduleManagementPanels").then((module) => ({ default: module.ChurchBulkActions })));
 const GeneratePanel = lazy(() => import("./ScheduleManagementPanels").then((module) => ({ default: module.GeneratePanel })));
-const DailySummary = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.DailySummary })));
 const MonthlyChurchOverview = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.MonthlyChurchOverview })));
 const MyScheduleSummary = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.MyScheduleSummary })));
 const MyUpcomingAssignments = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.MyUpcomingAssignments })));
