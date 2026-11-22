@@ -14,7 +14,8 @@ import type { MonthlyScheduleSlot } from "../services/monthlyScheduleGeneration"
 import { mapHistoricalRosterProfiles } from "../services/historicalRosterProfiles";
 import type { MonthlyPlanApplyInput, MonthlyPlanAssignment, MonthlyPlanExpectedSlot } from "../services/schedulePersistence";
 import { fmtDate } from "../../../shared/formatters";
-import { buildAiSchedulingSnapshot, requestAiSchedulingExplanation, resolveAiWorkerEndpoint, type AiSchedulingSnapshot } from "../services/aiSchedulingAssistant";
+import { buildAiSchedulingSnapshot, requestAiSchedulingExplanation, type AiSchedulingSnapshot } from "../services/aiSchedulingAssistant";
+import { useMonthlyAiUsage } from "../hooks/useMonthlyAiUsage";
 import {
   applyMonthlyServingTeamAssignments,
   buildMonthlyServingTeamGroups,
@@ -232,67 +233,8 @@ export default function MonthlySmartScheduler({
   const [aiBusy, setAiBusy] = useState(false);
   const [aiProgress, setAiProgress] = useState("");
   const [aiCached, setAiCached] = useState(false);
-  const [aiUsage, setAiUsage] = useState<{
-    month: string;
-    global: { modelCalls: number; requests: number; cacheHits: number; pendingCalls: number };
-    admins: Array<{ admin: string; modelCalls: number; requests: number; cacheHits: number }>;
-    limits: {
-      workersRequestsDaily: number;
-      workersRequestsDailySafety: number;
-      workersObservabilityEventsDaily: number;
-      workersAiNeuronsDaily: number;
-      workersAiNeuronsDailySafety: number;
-    };
-    providerDailyNeurons: number | null;
-    providerUsageDate: string | null;
-    providerUsageStatus: string;
-    workersRequestsToday: number | null;
-    workersRequestsStatus: string;
-    observabilityEventsToday: number | null;
-    observabilityEventsStatus: string;
-    refreshedAt: string;
-  } | null>(null);
-  const [aiUsageError, setAiUsageError] = useState("");
-  const [aiUsageBusy, setAiUsageBusy] = useState(false);
-  const [aiUsageCooldown, setAiUsageCooldown] = useState(0);
-  const aiUsageCooldownUntil = useRef(0);
+  const { aiUsage, aiUsageError, aiUsageBusy, aiUsageCooldown, loadAiUsage } = useMonthlyAiUsage(aiWorkerUrl, aiAccessToken);
   const initializedLocations = useRef(false);
-
-  async function loadAiUsage() {
-    if (!aiWorkerUrl || !aiAccessToken || aiUsageBusy || Date.now() < aiUsageCooldownUntil.current) return;
-    setAiUsageBusy(true);
-    aiUsageCooldownUntil.current = Date.now() + 60_000;
-    setAiUsageCooldown(60);
-    setAiUsageError("");
-    try {
-      const response = await fetch(resolveAiWorkerEndpoint(aiWorkerUrl), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${aiAccessToken}` },
-        body: JSON.stringify({ kind: "usage_report", month: new Date().toISOString().slice(0, 7) }),
-      });
-      const payload = await response.json() as NonNullable<typeof aiUsage> & { error?: string; retryAfterSeconds?: number };
-      if (response.status === 429) {
-        const retry = Number(payload?.retryAfterSeconds ?? 60);
-        aiUsageCooldownUntil.current = Date.now() + Math.max(1, retry) * 1000;
-        setAiUsageCooldown(Math.max(1, retry));
-        throw new Error("Please wait before refreshing usage again.");
-      }
-      if (!response.ok || !payload?.global || !payload.limits) throw new Error(payload?.error || "Usage report unavailable.");
-      aiUsageCooldownUntil.current = Date.now() + 60_000;
-      setAiUsageCooldown(60);
-      setAiUsage(payload);
-    } catch (usageError) {
-      setAiUsageError(usageError instanceof Error ? usageError.message : "Usage report unavailable.");
-    } finally {
-      setAiUsageBusy(false);
-    }
-  }
-
-  useEffect(() => {
-    if (aiUsageCooldown <= 0) return;
-    const timer = window.setTimeout(() => setAiUsageCooldown((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearTimeout(timer);
-  }, [aiUsageCooldown]);
 
   useEffect(() => {
     if (!locations.length) return;
