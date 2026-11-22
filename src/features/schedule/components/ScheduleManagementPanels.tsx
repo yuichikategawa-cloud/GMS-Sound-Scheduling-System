@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { isScheduleUpcoming } from "../../../shared/formatters";
-import { Church, Pencil, Trash2, X, ChevronDown, AlertTriangle, Info, EyeOff, Send, CheckCircle2, CalendarDays, Save, ArrowLeftRight } from "lucide-react";
+import { Pencil, Trash2, X, ChevronDown, AlertTriangle, Info, EyeOff, Send, CheckCircle2, CalendarDays, Save, ArrowLeftRight } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { today, fmtDate, shortTime } from "../../../shared/formatters";
 import { ROLES } from "../constants";
@@ -75,16 +75,6 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
  const toggle=(id:string)=>{setAcceptWorkload(false);setSelectionError("");setSelected(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]);};
  const setRole=(scheduleId:string,role:string,servantId:string)=>{setAcceptWorkload(false);setDraft(v=>({...v,[scheduleId]:{...(v[scheduleId]??{}),[role]:servantId}}));};
  const hasPendingRowChanges=(schedule:ScheduleView)=>ROLES.some(role=>(draft[schedule.id]?.[role]??"")!==(schedule.assignments.find(a=>a.role===role)?.servant_id??""));
- const scheduleWithDraftAssignments=(schedule:ScheduleView):ScheduleView=>({
-  ...schedule,
-  assignments:ROLES.flatMap(role=>{
-   const servantId=draft[schedule.id]?.[role]??"";
-   if(!servantId)return [];
-   const existing=schedule.assignments.find(a=>a.role===role);
-   const person=servants.find(p=>p.id===servantId);
-   return [{...(existing??{}),role,servant_id:servantId,servant_name:person?.full_name??existing?.servant_name??"Unknown servant"}];
-  })
- });
  const getSameDaySwapTarget=(schedule:ScheduleView,role:string,servantId:string)=>{
   if(schedule.status!=="published"||!isScheduleUpcoming(schedule.service_date,schedule.start_time))return null;
   const sourceAssignment=schedule.assignments.find(assignment=>assignment.role===role&&!!assignment.id&&!!assignment.servant_id);
