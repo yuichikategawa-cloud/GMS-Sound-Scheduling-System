@@ -196,9 +196,65 @@ Deno.test("Service setup uses the requested church-building icon and concise des
 
 Deno.test("Monthly planning month input remains contained on narrow mobile screens", async () => {
   const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.css", import.meta.url));
-  assert(styles.includes(".monthly-smart-controls{min-width:0;overflow:hidden;}") &&
-    styles.includes("box-sizing:border-box!important;") &&
-    styles.includes("min-inline-size:0!important;") &&
-    styles.includes("max-inline-size:100%!important;"),
-    "The native month picker must not overflow its planning controls card on mobile.");
+  assert(styles.includes(".monthly-smart-month-field input[type=\"month\"]") &&
+    styles.includes(".monthly-smart-month-control") &&
+    styles.includes("grid-template-columns:minmax(0,1fr)") &&
+    !styles.includes(".monthly-smart-controls > label:first-child > input[type=\"month\"]"),
+    "The native month picker must be constrained through its actual wrapper, not an unmatched direct-child selector.");
+});
+
+
+Deno.test("Monthly AI usage allowance is a separate presentation module", async () => {
+  const [scheduler, allowance] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlyAiUsageAllowanceNote.tsx", import.meta.url)),
+  ]);
+  assert(scheduler.includes('import { MonthlyAiUsageAllowanceNote } from "./MonthlyAiUsageAllowanceNote";') &&
+    scheduler.includes("<MonthlyAiUsageAllowanceNote") &&
+    !scheduler.includes("function AiUsageAllowanceNote("),
+    "The scheduler must compose its AI usage presentation through the dedicated component module.");
+  assert(allowance.includes("export function MonthlyAiUsageAllowanceNote(") &&
+    allowance.includes("workersAiNeuronsDailySafety") &&
+    allowance.includes("workersRequestsDailySafety") &&
+    allowance.includes("workersObservabilityEventsDaily"),
+    "The extracted presentation must retain all three Cloudflare usage metrics and their safety ceilings.");
+});
+
+
+Deno.test("Monthly AI usage request lifecycle is owned by a Schedule hook", async () => {
+  const [scheduler, usageHook] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useMonthlyAiUsage.ts", import.meta.url)),
+  ]);
+  assert(scheduler.includes('import { useMonthlyAiUsage } from "../hooks/useMonthlyAiUsage";') &&
+    scheduler.includes("useMonthlyAiUsage(aiWorkerUrl, aiAccessToken)") &&
+    !scheduler.includes("async function loadAiUsage()") &&
+    !scheduler.includes("aiUsageCooldownUntil"),
+    "The scheduler must compose AI usage through its feature hook rather than owning request lifecycle state.");
+  assert(usageHook.includes("export function useMonthlyAiUsage(") &&
+    usageHook.includes('kind: "usage_report"') &&
+    usageHook.includes("response.status === 429") &&
+    usageHook.includes("retryAfterSeconds") &&
+    usageHook.includes("window.setTimeout") &&
+    usageHook.includes("resolveAiWorkerEndpoint"),
+    "The hook must retain the read-only usage endpoint, provider retry handling, endpoint normalization, and cooldown timer.");
+});
+
+
+Deno.test("Monthly scheduler delegates role rendering to a presentation module", async () => {
+  const [scheduler, presentation] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySchedulerPresentation.tsx", import.meta.url)),
+  ]);
+  assert(scheduler.includes('import { GeneratedOrExistingRole, reasonLabel } from "./MonthlySchedulerPresentation";') &&
+    scheduler.includes("<GeneratedOrExistingRole") &&
+    !scheduler.includes("function GeneratedOrExistingRole(") &&
+    !scheduler.includes("function reasonLabel("),
+    "The scheduler must compose role and vacancy presentation through its dedicated component module.");
+  assert(presentation.includes("export function GeneratedOrExistingRole(") &&
+    presentation.includes("export function reasonLabel(") &&
+    presentation.includes("preview_manual") &&
+    presentation.includes("preview_team") &&
+    presentation.includes("role_not_qualified"),
+    "The presentation module must preserve locked, manual, team, generated, and vacancy-reason display behavior.");
 });

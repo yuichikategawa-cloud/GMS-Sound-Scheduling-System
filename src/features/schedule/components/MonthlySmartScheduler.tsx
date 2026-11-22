@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, ChevronDown, Clock3, Info, WandSparkles } from "lucide-react";
+import { AlertTriangle, ChevronDown, Clock3, Info, WandSparkles } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant, ServiceTemplate } from "../../../types";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
 import { buildMonthlyScheduleSlots } from "../services/monthlyScheduleGeneration";
@@ -14,7 +14,8 @@ import type { MonthlyScheduleSlot } from "../services/monthlyScheduleGeneration"
 import { mapHistoricalRosterProfiles } from "../services/historicalRosterProfiles";
 import type { MonthlyPlanApplyInput, MonthlyPlanAssignment, MonthlyPlanExpectedSlot } from "../services/schedulePersistence";
 import { fmtDate } from "../../../shared/formatters";
-import { buildAiSchedulingSnapshot, requestAiSchedulingExplanation, resolveAiWorkerEndpoint, type AiSchedulingSnapshot } from "../services/aiSchedulingAssistant";
+import { buildAiSchedulingSnapshot, requestAiSchedulingExplanation, type AiSchedulingSnapshot } from "../services/aiSchedulingAssistant";
+import { useMonthlyAiUsage } from "../hooks/useMonthlyAiUsage";
 import {
   applyMonthlyServingTeamAssignments,
   buildMonthlyServingTeamGroups,
@@ -22,6 +23,8 @@ import {
   type MonthlyServingTeamGroup,
   type MonthlyServingTeamPattern,
 } from "../services/monthlyServingTeams";
+import { MonthlyAiUsageAllowanceNote } from "./MonthlyAiUsageAllowanceNote";
+import { GeneratedOrExistingRole, reasonLabel } from "./MonthlySchedulerPresentation";
 import "./MonthlySmartScheduler.css";
 
 type SuccessfulOptimizerResult = Extract<MonthlyAssignmentOptimizerResult, { ok: true }>;
@@ -84,67 +87,6 @@ function applyManualOverrides(
   });
 }
 
-function AiUsageAllowanceNote({
-  dailyNeurons,
-  providerStatus,
-  workersRequests,
-  workersRequestsStatus,
-  observabilityEvents,
-  observabilityEventsStatus,
-  limits,
-}: {
-  dailyNeurons: number | null;
-  providerStatus: string;
-  workersRequests: number | null;
-  workersRequestsStatus: string;
-  observabilityEvents: number | null;
-  observabilityEventsStatus: string;
-  limits: {
-    workersRequestsDaily: number;
-    workersRequestsDailySafety: number;
-    workersObservabilityEventsDaily: number;
-    workersAiNeuronsDaily: number;
-    workersAiNeuronsDailySafety: number;
-  };
-}) {
-  const statusText = (status: string) => ({
-    available: "Reported by Cloudflare.",
-    estimated: "Cloudflare adaptive analytics estimate; sampling may apply.",
-    not_configured: "Cloudflare account credentials are not configured.",
-    permission_denied: "The API token does not have the required permission.",
-    metric_not_returned: "Cloudflare did not return this metric.",
-    logs_not_available: "Workers Observability data is not available for this account or Worker.",
-    provider_unavailable: "Cloudflare's usage service is temporarily unavailable.",
-  }[status] ?? status.replace(/_/g, " "));
-
-  const metricValue = (value: number | null, status: string, limit: number) =>
-    value === null ? `— / ${limit.toLocaleString()}` :
-      `${status === "estimated" ? "≈" : ""}${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} / ${limit.toLocaleString()}`;
-
-  return (
-    <div className="monthly-smart-ai-allowance" aria-label="Cloudflare daily usage and GMS safety ceilings">
-      <div className="monthly-smart-ai-allowance-card is-neurons">
-        <span>Workers AI Neurons today</span>
-        <strong>{metricValue(dailyNeurons, providerStatus, limits.workersAiNeuronsDailySafety)}</strong>
-        <p>GMS safety ceiling: {limits.workersAiNeuronsDailySafety.toLocaleString()} Neurons/day (75% of Cloudflare's {limits.workersAiNeuronsDaily.toLocaleString()} Free allowance).</p>
-        <small>{statusText(providerStatus)} Neurons measure GPU compute, not tokens.</small>
-      </div>
-      <div className="monthly-smart-ai-allowance-card">
-        <span>Workers requests today</span>
-        <strong>{metricValue(workersRequests, workersRequestsStatus, limits.workersRequestsDailySafety)}</strong>
-        <p>GMS safety ceiling: {limits.workersRequestsDailySafety.toLocaleString()} requests/day (75% of Cloudflare's {limits.workersRequestsDaily.toLocaleString()} Free account allowance).</p>
-        <small>{statusText(workersRequestsStatus)} Counts are account-wide across Cloudflare Workers.</small>
-      </div>
-      <div className="monthly-smart-ai-allowance-card">
-        <span>Observability events today</span>
-        <strong>{metricValue(observabilityEvents, observabilityEventsStatus, limits.workersObservabilityEventsDaily)}</strong>
-        <p>Cloudflare Workers Logs allowance: {limits.workersObservabilityEventsDaily.toLocaleString()} events/day.</p>
-        <small>{statusText(observabilityEventsStatus)} Counts include only Workers with invocation logging enabled.</small>
-      </div>
-    </div>
-  );
-}
-
 function buildOverallAiSummary(snapshot: AiSchedulingSnapshot): string {
   const lines = [
     `Overall monthly conditions · ${snapshot.month}`,
@@ -174,97 +116,6 @@ function nextMonthKey(): string {
 }
 
 
-function reasonLabel(reason: MonthlyUnfilledPosition["reason"]): string {
-  const labels: Record<MonthlyUnfilledPosition["reason"], string> = {
-    published_service: "Published service · review manually",
-    pending_request: "Pending swap/replacement · resolve first",
-    preexisting_conflict: "Existing assignment has a hard conflict",
-    declined_assignment: "Assigned servant declined · review or replace manually",
-    no_active_servants: "No active servants in the directory",
-    no_auto_assignable_servants: "No servants eligible for automatic assignment",
-    unavailable: "All candidates marked unavailable",
-    serving_preference: "Saved serving restrictions exclude candidates",
-    cross_church_conflict: "Candidates already assigned at another church",
-    consecutive_day_conflict: "Candidates served on the previous or next calendar day",
-    daily_service_limit: "Candidates already have four services on this day",
-    service_sequence_gap: "Would create a gap in the servant’s numbered service sequence",
-    overlapping_service: "Candidates have overlapping services",
-    serving_restriction: "Availability and serving restrictions exclude candidates",
-    no_eligible_candidate: "No eligible candidate remains",
-    role_not_qualified: "No servant is qualified for this role",
-  };
-  return labels[reason];
-}
-
-function GeneratedOrExistingRole({
-  slot,
-  role,
-  generated,
-  unfilled,
-  includeAssistant,
-  candidateOptions,
-  servants,
-  onManualChange,
-}: {
-  slot: MonthlyScheduleSlot;
-  role: Role;
-  generated: MonthlyGeneratedAssignment | undefined;
-  unfilled: MonthlyUnfilledPosition | undefined;
-  includeAssistant: boolean;
-  candidateOptions: Servant[];
-  servants: Servant[];
-  onManualChange: (servantId: string) => void;
-}) {
-  const selected = slot.assignments.find((assignment) => assignment.role === role);
-  if (selected && !selected.preview_manual && !selected.preview_team) {
-    return (
-      <div className="monthly-role-value is-locked">
-        <b>{selected.servant_name}</b>
-        <small><span className="monthly-lock-dot"/> Preserved · {selected.confirmation_status === "declined" ? "declined" : "locked"}</small>
-      </div>
-    );
-  }
-  if (role === "Assistant" && !includeAssistant && !selected && !generated) {
-    return <div className="monthly-role-value is-optional"><b>Not included</b><small>Optional role</small></div>;
-  }
-
-  const selectedId = selected?.servant_id ?? generated?.servant_id ?? "";
-  const selectedName = selected?.servant_name ?? generated?.servant_name ?? "";
-  const options = [...candidateOptions];
-  if (selectedId && !options.some((servant) => servant.id === selectedId)) {
-    const current = servants.find((servant) => servant.id === selectedId);
-    if (current) options.unshift(current);
-  }
-
-  return (
-    <div className="monthly-role-value">
-      <b>{selectedName || "Unfilled"}</b>
-      <small className={selected?.preview_manual ? "is-manual" : generated || selected?.preview_team ? "is-generated" : "is-unfilled"}>
-        {selected?.preview_manual
-          ? "Manual selection · preview only"
-          : selected?.preview_team
-          ? "Shared serving team · preview only"
-          : generated
-          ? "Auto-generated · preview only"
-          : unfilled
-          ? reasonLabel(unfilled.reason)
-          : "No candidate selected"}
-      </small>
-      <select
-        className="monthly-role-select"
-        aria-label={slot.service_name + " " + role + " candidate"}
-        value={selectedId}
-        onChange={(event) => onManualChange(event.target.value)}
-      >
-        <option value="">Auto assign / clear manual selection</option>
-        {options.map((servant) => (
-          <option key={servant.id} value={servant.id}>{servant.full_name}</option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 export default function MonthlySmartScheduler({
   locations,
   templates,
@@ -292,67 +143,8 @@ export default function MonthlySmartScheduler({
   const [aiBusy, setAiBusy] = useState(false);
   const [aiProgress, setAiProgress] = useState("");
   const [aiCached, setAiCached] = useState(false);
-  const [aiUsage, setAiUsage] = useState<{
-    month: string;
-    global: { modelCalls: number; requests: number; cacheHits: number; pendingCalls: number };
-    admins: Array<{ admin: string; modelCalls: number; requests: number; cacheHits: number }>;
-    limits: {
-      workersRequestsDaily: number;
-      workersRequestsDailySafety: number;
-      workersObservabilityEventsDaily: number;
-      workersAiNeuronsDaily: number;
-      workersAiNeuronsDailySafety: number;
-    };
-    providerDailyNeurons: number | null;
-    providerUsageDate: string | null;
-    providerUsageStatus: string;
-    workersRequestsToday: number | null;
-    workersRequestsStatus: string;
-    observabilityEventsToday: number | null;
-    observabilityEventsStatus: string;
-    refreshedAt: string;
-  } | null>(null);
-  const [aiUsageError, setAiUsageError] = useState("");
-  const [aiUsageBusy, setAiUsageBusy] = useState(false);
-  const [aiUsageCooldown, setAiUsageCooldown] = useState(0);
-  const aiUsageCooldownUntil = useRef(0);
+  const { aiUsage, aiUsageError, aiUsageBusy, aiUsageCooldown, loadAiUsage } = useMonthlyAiUsage(aiWorkerUrl, aiAccessToken);
   const initializedLocations = useRef(false);
-
-  async function loadAiUsage() {
-    if (!aiWorkerUrl || !aiAccessToken || aiUsageBusy || Date.now() < aiUsageCooldownUntil.current) return;
-    setAiUsageBusy(true);
-    aiUsageCooldownUntil.current = Date.now() + 60_000;
-    setAiUsageCooldown(60);
-    setAiUsageError("");
-    try {
-      const response = await fetch(resolveAiWorkerEndpoint(aiWorkerUrl), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${aiAccessToken}` },
-        body: JSON.stringify({ kind: "usage_report", month: new Date().toISOString().slice(0, 7) }),
-      });
-      const payload = await response.json() as NonNullable<typeof aiUsage> & { error?: string; retryAfterSeconds?: number };
-      if (response.status === 429) {
-        const retry = Number(payload?.retryAfterSeconds ?? 60);
-        aiUsageCooldownUntil.current = Date.now() + Math.max(1, retry) * 1000;
-        setAiUsageCooldown(Math.max(1, retry));
-        throw new Error("Please wait before refreshing usage again.");
-      }
-      if (!response.ok || !payload?.global || !payload.limits) throw new Error(payload?.error || "Usage report unavailable.");
-      aiUsageCooldownUntil.current = Date.now() + 60_000;
-      setAiUsageCooldown(60);
-      setAiUsage(payload);
-    } catch (usageError) {
-      setAiUsageError(usageError instanceof Error ? usageError.message : "Usage report unavailable.");
-    } finally {
-      setAiUsageBusy(false);
-    }
-  }
-
-  useEffect(() => {
-    if (aiUsageCooldown <= 0) return;
-    const timer = window.setTimeout(() => setAiUsageCooldown((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearTimeout(timer);
-  }, [aiUsageCooldown]);
 
   useEffect(() => {
     if (!locations.length) return;
@@ -888,7 +680,7 @@ export default function MonthlySmartScheduler({
       <section className="monthly-smart-ai-usage-entry" aria-label="AI usage reporting">
         <button type="button" className="btn secondary" disabled={aiUsageBusy || aiUsageCooldown > 0 || !aiWorkerUrl || !aiAccessToken} onClick={() => void loadAiUsage()}>{aiUsageBusy ? "Refreshing AI usage…" : aiUsageCooldown > 0 ? `Refresh available in ${aiUsageCooldown}s` : "Refresh AI usage"}</button>
         {aiUsageError && <p className="monthly-smart-ai-error" role="alert">{aiUsageError}</p>}
-        {aiUsage && <AiUsageAllowanceNote
+        {aiUsage && <MonthlyAiUsageAllowanceNote
           dailyNeurons={aiUsage.providerDailyNeurons}
           providerStatus={aiUsage.providerUsageStatus}
           workersRequests={aiUsage.workersRequestsToday}

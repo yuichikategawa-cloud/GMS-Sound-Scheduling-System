@@ -20,7 +20,6 @@ export function ScheduleModal({locations,servants,availability,preferences,sched
  const [startTime,setStartTime]=useState(shortTime(editing?.start_time??"09:00"));
  const [endTime,setEndTime]=useState(shortTime(editing?.end_time??"11:00"));
  const [roleSelections,setRoleSelections]=useState<Record<Role,string>>(()=>Object.fromEntries(ROLES.map(role=>[role,editing?.assignments.find(a=>a.role===role)?.servant_id??""])) as Record<Role,string>);
- const existing=(role:Role)=>editing?.assignments.find(a=>a.role===role)?.servant_id??"";
  const workloadDays=(servantId:string)=>new Set(schedules.filter(s=>s.service_date<serviceDate&&s.service_date>=new Date(new Date(`${serviceDate}T12:00:00`).getTime()-30*86400000).toLocaleDateString("en-CA")&&s.assignments.some(a=>a.servant_id===servantId)).map(s=>s.service_date)).size;
  const availabilityStatus=(servantId:string)=>getAvailabilityStatusForDate(servantId,serviceDate,availability);
  const isQualifiedAtChurch=(servant:Servant,role:Role)=>{

@@ -131,7 +131,7 @@ Deno.test("push status preserves false fallback for missing subscriptions and re
 });
 Deno.test("push enable reuses an existing subscription and preserves RPC arguments", async () => {
   const { client, runtime, calls } = createHarness();
-  assertSame(await enableServingPushSubscription(client, "user-1", "AQID", runtime), "enabled", "Registration must succeed.");
+  assertSame(await enableServingPushSubscription(client, "AQID", runtime), "enabled", "Registration must succeed.");
   assertEqual(calls.subscriptions, [], "Existing browser subscription must be reused.");
   assertEqual(calls.rpc, [{
     name: "register_serving_push_subscription",
@@ -143,29 +143,29 @@ Deno.test("push enable reuses an existing subscription and preserves RPC argumen
 });
 Deno.test("push enable creates a subscription using the decoded VAPID key", async () => {
   const { client, runtime, calls } = createHarness({ subscription: null });
-  assertSame(await enableServingPushSubscription(client, "user-1", "AQID", runtime), "enabled", "New subscription must register.");
+  assertSame(await enableServingPushSubscription(client, "AQID", runtime), "enabled", "New subscription must register.");
   assertEqual(calls.subscriptions, [{ userVisibleOnly: true, applicationServerKey: [1, 2, 3] }], "Subscribe must receive decoded VAPID bytes.");
   assertSame(calls.rpc.length, 1, "New subscription must be registered once.");
 });
 Deno.test("push enable preserves denied and not-granted permission outcomes", async () => {
   const denied = createHarness({ permission: "default", requestedPermission: "denied" });
-  assertSame(await enableServingPushSubscription(denied.client, "user-1", "AQID", denied.runtime), "permission-blocked", "Denied permission must be blocked.");
+  assertSame(await enableServingPushSubscription(denied.client, "AQID", denied.runtime), "permission-blocked", "Denied permission must be blocked.");
   assertSame(denied.calls.rpc.length, 0, "Denied permission must not register.");
   const dismissed = createHarness({ permission: "default", requestedPermission: "default" });
-  assertSame(await enableServingPushSubscription(dismissed.client, "user-1", "AQID", dismissed.runtime), "permission-not-granted", "Dismissed permission must be not-granted.");
+  assertSame(await enableServingPushSubscription(dismissed.client, "AQID", dismissed.runtime), "permission-not-granted", "Dismissed permission must be not-granted.");
   assertSame(dismissed.calls.rpc.length, 0, "Un-granted permission must not register.");
 });
 Deno.test("push enable rejects incomplete subscription data before the RPC", async () => {
   const calls: Calls = { from: [], selects: [], filters: [], deletes: 0, rpc: [], unsubscribes: 0, subscriptions: [], warnings: [] };
   const incomplete = makeSubscription(calls, "https://push.example/incomplete", { endpoint: undefined, keys: {} });
   const harness = createHarness({ subscription: incomplete });
-  await assertThrows(() => enableServingPushSubscription(harness.client, "user-1", "AQID", harness.runtime),
+  await assertThrows(() => enableServingPushSubscription(harness.client, "AQID", harness.runtime),
     "The browser did not return a complete push subscription.");
   assertSame(harness.calls.rpc.length, 0, "Incomplete browser data must not reach RPC.");
 });
 Deno.test("push enable passes registration RPC errors through", async () => {
   const { client, runtime } = createHarness({ rpcError: new Error("Push registration rejected.") });
-  await assertThrows(() => enableServingPushSubscription(client, "user-1", "AQID", runtime), "Push registration rejected.");
+  await assertThrows(() => enableServingPushSubscription(client, "AQID", runtime), "Push registration rejected.");
 });
 Deno.test("push disable deletes only the signed-in user's endpoint before unsubscribing locally", async () => {
   const { client, runtime, calls } = createHarness();
