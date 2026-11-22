@@ -32,8 +32,7 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
  const [activeLocationId,setActiveLocationId]=useState(locations[0]?.id??"");
  const activeLocation=locations.find(location=>location.id===activeLocationId)??locations[0];
  const activeServices=activeLocation?items.filter(item=>item.location_id===activeLocation.id).sort((a,b)=>a.start_time.localeCompare(b.start_time)):[];
- const showAssistant=activeServices.some(item=>item.status!=="published"||item.assignments.some(a=>a.role==="Assistant"));
- const roles:Role[]=showAssistant?[ "FOH", "Monitor", "Assistant" ]:[ "FOH", "Monitor" ];
+
  return <details className="daily-card">
   <summary className="daily-head"><div className="daily-head-copy"><div className="daily-date"><span className="daily-date-full">{dayLabel}</span><span className="daily-date-compact">{compactDayLabel}</span></div><div className="daily-subtitle">{items.length} services · {locations.length} {locations.length===1?"location":"locations"}</div></div><div className="daily-head-right">{isAdmin&&<div className={`coverage-pill ${assigned>=required?"complete":"pending"}`}>{assigned}/{required} required roles filled</div>}<ChevronDown size={19}/></div></summary>
   {crossLocationConflicts.length>0&&<div className="day-conflict-warning"><AlertTriangle size={16}/><span><b>Cross-location conflict:</b> {crossLocationConflicts.join(", ")} assigned at more than one church location on this date.</span></div>}
@@ -44,6 +43,9 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
    <div className="daily-service-cards">
     {activeServices.map(item=>{
       const category=dailyServiceCategory(item.service_name);
+      const assistantAssigned=item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id);
+      const showAssistant=item.status!=="published"||assistantAssigned;
+      const roles:Role[]=showAssistant?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
       return <article className={`daily-service-card category-${category}`} key={item.id}>
        <div className="daily-service-card-heading">
         <div><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span></div>
@@ -53,8 +55,9 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
         {roles.map(role=>{
           const assignment=item.assignments.find(a=>a.role===role);
           const missing=!assignment&&role!=="Assistant";
-          return <div className={`daily-service-role ${missing?"missing":role==="Assistant"&&!assignment?"optional":""}`} key={role}>
-           <span>{role}{role==="Assistant"?" · optional":""}</span>
+          const optionalAssistant=role==="Assistant"&&item.status!=="published"&&!assignment;
+          return <div className={`daily-service-role ${missing?"missing":optionalAssistant?"optional":""}`} key={role}>
+           <span>{role}{role==="Assistant"&&item.status!=="published"?" · optional":""}</span>
            <b>{assignment?.servant_name??(role==="Assistant"?"Not assigned":"Unassigned")}</b>
           </div>;
         })}
@@ -69,7 +72,7 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
 export function ScheduleCard({item,isAdmin,onEdit,onDelete,onPublish,myServantId,onRequest}:{item:ScheduleView;isAdmin:boolean;onEdit:()=>void;onDelete:()=>void;onPublish:()=>void;myServantId:string;onRequest:(kind:"replacement"|"swap")=>void}){
  const own=item.assignments.find(a=>a.servant_id===myServantId);
  return <details className="schedule-card" open><summary className="schedule-card-summary"><div><div className="date-text">{fmtDate(item.service_date)} {isAdmin&&<span className={`status-chip ${item.status||"draft"}`}>{item.status||"draft"}</span>}</div><div className="location-text">{item.location_name}</div><div className="service-title">{item.service_name}</div><div className="time-text">{shortTime(item.start_time)} – {shortTime(item.end_time)}</div></div><ChevronDown size={19}/></summary>
-  <div className="role-grid">{(item.status==="published"&&!item.assignments.some(a=>a.role==="Assistant")?["FOH","Monitor"]:ROLES).map(r=>{const a=item.assignments.find(x=>x.role===r);return <div className={`role-box ${r==="Assistant"?"optional":""}`} key={r}><small>{r}{r==="Assistant"?" · optional":""}</small><b>{a?.servant_name??"Unassigned"}</b></div>;})}</div>
+  <div className="role-grid">{(item.status==="published"&&!item.assignments.some(a=>a.role==="Assistant")?["FOH","Monitor"]:ROLES).map(r=>{const a=item.assignments.find(x=>x.role===r);return <div className={`role-box ${r==="Assistant"&&item.status!=="published"?"optional":""}`} key={r}><small>{r}{r==="Assistant"&&item.status!=="published"?" · optional":""}</small><b>{a?.servant_name??"Unassigned"}</b></div>;})}</div>
   {!isAdmin&&!!own&&<div className="servant-card-actions"><div className="confirmation-line">Your confirmation: <b>{own?.confirmation_status||"pending"}</b></div>{isScheduleUpcoming(item.service_date,item.start_time)&&<><button type="button" className="btn tiny secondary" onClick={()=>onRequest("replacement")}>Request replacement</button><button type="button" className="btn tiny secondary" onClick={()=>onRequest("swap")}>Request swap</button></>}</div>}
   {isAdmin&&<div className="card-actions"><button className="btn tiny secondary" onClick={onEdit}><Pencil size={13}/> Edit</button><button className="btn tiny secondary" onClick={onPublish}>{item.status==="published"?"Unpublish":"Publish"}</button><button className="btn tiny danger" onClick={onDelete}><Trash2 size={13}/> Delete</button></div>}
  </details>;
