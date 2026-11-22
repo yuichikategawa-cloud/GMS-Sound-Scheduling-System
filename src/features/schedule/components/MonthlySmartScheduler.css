@@ -864,7 +864,7 @@
 
 
 
-/* Keep the native month control contained on narrow iOS and Android viewports. */
+/* Keep the native month control contained by its actual field wrapper on narrow iOS and Android viewports. */
 @media(max-width:600px){
   .monthly-smart-controls{min-width:0;overflow:hidden;}
   .monthly-smart-controls>label{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;}
