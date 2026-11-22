@@ -116,6 +116,8 @@ DECLARE
   v_second_schedule public.schedules%rowtype;
   v_first_schedule_id uuid;
   v_second_schedule_id uuid;
+  v_first_servant_id uuid;
+  v_second_servant_id uuid;
   v_first_servant public.servants%rowtype;
   v_second_servant public.servants%rowtype;
   v_service_date date;
@@ -154,13 +156,18 @@ BEGIN
     RAISE EXCEPTION 'Both selected roles must have different assigned servants';
   END IF;
 
+  v_first_schedule_id := v_first.schedule_id;
+  v_second_schedule_id := v_second.schedule_id;
+  v_first_servant_id := v_first.servant_id;
+  v_second_servant_id := v_second.servant_id;
+
   SELECT * INTO v_first_schedule
   FROM public.schedules
-  WHERE id = v_first.schedule_id;
+  WHERE id = v_first_schedule_id;
 
   SELECT * INTO v_second_schedule
   FROM public.schedules
-  WHERE id = v_second.schedule_id;
+  WHERE id = v_second_schedule_id;
 
   IF v_first_schedule.id IS NULL OR v_second_schedule.id IS NULL
      OR v_first_schedule.service_date <> v_second_schedule.service_date
@@ -173,29 +180,35 @@ BEGIN
   -- Serialize every write affecting either servant/date, then lock all
   -- associated schedules and assignments in stable order before re-reading.
   PERFORM public.gms_lock_assignment_conflict_keys(
-    v_first.servant_id, v_service_date, v_second.servant_id, v_service_date
+    v_first_servant_id, v_service_date, v_second_servant_id, v_service_date
   );
   PERFORM public.gms_lock_availability_servants(
-    v_first.servant_id, v_second.servant_id
+    v_first_servant_id, v_second_servant_id
   );
 
-  SELECT s.id
+  PERFORM s.id
   FROM public.schedules s
-  WHERE s.service_date = v_service_date
-    AND EXISTS (
-      SELECT 1
-      FROM public.assignments a
-      WHERE a.schedule_id = s.id
-        AND a.servant_id IN (v_first.servant_id, v_second.servant_id)
-    )
+  WHERE s.id IN (v_first_schedule_id, v_second_schedule_id)
+     OR (
+       s.service_date = v_service_date
+       AND EXISTS (
+         SELECT 1
+         FROM public.assignments a
+         WHERE a.schedule_id = s.id
+           AND a.servant_id IN (v_first_servant_id, v_second_servant_id)
+       )
+     )
   ORDER BY s.id
   FOR UPDATE OF s;
 
   PERFORM a.id
   FROM public.assignments a
   JOIN public.schedules s ON s.id = a.schedule_id
-  WHERE s.service_date = v_service_date
-    AND a.servant_id IN (v_first.servant_id, v_second.servant_id)
+  WHERE a.id IN (p_first_assignment_id, p_second_assignment_id)
+     OR (
+       s.service_date = v_service_date
+       AND a.servant_id IN (v_first_servant_id, v_second_servant_id)
+     )
   ORDER BY a.id
   FOR UPDATE OF a;
 
@@ -208,23 +221,26 @@ BEGIN
   WHERE id = p_second_assignment_id;
 
   IF v_first.id IS NULL OR v_second.id IS NULL
-     OR v_first.servant_id IS NULL OR v_second.servant_id IS NULL
-     OR v_first.servant_id = v_second.servant_id
-     OR v_first.schedule_id IS DISTINCT FROM v_first_schedule.id
-     OR v_second.schedule_id IS DISTINCT FROM v_second_schedule.id THEN
+     OR v_first.servant_id IS DISTINCT FROM v_first_servant_id
+     OR v_second.servant_id IS DISTINCT FROM v_second_servant_id
+     OR v_first.schedule_id IS DISTINCT FROM v_first_schedule_id
+     OR v_second.schedule_id IS DISTINCT FROM v_second_schedule_id THEN
     RAISE EXCEPTION 'A selected assignment changed while preparing the swap. Refresh and try again.'
       USING ERRCODE = '40001';
   END IF;
 
   SELECT * INTO v_first_schedule
   FROM public.schedules
-  WHERE id = v_first.schedule_id;
+  WHERE id = v_first_schedule_id;
 
   SELECT * INTO v_second_schedule
   FROM public.schedules
-  WHERE id = v_second.schedule_id;
+  WHERE id = v_second_schedule_id;
 
-  IF v_first_schedule.status <> 'published'
+  IF v_first_schedule.service_date IS DISTINCT FROM v_service_date
+     OR v_second_schedule.service_date IS DISTINCT FROM v_service_date
+     OR v_first_schedule.location_id = v_second_schedule.location_id
+     OR v_first_schedule.status <> 'published'
      OR v_second_schedule.status <> 'published'
      OR (v_service_date + v_first_schedule.start_time) AT TIME ZONE 'Asia/Jakarta' <= pg_catalog.now()
      OR (v_service_date + v_second_schedule.start_time) AT TIME ZONE 'Asia/Jakarta' <= pg_catalog.now() THEN
@@ -274,14 +290,14 @@ BEGIN
        SELECT count(*)
        FROM public.assignments a
        JOIN public.schedules s ON s.id = a.schedule_id
-       WHERE a.servant_id = v_first.servant_id
+       WHERE a.servant_id = v_first_servant_id
          AND s.service_date = v_service_date
      )
      OR v_second_service_count <> (
        SELECT count(*)
        FROM public.assignments a
        JOIN public.schedules s ON s.id = a.schedule_id
-       WHERE a.servant_id = v_second.servant_id
+       WHERE a.servant_id = v_second_servant_id
          AND s.service_date = v_service_date
      )
      OR v_first_location_id IS DISTINCT FROM v_first_schedule.location_id
@@ -294,7 +310,7 @@ BEGIN
     SELECT 1
     FROM public.assignments a
     JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.servant_id IN (v_first.servant_id, v_second.servant_id)
+    WHERE a.servant_id IN (v_first_servant_id, v_second_servant_id)
       AND s.service_date = v_service_date
       AND (s.status <> 'published'
         OR (s.service_date + s.start_time) AT TIME ZONE 'Asia/Jakarta' <= pg_catalog.now())
@@ -312,13 +328,13 @@ BEGIN
         r.assignment_id IN (
           SELECT a.id FROM public.assignments a
           JOIN public.schedules s ON s.id = a.schedule_id
-          WHERE a.servant_id IN (v_first.servant_id, v_second.servant_id)
+          WHERE a.servant_id IN (v_first_servant_id, v_second_servant_id)
             AND s.service_date = v_service_date
         )
         OR r.target_assignment_id IN (
           SELECT a.id FROM public.assignments a
           JOIN public.schedules s ON s.id = a.schedule_id
-          WHERE a.servant_id IN (v_first.servant_id, v_second.servant_id)
+          WHERE a.servant_id IN (v_first_servant_id, v_second_servant_id)
             AND s.service_date = v_service_date
         )
         OR r.schedule_id IN (
@@ -327,7 +343,7 @@ BEGIN
             AND EXISTS (
               SELECT 1 FROM public.assignments a
               WHERE a.schedule_id = s.id
-                AND a.servant_id IN (v_first.servant_id, v_second.servant_id)
+                AND a.servant_id IN (v_first_servant_id, v_second_servant_id)
             )
         )
         OR r.target_schedule_id IN (
@@ -336,7 +352,7 @@ BEGIN
             AND EXISTS (
               SELECT 1 FROM public.assignments a
               WHERE a.schedule_id = s.id
-                AND a.servant_id IN (v_first.servant_id, v_second.servant_id)
+                AND a.servant_id IN (v_first_servant_id, v_second_servant_id)
             )
         )
       )
@@ -346,11 +362,11 @@ BEGIN
 
   SELECT * INTO v_first_servant
   FROM public.servants
-  WHERE id = v_first.servant_id;
+  WHERE id = v_first_servant_id;
 
   SELECT * INTO v_second_servant
   FROM public.servants
-  WHERE id = v_second.servant_id;
+  WHERE id = v_second_servant_id;
 
   IF coalesce(v_first_servant.active, false) = false
      OR coalesce(v_second_servant.active, false) = false THEN
@@ -363,11 +379,11 @@ BEGIN
     SELECT 1
     FROM public.assignments a
     JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.servant_id = v_first.servant_id
+    WHERE a.servant_id = v_first_servant_id
       AND s.service_date = v_service_date
       AND NOT EXISTS (
         SELECT 1 FROM public.servant_location_roles lr
-        WHERE lr.servant_id = v_second.servant_id
+        WHERE lr.servant_id = v_second_servant_id
           AND lr.location_id = s.location_id
           AND lr.role = a.role
       )
@@ -375,11 +391,11 @@ BEGIN
     SELECT 1
     FROM public.assignments a
     JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.servant_id = v_second.servant_id
+    WHERE a.servant_id = v_second_servant_id
       AND s.service_date = v_service_date
       AND NOT EXISTS (
         SELECT 1 FROM public.servant_location_roles lr
-        WHERE lr.servant_id = v_first.servant_id
+        WHERE lr.servant_id = v_first_servant_id
           AND lr.location_id = s.location_id
           AND lr.role = a.role
       )
@@ -392,7 +408,7 @@ BEGIN
   IF EXISTS (
     SELECT 1
     FROM public.servant_availability av
-    WHERE av.servant_id IN (v_first.servant_id, v_second.servant_id)
+    WHERE av.servant_id IN (v_first_servant_id, v_second_servant_id)
       AND av.service_date = v_service_date
       AND av.status = 'unavailable'
   ) THEN
@@ -402,13 +418,13 @@ BEGIN
   IF (
     NOT EXISTS (
       SELECT 1 FROM public.servant_availability av
-      WHERE av.servant_id = v_second.servant_id
+      WHERE av.servant_id = v_second_servant_id
         AND av.service_date = v_service_date
         AND av.status = 'available'
     )
     AND EXISTS (
       SELECT 1 FROM public.servant_availability_rules r
-      WHERE r.servant_id = v_second.servant_id
+      WHERE r.servant_id = v_second_servant_id
         AND r.status = 'unavailable'
         AND r.effective_from <= v_service_date
         AND (r.effective_until IS NULL OR r.effective_until >= v_service_date)
@@ -417,13 +433,13 @@ BEGIN
   ) OR (
     NOT EXISTS (
       SELECT 1 FROM public.servant_availability av
-      WHERE av.servant_id = v_first.servant_id
+      WHERE av.servant_id = v_first_servant_id
         AND av.service_date = v_service_date
         AND av.status = 'available'
     )
     AND EXISTS (
       SELECT 1 FROM public.servant_availability_rules r
-      WHERE r.servant_id = v_first.servant_id
+      WHERE r.servant_id = v_first_servant_id
         AND r.status = 'unavailable'
         AND r.effective_from <= v_service_date
         AND (r.effective_until IS NULL OR r.effective_until >= v_service_date)
@@ -439,20 +455,20 @@ BEGIN
     SELECT 1
     FROM public.assignments a
     JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.servant_id = v_first.servant_id
+    WHERE a.servant_id = v_first_servant_id
       AND s.service_date = v_service_date
       AND NOT public.gms_servant_matches_preferences(
-        v_second.servant_id, s.service_date, s.location_id,
+        v_second_servant_id, s.service_date, s.location_id,
         s.service_name, s.start_time, s.end_time
       )
   ) OR EXISTS (
     SELECT 1
     FROM public.assignments a
     JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.servant_id = v_second.servant_id
+    WHERE a.servant_id = v_second_servant_id
       AND s.service_date = v_service_date
       AND NOT public.gms_servant_matches_preferences(
-        v_first.servant_id, s.service_date, s.location_id,
+        v_first_servant_id, s.service_date, s.location_id,
         s.service_name, s.start_time, s.end_time
       )
   ) THEN
@@ -465,7 +481,7 @@ BEGIN
     SELECT 1
     FROM public.assignments a
     JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.servant_id IN (v_first.servant_id, v_second.servant_id)
+    WHERE a.servant_id IN (v_first_servant_id, v_second_servant_id)
       AND s.service_date IN (v_service_date - 1, v_service_date + 1)
   ) THEN
     RAISE EXCEPTION 'The complete swap would violate the no-consecutive-days serving rule';
@@ -480,7 +496,7 @@ BEGIN
       ON a2.servant_id = a1.servant_id
      AND a2.id <> a1.id
     JOIN public.schedules s2 ON s2.id = a2.schedule_id
-    WHERE a1.servant_id IN (v_first.servant_id, v_second.servant_id)
+    WHERE a1.servant_id IN (v_first_servant_id, v_second_servant_id)
       AND s1.service_date = v_service_date
       AND s2.service_date = v_service_date
       AND s1.id < s2.id
@@ -501,15 +517,15 @@ BEGIN
 
   UPDATE public.assignments a
      SET servant_id = CASE
-       WHEN a.servant_id = v_first.servant_id THEN v_second.servant_id
-       WHEN a.servant_id = v_second.servant_id THEN v_first.servant_id
+       WHEN a.servant_id = v_first_servant_id THEN v_second_servant_id
+       WHEN a.servant_id = v_second_servant_id THEN v_first_servant_id
        ELSE a.servant_id
      END,
      confirmation_status = 'pending'
   FROM public.schedules s
   WHERE s.id = a.schedule_id
     AND s.service_date = v_service_date
-    AND a.servant_id IN (v_first.servant_id, v_second.servant_id);
+    AND a.servant_id IN (v_first_servant_id, v_second_servant_id);
 
   DELETE FROM gms_internal.assignment_operation_context
   WHERE transaction_id = txid_current();
@@ -528,7 +544,7 @@ BEGIN
       ORDER BY s.start_time, s.service_name
       LIMIT 1
     ) first_service ON true
-    WHERE sv.id IN (v_first.servant_id, v_second.servant_id)
+    WHERE sv.id IN (v_first_servant_id, v_second_servant_id)
       AND sv.auth_user_id IS NOT NULL
   LOOP
     INSERT INTO public.serving_notifications
