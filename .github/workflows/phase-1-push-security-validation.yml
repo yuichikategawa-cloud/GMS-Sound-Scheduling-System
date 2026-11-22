@@ -244,6 +244,8 @@ jobs:
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/monthly_schedule_plan_apply.sql
       - name: Run rollback-only dated availability exception regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/dated_availability_exception.sql
+      - name: Run rollback-only exact-date church and service availability override regression
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/specific_service_date_availability_override.sql
 
   frontend:
     runs-on: ubuntu-latest
