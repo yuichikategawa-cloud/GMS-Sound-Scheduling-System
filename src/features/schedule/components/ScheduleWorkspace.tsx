@@ -119,7 +119,7 @@ export default function ScheduleWorkspace({
                 <ChevronDown size={20} aria-hidden="true"/>
               </summary>
               <div className="assignment-tools-content">
-                <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} disabled={loading} onApply={onApplyBulkAssignments} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule} onSwapAssignments={onSwapAssignments}/>
+                <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} disabled={loading} onApply={onApplyBulkAssignments} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule} onSwapAssignments={onSwapAssignments}/>
 
               </div>
             </details>
