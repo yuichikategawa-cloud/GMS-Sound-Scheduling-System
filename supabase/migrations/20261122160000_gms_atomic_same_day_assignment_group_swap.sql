@@ -286,20 +286,8 @@ BEGIN
      OR v_second_service_count < 1
      OR v_first_service_count > 4
      OR v_second_service_count > 4
-     OR v_first_service_count <> (
-       SELECT count(*)
-       FROM public.assignments a
-       JOIN public.schedules s ON s.id = a.schedule_id
-       WHERE a.servant_id = v_first_servant_id
-         AND s.service_date = v_service_date
-     )
-     OR v_second_service_count <> (
-       SELECT count(*)
-       FROM public.assignments a
-       JOIN public.schedules s ON s.id = a.schedule_id
-       WHERE a.servant_id = v_second_servant_id
-         AND s.service_date = v_service_date
-     )
+     OR v_first_service_count <> v_first_assignment_count
+     OR v_second_service_count <> v_second_assignment_count
      OR v_first_location_id IS DISTINCT FROM v_first_schedule.location_id
      OR v_second_location_id IS DISTINCT FROM v_second_schedule.location_id
      OR v_first_location_id = v_second_location_id THEN
