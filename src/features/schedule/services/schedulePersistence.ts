@@ -360,3 +360,24 @@ export function notifyAdminAssignmentConfirmation(
 ): PromiseLike<AssignmentConfirmationResponse> {
   return client.rpc("notify_admin_assignment_confirmation", { p_assignment_id: assignmentId });
 }
+
+
+export type SameDayAssignmentSwapResponse = { error: { message: string } | null };
+export type SameDayAssignmentSwapClient = {
+  rpc(
+    functionName: "admin_swap_same_day_assignments",
+    args: { p_first_assignment_id: string; p_second_assignment_id: string },
+  ): PromiseLike<SameDayAssignmentSwapResponse>;
+};
+
+/** Executes one server-side, atomic same-day swap after the database rechecks all scheduling rules. */
+export function swapSameDayAssignments(
+  client: SameDayAssignmentSwapClient,
+  firstAssignmentId: string,
+  secondAssignmentId: string,
+): PromiseLike<SameDayAssignmentSwapResponse> {
+  return client.rpc("admin_swap_same_day_assignments", {
+    p_first_assignment_id: firstAssignmentId,
+    p_second_assignment_id: secondAssignmentId,
+  });
+}

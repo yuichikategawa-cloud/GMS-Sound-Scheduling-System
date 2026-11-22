@@ -39,3 +39,55 @@ Deno.test("matching alternatives within each preference type permit the assignme
   const result = validateScheduleEligibility({ ...base, selected:[{role:"FOH",id:"a"}], preferences });
   assertEqual(result.blockedServantIds, [], "Any matching rule within each restriction type should permit the assignment.");
 });
+
+
+Deno.test("specific-date service eligibility is limited to its scoped church, services and exact date", () => {
+  const preferences: ServingPreferenceRule[] = [
+    {
+      servant_id: "a",
+      rule_type: "allowed_service_scope",
+      location_id: "loc-as",
+      service_names: ["Service 1"],
+    },
+    {
+      servant_id: "a",
+      rule_type: "allowed_specific_service_date",
+      location_id: "loc-as",
+      service_names: ["Service 3", "Service 4", "Service 5"],
+      specific_service_date: "2026-12-25",
+    },
+  ];
+
+  const allowedExactDate = validateScheduleEligibility({
+    serviceDate: "2026-12-25",
+    locationId: "loc-as",
+    serviceName: "Service 3",
+    startTime: "13:00",
+    endTime: "15:00",
+    selected: [{ role: "FOH", id: "a" }],
+    preferences,
+  });
+  assertEqual(allowedExactDate.blockedServantIds, [], "The scoped service is allowed on the selected date.");
+
+  const blockedOtherDate = validateScheduleEligibility({
+    serviceDate: "2026-12-26",
+    locationId: "loc-as",
+    serviceName: "Service 3",
+    startTime: "13:00",
+    endTime: "15:00",
+    selected: [{ role: "FOH", id: "a" }],
+    preferences,
+  });
+  assertEqual(blockedOtherDate.blockedServantIds, ["a"], "The scoped service is blocked on other dates.");
+
+  const unrelatedGeneralService = validateScheduleEligibility({
+    serviceDate: "2026-12-26",
+    locationId: "loc-as",
+    serviceName: "Service 1",
+    startTime: "09:00",
+    endTime: "11:00",
+    selected: [{ role: "FOH", id: "a" }],
+    preferences,
+  });
+  assertEqual(unrelatedGeneralService.blockedServantIds, [], "The exact-date exception must not block unrelated general service eligibility.");
+});

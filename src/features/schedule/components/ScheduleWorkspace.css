@@ -2661,3 +2661,141 @@
   .assignment-tools-summary{align-items:flex-start;padding:15px}
   .assignment-tools-content{gap:14px;padding:0 12px 13px}
 }
+
+
+/* Keep the coverage status below the copy on narrow screens so it cannot
+   overlap the assignment overview title or description. */
+@media(max-width:600px){
+  .assignment-overview-heading{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:10px;
+  }
+  .assignment-overview-heading>div:first-child{
+    width:100%;
+    min-width:0;
+  }
+  .assignment-overview-heading-actions{
+    width:100%;
+    justify-content:flex-start;
+  }
+}
+
+
+.bulk-swap-action{
+  display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:6px 8px;
+  border:1px solid #8b82e9;border-radius:8px;background:#f0efff;color:#4940a8;
+  font:inherit;font-size:10px;font-weight:750;cursor:pointer;text-align:left;
+}
+.bulk-swap-action:disabled{opacity:.55;cursor:not-allowed}
+.bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}
+:root[data-theme="dark"] .bulk-swap-action{background:#34345f;border-color:#7773c8;color:#eeecff}
+@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}
+
+
+/* Weekly and daily agenda hierarchy: expand one week, then one day, then one church. */
+.schedule-workspace-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.calendar-period-accordion{
+  margin:12px 0;border:1px solid var(--line,#dce3ee);border-radius:13px;
+  background:var(--card,#fff);overflow:hidden;
+}
+.calendar-period-accordion>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 15px;cursor:pointer;list-style:none;
+}
+.calendar-period-accordion>summary::-webkit-details-marker{display:none}
+.calendar-period-accordion>summary>b{min-width:0;line-height:1.4}
+.calendar-period-accordion>summary>small{margin-left:auto;color:var(--muted,#68758b);font-size:11px}
+.calendar-period-accordion>summary>svg{flex:none;transition:transform .18s ease}
+.calendar-period-accordion[open]>summary>svg{transform:rotate(180deg)}
+.calendar-period-accordion>.daily-overview{display:grid;gap:10px;padding:0 12px 12px}
+.daily-church-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.daily-church-tabs button{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-width:min(100%,190px);padding:9px 11px;border:1px solid var(--line,#dce3ee);
+  border-radius:10px;background:var(--surface,#f8fafc);color:var(--ink,#27354d);
+  text-align:left;cursor:pointer;
+}
+.daily-church-tabs button.selected{border-color:#7770e6;background:#eeedff;box-shadow:inset 0 0 0 1px #7770e6}
+.daily-church-tabs button b{font-size:12px;line-height:1.3}
+.daily-church-tabs button span{font-size:10px;color:var(--muted,#68758b);white-space:nowrap}
+.daily-service-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.daily-service-card{
+  min-width:0;padding:12px;border:1px solid var(--line,#dce3ee);
+  border-radius:12px;background:var(--card,#fff);box-shadow:0 2px 8px rgba(17,31,57,.035);
+}
+.daily-service-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.daily-service-card-heading>div{display:grid;gap:4px;min-width:0}
+.daily-service-card-heading>div>b{font-size:13px;color:var(--ink,#243047);line-height:1.35;overflow-wrap:anywhere}
+.daily-service-card-heading>div>span{font-size:11px;color:var(--muted,#68758b);font-variant-numeric:tabular-nums}
+.daily-service-card-heading>small{flex:none;padding:4px 7px;border-radius:999px;font-size:9px;font-weight:800;white-space:nowrap}
+.daily-service-card-heading>small.service-ready{background:#e9f7ef;color:#18794e}
+.daily-service-card-heading>small.service-pending{background:#fff4df;color:#8c5b17}
+.daily-service-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.daily-service-role{display:grid;gap:4px;min-width:0;padding:9px;border:1px solid var(--line,#e4e9f0);border-radius:9px;background:var(--surface,#f8fafc)}
+.daily-service-role>span{font-size:9px;font-weight:850;color:var(--muted,#68758b);letter-spacing:.04em;text-transform:uppercase}
+.daily-service-role>b{font-size:11px;line-height:1.35;color:var(--ink,#26354d);overflow-wrap:anywhere}
+.daily-service-role.missing{border-color:#e7c8c4;background:#fff7f5}
+.daily-service-role.missing>b{color:#a33d32}
+.daily-service-role.optional{border-style:dashed}
+.daily-service-role-grid.roles-3 .daily-service-role:last-child{grid-column:1/-1}
+:root[data-theme="dark"] .calendar-period-accordion{background:#1b263a;border-color:#3a4963}
+:root[data-theme="dark"] .calendar-period-accordion>summary{color:#edf3fb}
+:root[data-theme="dark"] .calendar-period-accordion>summary>small{color:#bdcbe0}
+:root[data-theme="dark"] .daily-church-tabs button{background:#202e44;border-color:#40516d;color:#eef3fb}
+:root[data-theme="dark"] .daily-church-tabs button.selected{background:#34335c;border-color:#9991ff;box-shadow:inset 0 0 0 1px #9991ff}
+:root[data-theme="dark"] .daily-church-tabs button span{color:#c0cce0}
+:root[data-theme="dark"] .daily-service-card{background:#1b263a;border-color:#40516d;box-shadow:0 2px 8px rgba(0,0,0,.13)}
+:root[data-theme="dark"] .daily-service-card-heading>div>b{color:#f0f4fb}
+:root[data-theme="dark"] .daily-service-card-heading>div>span{color:#c2cee0}
+:root[data-theme="dark"] .daily-service-card-heading>small.service-ready{background:#194534;color:#a4ebc7}
+:root[data-theme="dark"] .daily-service-card-heading>small.service-pending{background:#4a3823;color:#ffdda1}
+:root[data-theme="dark"] .daily-service-role{background:#202e44;border-color:#40516d}
+:root[data-theme="dark"] .daily-service-role>span{color:#bdcbe0}
+:root[data-theme="dark"] .daily-service-role>b{color:#f0f4fb}
+:root[data-theme="dark"] .daily-service-role.missing{background:#422d35;border-color:#80505a}
+:root[data-theme="dark"] .daily-service-role.missing>b{color:#ffd0d0}
+@media(max-width:760px){
+  .schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .calendar-period-accordion>summary{align-items:flex-start;flex-wrap:wrap}
+  .calendar-period-accordion>summary>small{width:100%;margin-left:0;order:3}
+  .calendar-period-accordion>summary>svg{margin-left:auto}
+}
+@media(max-width:520px){
+  .daily-church-tabs{display:grid;grid-template-columns:1fr}
+  .daily-church-tabs button{width:100%}
+  .daily-service-cards{grid-template-columns:minmax(0,1fr)}
+  .daily-service-card{padding:11px}
+}
+
+
+/* Monthly Option A: one church tab selected at a time, with a flat date-grouped agenda. */
+.monthly-church-overview{display:grid;gap:14px;min-width:0}
+.monthly-church-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 2px}
+.monthly-church-tabs button{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;
+ padding:11px 14px;border:1px solid var(--line,#dce3ee);border-radius:10px;
+ background:var(--surface,#f8fafc);color:var(--ink,#27354d);text-align:left;cursor:pointer;
+}
+.monthly-church-tabs button.selected{border-color:#7770e6;background:#eeedff;box-shadow:inset 0 0 0 1px #7770e6}
+.monthly-church-tabs button b{font-size:12px;line-height:1.3}
+.monthly-church-tabs button span{font-size:10px;color:var(--muted,#68758b);white-space:nowrap}
+.monthly-church-content{display:grid;gap:14px;min-width:0}
+.monthly-church-date{display:grid;gap:9px;min-width:0}
+.monthly-church-date>h4{
+ display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0;padding:10px 12px;
+ border:1px solid var(--line,#dce3ee);border-radius:9px;background:var(--surface,#f8fafc);
+ color:var(--ink,#27354d);font-size:12px;
+}
+.monthly-church-date>h4 span{color:var(--muted,#68758b);font-size:10px;font-weight:600}
+:root[data-theme="dark"] .monthly-church-tabs button{background:#202e44;border-color:#40516d;color:#eef3fb}
+:root[data-theme="dark"] .monthly-church-tabs button.selected{background:#34335c;border-color:#9991ff;box-shadow:inset 0 0 0 1px #9991ff}
+:root[data-theme="dark"] .monthly-church-tabs button span{color:#c0cce0}
+:root[data-theme="dark"] .monthly-church-date>h4{background:#202e44;border-color:#40516d;color:#f0f4fb}
+:root[data-theme="dark"] .monthly-church-date>h4 span{color:#c2cee0}
+@media(max-width:600px){
+ .monthly-church-tabs{display:grid;grid-template-columns:1fr}
+ .monthly-church-tabs button{width:100%;min-height:44px}
+ .monthly-church-content{gap:12px}
+ .monthly-church-date>h4{padding:9px 10px}
+}

@@ -204,7 +204,8 @@ export function validateRecurringAvailabilityRule(
     const conflict = availability.some(record =>
       record.servant_id === candidate.servant_id &&
       record.service_date === date &&
-      record.status !== candidate.status
+      record.status !== candidate.status &&
+      !(candidate.status === "unavailable" && record.status === "available" && record.is_recurring !== true)
     );
 
     if (conflict) {

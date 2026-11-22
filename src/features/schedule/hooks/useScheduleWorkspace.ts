@@ -3,7 +3,7 @@ import type { ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, today } from "../../../shared/formatters";
 
 export type CalendarView = "week" | "month";
-export type AdminScheduleView = "overview" | "assignments" | "calendar";
+export type AdminScheduleView = "overview" | "assignments" | "setup" | "calendar";
 
 export function useScheduleWorkspace({
   schedules,
@@ -42,6 +42,19 @@ export function useScheduleWorkspace({
       .filter(schedule => schedule.service_date >= thirtyDaysAgoForMyStats && schedule.service_date < today())
       .map(schedule => schedule.service_date)
   ).size;
+
+  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const nextMonthEnd = new Date(now.getFullYear(), now.getMonth() + 2, 0);
+  const toLocalDateKey = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const nextMonthStartKey = toLocalDateKey(nextMonthStart);
+  const nextMonthEndKey = toLocalDateKey(nextMonthEnd);
+  const upcomingUniqueServingDays = new Set(
+    myPublishedSchedules
+      .filter(schedule => schedule.service_date >= nextMonthStartKey && schedule.service_date <= nextMonthEndKey)
+      .map(schedule => schedule.service_date)
+  ).size;
+  const nextMonthLabel = nextMonthStart.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const nextMySchedule = [...myPublishedSchedules]
     .filter(schedule => isScheduleUpcoming(schedule.service_date, schedule.start_time, now))
     .sort((a, b) => a.service_date.localeCompare(b.service_date) || a.start_time.localeCompare(b.start_time))[0] ?? null;
@@ -106,7 +119,7 @@ export function useScheduleWorkspace({
     serviceFilter, setServiceFilter,
     fromDate, setFromDate,
     toDate, setToDate,
-    myPublishedSchedules, myDaysServed, nextMySchedule,
+    myPublishedSchedules, myDaysServed, upcomingUniqueServingDays, nextMonthLabel, nextMySchedule,
     myUpcomingSchedules, filtered, dailyGroups, calendarSections
   };
 }

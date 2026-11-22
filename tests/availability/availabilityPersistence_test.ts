@@ -113,6 +113,7 @@ const servingPreference: ServingPreferencePayload = {
   end_time: "11:00",
   location_id: null,
   service_names: [],
+  specific_service_date: null,
   notes: "Morning services only",
   active: true,
 };

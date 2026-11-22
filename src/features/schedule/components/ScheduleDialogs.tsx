@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { X, AlertTriangle, Info, CheckCircle2, ShieldCheck } from "lucide-react";
+import { X, AlertTriangle, Info, CheckCircle2, ShieldCheck, ArrowLeftRight } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
-import { today, fmtDate, shortTime } from "../../../shared/formatters";
+import { today, fmtDate, shortTime, isScheduleUpcoming } from "../../../shared/formatters";
 import { ROLES } from "../constants";
+import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 
 export function DirectSwapModal({source,schedules,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];servantId:string;onClose:()=>void;onSubmit:(scheduleId:string,assignmentId:string,details:string)=>void}){
  const candidates=schedules.filter(s=>s.status==="published"&&s.id!==source.id&&s.service_date!==source.service_date&&s.assignments.some(a=>a.servant_id&&a.servant_id!==servantId));
@@ -12,7 +13,7 @@ export function DirectSwapModal({source,schedules,servantId,onClose,onSubmit}:{s
  return <div className="modal-backdrop"><section className="modal-card swap-modal"><div className="modal-head"><div><h2>Request a schedule swap</h2><p className="subtle">Choose another servant's published assignment, even on a different date.</p></div><button className="icon-btn" onClick={onClose}><X/></button></div><div className="swap-source"><b>Your assignment</b><span>{fmtDate(source.service_date)} · {source.location_name} · {source.service_name}</span></div><label>Swap with service<select value={targetId} onChange={e=>{setTargetId(e.target.value);setAssignmentId("");}}><option value="">Select another date and service</option>{candidates.map(s=><option key={s.id} value={s.id}>{fmtDate(s.service_date)} · {s.location_name} · {s.service_name}</option>)}</select></label><label>Servant assignment<select value={assignmentId} onChange={e=>setAssignmentId(e.target.value)} disabled={!selected}><option value="">Select servant</option>{eligible.map(a=><option key={a.id} value={a.id}>{a.servant_name} · {a.role}</option>)}</select></label><label>Note (optional)<textarea value={details} onChange={e=>setDetails(e.target.value)} placeholder="Add a note for the administrator"/></label><div className="modal-actions"><button className="btn secondary" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!targetId||!assignmentId} onClick={()=>onSubmit(targetId,assignmentId,details)}>Submit swap request</button></div></section></div>;
 }
 
-export function ScheduleModal({locations,servants,availability,preferences,schedules,editing,onClose,onSave,error}:{locations:Location[];servants:Servant[];availability:any[];preferences:any[];schedules:ScheduleView[];editing:ScheduleView|null;onClose:()=>void;onSave:(e:FormEvent<HTMLFormElement>)=>void;error:string}){
+export function ScheduleModal({locations,servants,availability,preferences,schedules,editing,onClose,onSave,onSwapAssignments,error}:{locations:Location[];servants:Servant[];availability:any[];preferences:any[];schedules:ScheduleView[];editing:ScheduleView|null;onClose:()=>void;onSave:(e:FormEvent<HTMLFormElement>)=>void;onSwapAssignments:(firstAssignmentId:string,secondAssignmentId:string)=>Promise<boolean>;error:string}){
  const [serviceDate,setServiceDate]=useState(editing?.service_date??today());
  const [locationId,setLocationId]=useState(editing?.location_id??locations[0]?.id??"");
  const [serviceName,setServiceName]=useState(editing?.service_name??"");
@@ -21,7 +22,7 @@ export function ScheduleModal({locations,servants,availability,preferences,sched
  const [roleSelections,setRoleSelections]=useState<Record<Role,string>>(()=>Object.fromEntries(ROLES.map(role=>[role,editing?.assignments.find(a=>a.role===role)?.servant_id??""])) as Record<Role,string>);
  const existing=(role:Role)=>editing?.assignments.find(a=>a.role===role)?.servant_id??"";
  const workloadDays=(servantId:string)=>new Set(schedules.filter(s=>s.service_date<serviceDate&&s.service_date>=new Date(new Date(`${serviceDate}T12:00:00`).getTime()-30*86400000).toLocaleDateString("en-CA")&&s.assignments.some(a=>a.servant_id===servantId)).map(s=>s.service_date)).size;
- const availabilityStatus=(servantId:string)=>availability.find(a=>a.servant_id===servantId&&a.service_date===serviceDate)?.status??"not submitted";
+ const availabilityStatus=(servantId:string)=>getAvailabilityStatusForDate(servantId,serviceDate,availability);
  const isQualifiedAtChurch=(servant:Servant,role:Role)=>{
   const matrix=servant.qualified_roles_by_location;
   if(matrix)return Array.isArray(matrix[locationId])&&matrix[locationId].includes(role);
@@ -55,10 +56,34 @@ export function ScheduleModal({locations,servants,availability,preferences,sched
   if(days>=5)warnings.push(`High workload: ${days} serving days in the previous 30 days`);
   return {blockers,warnings,status};
  };
+
+ const getSameDaySwapProposal=(role:Role,servantId:string)=>{
+  if(!editing||editing.status!=="published"||editing.service_date!==serviceDate||editing.location_id!==locationId||!servantId)return null;
+  if(!isScheduleUpcoming(editing.service_date,editing.start_time))return null;
+  const sourceAssignment=editing.assignments.find(a=>a.role===role&&a.servant_id&&a.servant_id!==servantId&&a.id);
+  if(!sourceAssignment?.id)return null;
+  // Offer a one-row swap only when neither servant has another assignment that date.
+  const sourceRows=schedules.flatMap(schedule=>schedule.service_date===serviceDate?schedule.assignments.filter(a=>a.servant_id===sourceAssignment.servant_id).map(assignment=>({schedule,assignment})):[]);
+  const targetRows=schedules.flatMap(schedule=>schedule.service_date===serviceDate?schedule.assignments.filter(a=>a.servant_id===servantId).map(assignment=>({schedule,assignment})):[]);
+  if(sourceRows.length!==1||targetRows.length!==1)return null;
+  const target=targetRows[0];
+  if(target.schedule.id===editing.id||target.schedule.location_id===locationId||target.schedule.status!=="published"||!target.assignment.id||!isScheduleUpcoming(target.schedule.service_date,target.schedule.start_time))return null;
+  const selectedPerson=servants.find(person=>person.id===servantId);
+  const currentPerson=servants.find(person=>person.id===sourceAssignment.servant_id);
+  const isQualifiedAt=(person:Servant|undefined,targetRole:Role,targetLocationId:string)=>{
+    if(!person)return false;
+    const matrix=person.qualified_roles_by_location;
+    return matrix
+      ? Array.isArray(matrix[targetLocationId])&&matrix[targetLocationId].includes(targetRole)
+      : !Array.isArray(person.qualified_roles)||person.qualified_roles.includes(targetRole);
+  };
+  if(!isQualifiedAt(selectedPerson,role,locationId)||!isQualifiedAt(currentPerson,target.assignment.role,target.schedule.location_id))return null;
+  return {sourceAssignment,targetSchedule:target.schedule,targetAssignment:target.assignment};
+ };
  return <div className="modal-backdrop"><form className="modal-card" onSubmit={onSave}><div className="modal-head"><div><h2>{editing?"Edit service assignment":"Add service assignment"}</h2><p className="subtle">Add a regular or special service on any date, including weekdays. FOH and Monitor are required; Assistant is optional.</p></div><button type="button" className="icon-btn" onClick={onClose}><X/></button></div>
   <div className="form-grid"><label>Date<input name="service_date" type="date" required value={serviceDate} onChange={e=>setServiceDate(e.target.value)}/></label><label>Location<select name="location_id" required value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
    <label className="wide">Service name<input name="service_name" required value={serviceName} onChange={e=>setServiceName(e.target.value)} placeholder="e.g. Special Service, Christmas, Prayer Meeting"/></label><label>Start time<input name="start_time" type="time" required value={startTime} onChange={e=>setStartTime(e.target.value)}/></label><label>End time<input name="end_time" type="time" required value={endTime} onChange={e=>setEndTime(e.target.value)}/></label>
-   {ROLES.map(r=>{const selectedId=roleSelections[r]??"";const feedback=roleFeedback(r,selectedId);return <label className="wide role-assignment-field" key={r}>{r}{r==="Assistant"?" (optional)":" (required)"}<select name={r} required={r!=="Assistant"} value={selectedId} onChange={e=>setRoleSelections(current=>({...current,[r]:e.target.value}))}><option value="">{r==="Assistant"?"Not assigned":"Select servant"}</option>{servants.filter(p=>isQualifiedAtChurch(p,r)||selectedId===p.id).map(p=>{const av=availabilityStatus(p.id);const days=workloadDays(p.id);const label=av==="unavailable"?" · UNAVAILABLE":av==="prefer_not"?" · PREFER NOT TO SERVE":av==="available"?" · Available":"";const eligibility=eligibilityNote(p.id);return <option key={p.id} value={p.id}>{p.full_name}{label}{eligibility} · {days} days served in prior 30d</option>;})}</select>{feedback?.blockers.length?<small className="assignment-field-feedback blocked"><AlertTriangle size={13}/><span>{feedback.blockers.join(" · ")}</span></small>:feedback?.warnings.length?<small className="assignment-field-feedback warning"><Info size={13}/><span>{feedback.warnings.join(" · ")}</span></small>:feedback?.status==="available"?<small className="assignment-field-feedback clear"><CheckCircle2 size={13}/><span>Available on this date</span></small>:null}</label>;})}
+   {ROLES.map(r=>{const selectedId=roleSelections[r]??"";const feedback=roleFeedback(r,selectedId);const swap=getSameDaySwapProposal(r,selectedId);return <label className="wide role-assignment-field" key={r}>{r}{r==="Assistant"?" (optional)":" (required)"}<select name={r} required={r!=="Assistant"} value={selectedId} onChange={e=>setRoleSelections(current=>({...current,[r]:e.target.value}))}><option value="">{r==="Assistant"?"Not assigned":"Select servant"}</option>{servants.filter(p=>isQualifiedAtChurch(p,r)||selectedId===p.id).map(p=>{const av=availabilityStatus(p.id);const days=workloadDays(p.id);const label=av==="unavailable"?" · UNAVAILABLE":av==="prefer_not"?" · PREFER NOT TO SERVE":av==="available"?" · Available":"";const eligibility=eligibilityNote(p.id);return <option key={p.id} value={p.id}>{p.full_name}{label}{eligibility} · {days} days served in prior 30d</option>;})}</select>{feedback?.blockers.length?<small className="assignment-field-feedback blocked"><AlertTriangle size={13}/><span>{feedback.blockers.join(" · ")}</span></small>:feedback?.warnings.length?<small className="assignment-field-feedback warning"><Info size={13}/><span>{feedback.warnings.join(" · ")}</span></small>:feedback?.status==="available"?<small className="assignment-field-feedback clear"><CheckCircle2 size={13}/><span>Available on this date</span></small>:null}{swap&&<button type="button" className="bulk-swap-action schedule-inline-swap-action" onClick={async event=>{event.preventDefault();event.stopPropagation();const ok=await onSwapAssignments(swap.sourceAssignment.id!,swap.targetAssignment.id!);if(ok)onClose();}}><ArrowLeftRight size={13}/> Swap with {swap.targetAssignment.servant_name} at {swap.targetSchedule.location_name}</button>}{swap&&<small className="schedule-inline-swap-note">This moves {swap.sourceAssignment.servant_name} to the other church service. The database rechecks availability, qualifications, overlaps and workload rules before applying.</small>}</label>;})}
   </div><div className="availability-guidance"><div className="availability-guidance-title"><ShieldCheck size={17}/><b>Assignment guidance</b></div><p>Servant options include only people qualified for the selected role at this church. Availability and workload are shown over the previous 30 days.</p><p>Unavailable servants and high-workload selections are checked again before saving.</p></div>{error&&<div className="schedule-error" role="alert"><AlertTriangle size={18}/><span>{error}</span></div>}<div className="modal-actions"><button type="button" className="btn secondary" onClick={onClose}>Cancel</button><button className="btn primary">Save assignment</button></div>
  </form></div>;
 }

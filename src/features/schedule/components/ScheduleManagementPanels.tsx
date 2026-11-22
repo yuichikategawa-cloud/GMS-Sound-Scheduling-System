@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Church, Pencil, Trash2, X, ChevronDown, AlertTriangle, Info, EyeOff, Send, CheckCircle2, CalendarDays } from "lucide-react";
+import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
+import { isScheduleUpcoming } from "../../../shared/formatters";
+import { Church, Pencil, Trash2, X, ChevronDown, AlertTriangle, Info, EyeOff, Send, CheckCircle2, CalendarDays, Save, ArrowLeftRight } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { today, fmtDate, shortTime } from "../../../shared/formatters";
 import { ROLES } from "../constants";
@@ -49,7 +51,7 @@ export function AssignmentOverview({schedules,requests,servants,availability,onO
  </section>;
 }
 
-export function BulkAssignmentCenter({schedules,servants,availability,preferences,disabled,onApply,onEditSchedule,onPublishSchedule,onDeleteSchedule}:{schedules:ScheduleView[];servants:Servant[];availability:any[];preferences:any[];disabled:boolean;onApply:(rows:any[])=>Promise<boolean>;onEditSchedule:(schedule:ScheduleView)=>void;onPublishSchedule:(schedule:ScheduleView)=>void;onDeleteSchedule:(schedule:ScheduleView)=>void}){
+export function BulkAssignmentCenter({schedules,servants,availability,preferences,disabled,onApply,onEditSchedule,onPublishSchedule,onDeleteSchedule,onSwapAssignments}:{schedules:ScheduleView[];servants:Servant[];availability:any[];preferences:any[];disabled:boolean;onApply:(rows:any[])=>Promise<boolean>;onEditSchedule:(schedule:ScheduleView)=>void;onPublishSchedule:(schedule:ScheduleView)=>void;onDeleteSchedule:(schedule:ScheduleView)=>void;onSwapAssignments:(firstAssignmentId:string,secondAssignmentId:string)=>Promise<boolean>}){
  const upcoming=schedules.filter(s=>s.service_date>=today()).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time));
  const [visibleLimit,setVisibleLimit]=useState(60);
  const listedUpcoming = upcoming.slice(0, visibleLimit);
@@ -83,6 +85,30 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
    return [{...(existing??{}),role,servant_id:servantId,servant_name:person?.full_name??existing?.servant_name??"Unknown servant"}];
   })
  });
+ const getSameDaySwapTarget=(schedule:ScheduleView,role:string,servantId:string)=>{
+  if(schedule.status!=="published"||!isScheduleUpcoming(schedule.service_date,schedule.start_time))return null;
+  const sourceAssignment=schedule.assignments.find(assignment=>assignment.role===role&&!!assignment.id&&!!assignment.servant_id);
+  if(!sourceAssignment?.id)return null;
+  const sourceRows=upcoming.flatMap(other=>other.service_date===schedule.service_date?other.assignments.filter(a=>a.servant_id===sourceAssignment.servant_id).map(assignment=>({schedule:other,assignment})):[]);
+  const targetRows=upcoming.flatMap(other=>other.service_date===schedule.service_date?other.assignments.filter(a=>a.servant_id===servantId).map(assignment=>({schedule:other,assignment})):[]);
+  if(sourceRows.length!==1||targetRows.length!==1)return null;
+  const target=targetRows[0];
+  if(target.schedule.id===schedule.id||target.schedule.location_id===schedule.location_id||target.schedule.status!=="published"||!target.assignment.id||!isScheduleUpcoming(target.schedule.service_date,target.schedule.start_time))return null;
+  return {sourceAssignment,targetSchedule:target.schedule,targetAssignment:target.assignment};
+ };
+ const handleRowSave=async(schedule:ScheduleView)=>{
+  if(!hasPendingRowChanges(schedule)||disabled)return;
+  const blocking=ROLES.flatMap(role=>{const id=draft[schedule.id]?.[role]??"";return id?assignmentFeedback(schedule,role,id).blockers:[];});
+  const caution=ROLES.flatMap(role=>{const id=draft[schedule.id]?.[role]??"";return id?assignmentFeedback(schedule,role,id).warnings:[];});
+  if(blocking.length||(caution.length&&!acceptWorkload)){
+   setSelected(current=>current.includes(schedule.id)?current:[...current,schedule.id]);
+   setSelectionError(blocking.length?blocking.join("; "):caution.join("; "));
+   setPreview(true);
+   return;
+  }
+  const serviceRows=ROLES.map(role=>({schedule_id:schedule.id,role,servant_id:draft[schedule.id]?.[role]||null}));
+  await onApply(serviceRows);
+ };
  const handleRowPublish=async(schedule:ScheduleView)=>{
   if(!hasPendingRowChanges(schedule)){await onPublishSchedule(schedule);return;}
   const blocking=ROLES.flatMap(role=>{
@@ -99,11 +125,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
    return;
   }
   const serviceRows=ROLES.map(role=>({schedule_id:schedule.id,role,servant_id:draft[schedule.id]?.[role]||null}));
-  const saved=await onApply(serviceRows);
-  if(!saved)return;
-  // Pass the staged assignments to the publisher so required-role checks use
-  // the just-saved values rather than the stale pre-edit schedule snapshot.
-  await onPublishSchedule(scheduleWithDraftAssignments(schedule));
+  await onApply(serviceRows);
  };
  const assignmentFeedback=(schedule:ScheduleView,role:string,servantId:string)=>{
   const blockers:string[]=[];const warnings:string[]=[];
@@ -113,7 +135,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
     ? Array.isArray(churchRoles[schedule.location_id])&&churchRoles[schedule.location_id].includes(role as Role)
     : !Array.isArray(person.qualified_roles)||person.qualified_roles.includes(role as Role)) : false;
   if(person&&!qualifiedAtChurch)blockers.push(`Not qualified for ${role} at ${schedule.location_name}`);
-  const status=availability.find(a=>a.servant_id===servantId&&a.service_date===schedule.service_date)?.status;
+  const status=getAvailabilityStatusForDate(servantId,schedule.service_date,availability);
   if(status==="unavailable")blockers.push("Marked unavailable on this date");
   else if(status==="prefer_not")warnings.push("Prefers not to serve on this date");
   if(ROLES.some(other=>other!==role&&draft[schedule.id]?.[other]===servantId))blockers.push("Already selected for another role in this service");
@@ -132,8 +154,12 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   const dow=new Date(`${schedule.service_date}T12:00:00`).getDay();
   const timeRules=prefs.filter(rule=>rule.rule_type==="allowed_time_window");
   const scopeRules=prefs.filter(rule=>rule.rule_type==="allowed_service_scope");
+  const specificDateRules=preferences.filter(rule=>rule.servant_id===servantId&&rule.active!==false&&rule.rule_type==="allowed_specific_service_date"&&rule.location_id===schedule.location_id&&(rule.service_names??[]).includes(schedule.service_name));
   if(timeRules.length&&!timeRules.some(rule=>(!rule.days_of_week?.length||rule.days_of_week.includes(dow))&&shortTime(schedule.start_time)>=String(rule.start_time).slice(0,5)&&shortTime(schedule.end_time)<=String(rule.end_time).slice(0,5)))blockers.push("Outside saved serving day/time restrictions");
-  if(scopeRules.length&&!scopeRules.some(rule=>rule.location_id===schedule.location_id&&(!rule.service_names?.length||rule.service_names.includes(schedule.service_name))))blockers.push("Outside saved church/service restrictions");
+  const serviceAllowed=specificDateRules.length
+    ? specificDateRules.some(rule=>rule.specific_service_date===schedule.service_date)
+    : !scopeRules.length||scopeRules.some(rule=>rule.location_id===schedule.location_id&&(!rule.service_names?.length||rule.service_names.includes(schedule.service_name)));
+  if(!serviceAllowed)blockers.push(specificDateRules.length?"Outside specific-date serving eligibility":"Outside saved church/service restrictions");
   const from=new Date(`${schedule.service_date}T12:00:00`);from.setDate(from.getDate()-30);const fromDate=from.toLocaleDateString("en-CA");
   const days=new Set(schedules.filter(item=>item.service_date>=fromDate&&item.service_date<schedule.service_date&&item.assignments.some(a=>a.servant_id===servantId)).map(item=>item.service_date)).size;
   if(days>=5)warnings.push(`High workload: ${days} serving days in the previous 30 days`);
@@ -174,10 +200,13 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
    const dow=new Date(`${schedule.service_date}T12:00:00`).getDay();
    const timeRules=prefs.filter(p=>p.rule_type==="allowed_time_window");
    const scopeRules=prefs.filter(p=>p.rule_type==="allowed_service_scope");
+   const specificDateRules=preferences.filter(p=>p.servant_id===servantId&&p.active!==false&&p.rule_type==="allowed_specific_service_date"&&p.location_id===schedule.location_id&&(p.service_names??[]).includes(schedule.service_name));
    const timeBlocked=timeRules.length>0&&!timeRules.some(p=>(!p.days_of_week?.length||p.days_of_week.includes(dow))&&shortTime(schedule.start_time)>=String(p.start_time).slice(0,5)&&shortTime(schedule.end_time)<=String(p.end_time).slice(0,5));
-   const scopeBlocked=scopeRules.length>0&&!scopeRules.some(p=>p.location_id===schedule.location_id&&(!p.service_names?.length||p.service_names.includes(schedule.service_name)));
+   const scopeBlocked=specificDateRules.length>0
+     ? !specificDateRules.some(p=>p.specific_service_date===schedule.service_date)
+     : scopeRules.length>0&&!scopeRules.some(p=>p.location_id===schedule.location_id&&(!p.service_names?.length||p.service_names.includes(schedule.service_name)));
    const overlapping=upcoming.some(other=>other.id!==id&&other.service_date===schedule.service_date&&other.location_id===schedule.location_id&&otherHasServant(other)&&Number(schedule.start_time.slice(0,2))*60+Number(schedule.start_time.slice(3,5))<Number(other.end_time.slice(0,2))*60+Number(other.end_time.slice(3,5))&&Number(schedule.end_time.slice(0,2))*60+Number(schedule.end_time.slice(3,5))>Number(other.start_time.slice(0,2))*60+Number(other.start_time.slice(3,5)));
-   const reason=unavailable?"Unavailable":duplicate?"Duplicate role":cross?"Other church assignment":overlapping?"Overlapping service":timeBlocked?"Time-window restriction":scopeBlocked?"Service/location restriction":"";
+   const reason=unavailable?"Unavailable":duplicate?"Duplicate role":cross?"Other church assignment":overlapping?"Overlapping service":timeBlocked?"Time-window restriction":scopeBlocked?(specificDateRules.length?"Specific-date eligibility":"Service/location restriction"):"";
    return reason?[`${person?.full_name??"Servant"} · ${schedule.service_name} · ${reason}`]:[];
   });
  });
@@ -200,7 +229,14 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
    <summary className="bulk-assignment-summary"><div className="bulk-assignment-heading"><div><h2>Bulk Assignment Center</h2><p className="subtle">Manual assignment · Edit multiple service assignments, copy a previous weekend and review conflicts before applying.</p></div><span className="bulk-selected-count">{selected.length} selected</span></div><ChevronDown size={18} aria-hidden="true"/></summary><div className="bulk-assignment-content">
   <div className="bulk-copy-panel"><div><b>Copy previous weekend</b><small>Copy matching church and service names into another weekend. Review every copied assignment before applying.</small></div><div className="bulk-copy-controls"><label>From Saturday<input type="date" value={sourceDate} onChange={e=>setSourceDate(e.target.value)}/></label><label>To Saturday<input type="date" value={targetDate} onChange={e=>setTargetDate(e.target.value)}/></label><button className="btn secondary" disabled={!sourceDate||!targetDate||disabled} onClick={copyPrevious}>Copy assignments</button></div></div>
   <div className="bulk-matrix-toolbar"><div className="bulk-matrix-heading-copy"><b>Assignment distribution matrix</b><small>Use the actions at the end of each row to edit, publish or delete an individual service.</small></div><div><button className="link-btn" onClick={()=>{setSelectionError("");setSelected(listedUpcoming.map(s=>s.id));}}>Select all listed</button><button className="link-btn" onClick={()=>{setSelectionError("");setSelected([]);}}>Clear selection</button></div></div>
-  <div className="bulk-church-groups">{churchGroups.map(group=>{const services=listedUpcoming.filter(s=>s.location_id===group.id);const selectedHere=services.filter(s=>selected.includes(s.id)).length;return <details className="bulk-church-group" key={group.id}><summary><span><b>{group.name}</b><small>{services.length} services · {selectedHere} selected</small></span><div className="bulk-group-selection-actions"><button type="button" className="link-btn" onClick={e=>{e.preventDefault();e.stopPropagation();setSelected(v=>[...new Set([...v,...services.map(service=>service.id)])]);}}>Select all</button><button type="button" className="link-btn" disabled={selectedHere===0} onClick={e=>{e.preventDefault();e.stopPropagation();setSelected(v=>v.filter(id=>!services.some(service=>service.id===id)));}}>Clear selection</button></div><ChevronDown size={17}/></summary><div className="bulk-matrix-wrap"><table className="bulk-matrix"><thead><tr><th>Select</th><th>Service</th><th>Date / time</th><th>FOH</th><th>Monitor</th><th>Assistant</th><th>Actions</th></tr></thead><tbody>{services.map(s=><tr key={s.id}><td><input aria-label={`Select ${s.location_name} ${s.service_name}`} type="checkbox" checked={selected.includes(s.id)} onChange={()=>toggle(s.id)}/></td><td><b>{s.service_name}</b><small className={`bulk-matrix-status ${s.status==="published"?"is-published":"is-draft"}`}>{s.status==="published"?"Published":"Draft"}</small>{hasPendingRowChanges(s)&&<small className="bulk-matrix-pending">Unsaved assignment edits</small>}</td><td>{fmtDate(s.service_date)}<small>{shortTime(s.start_time)}–{shortTime(s.end_time)}</small></td>{ROLES.map(role=>{const servantId=draft[s.id]?.[role]??"";const feedback=servantId?assignmentFeedback(s,role,servantId):null;return <td key={role}><div className="bulk-assignment-cell"><select aria-label={`${role} for ${s.location_name} ${s.service_name}`} value={servantId} onChange={e=>setRole(s.id,role,e.target.value)}><option value="">Unassigned</option>{servants.filter(p=>p.active&&((p.qualified_roles_by_location?Array.isArray(p.qualified_roles_by_location[s.location_id])&&p.qualified_roles_by_location[s.location_id].includes(role):!Array.isArray(p.qualified_roles)||p.qualified_roles.includes(role))||servantId===p.id)).map(p=>{const status=availability.find(a=>a.servant_id===p.id&&a.service_date===s.service_date)?.status;const marker=status==="unavailable"?" · UNAVAILABLE":status==="prefer_not"?" · PREFER NOT":status==="available"?" · Available":"";return <option key={p.id} value={p.id}>{p.full_name}{marker}</option>;})}</select>{feedback?.blockers.length?<small className="assignment-field-feedback blocked"><AlertTriangle size={12}/><span>{feedback.blockers.join(" · ")}</span></small>:feedback?.warnings.length?<small className="assignment-field-feedback warning"><Info size={12}/><span>{feedback.warnings.join(" · ")}</span></small>:feedback?.status==="available"?<small className="assignment-field-feedback clear"><CheckCircle2 size={12}/><span>Available on this date</span></small>:null}</div></td>;})}<td><div className="bulk-row-actions"><button type="button" className="bulk-row-action" title="Edit service" aria-label={`Edit ${s.service_name}`} onClick={()=>onEditSchedule(s)}><Pencil size={14}/></button><button type="button" className="bulk-row-action" disabled={disabled} title={hasPendingRowChanges(s)?`${s.status==="published"?"Save changes and unpublish":"Save changes and publish"} service`:(s.status==="published"?"Unpublish service":"Publish service")} aria-label={`${hasPendingRowChanges(s)?"Save changes and ": ""}${s.status==="published"?"Unpublish":"Publish"} ${s.service_name}`} onClick={()=>void handleRowPublish(s)}>{s.status==="published"?<EyeOff size={14}/>:<Send size={14}/>}</button><button type="button" className="bulk-row-action danger" title="Delete service" aria-label={`Delete ${s.service_name}`} onClick={()=>onDeleteSchedule(s)}><Trash2 size={14}/></button></div></td></tr>)}</tbody></table></div></details>;})}</div>
+  <div className="bulk-church-groups">{churchGroups.map(group=>{const services=listedUpcoming.filter(s=>s.location_id===group.id);const selectedHere=services.filter(s=>selected.includes(s.id)).length;return <details className="bulk-church-group" key={group.id}><summary><span><b>{group.name}</b><small>{services.length} services · {selectedHere} selected</small></span><div className="bulk-group-selection-actions"><button type="button" className="link-btn" onClick={e=>{e.preventDefault();e.stopPropagation();setSelected(v=>[...new Set([...v,...services.map(service=>service.id)])]);}}>Select all</button><button type="button" className="link-btn" disabled={selectedHere===0} onClick={e=>{e.preventDefault();e.stopPropagation();setSelected(v=>v.filter(id=>!services.some(service=>service.id===id)));}}>Clear selection</button></div><ChevronDown size={17}/></summary><div className="bulk-matrix-wrap"><table className="bulk-matrix"><thead><tr><th>Select</th><th>Service</th><th>Date / time</th><th>FOH</th><th>Monitor</th><th>Assistant</th><th>Actions</th></tr></thead><tbody>{services.map(s=><tr key={s.id}><td><input aria-label={`Select ${s.location_name} ${s.service_name}`} type="checkbox" checked={selected.includes(s.id)} onChange={()=>toggle(s.id)}/></td><td><b>{s.service_name}</b><small className={`bulk-matrix-status ${s.status==="published"?"is-published":"is-draft"}`}>{s.status==="published"?"Published":"Draft"}</small>{hasPendingRowChanges(s)&&<small className="bulk-matrix-pending">Unsaved assignment edits</small>}</td><td>{fmtDate(s.service_date)}<small>{shortTime(s.start_time)}–{shortTime(s.end_time)}</small></td>{ROLES.map(role=>{const servantId=draft[s.id]?.[role]??"";const feedback=servantId?assignmentFeedback(s,role,servantId):null;return <td key={role}><div className="bulk-assignment-cell"><select aria-label={`${role} for ${s.location_name} ${s.service_name}`} value={servantId} onChange={e=>setRole(s.id,role,e.target.value)}><option value="">Unassigned</option>{servants.filter(p=>p.active&&((p.qualified_roles_by_location?Array.isArray(p.qualified_roles_by_location[s.location_id])&&p.qualified_roles_by_location[s.location_id].includes(role):!Array.isArray(p.qualified_roles)||p.qualified_roles.includes(role))||servantId===p.id)).map(p=>{const status=getAvailabilityStatusForDate(p.id,s.service_date,availability);const marker=status==="unavailable"?" · UNAVAILABLE":status==="prefer_not"?" · PREFER NOT":status==="available"?" · Available":"";return <option key={p.id} value={p.id}>{p.full_name}{marker}</option>;})}</select>{feedback?.blockers.length?<small className="assignment-field-feedback blocked"><AlertTriangle size={12}/><span>{feedback.blockers.join(" · ")}</span></small>:feedback?.warnings.length?<small className="assignment-field-feedback warning"><Info size={12}/><span>{feedback.warnings.join(" · ")}</span></small>:feedback?.status==="available"?<small className="assignment-field-feedback clear"><CheckCircle2 size={12}/><span>Available on this date</span></small>:null}
+   {feedback?.blockers.some(reason=>reason.startsWith("Already assigned at "))&&getSameDaySwapTarget(s,role,servantId)&&<button type="button" className="bulk-swap-action" disabled={disabled} onClick={()=>{const target=getSameDaySwapTarget(s,role,servantId);if(target)void onSwapAssignments(target.sourceAssignment.id!,target.targetAssignment.id!);}}><ArrowLeftRight size={12}/> Swap with {getSameDaySwapTarget(s,role,servantId)?.targetAssignment.servant_name} at {getSameDaySwapTarget(s,role,servantId)?.targetSchedule.location_name}</button>}
+  </div></td>;})}<td><div className="bulk-row-actions">
+   <button type="button" className="bulk-row-action" disabled={disabled||!hasPendingRowChanges(s)} title="Save assignment changes" aria-label={`Save assignments for ${s.service_name}`} onClick={()=>void handleRowSave(s)}><Save size={14}/></button>
+   <button type="button" className="bulk-row-action" disabled={disabled||hasPendingRowChanges(s)} title={hasPendingRowChanges(s)?"Save assignment changes before publishing":(s.status==="published"?"Unpublish service":"Publish service")} aria-label={`${s.status==="published"?"Unpublish":"Publish"} ${s.service_name}`} onClick={()=>void handleRowPublish(s)}>{s.status==="published"?<EyeOff size={14}/>:<Send size={14}/>}</button>
+   <button type="button" className="bulk-row-action" title="Edit service" aria-label={`Edit ${s.service_name}`} onClick={()=>onEditSchedule(s)}><Pencil size={14}/></button>
+   <button type="button" className="bulk-row-action danger" title="Delete service" aria-label={`Delete ${s.service_name}`} onClick={()=>onDeleteSchedule(s)}><Trash2 size={14}/></button>
+  </div></td></tr>)}</tbody></table></div></details>;})}</div>
   {upcoming.length>0&&<div className="bulk-pagination"><span className="subtle">Showing {listedUpcoming.length} of {upcoming.length} upcoming services.</span>{listedUpcoming.length<upcoming.length&&<button type="button" className="btn secondary" disabled={disabled} onClick={()=>setVisibleLimit(current=>Math.min(upcoming.length,current+60))}>Load next 60 services</button>}</div>}
   {selectionError&&<div className="control-center-alert bulk-selection-error" role="alert">{selectionError}</div>}
   <div className="bulk-apply-footer"><span>{selected.length} services · {rows.length} role slots in the update</span><button className="btn primary" disabled={disabled} onClick={()=>{if(!selected.length){setSelectionError("Select at least one service before reviewing assignments.");return;}setSelectionError("");setPreview(true);}}>Review assignments</button></div>

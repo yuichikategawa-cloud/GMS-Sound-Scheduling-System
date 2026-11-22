@@ -86,7 +86,19 @@ Deno.test("App retains shared Servants and cross-feature data loading", async ()
     "App must compose servant records through the shared dashboard loading boundary.");
   assert(dashboard.includes("loadServantRecords") && dashboard.includes("loadServantDirectoryData"),
     "Required servant rows and optional account directory reads must remain composed in app dashboard loading.");
-  assert(app.includes('from "./app/hooks/useAssignmentConfirmationActions"') &&
-    app.includes("const assignmentConfirmationActions = useAssignmentConfirmationActions({"),
-    "Cross-feature assignment confirmation must remain composed through the application-owned workflow.");
+  assert(!app.includes("useAssignmentConfirmationActions") &&
+    !app.includes("onConfirmAssignment"),
+    "Manual servant assignment confirmation must no longer be composed into the application; confirmation is handled by the scheduled H-7 workflow.");
+
+  const scheduleWorkspace = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx");
+  const scheduleDisplay = await readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx");
+  assert(!scheduleWorkspace.includes("onConfirmAssignment") &&
+    !scheduleWorkspace.includes("onConfirm="),
+    "Schedule workspace must not expose a manual servant confirmation callback.");
+  assert(!scheduleDisplay.includes(">Accept</button>") &&
+    !scheduleDisplay.includes(">Decline</button>") &&
+    !scheduleDisplay.includes("onConfirm"),
+    "Servant-facing schedule cards must not render manual Accept or Decline actions.");
+  assert(scheduleDisplay.includes("automatically confirmed 7 calendar days before service"),
+    "Servant-facing schedule copy must explain automatic H-7 confirmation.");
 });

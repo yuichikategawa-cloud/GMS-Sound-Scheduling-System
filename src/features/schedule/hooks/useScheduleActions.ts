@@ -4,7 +4,7 @@ import { today, fmtDate, errorText, dayNameForTemplate } from "../../../shared/f
 import { ROLES } from "../constants";
 import { validateScheduleAssignment } from "../services/assignmentValidation";
 import { buildWeekendScheduleRows } from "../services/weekendGeneration";
-import { applyMonthlySchedulePlan as persistMonthlySchedulePlan, archiveScheduleServiceTemplate, createScheduleLocation, deleteLocationSchedules, deleteScheduleById, saveBulkScheduleAssignments, saveScheduleWithAssignments, updateSchedulePublication, upsertGeneratedSchedules, upsertScheduleServiceTemplate, type MonthlyPlanApplyInput } from "../services/schedulePersistence";
+import { applyMonthlySchedulePlan as persistMonthlySchedulePlan, archiveScheduleServiceTemplate, createScheduleLocation, deleteLocationSchedules, deleteScheduleById, saveBulkScheduleAssignments, saveScheduleWithAssignments, swapSameDayAssignments as persistSameDayAssignmentSwap, updateSchedulePublication, upsertGeneratedSchedules, upsertScheduleServiceTemplate, type MonthlyPlanApplyInput } from "../services/schedulePersistence";
 
 type ScheduleModalMode = "schedule" | "person" | null;
 type AskAction = (title: string, message: string, confirmLabel?: string, danger?: boolean) => Promise<boolean>;
@@ -283,9 +283,45 @@ export function useScheduleActions({
     setMessage(`${template.service_name} was removed from active templates. Existing schedules were preserved.`);
   }
 
+  async function swapSameDayAssignments(firstAssignmentId:string,secondAssignmentId:string):Promise<boolean>{
+    if(!client||!isAdmin)return false;
+    if(!firstAssignmentId||!secondAssignmentId||firstAssignmentId===secondAssignmentId){
+      setMessage("Choose two different existing assignments before swapping.");
+      return false;
+    }
+    const assignedRows=schedules.flatMap(schedule=>schedule.assignments.map(assignment=>({schedule,assignment})));
+    const first=assignedRows.find(row=>row.assignment.id===firstAssignmentId);
+    const second=assignedRows.find(row=>row.assignment.id===secondAssignmentId);
+    if(!first||!second||first.schedule.service_date!==second.schedule.service_date||first.schedule.location_id===second.schedule.location_id){
+      setMessage("The direct swap requires two existing assignments at different churches on the same date.");
+      return false;
+    }
+    const approved=await askAction(
+      "Confirm same-day assignment swap",
+      `Swap ${first.assignment.servant_name} (${first.schedule.location_name} · ${first.schedule.service_name}) with ${second.assignment.servant_name} (${second.schedule.location_name} · ${second.schedule.service_name}) on ${fmtDate(first.schedule.service_date)}? Both confirmations will reset to pending. The database will atomically recheck church qualifications, availability, time overlaps, cross-church exclusivity, consecutive-day and four-services-per-day rules.`,
+      "Swap assignments",
+      true
+    );
+    if(!approved)return false;
+    setLoading(true);
+    setMessage("");
+    try{
+      const {error}=await persistSameDayAssignmentSwap(client,firstAssignmentId,secondAssignmentId);
+      if(error)throw error;
+      await loadData();
+      setMessage("Assignments swapped successfully. Both servants' confirmations have been reset to pending.");
+      return true;
+    }catch(error){
+      setMessage("The swap was not applied. "+errorText(error));
+      return false;
+    }finally{
+      setLoading(false);
+    }
+  }
+
   return {
     saveSchedule, generateWeekend, deleteSchedule, publishSchedule,
-    bulkSetLocationStatus, applyBulkAssignments, applyMonthlyPlan, deleteAllLocationSchedules,
+    bulkSetLocationStatus, applyBulkAssignments, applyMonthlyPlan, deleteAllLocationSchedules, swapSameDayAssignments,
     addLocation, addRecurringTemplate, addServiceTemplate, archiveServiceTemplate
   };
 }

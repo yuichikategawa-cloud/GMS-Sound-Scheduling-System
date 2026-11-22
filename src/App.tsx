@@ -11,7 +11,6 @@ import { CalendarDays, Church, Users, Search, LogOut, Pencil, Trash2, Download, 
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { useDashboardLoader } from "./app/hooks/useDashboardLoader";
 import { createProfileLoadGuard } from "./app/services/profileLoadGuard";
-import { useAssignmentConfirmationActions } from "./app/hooks/useAssignmentConfirmationActions";
 import type { Location, Profile, ScheduleView, Servant } from "./types";
 import { fmtDate, errorText, today } from "./shared/formatters";
 import GmsLoader from "./shared/components/GmsLoader";
@@ -441,17 +440,6 @@ export default function App() {
     setModal
   });
 
-  const assignmentConfirmationActions = useAssignmentConfirmationActions({
-    client: supabase,
-    sessionUserId: session?.user?.id,
-    myServant,
-    requests,
-    askText,
-    loadData,
-    setMessage,
-  });
-
-
   if(!isSupabaseConfigured)return <Suspense fallback={<div className="center-screen"><GmsLoader label="Loading setup screen…"/></div>}><SupabaseSetupScreen/></Suspense>;
   if(authLoading)return <div className="center-screen"><GmsLoader label={authMode==="reset"?"Preparing secure password recovery…":"Preparing your workspace…"}/></div>;
   if(recoveryMode && session)return <Suspense fallback={<div className="center-screen"><GmsLoader label="Loading password recovery…"/></div>}><PasswordRecoveryScreen loading={authLoading} message={message} onSubmit={authenticationActions.updateRecoveredPassword}/></Suspense>;
@@ -517,7 +505,7 @@ export default function App() {
         <>
           {actionDialog&&<ActionDialog dialog={actionDialog} inputValue={actionDialogInput} onInputChange={setActionDialogInput} onClose={closeActionDialog}/> }
           <Suspense fallback={<div className="dialog-loading"><GmsLoader label="Loading dialog…"/></div>}>
-    {modal==="schedule"&&<ScheduleModal locations={locations} servants={servants.filter(s=>s.active)} availability={availability} preferences={servingPreferences} schedules={schedules} editing={editing} onClose={()=>{setScheduleError("");setModal(null);setEditing(null);}} onSave={scheduleActions.saveSchedule} error={scheduleError}/>}
+    {modal==="schedule"&&<ScheduleModal locations={locations} servants={servants.filter(s=>s.active)} availability={availability} preferences={servingPreferences} schedules={schedules} editing={editing} onClose={()=>{setScheduleError("");setModal(null);setEditing(null);}} onSave={scheduleActions.saveSchedule} onSwapAssignments={scheduleActions.swapSameDayAssignments} error={scheduleError}/>}
     {modal==="person"&&<AddServantDialog onClose={()=>setModal(null)} onSave={servantActions.savePerson}/>}
     {swapDraft&&<DirectSwapModal source={swapDraft} schedules={schedules} servantId={myServant?.id??""} onClose={()=>setSwapDraft(null)} onSubmit={requestActions.submitDirectSwap}/>}
           </Suspense>
@@ -550,7 +538,7 @@ export default function App() {
           onAddTemplate={scheduleActions.addServiceTemplate}
           onDeleteTemplate={scheduleActions.archiveServiceTemplate}
           onExportCsv={scheduleExportActions.exportCsv} onExportScheduleHistory={scheduleExportActions.exportScheduleHistory}
-          onConfirmAssignment={assignmentConfirmationActions.confirmAssignment} onSubmitServingRequest={requestActions.submitServingRequest}
+          onSwapAssignments={scheduleActions.swapSameDayAssignments} onSubmitServingRequest={requestActions.submitServingRequest}
           onOpenRequests={(requestId)=>{setFocusedReplacementRequestId(requestId ?? null);setTab("requests");}}
         />:tab==="servantInfo"?<ServantInformationPanel isAdmin={isAdmin} servants={servants} memberDirectory={memberDirectory} accountCandidates={servantAccountCandidates} locations={locations} schedules={schedules} requests={requests} onAdd={()=>setModal("person")} onToggle={servantActions.togglePerson} onSaveLocationRoles={servantActions.saveServantLocationRoles} onLink={servantActions.linkServantAccount}/>:tab==="inbox"&&!isAdmin?<ServantInbox requests={requests.filter(r=>r.requester_servant_id===myServant?.id)} schedules={schedules} reads={requestReads} onRead={requestActions.markRequestRead} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="requests"&&isAdmin?<RequestsPanel requests={requests} schedules={schedules} servants={servants} focusedRequestId={focusedReplacementRequestId} coverageContent={<CoverageWorkspace requests={requests} schedules={schedules} servants={servants} availability={availability} preferences={servingPreferences} loading={loading} focusedRequestId={focusedReplacementRequestId} onAssignCover={requestActions.resolveReplacement} onDecline={request=>requestActions.reviewRequest(request,false)}/>} onReview={requestActions.reviewRequest} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="availability"?<AvailabilityWorkspace servants={servants} availability={availability} rules={availabilityRules} preferences={servingPreferences} locations={locations} schedules={schedules} templates={templates} isAdmin={isAdmin} currentUserId={session.user.id} onSave={availabilityActions.saveAvailability} onBulkSave={availabilityActions.saveBulkAvailability} onSaveRule={availabilityActions.saveAvailabilityRule} onSavePreference={availabilityActions.saveServingPreference} onDeletePreference={availabilityActions.deleteServingPreference} onDeleteRule={async(id)=>{const ok=await askAction("Delete recurring restriction?","Future dates generated by this rule will no longer be treated as unavailable. Existing dated availability records will remain unchanged.","Delete rule",true);if(ok)await availabilityActions.deleteAvailabilityRule(id);}} onDelete={availabilityActions.deleteAvailability} deadline={availabilityDeadline} onSaveDeadline={availabilityActions.saveDeadline}/>:tab==="statistics"?<StatisticsPanel schedules={statisticsSchedules} servants={servants}/>:tab==="audit"?<AuditPanel logs={auditLogs} onDownload={auditActions.exportAuditHistory}/>:(!isAdmin&&tab==="profile")?<MemberProfilePanel profile={memberProfile} isAdmin={false} directory={[]} onSave={memberProfileActions.saveProfile}/>:null}
         </Suspense>

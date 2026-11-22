@@ -14,6 +14,8 @@ import {
   notifyAdminAssignmentConfirmation,
   replaceGeneratedSchedulesAtomically,
   applyMonthlySchedulePlan,
+  swapSameDayAssignments,
+  type SameDayAssignmentSwapClient,
   type MonthlyPlanApplyClient,
   type MonthlyPlanApplyInput,
   type SchedulePersistenceClient,
@@ -431,4 +433,33 @@ Deno.test("assignment confirmation persistence returns database errors unchanged
   const notification = await notifyAdminAssignmentConfirmation(client as any, "assignment-44");
   assertSame(update.error, databaseError, "Assignment update errors must pass through unchanged.");
   assertSame(notification.error, databaseError, "Notification RPC errors must pass through unchanged.");
+});
+
+
+Deno.test("same-day assignment swap uses the admin-only atomic RPC and exact assignment IDs", async () => {
+  const calls: unknown[] = [];
+  const client: SameDayAssignmentSwapClient = {
+    rpc: (functionName, args) => {
+      calls.push({ functionName, args });
+      return Promise.resolve({ error: null });
+    },
+  };
+  const result = await swapSameDayAssignments(client, "assignment-a", "assignment-b");
+  assertEqual(calls, [{
+    functionName: "admin_swap_same_day_assignments",
+    args: {
+      p_first_assignment_id: "assignment-a",
+      p_second_assignment_id: "assignment-b",
+    },
+  }], "The UI must delegate to the atomic admin-only swap RPC.");
+  assertEqual(result.error, null, "The successful database response should pass through unchanged.");
+});
+
+Deno.test("same-day assignment swap preserves database validation errors", async () => {
+  const databaseError = { code: "23514", message: "The swap would violate a scheduling rule." };
+  const client: SameDayAssignmentSwapClient = {
+    rpc: () => Promise.resolve({ error: databaseError }),
+  };
+  const result = await swapSameDayAssignments(client, "assignment-a", "assignment-b");
+  assertSame(result.error, databaseError, "The atomic swap RPC error must be returned unchanged.");
 });

@@ -121,3 +121,84 @@ Deno.test("Bulk assignment review explains empty selection and church-wide delet
   assert(actions.includes("To change a service's publication status, use its Publish/Unpublish action."),
     "A no-op bulk assignment save must clarify that publication status is managed separately.");
 });
+
+
+Deno.test("Service creation stays in the dedicated Service Setup workspace", async () => {
+  const [workspace, monthlyScheduler] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+  ]);
+  const setupIndex = workspace.indexOf('adminScheduleView === "setup"');
+  const specialServiceIndex = workspace.indexOf("Add special service", setupIndex);
+  const recurringServiceIndex = workspace.indexOf("Add recurring service", setupIndex);
+  const generatorIndex = workspace.indexOf("<GeneratePanel", setupIndex);
+  assert(setupIndex >= 0 && specialServiceIndex > setupIndex && recurringServiceIndex > setupIndex && generatorIndex > setupIndex,
+    "Special services, recurring services and template generation must live in Service Setup.");
+  assert(!monthlyScheduler.includes("monthly-smart-special-service") &&
+    !monthlyScheduler.includes("Add one-off / special service") &&
+    !monthlyScheduler.includes("addSpecialService") &&
+    !monthlyScheduler.includes("MonthlySpecialServiceInput") &&
+    !monthlyScheduler.includes("setSpecialServices") &&
+    !monthlyScheduler.includes("setSpecialServiceDate"),
+    "The Build Schedule monthly generator must not contain service-creation controls or stale service-creation state.");
+  assert(monthlyScheduler.includes("existingSchedules: schedules"),
+    "The monthly generator must use already-saved one-off services supplied as existing schedules.");
+});
+
+
+Deno.test("Per-row Save persists assignment edits without publishing the service", async () => {
+  const panels = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url));
+  const start = panels.indexOf("const handleRowSave=async(schedule:ScheduleView)=>{");
+  const end = panels.indexOf("const handleRowPublish=", start);
+  assert(start >= 0 && end > start, "The row-level Save action must have its own handler.");
+  const handler = panels.slice(start, end);
+  assert(handler.includes("await onApply(serviceRows)"), "The row Save action must persist its assignment values.");
+  assert(!handler.includes("onPublishSchedule") && !handler.includes("handleRowPublish"),
+    "The row Save action must not publish or unpublish the service as a side effect.");
+  assert(panels.includes('title="Save assignment changes"') && panels.includes("onClick={()=>void handleRowSave(s)}"),
+    "Each editable row must expose a direct Save action.");
+});
+
+
+Deno.test("Weekly and monthly calendar periods group services by church without day accordions", async () => {
+  const [workspace, display] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
+  ]);
+  assert((workspace.match(/calendarView==="week" \?/g) ?? []).length === 2,
+    "Admin and servant calendars must each provide a weekly branch and a monthly branch.");
+  assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 4,
+    "Admin and servant calendars must both use church tabs in their weekly and monthly periods.");
+  assert(!workspace.includes("section.groups.map(group => <DailySummary"),
+    "Weekly and monthly periods must not introduce nested day-level collapsibles.");
+  assert(!workspace.includes('const DailySummary = lazy('),
+    "The calendar workspace must not retain an unused per-day summary dependency.");
+  const start = display.indexOf("export function MonthlyChurchOverview");
+  const end = display.indexOf("\nexport function ScheduleCard", start);
+  assert(start >= 0 && end > start, "The monthly church overview component must exist as a bounded module component.");
+  const overview = display.slice(start, end);
+  assert(overview.includes('role="tablist" aria-label="Church locations"') &&
+    overview.includes('role="tab" aria-selected={activeLocation?.id===location.id}') &&
+    overview.includes('role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}'),
+    "Church navigation must expose accessible text tabs and only one selected church panel.");
+  assert(!overview.includes("<details") && !overview.includes("<Church"),
+    "Church tabs must be text-only and service dates must not become additional collapsible sections.");
+});
+
+
+Deno.test("Service setup uses the requested church-building icon and concise description", async () => {
+  const workspace = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url));
+  assert(workspace.includes("function ChurchServiceIcon(") && workspace.includes("<ChurchServiceIcon size={20}/> Service setup"),
+    "Service setup must use the recognizable church-building icon from the approved reference.");
+  assert(!workspace.includes("This workspace is separate from servant assignment planning."),
+    "The redundant underlined explanatory sentence must be removed.");
+});
+
+Deno.test("Monthly planning month input remains contained on narrow mobile screens", async () => {
+  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.css", import.meta.url));
+  assert(styles.includes(".monthly-smart-controls{min-width:0;overflow:hidden;}") &&
+    styles.includes("box-sizing:border-box!important;") &&
+    styles.includes("min-inline-size:0!important;") &&
+    styles.includes("max-inline-size:100%!important;"),
+    "The native month picker must not overflow its planning controls card on mobile.");
+});

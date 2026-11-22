@@ -244,18 +244,30 @@ Deno.test("recurring rule validation ignores same-status and other-servant rules
   );
 });
 
-Deno.test("recurring rule validation reports the first explicit availability conflict", () => {
+Deno.test("recurring rule validation ignores available date exceptions for an unavailable weekly rule", () => {
   const candidate = rule({ effective_from: "2026-11-02", effective_until: "2026-11-06" });
   const availability: AvailabilityRecord[] = [
     { servant_id: "servant-1", service_date: "2026-11-04", status: "available" },
     { servant_id: "servant-1", service_date: "2026-11-05", status: "available" },
     { servant_id: "servant-2", service_date: "2026-11-03", status: "available" },
   ];
+  assertEqual(
+    validateRecurringAvailabilityRule(candidate, [], availability, horizon),
+    { ok: true },
+    "A date-specific available submission is an exception, not a conflict with the recurring unavailable rule.",
+  );
+});
 
+Deno.test("recurring rule validation still rejects a dated prefer-not conflict", () => {
+  const candidate = rule({ effective_from: "2026-11-02", effective_until: "2026-11-06" });
+  const availability: AvailabilityRecord[] = [
+    { servant_id: "servant-1", service_date: "2026-11-04", status: "prefer_not" },
+    { servant_id: "servant-1", service_date: "2026-11-05", status: "available" },
+  ];
   assertEqual(
     validateRecurringAvailabilityRule(candidate, [], availability, horizon),
     { ok: false, reason: "availability_conflict", conflictDate: "2026-11-04" },
-    "The first matching date for the same servant with a different status should be returned.",
+    "An explicit prefer-not entry remains a conflict with a recurring unavailable rule.",
   );
 });
 
