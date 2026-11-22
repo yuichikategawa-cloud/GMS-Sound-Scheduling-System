@@ -21,3 +21,23 @@ Deno.test("assignment validation does not warn below five-day threshold",()=>{co
 Deno.test("assignment validation excludes schedule being edited from conflicts",()=>{const current=createSchedule("editing",base.serviceDate,base.locationId,"08:00","10:00",["servant-a"]);const r=validateScheduleAssignment({...base,schedules:[current],editingScheduleId:"editing"});assertEqual(r.overlappingConflicts,[],"Editing schedule excluded from overlap.");assertEqual(r.crossChurchConflicts,[],"Editing schedule excluded from cross-church check.");});
 Deno.test("assignment validation does not mutate input collections",()=>{const input={...base,selected:base.selected.map(x=>({...x})),schedules:[createSchedule("history","2026-10-10","loc-as","09:00","11:00",["servant-a"])],availability:[{servant_id:"servant-a",service_date:base.serviceDate,status:"prefer_not"}],preferences:[{servant_id:"servant-a",rule_type:"allowed_service_scope",location_id:"loc-as",service_names:["Sunday Service"]}]};const before=JSON.stringify(input);validateScheduleAssignment(input);assertEqual(JSON.stringify(input),before,"Inputs must not be mutated.");});
 Deno.test("assignment validation preserves serving-preference eligibility rules",()=>{const r=validateScheduleAssignment({...base,selected:[{role:"FOH",id:"servant-a"}],preferences:[{servant_id:"servant-a",rule_type:"allowed_service_scope",location_id:"loc-bsd",service_names:["Youth Service"]}]});assertEqual(r.blockedServantIds,["servant-a"],"Saved preference remains a hard restriction.");});
+
+
+Deno.test("an explicit available date overrides a recurring unavailable virtual row only for that date",()=>{
+  const serviceDate=base.serviceDate;
+  const result=validateScheduleAssignment({...base,selected:[{role:"FOH",id:"servant-a"}],availability:[
+    {servant_id:"servant-a",service_date:serviceDate,status:"available"},
+    {servant_id:"servant-a",service_date:serviceDate,status:"unavailable",is_recurring:true},
+    {servant_id:"servant-a",service_date:"2026-11-15",status:"unavailable",is_recurring:true},
+  ]});
+  assertEqual(result.unavailableServantIds,[],"The dated available submission must beat the matching recurring restriction.");
+  assertEqual(result.blockedServantIds,[],"Recurring availability must not be misreported as a serving-preference block.");
+});
+
+Deno.test("a dated unavailable submission remains blocking even if a recurring row says available",()=>{
+  const result=validateScheduleAssignment({...base,selected:[{role:"FOH",id:"servant-a"}],availability:[
+    {servant_id:"servant-a",service_date:base.serviceDate,status:"unavailable"},
+    {servant_id:"servant-a",service_date:base.serviceDate,status:"available",is_recurring:true},
+  ]});
+  assertEqual(result.unavailableServantIds,["servant-a"],"An explicit unavailable submission remains a hard block.");
+});

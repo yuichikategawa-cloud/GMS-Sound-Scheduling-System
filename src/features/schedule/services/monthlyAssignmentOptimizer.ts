@@ -1,5 +1,5 @@
 import type { Role, ScheduleView, Servant } from "../../../types.ts";
-import type { AssignmentAvailabilityEntry } from "./assignmentValidation.ts";
+import { getAvailabilityStatusForDate, type AssignmentAvailabilityEntry } from "./assignmentValidation.ts";
 import type { ServingPreferenceRule } from "./eligibility.ts";
 import type { MonthlyScheduleSlot } from "./monthlyScheduleGeneration.ts";
 
@@ -294,14 +294,7 @@ function availabilityStatus(
   serviceDate: string,
   availability: readonly AssignmentAvailabilityEntry[],
 ): "unavailable" | "prefer_not" | "available" | "unknown" {
-  const statuses = availability
-    .filter((item) => item.servant_id === servantId && item.service_date === serviceDate)
-    .map((item) => item.status);
-
-  if (statuses.includes("unavailable")) return "unavailable";
-  if (statuses.includes("prefer_not")) return "prefer_not";
-  if (statuses.includes("available")) return "available";
-  return "unknown";
+  return getAvailabilityStatusForDate(servantId, serviceDate, availability);
 }
 
 function isRoleQualified(servant: Servant, role: Role, locationId: string): boolean {

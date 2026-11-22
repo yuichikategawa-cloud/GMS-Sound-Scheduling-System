@@ -1036,3 +1036,16 @@ Deno.test("monthly optimizer explains when a numbered service would split a serv
     "The preview should explain that the remaining roles cannot be assigned by skipping Service 4 and returning at Service 5.",
   );
 });
+
+
+Deno.test("monthly optimizer gives an explicit available date precedence over a recurring unavailable row",()=>{
+  const slot=createSlot("2026-11-08","Sunday Service","09:00","11:00",[{role:"Monitor",servant_id:"locked-monitor"}]);
+  const input=baseInput([slot],[createServant("locked-monitor"),createServant("dated-available"),createServant("other")]);
+  input.availability=[
+    {servant_id:"dated-available",service_date:"2026-11-08",status:"unavailable",is_recurring:true},
+    {servant_id:"dated-available",service_date:"2026-11-08",status:"available"},
+  ];
+  const result=optimizeMonthlyAssignments(input);
+  if(!result.ok)throw new Error("Expected generation to succeed.");
+  assertEqual(result.assignments[0].servant_id,"dated-available","The dated available override should make the servant eligible.");
+});
