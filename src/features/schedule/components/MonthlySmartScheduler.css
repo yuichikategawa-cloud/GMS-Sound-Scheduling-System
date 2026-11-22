@@ -791,3 +791,26 @@
 :root[data-theme="dark"] .monthly-smart-church-tabs button span{color:#c0cce0}
 @media(max-width:520px){.monthly-smart-church-tabs{display:grid;grid-template-columns:1fr}.monthly-smart-church-tabs button{width:100%}}
 
+
+
+/* Keep the native month control contained on narrow iOS and Android viewports. */
+@media(max-width:600px){
+  .monthly-smart-controls{min-width:0;overflow:hidden;}
+  .monthly-smart-controls>label{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;}
+  .monthly-smart-controls input[type="month"]{
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-inline-size:0!important;
+    max-inline-size:100%!important;
+    padding-inline:10px 8px;
+  }
+  .monthly-smart-controls input[type="month"]::-webkit-calendar-picker-indicator{
+    flex:none;
+    width:16px;
+    max-width:16px;
+    margin:0;
+  }
+}
