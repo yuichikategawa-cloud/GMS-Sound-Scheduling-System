@@ -196,9 +196,9 @@ Deno.test("Service setup uses the requested church-building icon and concise des
 
 Deno.test("Monthly planning month input remains contained on narrow mobile screens", async () => {
   const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.css", import.meta.url));
-  assert(styles.includes(".monthly-smart-controls{min-width:0;overflow:hidden;}") &&
-    styles.includes("box-sizing:border-box!important;") &&
-    styles.includes("min-inline-size:0!important;") &&
-    styles.includes("max-inline-size:100%!important;"),
-    "The native month picker must not overflow its planning controls card on mobile.");
+  assert(styles.includes(".monthly-smart-month-field input[type=\"month\"]") &&
+    styles.includes(".monthly-smart-month-control") &&
+    styles.includes("grid-template-columns:minmax(0,1fr)") &&
+    !styles.includes(".monthly-smart-controls > label:first-child > input[type=\"month\"]"),
+    "The native month picker must be constrained through its actual wrapper, not an unmatched direct-child selector.");
 });
