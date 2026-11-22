@@ -1541,3 +1541,62 @@
   border-color:#f07a84!important;
   background:#b23849!important;
 }
+
+
+/* Availability overview filters: keep date and servant controls visually aligned. */
+.availability-workspace .availability-filter{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  align-items:end;
+  justify-content:stretch;
+  gap:12px;
+  width:100%;
+  min-width:0;
+}
+.availability-workspace .availability-filter>label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  max-width:none;
+  min-width:0;
+}
+.availability-workspace .availability-filter input,
+.availability-workspace .availability-filter select{
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:42px;
+  border:1px solid var(--border-strong);
+  border-radius:9px;
+  padding:9px 12px;
+  background:var(--surface-control);
+  color:var(--text-primary);
+  font:inherit;
+  font-size:13px;
+}
+.availability-workspace .availability-filter select{cursor:pointer}
+.availability-workspace .availability-filter input:focus-visible,
+.availability-workspace .availability-filter select:focus-visible{
+  outline:3px solid var(--focus-ring);
+  outline-offset:1px;
+}
+@media(max-width:600px){
+  .availability-workspace .availability-filter{
+    grid-template-columns:minmax(0,1fr);
+    align-items:stretch;
+  }
+  .availability-workspace .availability-filter .clear-btn{width:100%}
+}
+:root[data-theme="dark"] .availability-workspace .availability-filter input,
+:root[data-theme="dark"] .availability-workspace .availability-filter select{
+  border-color:#4a5d7b!important;
+  background:#111c2e!important;
+  color:#f1f5fb!important;
+}
+:root[data-theme="dark"] .availability-workspace .availability-filter select option{
+  background:#111c2e;
+  color:#f1f5fb;
+}

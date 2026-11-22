@@ -73,17 +73,20 @@ BEGIN
     END IF;
   END;
 
-  -- A servant cannot change confirmation status after service start.
+  -- H-7 confirmation policy is stricter than the expired-service guard:
+  -- servants cannot manually confirm assignments because the system confirms
+  -- published assignments automatically at H-7. This also rejects the expired
+  -- assignment fixture and reflects the currently deployed Staging contract.
   UPDATE public.profiles SET role='servant' WHERE id=v_servant_user;
   PERFORM set_config('request.jwt.claim.sub',v_servant_user::text,true);
   IF public.is_admin() THEN RAISE EXCEPTION 'Servant JWT unexpectedly resolves as admin'; END IF;
   BEGIN
     UPDATE public.assignments SET confirmation_status='confirmed' WHERE id=v_past_assignment;
-    RAISE EXCEPTION USING ERRCODE='ZX902', MESSAGE='Expired confirmation update was accepted';
+    RAISE EXCEPTION USING ERRCODE='ZX902', MESSAGE='Manual servant confirmation was accepted';
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
-    IF v_message NOT LIKE 'This service has started%' THEN
-      RAISE EXCEPTION 'Unexpected expired confirmation result: %',v_message;
+    IF v_message NOT LIKE 'Assignments are automatically confirmed at H-7; manual servant confirmation is disabled%' THEN
+      RAISE EXCEPTION 'Unexpected H-7 confirmation policy result: %',v_message;
     END IF;
   END;
 

@@ -2,6 +2,7 @@
 import {
   getInclusiveDateCount,
   validateServingPreferenceInput,
+  isRecurringUnavailableOverride,
   validateBulkAvailabilityRows,
 } from "../../src/features/availability/services/availabilityInputValidation.ts";
 
@@ -55,4 +56,12 @@ Deno.test("bulk availability validation rejects duplicate servant/date keys", ()
   assertEqual(validateBulkAvailabilityRows([first, { ...first }]) !== null, true, "Identical duplicates must be rejected before a multi-row upsert.");
   assertEqual(validateBulkAvailabilityRows([first, { ...first, status: "unavailable" }]) !== null, true, "Contradictory duplicate statuses must be rejected.");
   assertEqual(validateBulkAvailabilityRows([first, { ...first, servant_id: "servant-2" }, { ...first, service_date: "2026-11-10" }]), null, "Different servant/date keys must remain valid.");
+});
+
+
+Deno.test("a one-day Available submission overrides only a recurring Unavailable row", () => {
+  assertEqual(isRecurringUnavailableOverride("available", "unavailable", true), true, "A date-specific Available entry may override a recurring Unavailable rule.");
+  assertEqual(isRecurringUnavailableOverride("available", "unavailable", false), false, "An explicit date-specific Unavailable row must not be treated as a recurring override.");
+  assertEqual(isRecurringUnavailableOverride("unavailable", "available", true), false, "A recurring Available rule must not be overridden by this exception.");
+  assertEqual(isRecurringUnavailableOverride("prefer_not", "unavailable", true), false, "Prefer-not must not override a recurring hard restriction.");
 });

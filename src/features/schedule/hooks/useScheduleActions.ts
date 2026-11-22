@@ -298,7 +298,7 @@ export function useScheduleActions({
     }
     const approved=await askAction(
       "Confirm same-day assignment swap",
-      `Swap ${first.assignment.servant_name} (${first.schedule.location_name} · ${first.schedule.service_name}) with ${second.assignment.servant_name} (${second.schedule.location_name} · ${second.schedule.service_name}) on ${fmtDate(first.schedule.service_date)}? Both confirmations will reset to pending. The database will atomically recheck church qualifications, availability, time overlaps, cross-church exclusivity, consecutive-day and four-services-per-day rules.`,
+      `Exchange all published assignments held by ${first.assignment.servant_name} at ${first.schedule.location_name} with all published assignments held by ${second.assignment.servant_name} at ${second.schedule.location_name} on ${fmtDate(first.schedule.service_date)}? Every affected confirmation will reset to pending. The database will atomically recheck every destination role, church qualification, availability, serving preference, pending request, overlapping service, consecutive-day and four-services-per-day rule.`,
       "Swap assignments",
       true
     );
@@ -309,7 +309,7 @@ export function useScheduleActions({
       const {error}=await persistSameDayAssignmentSwap(client,firstAssignmentId,secondAssignmentId);
       if(error)throw error;
       await loadData();
-      setMessage("Assignments swapped successfully. Both servants' confirmations have been reset to pending.");
+      setMessage("Both servants’ complete assignment blocks were swapped successfully. All affected confirmations have been reset to pending.");
       return true;
     }catch(error){
       setMessage("The swap was not applied. "+errorText(error));
