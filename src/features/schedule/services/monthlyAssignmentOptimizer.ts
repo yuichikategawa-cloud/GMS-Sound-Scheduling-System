@@ -989,6 +989,7 @@ export function optimizeMonthlyAssignments(
         historicalProfiles,
         derivedRoleCounts,
         input.availability,
+        input.preferences,
         month,
       );
       if (firstScore !== secondScore) return firstScore - secondScore;
