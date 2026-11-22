@@ -72,3 +72,37 @@ Deno.test("does not suggest a swap when an incoming service would overlap anothe
   const result = findSameDaySwapGroup({ ...base, schedules: changed });
   if (result) throw new Error("An overlapping service block must not be offered.");
 });
+
+
+Deno.test("allows a dated Available exception over the matching recurring Unavailable row", () => {
+  const result = findSameDaySwapGroup({
+    ...base,
+    availability: [
+      { servant_id: "michael", service_date: date, status: "available" },
+      { servant_id: "michael", service_date: date, status: "unavailable", is_recurring: true },
+    ],
+  });
+  if (!result) throw new Error("An explicit Available date should override the matching recurring Unavailable rule.");
+});
+
+Deno.test("does not suggest a swap when either servant has a third-church assignment that day", () => {
+  const thirdChurch = schedule("bsd1", "bsd", "GMS BSD", "Service 1", "18:00", "20:00", "michael", "Michael");
+  const result = findSameDaySwapGroup({ ...base, schedules: [...schedules, thirdChurch] });
+  if (result) throw new Error("A servant already assigned at a third church must not receive a swap suggestion.");
+});
+
+Deno.test("does not suggest a swap when either servant serves on the previous or next day", () => {
+  const nextDay: ScheduleView = {
+    ...schedule("next", "karawaci", "GMS Karawaci", "Service 1", "07:00", "09:00", "michael", "Michael"),
+    service_date: "2026-12-06",
+  };
+  const result = findSameDaySwapGroup({ ...base, schedules: [...schedules, nextDay] });
+  if (result) throw new Error("A consecutive-day commitment must suppress the swap suggestion.");
+});
+
+Deno.test("does not suggest a swap when a complete block exceeds four services", () => {
+  const extraOne = schedule("k4", "karawaci", "GMS Karawaci", "Service 4", "13:00", "15:00", "michael", "Michael");
+  const extraTwo = schedule("k5", "karawaci", "GMS Karawaci", "Service 5", "15:00", "17:00", "michael", "Michael");
+  const result = findSameDaySwapGroup({ ...base, schedules: [...schedules, extraOne, extraTwo] });
+  if (result) throw new Error("A five-service assignment block must not be offered for exchange.");
+});
