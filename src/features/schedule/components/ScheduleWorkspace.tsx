@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown, Church } from "lucide-react";
+import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
 import "./ScheduleWorkspace.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
@@ -12,6 +12,17 @@ const MonthlyChurchOverview = lazy(() => import("./ScheduleDisplayComponents").t
 const MyScheduleSummary = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.MyScheduleSummary })));
 const MyUpcomingAssignments = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.MyUpcomingAssignments })));
 const MonthlySmartScheduler = lazy(() => import("./MonthlySmartScheduler"));
+
+function ChurchServiceIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 2v3M10.5 3.5h3" />
+      <path d="m3 11 9-6 9 6v10H3z" />
+      <path d="M9 21v-4a3 3 0 0 1 6 0v4" />
+      <path d="M12 9.5v1" />
+    </svg>
+  );
+}
 
 type ScheduleWorkspaceProps = {
   workspace: ScheduleWorkspaceState;
@@ -88,7 +99,7 @@ export default function ScheduleWorkspace({
           <div className="schedule-workspace-tabs" role="tablist" aria-label="Schedule workspace">
             <button type="button" role="tab" aria-selected={adminScheduleView === "overview"} className={adminScheduleView === "overview" ? "selected" : ""} onClick={() => setAdminScheduleView("overview")}><BarChart3 size={16}/> Overview</button>
             <button type="button" role="tab" aria-selected={adminScheduleView === "assignments"} className={adminScheduleView === "assignments" ? "selected" : ""} onClick={() => setAdminScheduleView("assignments")}><Users size={16}/> Build schedule</button>
-            <button type="button" role="tab" aria-selected={adminScheduleView === "setup"} className={adminScheduleView === "setup" ? "selected" : ""} onClick={() => setAdminScheduleView("setup")}><Church size={16}/> Service setup</button>
+            <button type="button" role="tab" aria-selected={adminScheduleView === "setup"} className={adminScheduleView === "setup" ? "selected" : ""} onClick={() => setAdminScheduleView("setup")}><ChurchServiceIcon size={20}/> Service setup</button>
             <button type="button" role="tab" aria-selected={adminScheduleView === "calendar"} className={adminScheduleView === "calendar" ? "selected" : ""} onClick={() => setAdminScheduleView("calendar")}><CalendarDays size={16}/> View calendar</button>
           </div>
           {adminScheduleView === "overview" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule overview">
@@ -115,7 +126,7 @@ export default function ScheduleWorkspace({
           </section>}
           {adminScheduleView === "setup" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Service setup">
             <div className="toolbar assignment-workspace-heading">
-              <div><h2>Service setup</h2><p className="subtle">Create one-off services, configure recurring templates and generate weekend slots. This workspace is separate from servant assignment planning.</p></div>
+              <div><h2>Service setup</h2><p className="subtle">Create one-off services, configure recurring templates and generate weekend slots.</p></div>
               <div className="toolbar-actions assignment-management-actions">
                 <button className="btn primary" onClick={onOpenNewSchedule}><Plus size={16}/> Add special service</button>
                 <button className="btn secondary" onClick={onAddLocation}><Plus size={16}/> Add church</button>
