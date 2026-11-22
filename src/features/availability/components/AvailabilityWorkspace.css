@@ -1498,3 +1498,38 @@
 .availability-delete-label{display:none;font-size:12px;font-weight:750}
 @media(max-width:760px){.availability-workspace .availability-row .availability-delete-button{grid-column:1 / -1;justify-self:stretch;width:100%;min-width:0;max-width:100%;min-height:42px;margin:0}.availability-delete-label{display:inline}}
 :root[data-theme="dark"] .availability-workspace .availability-row .availability-delete-button{border-color:#b84957!important;background:#8f2637!important;color:#ffffff!important}
+
+
+/* Consistent danger treatment for every destructive action in Availability. */
+.availability-workspace .availability-delete-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  min-width:40px;
+  min-height:40px;
+  padding:8px 10px;
+  border:1px solid #b42318!important;
+  border-radius:9px;
+  background:#b42318!important;
+  color:#fff!important;
+  box-shadow:none!important;
+}
+.availability-workspace .availability-delete-button:hover:not(:disabled){
+  border-color:#8f1d14!important;
+  background:#8f1d14!important;
+  color:#fff!important;
+}
+.availability-workspace .availability-delete-button:focus-visible{
+  outline:3px solid rgba(180,35,24,.28);
+  outline-offset:2px;
+}
+:root[data-theme="dark"] .availability-workspace .availability-delete-button{
+  border-color:#d65b68!important;
+  background:#982d3d!important;
+  color:#fff!important;
+}
+:root[data-theme="dark"] .availability-workspace .availability-delete-button:hover:not(:disabled){
+  border-color:#f07a84!important;
+  background:#b23849!important;
+}
