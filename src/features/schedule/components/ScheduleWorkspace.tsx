@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown, Wrench } from "lucide-react";
+import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown, Church } from "lucide-react";
 import "./ScheduleWorkspace.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
@@ -9,6 +9,7 @@ const BulkAssignmentCenter = lazy(() => import("./ScheduleManagementPanels").the
 const ChurchBulkActions = lazy(() => import("./ScheduleManagementPanels").then((module) => ({ default: module.ChurchBulkActions })));
 const GeneratePanel = lazy(() => import("./ScheduleManagementPanels").then((module) => ({ default: module.GeneratePanel })));
 const DailySummary = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.DailySummary })));
+const MonthlyChurchOverview = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.MonthlyChurchOverview })));
 const MyScheduleSummary = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.MyScheduleSummary })));
 const MyUpcomingAssignments = lazy(() => import("./ScheduleDisplayComponents").then((module) => ({ default: module.MyUpcomingAssignments })));
 const MonthlySmartScheduler = lazy(() => import("./MonthlySmartScheduler"));
@@ -88,7 +89,7 @@ export default function ScheduleWorkspace({
           <div className="schedule-workspace-tabs" role="tablist" aria-label="Schedule workspace">
             <button type="button" role="tab" aria-selected={adminScheduleView === "overview"} className={adminScheduleView === "overview" ? "selected" : ""} onClick={() => setAdminScheduleView("overview")}><BarChart3 size={16}/> Overview</button>
             <button type="button" role="tab" aria-selected={adminScheduleView === "assignments"} className={adminScheduleView === "assignments" ? "selected" : ""} onClick={() => setAdminScheduleView("assignments")}><Users size={16}/> Build schedule</button>
-            <button type="button" role="tab" aria-selected={adminScheduleView === "setup"} className={adminScheduleView === "setup" ? "selected" : ""} onClick={() => setAdminScheduleView("setup")}><Wrench size={16}/> Service setup</button>
+            <button type="button" role="tab" aria-selected={adminScheduleView === "setup"} className={adminScheduleView === "setup" ? "selected" : ""} onClick={() => setAdminScheduleView("setup")}><Church size={16}/> Service setup</button>
             <button type="button" role="tab" aria-selected={adminScheduleView === "calendar"} className={adminScheduleView === "calendar" ? "selected" : ""} onClick={() => setAdminScheduleView("calendar")}><CalendarDays size={16}/> View calendar</button>
           </div>
           {adminScheduleView === "overview" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule overview">
@@ -140,7 +141,7 @@ export default function ScheduleWorkspace({
               </div>
             </div>
             <div className="calendar-switch"><span>Calendar grouping</span><button className={calendarView === "week" ? "selected" : ""} onClick={() => setCalendarView("week")}>Weekly</button><button className={calendarView === "month" ? "selected" : ""} onClick={() => setCalendarView("month")}>Monthly</button></div>
-            <details className="filter-panel filter-panel-collapsible" open>
+            <details className="filter-panel filter-panel-collapsible">
               <summary className="filter-title"><span><Search size={17}/> <b>Filter schedule</b></span><ChevronDown size={18}/></summary>
               <div className="filters">
                 <label className="search-field"><span>Servant name · any role</span><input value={personFilter} onChange={event => setPersonFilter(event.target.value)} placeholder="Search servant name"/></label>
@@ -153,7 +154,7 @@ export default function ScheduleWorkspace({
             </details>
             <details className="collapsible-panel">
               <summary><span><b>{calendarView === "week" ? "Weekly calendar" : "Monthly calendar"} · Daily overview</b><small>{dailyGroups.length} days · summary by church location</small></span><ChevronDown size={20}/></summary>
-              {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={isAdmin}/>)}</div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={isAdmin}/>)}</div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Draft and unpublished schedules remain available in Assignment management.</p></div>}
+              {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview">{calendarView==="month"?<MonthlyChurchOverview groups={section.groups} isAdmin={isAdmin}/>:section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={isAdmin}/>)}</div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={isAdmin}/>)}</div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Draft and unpublished schedules remain available in Assignment management.</p></div>}
             </details>
           </section>}
         </>
@@ -178,7 +179,7 @@ export default function ScheduleWorkspace({
             </details>
             <details className="collapsible-panel">
               <summary><span><b>{calendarView === "week" ? "Weekly calendar" : "Monthly calendar"} · Daily overview</b><small>{dailyGroups.length} days · summary by church location</small></span><ChevronDown size={20}/></summary>
-              {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={false}/>)}</div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={false}/>)}</div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div>}
+              {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview">{calendarView==="month"?<MonthlyChurchOverview groups={section.groups} isAdmin={false}/>:section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={false}/>)}</div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview">{section.groups.map(group => <DailySummary key={group.date} date={group.date} items={group.items} isAdmin={false}/>)}</div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div>}
           </details>
         </>
       )}
