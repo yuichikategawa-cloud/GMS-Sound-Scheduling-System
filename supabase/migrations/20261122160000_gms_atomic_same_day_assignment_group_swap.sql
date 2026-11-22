@@ -123,6 +123,8 @@ DECLARE
   v_second_location_id uuid;
   v_first_service_count integer;
   v_second_service_count integer;
+  v_first_location_count integer;
+  v_second_location_count integer;
   v_first_assignment_count integer;
   v_second_assignment_count integer;
   v_notice record;
@@ -230,7 +232,7 @@ BEGIN
   END IF;
 
   SELECT count(DISTINCT s.location_id), count(DISTINCT s.id), count(*)
-    INTO v_first_assignment_count, v_first_service_count, v_first_assignment_count
+    INTO v_first_location_count, v_first_service_count, v_first_assignment_count
   FROM public.assignments a
   JOIN public.schedules s ON s.id = a.schedule_id
   WHERE a.servant_id = v_first.servant_id
@@ -245,7 +247,7 @@ BEGIN
   LIMIT 1;
 
   SELECT count(DISTINCT s.location_id), count(DISTINCT s.id), count(*)
-    INTO v_second_assignment_count, v_second_service_count, v_second_assignment_count
+    INTO v_second_location_count, v_second_service_count, v_second_assignment_count
   FROM public.assignments a
   JOIN public.schedules s ON s.id = a.schedule_id
   WHERE a.servant_id = v_second.servant_id
@@ -262,8 +264,8 @@ BEGIN
   -- The two servants must each have a complete block at exactly one church.
   -- The row count must equal the service count, preventing duplicate roles
   -- for the same person within a single service.
-  IF v_first_assignment_count <> 1
-     OR v_second_assignment_count <> 1
+  IF v_first_location_count <> 1
+     OR v_second_location_count <> 1
      OR v_first_service_count < 1
      OR v_second_service_count < 1
      OR v_first_service_count > 4
