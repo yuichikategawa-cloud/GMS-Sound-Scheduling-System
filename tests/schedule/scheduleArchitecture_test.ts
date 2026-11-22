@@ -239,3 +239,22 @@ Deno.test("Monthly AI usage request lifecycle is owned by a Schedule hook", asyn
     usageHook.includes("resolveAiWorkerEndpoint"),
     "The hook must retain the read-only usage endpoint, provider retry handling, endpoint normalization, and cooldown timer.");
 });
+
+
+Deno.test("Monthly scheduler delegates role rendering to a presentation module", async () => {
+  const [scheduler, presentation] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySchedulerPresentation.tsx", import.meta.url)),
+  ]);
+  assert(scheduler.includes('import { GeneratedOrExistingRole, reasonLabel } from "./MonthlySchedulerPresentation";') &&
+    scheduler.includes("<GeneratedOrExistingRole") &&
+    !scheduler.includes("function GeneratedOrExistingRole(") &&
+    !scheduler.includes("function reasonLabel("),
+    "The scheduler must compose role and vacancy presentation through its dedicated component module.");
+  assert(presentation.includes("export function GeneratedOrExistingRole(") &&
+    presentation.includes("export function reasonLabel(") &&
+    presentation.includes("preview_manual") &&
+    presentation.includes("preview_team") &&
+    presentation.includes("role_not_qualified"),
+    "The presentation module must preserve locked, manual, team, generated, and vacancy-reason display behavior.");
+});
