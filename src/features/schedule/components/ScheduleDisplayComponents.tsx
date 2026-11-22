@@ -69,6 +69,57 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
  </details>;
 }
 
+
+export function MonthlyChurchOverview({groups,isAdmin=true}:{groups:Array<{date:string;items:ScheduleView[]}>;isAdmin?:boolean}){
+ const locations=[...new Map(groups.flatMap(group=>group.items.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}]))).values()];
+ const [activeLocationId,setActiveLocationId]=useState(locations[0]?.id??"");
+ const activeLocation=locations.find(location=>location.id===activeLocationId)??locations[0];
+ const churchItems=activeLocation?groups.flatMap(group=>group.items.filter(item=>item.location_id===activeLocation.id).map(item=>({...item,service_date:group.date}))).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time)):[];
+ const dateGroups=[...new Map(churchItems.map(item=>[item.service_date,{date:item.service_date,items:churchItems.filter(candidate=>candidate.service_date===item.service_date)}])).values()];
+ return <section className="monthly-church-overview" aria-label="Monthly schedule grouped by church">
+  <nav className="monthly-church-tabs" role="tablist" aria-label="Church locations">
+   {locations.map(location=>{
+    const items=groups.flatMap(group=>group.items).filter(item=>item.location_id===location.id);
+    const dates=new Set(items.map(item=>item.service_date)).size;
+    return <button type="button" role="tab" aria-selected={activeLocation?.id===location.id} className={activeLocation?.id===location.id?"selected":""} key={location.id} onClick={()=>setActiveLocationId(location.id)}>
+     <b>{location.name}</b><span>{items.length} services · {dates} dates</span>
+    </button>;
+   })}
+  </nav>
+  {activeLocation&&<section className="monthly-church-content" role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
+   {dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
+    <h4>{fmtDate(group.date)} <span>{group.items.length} {group.items.length===1?"service":"services"}</span></h4>
+    <div className="daily-service-cards">
+     {group.items.map(item=>{
+      const category=dailyServiceCategory(item.service_name);
+      const assistantAssigned=item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id);
+      const showAssistant=item.status!=="published"||assistantAssigned;
+      const roles:Role[]=showAssistant?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
+      return <article className={`daily-service-card category-${category}`} key={item.id}>
+       <div className="daily-service-card-heading">
+        <div><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span></div>
+        {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
+       </div>
+       <div className={`daily-service-role-grid roles-${roles.length}`}>
+        {roles.map(role=>{
+         const assignment=item.assignments.find(a=>a.role===role);
+         const missing=!assignment&&role!=="Assistant";
+         const optionalAssistant=role==="Assistant"&&item.status!=="published"&&!assignment;
+         return <div className={`daily-service-role ${missing?"missing":optionalAssistant?"optional":""}`} key={role}>
+          <span>{role}{role==="Assistant"&&item.status!=="published"?" · optional":""}</span>
+          <b>{assignment?.servant_name??(role==="Assistant"?"Not assigned":"Unassigned")}</b>
+         </div>;
+        })}
+       </div>
+      </article>;
+     })}
+    </div>
+   </section>)}
+   {!dateGroups.length&&<p className="subtle">No services for this church match the selected filters.</p>}
+  </section>}
+ </section>;
+}
+
 export function ScheduleCard({item,isAdmin,onEdit,onDelete,onPublish,myServantId,onRequest}:{item:ScheduleView;isAdmin:boolean;onEdit:()=>void;onDelete:()=>void;onPublish:()=>void;myServantId:string;onRequest:(kind:"replacement"|"swap")=>void}){
  const own=item.assignments.find(a=>a.servant_id===myServantId);
  return <details className="schedule-card" open><summary className="schedule-card-summary"><div><div className="date-text">{fmtDate(item.service_date)} {isAdmin&&<span className={`status-chip ${item.status||"draft"}`}>{item.status||"draft"}</span>}</div><div className="location-text">{item.location_name}</div><div className="service-title">{item.service_name}</div><div className="time-text">{shortTime(item.start_time)} – {shortTime(item.end_time)}</div></div><ChevronDown size={19}/></summary>
