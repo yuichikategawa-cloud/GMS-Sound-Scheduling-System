@@ -44,6 +44,7 @@ DECLARE
   v_old text;
   v_new text;
   v_count integer;
+  v_expected_count integer;
 BEGIN
   FOR v_target IN
     SELECT *
@@ -51,48 +52,55 @@ BEGIN
       (
         'public.admin_save_schedule_with_assignments(uuid,jsonb,jsonb)',
         'AND public.gms_availability_rule_matches(r, v_service_date)',
-        'AND public.gms_availability_rule_matches(r, v_service_date)' || E'\n     AND NOT public.gms_servant_has_specific_date_service_allowance(st.servant_id, v_service_date, v_location_id, v_service_name)'
+        'AND public.gms_availability_rule_matches(r, v_service_date)' || E'\n     AND NOT public.gms_servant_has_specific_date_service_allowance(st.servant_id, v_service_date, v_location_id, v_service_name)',
+        1
       ),
       (
         'public.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)',
         'AND public.gms_availability_rule_matches(r, f.service_date)',
-        'AND public.gms_availability_rule_matches(r, f.service_date)' || E'\n     AND NOT public.gms_servant_has_specific_date_service_allowance(f.servant_id, f.service_date, f.location_id, f.service_name)'
+        'AND public.gms_availability_rule_matches(r, f.service_date)' || E'\n     AND NOT public.gms_servant_has_specific_date_service_allowance(f.servant_id, f.service_date, f.location_id, f.service_name)',
+        2
       ),
       (
         'public.admin_publish_schedules_grouped(uuid,uuid[],text)',
         'AND public.gms_availability_rule_matches(r, s.service_date)',
-        'AND public.gms_availability_rule_matches(r, s.service_date)' || E'\n       AND NOT public.gms_servant_has_specific_date_service_allowance(a.servant_id, s.service_date, s.location_id, s.service_name)'
+        'AND public.gms_availability_rule_matches(r, s.service_date)' || E'\n       AND NOT public.gms_servant_has_specific_date_service_allowance(a.servant_id, s.service_date, s.location_id, s.service_name)',
+        1
       ),
       (
         'public.admin_replace_generated_weekend_schedules(jsonb)',
         'AND public.gms_availability_rule_matches(r, st.service_date)',
-        'AND public.gms_availability_rule_matches(r, st.service_date)' || E'\n     AND NOT public.gms_servant_has_specific_date_service_allowance(a.servant_id, st.service_date, st.location_id, st.service_name)'
+        'AND public.gms_availability_rule_matches(r, st.service_date)' || E'\n     AND NOT public.gms_servant_has_specific_date_service_allowance(a.servant_id, st.service_date, st.location_id, st.service_name)',
+        1
       ),
       (
         'public.admin_replace_weekend_schedules_atomic(jsonb)',
         'AND public.gms_availability_rule_matches(r, s.service_date)',
-        'AND public.gms_availability_rule_matches(r, s.service_date)' || E'\n     AND NOT public.gms_servant_has_specific_date_service_allowance(a.servant_id, s.service_date, s.location_id, s.service_name)'
+        'AND public.gms_availability_rule_matches(r, s.service_date)' || E'\n     AND NOT public.gms_servant_has_specific_date_service_allowance(a.servant_id, s.service_date, s.location_id, s.service_name)',
+        1
       ),
       (
         'public.gms_guard_assignment_preferences()',
         'AND public.gms_availability_rule_matches(r, sc.service_date)',
-        'AND public.gms_availability_rule_matches(r, sc.service_date)' || E'\n      AND NOT public.gms_servant_has_specific_date_service_allowance(NEW.servant_id, sc.service_date, sc.location_id, sc.service_name)'
+        'AND public.gms_availability_rule_matches(r, sc.service_date)' || E'\n      AND NOT public.gms_servant_has_specific_date_service_allowance(NEW.servant_id, sc.service_date, sc.location_id, sc.service_name)',
+        1
       )
-    ) AS targets(signature, old_fragment, new_fragment)
+    ) AS targets(signature, old_fragment, new_fragment, expected_count)
   LOOP
     v_definition := pg_catalog.pg_get_functiondef(v_target.signature::regprocedure);
     v_old := v_target.old_fragment;
     v_new := v_target.new_fragment;
+    v_expected_count := v_target.expected_count;
 
     v_count := (
       pg_catalog.length(v_definition) -
       pg_catalog.length(pg_catalog.replace(v_definition, v_old, ''))
     ) / pg_catalog.length(v_old);
 
-    IF v_count <> 1 THEN
+    IF v_count <> v_expected_count THEN
       RAISE EXCEPTION
-        'Expected exactly one recurring-availability check in %, found %',
-        v_target.signature, v_count;
+        'Expected % recurring-availability checks in %, found %',
+        v_expected_count, v_target.signature, v_count;
     END IF;
 
     v_definition := pg_catalog.replace(v_definition, v_old, v_new);
