@@ -2,7 +2,7 @@ import type { Role, Servant } from "../../../types";
 import type { MonthlyGeneratedAssignment, MonthlyUnfilledPosition } from "../services/monthlyAssignmentOptimizer";
 import type { MonthlyScheduleSlot } from "../services/monthlyScheduleGeneration";
 
-function reasonLabel(reason: MonthlyUnfilledPosition["reason"]): string {
+export function reasonLabel(reason: MonthlyUnfilledPosition["reason"]): string {
   const labels: Record<MonthlyUnfilledPosition["reason"], string> = {
     published_service: "Published service · review manually",
     pending_request: "Pending swap/replacement · resolve first",
@@ -24,7 +24,7 @@ function reasonLabel(reason: MonthlyUnfilledPosition["reason"]): string {
   return labels[reason];
 }
 
-function GeneratedOrExistingRole({
+export function GeneratedOrExistingRole({
   slot,
   role,
   generated,
