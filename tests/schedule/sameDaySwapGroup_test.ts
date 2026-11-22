@@ -106,3 +106,40 @@ Deno.test("does not suggest a swap when a complete block exceeds four services",
   const result = findSameDaySwapGroup({ ...base, schedules: [...schedules, extraOne, extraTwo] });
   if (result) throw new Error("A five-service assignment block must not be offered for exchange.");
 });
+
+
+Deno.test("a complete swap block honors exact-date service allowances over recurring unavailability", () => {
+  const result = findSameDaySwapGroup({
+    ...base,
+    availability: [
+      { servant_id: "michael", service_date: date, status: "unavailable", is_recurring: true },
+    ],
+    preferences: [{
+      servant_id: "michael",
+      active: true,
+      rule_type: "allowed_specific_service_date",
+      specific_service_date: date,
+      location_id: "alam",
+      service_names: ["Service 3", "Service 4", "Service 5"],
+    }],
+  });
+  if (!result) throw new Error("Every exact destination service allowance should permit the complete incoming block.");
+});
+
+Deno.test("a block swap is rejected when an exact-date service allowance omits any destination service", () => {
+  const result = findSameDaySwapGroup({
+    ...base,
+    availability: [
+      { servant_id: "michael", service_date: date, status: "unavailable", is_recurring: true },
+    ],
+    preferences: [{
+      servant_id: "michael",
+      active: true,
+      rule_type: "allowed_specific_service_date",
+      specific_service_date: date,
+      location_id: "alam",
+      service_names: ["Service 3"],
+    }],
+  });
+  if (result) throw new Error("A single-service exception must not waive recurring unavailability for the other destination services.");
+});

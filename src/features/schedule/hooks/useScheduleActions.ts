@@ -2,7 +2,7 @@ import type { Dispatch, FormEvent, SetStateAction } from "react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { today, fmtDate, errorText, dayNameForTemplate } from "../../../shared/formatters";
 import { ROLES } from "../constants";
-import { validateScheduleAssignment } from "../services/assignmentValidation";
+import { getAvailabilityStatusForDate, validateScheduleAssignment } from "../services/assignmentValidation";
 import { buildWeekendScheduleRows } from "../services/weekendGeneration";
 import { applyMonthlySchedulePlan as persistMonthlySchedulePlan, archiveScheduleServiceTemplate, createScheduleLocation, deleteLocationSchedules, deleteScheduleById, saveBulkScheduleAssignments, saveScheduleWithAssignments, swapSameDayAssignments as persistSameDayAssignmentSwap, updateSchedulePublication, upsertGeneratedSchedules, upsertScheduleServiceTemplate, type MonthlyPlanApplyInput } from "../services/schedulePersistence";
 
@@ -128,7 +128,7 @@ export function useScheduleActions({
     if(status==="published"){
       const candidates=schedules.filter(s=>(allChurches||s.location_id===locationId)&&s.service_date>=today());
       const missing=candidates.filter(s=>!["FOH","Monitor"].every(role=>s.assignments.some(a=>a.role===role&&a.servant_id)));
-      const unavailable=candidates.flatMap(s=>s.assignments.filter(a=>a.servant_id&&availability.some(v=>v.servant_id===a.servant_id&&v.service_date===s.service_date&&v.status==="unavailable")).map(a=>`${a.servant_name} · ${s.location_name} · ${s.service_name} · ${fmtDate(s.service_date)}`));
+      const unavailable=candidates.flatMap(s=>s.assignments.filter(a=>a.servant_id&&getAvailabilityStatusForDate(a.servant_id,s.service_date,availability,{preferences:servingPreferences,locationId:s.location_id,serviceName:s.service_name})==="unavailable").map(a=>`${a.servant_name} · ${s.location_name} · ${s.service_name} · ${fmtDate(s.service_date)}`));
       const conflicts=candidates.flatMap(s=>s.assignments.filter(a=>a.servant_id&&schedules.some(other=>other.id!==s.id&&other.service_date===s.service_date&&other.location_id!==s.location_id&&other.assignments.some(x=>x.servant_id===a.servant_id))).map(a=>`${a.servant_name} · ${s.location_name} · ${s.service_name} · ${fmtDate(s.service_date)}`));
       if(missing.length||unavailable.length||conflicts.length){
         const report=[missing.length?`${missing.length} service(s) missing FOH or Monitor`:null,unavailable.length?`Unavailable servants: ${unavailable.join("; ")}`:null,conflicts.length?`Cross-church conflicts: ${conflicts.join("; ")}`:null].filter(Boolean).join("\n");

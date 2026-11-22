@@ -41,3 +41,64 @@ Deno.test("a dated unavailable submission remains blocking even if a recurring r
   ]});
   assertEqual(result.unavailableServantIds,["servant-a"],"An explicit unavailable submission remains a hard block.");
 });
+
+
+Deno.test("an exact-date church/service eligibility rule overrides recurring unavailability only for that service",()=>{
+  const serviceDate="2026-12-05";
+  const preferences=[{
+    servant_id:"servant-a",
+    active:true,
+    rule_type:"allowed_specific_service_date",
+    specific_service_date:serviceDate,
+    location_id:"loc-karawaci",
+    service_names:["AOG"],
+  }];
+  const availability=[
+    {servant_id:"servant-a",service_date:serviceDate,status:"unavailable",is_recurring:true},
+  ];
+  const allowed=validateScheduleAssignment({
+    ...base, selected:[{role:"FOH",id:"servant-a"}],
+    serviceDate,locationId:"loc-karawaci",serviceName:"AOG",
+    startTime:"16:00",endTime:"18:00",availability,preferences,
+  });
+  assertEqual(allowed.unavailableServantIds,[],"The exact-date AOG/Karawaci preference must override recurring unavailability.");
+  assertEqual(allowed.blockedServantIds,[],"The exact-date exception should remain eligible for this service.");
+
+  const otherService=validateScheduleAssignment({
+    ...base, selected:[{role:"FOH",id:"servant-a"}],
+    serviceDate,locationId:"loc-karawaci",serviceName:"Service 1",
+    startTime:"09:00",endTime:"11:00",availability,preferences,
+  });
+  assertEqual(otherService.unavailableServantIds,["servant-a"],"The exception must not clear recurring unavailability for another service.");
+
+  const otherChurch=validateScheduleAssignment({
+    ...base, selected:[{role:"FOH",id:"servant-a"}],
+    serviceDate,locationId:"loc-bsd",serviceName:"AOG",
+    startTime:"16:00",endTime:"18:00",availability,preferences,
+  });
+  assertEqual(otherChurch.unavailableServantIds,["servant-a"],"The exception must not clear recurring unavailability at another church.");
+
+  const otherDate=validateScheduleAssignment({
+    ...base, selected:[{role:"FOH",id:"servant-a"}],
+    serviceDate:"2026-12-12",locationId:"loc-karawaci",serviceName:"AOG",
+    startTime:"16:00",endTime:"18:00",
+    availability:[{servant_id:"servant-a",service_date:"2026-12-12",status:"unavailable",is_recurring:true}],
+    preferences,
+  });
+  assertEqual(otherDate.unavailableServantIds,["servant-a"],"The exception must not apply to a different date.");
+});
+
+Deno.test("an explicit date-specific Unavailable record remains a hard block despite a matching service exception",()=>{
+  const serviceDate="2026-12-05";
+  const result=validateScheduleAssignment({
+    ...base, selected:[{role:"FOH",id:"servant-a"}],
+    serviceDate,locationId:"loc-karawaci",serviceName:"AOG",
+    startTime:"16:00",endTime:"18:00",
+    availability:[{servant_id:"servant-a",service_date:serviceDate,status:"unavailable"}],
+    preferences:[{
+      servant_id:"servant-a",active:true,rule_type:"allowed_specific_service_date",
+      specific_service_date:serviceDate,location_id:"loc-karawaci",service_names:["AOG"],
+    }],
+  });
+  assertEqual(result.unavailableServantIds,["servant-a"],"The specific-date eligibility rule cannot override an explicit dated Unavailable submission.");
+});

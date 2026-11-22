@@ -21,13 +21,13 @@ export function ScheduleModal({locations,servants,availability,preferences,sched
  const [endTime,setEndTime]=useState(shortTime(editing?.end_time??"11:00"));
  const [roleSelections,setRoleSelections]=useState<Record<Role,string>>(()=>Object.fromEntries(ROLES.map(role=>[role,editing?.assignments.find(a=>a.role===role)?.servant_id??""])) as Record<Role,string>);
  const workloadDays=(servantId:string)=>new Set(schedules.filter(s=>s.service_date<serviceDate&&s.service_date>=new Date(new Date(`${serviceDate}T12:00:00`).getTime()-30*86400000).toLocaleDateString("en-CA")&&s.assignments.some(a=>a.servant_id===servantId)).map(s=>s.service_date)).size;
- const availabilityStatus=(servantId:string)=>getAvailabilityStatusForDate(servantId,serviceDate,availability);
+ const availabilityStatus=(servantId:string)=>getAvailabilityStatusForDate(servantId,serviceDate,availability,{preferences,locationId,serviceName});
  const isQualifiedAtChurch=(servant:Servant,role:Role)=>{
   const matrix=servant.qualified_roles_by_location;
   if(matrix)return Array.isArray(matrix[locationId])&&matrix[locationId].includes(role);
   return !Array.isArray(servant.qualified_roles)||servant.qualified_roles.includes(role);
  };
- const eligibilityNote=(servantId:string)=>{const prefs=preferences.filter(r=>r.servant_id===servantId&&r.active!==false&&(!r.effective_from||r.effective_from<=serviceDate)&&(!r.effective_until||r.effective_until>=serviceDate));const dow=new Date(`${serviceDate}T12:00:00`).getDay();const timeRules=prefs.filter(r=>r.rule_type==="allowed_time_window");const serviceRules=prefs.filter(r=>r.rule_type==="allowed_service_scope");const timeOk=!timeRules.length||timeRules.some(r=>(!r.days_of_week?.length||r.days_of_week.includes(dow))&&startTime>=String(r.start_time).slice(0,5)&&endTime<=String(r.end_time).slice(0,5));const serviceOk=!serviceRules.length||serviceRules.some(r=>r.location_id===locationId&&(!r.service_names?.length||r.service_names.includes(serviceName)));return !timeOk?" · OUTSIDE ALLOWED TIME":!serviceOk?" · SERVICE NOT ALLOWED":"";};
+ const eligibilityNote=(servantId:string)=>{const prefs=preferences.filter(r=>r.servant_id===servantId&&r.active!==false&&(!r.effective_from||r.effective_from<=serviceDate)&&(!r.effective_until||r.effective_until>=serviceDate));const dow=new Date(`${serviceDate}T12:00:00`).getDay();const timeRules=prefs.filter(r=>r.rule_type==="allowed_time_window");const serviceRules=prefs.filter(r=>r.rule_type==="allowed_service_scope");const specificDateRules=preferences.filter(r=>r.servant_id===servantId&&r.active!==false&&r.rule_type==="allowed_specific_service_date"&&r.location_id===locationId&&(r.service_names??[]).includes(serviceName));const timeOk=!timeRules.length||timeRules.some(r=>(!r.days_of_week?.length||r.days_of_week.includes(dow))&&startTime>=String(r.start_time).slice(0,5)&&endTime<=String(r.end_time).slice(0,5));const serviceOk=specificDateRules.length?specificDateRules.some(r=>r.specific_service_date===serviceDate):!serviceRules.length||serviceRules.some(r=>r.location_id===locationId&&(!r.service_names?.length||r.service_names.includes(serviceName)));return !timeOk?" · OUTSIDE ALLOWED TIME":!serviceOk?" · SERVICE NOT ALLOWED":"";};
  const roleFeedback=(role:Role,servantId:string)=>{
   if(!servantId)return null;
   const blockers:string[]=[];const warnings:string[]=[];
@@ -49,8 +49,10 @@ export function ScheduleModal({locations,servants,availability,preferences,sched
   const dow=new Date(`${serviceDate}T12:00:00`).getDay();
   const timeRules=prefs.filter(rule=>rule.rule_type==="allowed_time_window");
   const scopeRules=prefs.filter(rule=>rule.rule_type==="allowed_service_scope");
+  const specificDateRules=preferences.filter(rule=>rule.servant_id===servantId&&rule.active!==false&&rule.rule_type==="allowed_specific_service_date"&&rule.location_id===locationId&&(rule.service_names??[]).includes(serviceName));
   if(timeRules.length&&!timeRules.some(rule=>(!rule.days_of_week?.length||rule.days_of_week.includes(dow))&&startTime>=String(rule.start_time).slice(0,5)&&endTime<=String(rule.end_time).slice(0,5)))blockers.push("Outside saved serving day/time restrictions");
-  if(scopeRules.length&&!scopeRules.some(rule=>rule.location_id===locationId&&(!rule.service_names?.length||rule.service_names.includes(serviceName))))blockers.push("Outside saved church/service restrictions");
+  const serviceAllowed=specificDateRules.length?specificDateRules.some(rule=>rule.specific_service_date===serviceDate):!scopeRules.length||scopeRules.some(rule=>rule.location_id===locationId&&(!rule.service_names?.length||rule.service_names.includes(serviceName)));
+  if(!serviceAllowed)blockers.push(specificDateRules.length?"Outside specific-date serving eligibility":"Outside saved church/service restrictions");
   const days=workloadDays(servantId);
   if(days>=5)warnings.push(`High workload: ${days} serving days in the previous 30 days`);
   return {blockers,warnings,status};

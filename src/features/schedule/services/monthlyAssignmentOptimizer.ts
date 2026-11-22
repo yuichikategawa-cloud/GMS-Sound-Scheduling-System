@@ -281,10 +281,20 @@ function hasPreferenceRestriction(
       slot.end_time.slice(0, 5) <= end;
   });
 
-  const serviceAllowed = !serviceRules.length || serviceRules.some((rule) =>
+  const specificDateRules = preferences.filter((rule) =>
+    rule.servant_id === servantId &&
+    rule.active !== false &&
+    rule.rule_type === "allowed_specific_service_date" &&
     rule.location_id === slot.location_id &&
-    (!rule.service_names?.length || rule.service_names.includes(slot.service_name))
+    (rule.service_names?.length ? rule.service_names.includes(slot.service_name) : false)
   );
+
+  const serviceAllowed = specificDateRules.length
+    ? specificDateRules.some((rule) => rule.specific_service_date === slot.service_date)
+    : !serviceRules.length || serviceRules.some((rule) =>
+        rule.location_id === slot.location_id &&
+        (!rule.service_names?.length || rule.service_names.includes(slot.service_name))
+      );
 
   return !timeAllowed || !serviceAllowed;
 }
@@ -293,8 +303,15 @@ function availabilityStatus(
   servantId: string,
   serviceDate: string,
   availability: readonly AssignmentAvailabilityEntry[],
+  preferences: readonly ServingPreferenceRule[],
+  locationId: string,
+  serviceName: string,
 ): "unavailable" | "prefer_not" | "available" | "unknown" {
-  return getAvailabilityStatusForDate(servantId, serviceDate, availability);
+  return getAvailabilityStatusForDate(servantId, serviceDate, availability, {
+    preferences,
+    locationId,
+    serviceName,
+  });
 }
 
 function isRoleQualified(servant: Servant, role: Role, locationId: string): boolean {
@@ -360,7 +377,7 @@ function getBlockReasons(
   if (servant.active !== true) reasons.push("inactive");
   if (role && !isRoleQualified(servant, role, slot.location_id)) reasons.push("role_not_qualified");
 
-  if (availabilityStatus(servant.id, slot.service_date, availability) === "unavailable") {
+  if (availabilityStatus(servant.id, slot.service_date, availability, preferences, slot.location_id, slot.service_name) === "unavailable") {
     reasons.push("unavailable");
   }
 
@@ -510,6 +527,7 @@ function scoreCandidate(
   profiles: ReadonlyMap<string, MonthlyHistoricalServantProfile>,
   derivedRoleCounts: ReadonlyMap<string, Record<Role, number>>,
   availability: readonly AssignmentAvailabilityEntry[],
+  preferences: readonly ServingPreferenceRule[],
   month: string,
 ): number {
   const workloadCommitments = commitments.filter((item) =>
@@ -559,6 +577,9 @@ function scoreCandidate(
     servant.id,
     position.slot.service_date,
     availability,
+    preferences,
+    position.slot.location_id,
+    position.slot.service_name,
   ) === "prefer_not" ? 30 : 0;
 
   return utilization * 100 +
@@ -819,7 +840,7 @@ export function optimizeMonthlyAssignments(
     warnings.push(preexistingConflictSlots.size + " service(s) were frozen because an existing assignment has a hard conflict.");
   }
   for (const assignment of generatedAssignments.filter((item) => item.preview_manual || item.preview_team)) {
-    if (availabilityStatus(assignment.servant_id, assignment.service_date, input.availability) === "prefer_not") {
+    if (availabilityStatus(assignment.servant_id, assignment.service_date, input.availability, input.preferences, assignment.location_id, assignment.service_name) === "prefer_not") {
       preferNotWarnings.push(
         assignment.servant_name + " prefers not to serve on " +
         assignment.service_date + " (" + assignment.service_name + ").",
@@ -957,6 +978,7 @@ export function optimizeMonthlyAssignments(
         historicalProfiles,
         derivedRoleCounts,
         input.availability,
+        input.preferences,
         month,
       );
       const secondScore = scoreCandidate(
@@ -967,6 +989,7 @@ export function optimizeMonthlyAssignments(
         historicalProfiles,
         derivedRoleCounts,
         input.availability,
+        input.preferences,
         month,
       );
       if (firstScore !== secondScore) return firstScore - secondScore;
@@ -1003,6 +1026,9 @@ export function optimizeMonthlyAssignments(
       selectedServant.id,
       chosen.position.slot.service_date,
       input.availability,
+      input.preferences,
+      chosen.position.slot.location_id,
+      chosen.position.slot.service_name,
     ) === "prefer_not") {
       preferNotWarnings.push(
         selectedServant.full_name + " prefers not to serve on " +
@@ -1062,6 +1088,9 @@ export function optimizeMonthlyAssignments(
       assignment.servant_id,
       assignment.service_date,
       input.availability,
+      input.preferences,
+      assignment.location_id,
+      assignment.service_name,
     ) === "prefer_not") {
       preferNotByServant.set(
         assignment.servant_id,

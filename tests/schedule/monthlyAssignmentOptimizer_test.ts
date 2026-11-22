@@ -1049,3 +1049,35 @@ Deno.test("monthly optimizer gives an explicit available date precedence over a 
   if(!result.ok)throw new Error("Expected generation to succeed.");
   assertEqual(result.assignments[0].servant_id,"dated-available","The dated available override should make the servant eligible.");
 });
+
+
+Deno.test("monthly scheduler honors a service-specific date exception to recurring unavailability", () => {
+  const date = "2026-12-05";
+  const slot = createSlot(date, "AOG", "16:00", "18:00", [], "loc-karawaci");
+  const input = baseInput([slot], [createServant("servant-a"), createServant("servant-b")]);
+  input.availability = [
+    { servant_id: "servant-a", service_date: date, status: "unavailable", is_recurring: true },
+    { servant_id: "servant-b", service_date: date, status: "unavailable", is_recurring: true },
+  ];
+  input.preferences = [{
+    servant_id: "servant-a",
+    active: true,
+    rule_type: "allowed_specific_service_date",
+    specific_service_date: date,
+    location_id: "loc-karawaci",
+    service_names: ["AOG"],
+  }];
+
+  assertEqual(
+    getMonthlyAssignmentCandidates(input, slot, "FOH").map((servant) => servant.id),
+    ["servant-a"],
+    "The exact-date AOG/Karawaci preference must make the servant eligible for this slot only.",
+  );
+
+  const otherService = createSlot(date, "Service 1", "09:00", "11:00", [], "loc-karawaci");
+  assertEqual(
+    getMonthlyAssignmentCandidates(input, otherService, "FOH").map((servant) => servant.id),
+    [],
+    "The exact-date exception must not clear recurring unavailability for other services.",
+  );
+});

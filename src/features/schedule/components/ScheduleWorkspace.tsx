@@ -103,7 +103,7 @@ export default function ScheduleWorkspace({
             <button type="button" role="tab" aria-selected={adminScheduleView === "calendar"} className={adminScheduleView === "calendar" ? "selected" : ""} onClick={() => setAdminScheduleView("calendar")}><CalendarDays size={16}/> View calendar</button>
           </div>
           {adminScheduleView === "overview" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule overview">
-            <AssignmentOverview schedules={schedules} requests={requests} servants={servants} availability={availability} onOpenRequests={onOpenRequests}/>
+            <AssignmentOverview schedules={schedules} requests={requests} servants={servants} availability={availability} preferences={preferences} onOpenRequests={onOpenRequests}/>
           </section>}
           {adminScheduleView === "assignments" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Assignment management">
             <div className="toolbar assignment-workspace-heading">

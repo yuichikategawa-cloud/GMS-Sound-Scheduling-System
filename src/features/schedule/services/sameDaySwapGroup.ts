@@ -57,7 +57,11 @@ function canServe(
   preferences: readonly ServingPreferenceRule[],
 ): boolean {
   if (!isQualified(servant, entry.schedule.location_id, entry.assignment.role)) return false;
-  if (getAvailabilityStatusForDate(servant.id, entry.schedule.service_date, availability) === "unavailable") return false;
+  if (getAvailabilityStatusForDate(servant.id, entry.schedule.service_date, availability, {
+    preferences,
+    locationId: entry.schedule.location_id,
+    serviceName: entry.schedule.service_name,
+  }) === "unavailable") return false;
   const result = validateScheduleEligibility({
     selected: [{ role: entry.assignment.role, id: servant.id }],
     serviceDate: entry.schedule.service_date,
