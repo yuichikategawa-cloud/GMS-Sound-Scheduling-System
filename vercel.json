@@ -5,7 +5,7 @@
     "deploymentEnabled": {
       "**": false,
       "main": true,
-      "develop": true,
+      "develop": false,
       "feature/scheduling-experience-overhaul": true,
       "feat/monthly-smart-scheduler-engine": false
     }
