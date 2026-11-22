@@ -12,6 +12,8 @@ DECLARE
   v_alam uuid;
   v_michael uuid;
   v_alvino uuid;
+  v_monitor_karawaci uuid;
+  v_monitor_alam uuid;
   v_prefix text;
   v_karawaci_services uuid[] := ARRAY[]::uuid[];
   v_alam_services uuid[] := ARRAY[]::uuid[];
@@ -51,12 +53,22 @@ BEGIN
   VALUES (v_prefix || '_Alvino', true)
   RETURNING id INTO v_alvino;
 
+  INSERT INTO public.servants(full_name, active)
+  VALUES (v_prefix || '_Karawaci_Monitor', true)
+  RETURNING id INTO v_monitor_karawaci;
+
+  INSERT INTO public.servants(full_name, active)
+  VALUES (v_prefix || '_Alam_Monitor', true)
+  RETURNING id INTO v_monitor_alam;
+
   INSERT INTO public.servant_location_roles (servant_id, location_id, role)
   VALUES
     (v_michael, v_karawaci, 'FOH'),
     (v_michael, v_alam, 'FOH'),
     (v_alvino, v_karawaci, 'FOH'),
-    (v_alvino, v_alam, 'FOH');
+    (v_alvino, v_alam, 'FOH'),
+    (v_monitor_karawaci, v_karawaci, 'Monitor'),
+    (v_monitor_alam, v_alam, 'Monitor');
 
   -- Create three sequential services for each servant at their original church.
   FOR v_index IN 1..3 LOOP
@@ -69,7 +81,10 @@ BEGIN
         'start_time', to_char(time '07:00' + ((v_index - 1) * interval '2 hours'), 'HH24:MI'),
         'end_time', to_char(time '09:00' + ((v_index - 1) * interval '2 hours'), 'HH24:MI')
       ),
-      jsonb_build_array(jsonb_build_object('role', 'FOH', 'servant_id', v_michael))
+      jsonb_build_array(
+        jsonb_build_object('role', 'FOH', 'servant_id', v_michael),
+        jsonb_build_object('role', 'Monitor', 'servant_id', v_monitor_karawaci)
+      )
     );
     v_karawaci_services := array_append(v_karawaci_services, v_schedule_id);
 
@@ -82,26 +97,31 @@ BEGIN
         'start_time', to_char(time '07:00' + ((v_index - 1) * interval '2 hours'), 'HH24:MI'),
         'end_time', to_char(time '09:00' + ((v_index - 1) * interval '2 hours'), 'HH24:MI')
       ),
-      jsonb_build_array(jsonb_build_object('role', 'FOH', 'servant_id', v_alvino))
+      jsonb_build_array(
+        jsonb_build_object('role', 'FOH', 'servant_id', v_alvino),
+        jsonb_build_object('role', 'Monitor', 'servant_id', v_monitor_alam)
+      )
     );
     v_alam_services := array_append(v_alam_services, v_schedule_id);
   END LOOP;
 
-  UPDATE public.schedules
-  SET status = 'published'
-  WHERE id = ANY(v_karawaci_services) OR id = ANY(v_alam_services);
+  PERFORM public.admin_publish_schedules_grouped(
+    NULL, v_karawaci_services || v_alam_services, 'published'
+  );
 
   SELECT array_agg(a.id ORDER BY s.start_time)
   INTO v_karawaci_assignments
   FROM public.assignments a
   JOIN public.schedules s ON s.id = a.schedule_id
-  WHERE a.schedule_id = ANY(v_karawaci_services);
+  WHERE a.schedule_id = ANY(v_karawaci_services)
+    AND a.servant_id = v_michael;
 
   SELECT array_agg(a.id ORDER BY s.start_time)
   INTO v_alam_assignments
   FROM public.assignments a
   JOIN public.schedules s ON s.id = a.schedule_id
-  WHERE a.schedule_id = ANY(v_alam_services);
+  WHERE a.schedule_id = ANY(v_alam_services)
+    AND a.servant_id = v_alvino;
 
   IF cardinality(v_karawaci_assignments) <> 3 OR cardinality(v_alam_assignments) <> 3 THEN
     RAISE EXCEPTION 'The swap fixtures did not create three assignments per church';
