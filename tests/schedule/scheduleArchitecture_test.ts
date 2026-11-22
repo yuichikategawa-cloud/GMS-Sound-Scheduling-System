@@ -219,3 +219,23 @@ Deno.test("Monthly AI usage allowance is a separate presentation module", async 
     allowance.includes("workersObservabilityEventsDaily"),
     "The extracted presentation must retain all three Cloudflare usage metrics and their safety ceilings.");
 });
+
+
+Deno.test("Monthly AI usage request lifecycle is owned by a Schedule hook", async () => {
+  const [scheduler, usageHook] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useMonthlyAiUsage.ts", import.meta.url)),
+  ]);
+  assert(scheduler.includes('import { useMonthlyAiUsage } from "../hooks/useMonthlyAiUsage";') &&
+    scheduler.includes("useMonthlyAiUsage(aiWorkerUrl, aiAccessToken)") &&
+    !scheduler.includes("async function loadAiUsage()") &&
+    !scheduler.includes("aiUsageCooldownUntil"),
+    "The scheduler must compose AI usage through its feature hook rather than owning request lifecycle state.");
+  assert(usageHook.includes("export function useMonthlyAiUsage(") &&
+    usageHook.includes('kind: "usage_report"') &&
+    usageHook.includes("response.status === 429") &&
+    usageHook.includes("retryAfterSeconds") &&
+    usageHook.includes("window.setTimeout") &&
+    usageHook.includes("resolveAiWorkerEndpoint"),
+    "The hook must retain the read-only usage endpoint, provider retry handling, endpoint normalization, and cooldown timer.");
+});
