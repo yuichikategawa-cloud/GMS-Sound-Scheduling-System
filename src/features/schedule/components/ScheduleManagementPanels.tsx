@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { findSameDaySwapGroup } from "../services/sameDaySwapGroup";
-import { isScheduleUpcoming } from "../../../shared/formatters";
 import { Pencil, Trash2, X, ChevronDown, AlertTriangle, Info, EyeOff, Send, CheckCircle2, CalendarDays, Save, ArrowLeftRight } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { today, fmtDate, shortTime } from "../../../shared/formatters";
