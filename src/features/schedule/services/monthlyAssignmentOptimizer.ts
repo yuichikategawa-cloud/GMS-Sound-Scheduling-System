@@ -281,10 +281,20 @@ function hasPreferenceRestriction(
       slot.end_time.slice(0, 5) <= end;
   });
 
-  const serviceAllowed = !serviceRules.length || serviceRules.some((rule) =>
+  const specificDateRules = preferences.filter((rule) =>
+    rule.servant_id === servantId &&
+    rule.active !== false &&
+    rule.rule_type === "allowed_specific_service_date" &&
     rule.location_id === slot.location_id &&
-    (!rule.service_names?.length || rule.service_names.includes(slot.service_name))
+    (rule.service_names?.length ? rule.service_names.includes(slot.service_name) : false)
   );
+
+  const serviceAllowed = specificDateRules.length
+    ? specificDateRules.some((rule) => rule.specific_service_date === slot.service_date)
+    : !serviceRules.length || serviceRules.some((rule) =>
+        rule.location_id === slot.location_id &&
+        (!rule.service_names?.length || rule.service_names.includes(slot.service_name))
+      );
 
   return !timeAllowed || !serviceAllowed;
 }
