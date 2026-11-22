@@ -166,7 +166,7 @@ export default function ScheduleWorkspace({
             <button type="button" className={calendarView === "week" ? "selected" : ""} aria-pressed={calendarView === "week"} onClick={() => setCalendarView("week")}>Weekly</button>
             <button type="button" className={calendarView === "month" ? "selected" : ""} aria-pressed={calendarView === "month"} onClick={() => setCalendarView("month")}>Monthly</button>
           </div>
-          <details className="filter-panel filter-panel-collapsible" open>
+          <details className="filter-panel filter-panel-collapsible">
             <summary className="filter-title"><span><Search size={17}/> <b>Filter schedule</b></span><ChevronDown size={18}/></summary>
             <div className="filters">
               <label className="search-field"><span>Servant name · any role</span><input value={personFilter} onChange={event => setPersonFilter(event.target.value)} placeholder="Search servant name"/></label>
