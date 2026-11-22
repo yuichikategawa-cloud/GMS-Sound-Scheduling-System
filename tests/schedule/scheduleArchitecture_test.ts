@@ -160,20 +160,27 @@ Deno.test("Per-row Save persists assignment edits without publishing the service
 });
 
 
-Deno.test("Monthly calendar uses one church tab at a time without day-level accordions", async () => {
+Deno.test("Weekly and monthly calendar periods group services by church without day accordions", async () => {
   const [workspace, display] = await Promise.all([
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
   ]);
-  const monthlyBranches = workspace.split('calendarView==="week" ?').slice(1);
-  assert(monthlyBranches.length >= 2, "Admin and servant calendars must both retain weekly and monthly branches.");
-  assert(workspace.includes('<MonthlyChurchOverview groups={section.groups} isAdmin={isAdmin}/>') &&
-    workspace.includes('<MonthlyChurchOverview groups={section.groups} isAdmin={false}/>'),
-    "Monthly view must render the church-tab overview for both admin and servant experiences.");
-  assert(display.includes('role="tablist" aria-label="Church locations"') &&
-    display.includes('role="tab" aria-selected={activeLocation?.id===location.id}') &&
-    display.includes('role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}'),
-    "Monthly church navigation must expose accessible text tabs and show only the selected church panel.");
-  assert(!workspace.includes('section.groups.map(group => <DailySummary') ,
-    "Monthly calendar must not fall back to a collapsible DailySummary for each day.");
+  assert((workspace.match(/calendarView==="week" \?/g) ?? []).length === 2,
+    "Admin and servant calendars must each provide a weekly branch and a monthly branch.");
+  assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 4,
+    "Admin and servant calendars must both use church tabs in their weekly and monthly periods.");
+  assert(!workspace.includes("section.groups.map(group => <DailySummary"),
+    "Weekly and monthly periods must not introduce nested day-level collapsibles.");
+  assert(!workspace.includes('const DailySummary = lazy('),
+    "The calendar workspace must not retain an unused per-day summary dependency.");
+  const start = display.indexOf("export function MonthlyChurchOverview");
+  const end = display.indexOf("\nexport function ScheduleCard", start);
+  assert(start >= 0 && end > start, "The monthly church overview component must exist as a bounded module component.");
+  const overview = display.slice(start, end);
+  assert(overview.includes('role="tablist" aria-label="Church locations"') &&
+    overview.includes('role="tab" aria-selected={activeLocation?.id===location.id}') &&
+    overview.includes('role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}'),
+    "Church navigation must expose accessible text tabs and only one selected church panel.");
+  assert(!overview.includes("<details") && !overview.includes("<Church"),
+    "Church tabs must be text-only and service dates must not become additional collapsible sections.");
 });
