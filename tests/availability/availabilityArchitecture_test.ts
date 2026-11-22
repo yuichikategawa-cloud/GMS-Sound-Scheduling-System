@@ -167,3 +167,18 @@ Deno.test("Bulk availability preview surfaces retain readable dark-mode contrast
     assert(styles.includes(selector), "Bulk availability preview must explicitly style " + selector + ".");
   }
 });
+
+
+Deno.test("All Availability delete actions use the consistent red danger treatment", async () => {
+  const [workspace, styles] = await Promise.all([
+    readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"),
+    readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
+  ]);
+  assert((workspace.match(/availability-delete-button/g) ?? []).length >= 3,
+    "Date-specific records, recurring restrictions and serving preferences must all use the shared delete action class.");
+  assert(styles.includes(".availability-workspace .availability-delete-button{") &&
+    styles.includes("background:#b42318!important;") &&
+    styles.includes(":root[data-theme=\"dark\"] .availability-workspace .availability-delete-button{") &&
+    styles.includes("background:#982d3d!important;"),
+    "Delete actions must be red and maintain sufficient contrast in both themes.");
+});
