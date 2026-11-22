@@ -158,3 +158,22 @@ Deno.test("Per-row Save persists assignment edits without publishing the service
   assert(panels.includes('title="Save assignment changes"') && panels.includes("onClick={()=>void handleRowSave(s)}"),
     "Each editable row must expose a direct Save action.");
 });
+
+
+Deno.test("Monthly calendar uses one church tab at a time without day-level accordions", async () => {
+  const [workspace, display] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
+  ]);
+  const monthlyBranches = workspace.split('calendarView==="week" ?').slice(1);
+  assert(monthlyBranches.length >= 2, "Admin and servant calendars must both retain weekly and monthly branches.");
+  assert(workspace.includes('<MonthlyChurchOverview groups={section.groups} isAdmin={isAdmin}/>') &&
+    workspace.includes('<MonthlyChurchOverview groups={section.groups} isAdmin={false}/>'),
+    "Monthly view must render the church-tab overview for both admin and servant experiences.");
+  assert(display.includes('role="tablist" aria-label="Church locations"') &&
+    display.includes('role="tab" aria-selected={activeLocation?.id===location.id}') &&
+    display.includes('role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}'),
+    "Monthly church navigation must expose accessible text tabs and show only the selected church panel.");
+  assert(!workspace.includes('section.groups.map(group => <DailySummary') ,
+    "Monthly calendar must not fall back to a collapsible DailySummary for each day.");
+});
