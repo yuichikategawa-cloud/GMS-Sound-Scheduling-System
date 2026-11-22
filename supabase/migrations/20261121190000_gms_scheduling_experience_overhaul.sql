@@ -1060,4 +1060,74 @@ GRANT EXECUTE ON FUNCTION public.admin_swap_same_day_assignments(uuid, uuid)
 COMMENT ON FUNCTION public.admin_swap_same_day_assignments(uuid, uuid) IS
   'Admin-only atomic same-day swap between two churches. Revalidates active status, church-role qualifications, same-day church exclusivity, no-consecutive-day, four-services-per-day, request state and database assignment guards.';
 
+
+-- A date-specific "available" submission overrides a matching recurring
+-- unavailable rule for this date only. Explicit unavailable submissions,
+-- serving eligibility, qualifications, cross-church exclusivity and all other
+-- assignment integrity triggers remain hard constraints.
+CREATE OR REPLACE FUNCTION public.gms_guard_assignment_preferences()
+RETURNS trigger
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  sc public.schedules%rowtype;
+  v_old_servant_id uuid;
+  v_date_explicitly_available boolean;
+BEGIN
+  IF NEW.servant_id IS NULL THEN RETURN NEW; END IF;
+  IF TG_OP = 'UPDATE' THEN v_old_servant_id := OLD.servant_id; END IF;
+
+  PERFORM public.gms_lock_availability_servants(v_old_servant_id, NEW.servant_id);
+
+  SELECT * INTO sc FROM public.schedules WHERE id = NEW.schedule_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Schedule not found for assignment'; END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.servant_availability av
+    WHERE av.servant_id = NEW.servant_id
+      AND av.service_date = sc.service_date
+      AND av.status = 'unavailable'
+  ) THEN
+    RAISE EXCEPTION 'Serving availability rule: this servant is marked unavailable on %.', sc.service_date
+      USING ERRCODE = '23514';
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM public.servant_availability av
+    WHERE av.servant_id = NEW.servant_id
+      AND av.service_date = sc.service_date
+      AND av.status = 'available'
+  ) INTO v_date_explicitly_available;
+
+  IF NOT v_date_explicitly_available AND EXISTS (
+    SELECT 1 FROM public.servant_availability_rules r
+    WHERE r.servant_id = NEW.servant_id
+      AND r.status = 'unavailable'
+      AND r.effective_from <= sc.service_date
+      AND (r.effective_until IS NULL OR r.effective_until >= sc.service_date)
+      AND public.gms_availability_rule_matches(r.pattern, sc.service_date, r.weekday, r.ordinal)
+  ) THEN
+    RAISE EXCEPTION 'Recurring availability rule: this servant is marked unavailable on %.', sc.service_date
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NOT public.gms_servant_matches_preferences(
+    NEW.servant_id, sc.service_date, sc.location_id, sc.service_name, sc.start_time, sc.end_time
+  ) THEN
+    RAISE EXCEPTION 'Serving eligibility rule: this servant is restricted from this service date, time window, church or service.';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.gms_guard_assignment_preferences()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+COMMENT ON FUNCTION public.gms_guard_assignment_preferences() IS
+  'Explicit unavailable dates remain blocking. An explicit available submission overrides a matching recurring unavailable rule for that date only; serving eligibility and all other assignment guards still apply.';
+
 COMMIT;
