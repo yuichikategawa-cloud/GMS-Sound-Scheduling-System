@@ -184,3 +184,21 @@ Deno.test("Weekly and monthly calendar periods group services by church without 
   assert(!overview.includes("<details") && !overview.includes("<Church"),
     "Church tabs must be text-only and service dates must not become additional collapsible sections.");
 });
+
+
+Deno.test("Service setup uses the requested church-building icon and concise description", async () => {
+  const workspace = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url));
+  assert(workspace.includes("function ChurchServiceIcon(") && workspace.includes("<ChurchServiceIcon size={20}/> Service setup"),
+    "Service setup must use the recognizable church-building icon from the approved reference.");
+  assert(!workspace.includes("This workspace is separate from servant assignment planning."),
+    "The redundant underlined explanatory sentence must be removed.");
+});
+
+Deno.test("Monthly planning month input remains contained on narrow mobile screens", async () => {
+  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.css", import.meta.url));
+  assert(styles.includes(".monthly-smart-controls{min-width:0;overflow:hidden;}") &&
+    styles.includes("box-sizing:border-box!important;") &&
+    styles.includes("min-inline-size:0!important;") &&
+    styles.includes("max-inline-size:100%!important;"),
+    "The native month picker must not overflow its planning controls card on mobile.");
+});
