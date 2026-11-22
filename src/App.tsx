@@ -7,12 +7,12 @@ import {
   dashboardStateReducer,
   type DashboardState,
 } from "./app/state/dashboardState";
-import { CalendarDays, Church, Users, Search, LogOut, Pencil, Trash2, Download, RefreshCw, ShieldCheck, X, Menu, ChevronDown, BarChart3, AlertTriangle, Inbox as InboxIcon, UserRound, MoreHorizontal, Info, Bell, Smartphone, Clock3, MapPin, WifiOff, Moon, Sun, EyeOff, Send, CheckCircle2 } from "lucide-react";
+import { X, WifiOff } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { useDashboardLoader } from "./app/hooks/useDashboardLoader";
 import { createProfileLoadGuard } from "./app/services/profileLoadGuard";
-import type { Location, Profile, ScheduleView, Servant } from "./types";
-import { fmtDate, errorText, today } from "./shared/formatters";
+import type { Profile, ScheduleView } from "./types";
+import { errorText, today } from "./shared/formatters";
 import GmsLoader from "./shared/components/GmsLoader";
 import ActionDialog, { type ActionDialogState } from "./shared/components/ActionDialog";
 import Sidebar from "./app/components/Sidebar";
@@ -141,11 +141,7 @@ export default function App() {
   const [modal,setModal] = useState<"schedule"|"person"|null>(null);
   const [editing,setEditing] = useState<ScheduleView|null>(null);
   const [authMode,setAuthMode] = useState<AuthMode>("login");
-  const [email,setEmail] = useState("");
-  const [username,setUsername] = useState("");
-  const [password,setPassword] = useState("");
   const [recoveryMode,setRecoveryMode] = useState(false);
-  const [fullName,setFullName] = useState("");
   const [signupCgStatus,setSignupCgStatus] = useState("");
   const [mobileNav,setMobileNav] = useState(false);
   const [actionDialog,setActionDialog] = useState<ActionDialogState|null>(null);
@@ -402,7 +398,6 @@ export default function App() {
     client: supabase,
     isAdmin,
     schedules,
-    requests,
     myServant,
     sessionUserId: session?.user?.id,
     swapDraft,
