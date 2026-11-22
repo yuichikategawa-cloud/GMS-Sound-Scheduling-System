@@ -128,6 +128,10 @@ BEGIN
     END IF;
   END;
 
+  SELECT * INTO STRICT v_fixture
+  FROM gms_specific_service_override_fixture
+  WHERE scenario = 'allow';
+
   -- Matching exact date + Karawaci + AOG must be allowed despite the recurring
   -- Saturday Unavailable rule, through the real admin schedule-save RPC.
   v_schedule_id := public.admin_save_schedule_with_assignments(
