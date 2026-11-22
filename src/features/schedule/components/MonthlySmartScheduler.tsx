@@ -800,14 +800,16 @@ export default function MonthlySmartScheduler({
       )}
 
       <div className="monthly-smart-controls">
-        <label>
+        <label className="monthly-smart-month-control">
           <span>Planning month</span>
-          <input type="month" value={month} onChange={(event) => {
-            const nextMonth = event.target.value;
-            setMonth(nextMonth);
-            setTeamPatternOverrides({});
-            setPreview(null);
-          }} disabled={Boolean(inputErrors.length)}/>
+          <div className="monthly-smart-month-field">
+            <input type="month" value={month} onChange={(event) => {
+              const nextMonth = event.target.value;
+              setMonth(nextMonth);
+              setTeamPatternOverrides({});
+              setPreview(null);
+            }} disabled={Boolean(inputErrors.length)} aria-label="Planning month"/>
+          </div>
         </label>
         <div className="monthly-smart-location-control">
           <span className="monthly-smart-field-label">Church locations</span>
