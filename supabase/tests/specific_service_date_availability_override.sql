@@ -102,6 +102,32 @@ BEGIN
 
   PERFORM set_config('request.jwt.claim.sub', v_fixture.admin_id::text, true);
 
+  -- A specific-date Unavailable submission remains a hard block even when
+  -- the matching exact-date AOG/Karawaci allowance exists.
+  SELECT * INTO STRICT v_fixture
+  FROM gms_specific_service_override_fixture
+  WHERE scenario = 'explicit_unavailable';
+
+  BEGIN
+    PERFORM public.admin_save_schedule_with_assignments(
+      NULL,
+      jsonb_build_object(
+        'service_date', '2099-12-26',
+        'location_id', v_fixture.karawaci_id,
+        'service_name', 'AOG',
+        'start_time', '16:00',
+        'end_time', '18:00'
+      ),
+      jsonb_build_array(jsonb_build_object('role', 'FOH', 'servant_id', v_fixture.servant_id))
+    );
+    RAISE EXCEPTION 'The specific-date AOG allowance incorrectly bypassed explicit Unavailable';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message NOT LIKE 'A selected servant is marked unavailable on the service date%' THEN
+      RAISE EXCEPTION 'Unexpected explicit-unavailable result: %', v_message;
+    END IF;
+  END;
+
   -- Matching exact date + Karawaci + AOG must be allowed despite the recurring
   -- Saturday Unavailable rule, through the real admin schedule-save RPC.
   v_schedule_id := public.admin_save_schedule_with_assignments(
@@ -202,31 +228,6 @@ BEGIN
     END IF;
   END;
 
-  -- A specific-date Unavailable submission remains a hard block even when
-  -- the matching exact-date AOG/Karawaci allowance exists.
-  SELECT * INTO STRICT v_fixture
-  FROM gms_specific_service_override_fixture
-  WHERE scenario = 'explicit_unavailable';
-
-  BEGIN
-    PERFORM public.admin_save_schedule_with_assignments(
-      NULL,
-      jsonb_build_object(
-        'service_date', '2099-12-26',
-        'location_id', v_fixture.karawaci_id,
-        'service_name', 'AOG',
-        'start_time', '16:00',
-        'end_time', '18:00'
-      ),
-      jsonb_build_array(jsonb_build_object('role', 'FOH', 'servant_id', v_fixture.servant_id))
-    );
-    RAISE EXCEPTION 'The specific-date AOG allowance incorrectly bypassed explicit Unavailable';
-  EXCEPTION WHEN OTHERS THEN
-    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
-    IF v_message NOT LIKE 'A selected servant is marked unavailable on the service date%' THEN
-      RAISE EXCEPTION 'Unexpected explicit-unavailable result: %', v_message;
-    END IF;
-  END;
 END;
 $specific_service_override_regression$;
 
