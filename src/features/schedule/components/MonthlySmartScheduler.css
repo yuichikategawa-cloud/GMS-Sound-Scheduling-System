@@ -838,9 +838,13 @@
     max-width:100%;
   }
   .monthly-smart-month-field input[type="month"]{
+    display:block;
+    box-sizing:border-box;
+    width:100%;
     min-width:0;
     min-inline-size:0;
     max-width:100%;
+    max-inline-size:100%;
   }
 }
 
