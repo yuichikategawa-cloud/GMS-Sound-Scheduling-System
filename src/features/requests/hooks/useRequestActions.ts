@@ -23,7 +23,6 @@ type RequestActionsInput = {
   client: typeof import("../../../supabase").supabase;
   isAdmin: boolean;
   schedules: ScheduleView[];
-  requests: ServingRequestRecord[];
   myServant?: Servant;
   sessionUserId?: string;
   swapDraft: ScheduleView | null;
@@ -42,7 +41,6 @@ export function useRequestActions({
   client,
   isAdmin,
   schedules,
-  requests,
   myServant,
   sessionUserId,
   swapDraft,
