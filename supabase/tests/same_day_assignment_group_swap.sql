@@ -8,6 +8,7 @@ BEGIN;
 DO $same_day_assignment_group_swap$
 DECLARE
   v_admin uuid;
+  v_non_admin uuid;
   v_karawaci uuid;
   v_alam uuid;
   v_michael uuid;
@@ -41,6 +42,27 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Admin JWT simulation failed';
+  END IF;
+
+  -- Verify the exposed SECURITY DEFINER RPC rejects a signed-in non-admin.
+  SELECT id INTO v_non_admin
+  FROM public.profiles
+  WHERE role <> 'admin'
+  ORDER BY created_at
+  LIMIT 1;
+
+  IF v_non_admin IS NOT NULL THEN
+    PERFORM set_config('request.jwt.claim.sub', v_non_admin::text, true);
+    BEGIN
+      PERFORM public.admin_swap_same_day_assignments(gen_random_uuid(), gen_random_uuid());
+      RAISE EXCEPTION 'A non-admin was allowed to invoke the direct assignment-block swap';
+    EXCEPTION WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+      IF v_message NOT LIKE 'Only administrators can perform direct assignment swaps%' THEN
+        RAISE EXCEPTION 'Unexpected non-admin swap authorization result: %', v_message;
+      END IF;
+    END;
+    PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
   END IF;
 
   v_prefix := 'GMS_TEST_GROUP_SWAP_' || left(md5(txid_current()::text), 10);
