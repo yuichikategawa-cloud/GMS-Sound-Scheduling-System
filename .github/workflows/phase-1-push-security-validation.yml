@@ -242,6 +242,8 @@ jobs:
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/authenticated_truncate_privileges.sql
       - name: Run rollback-only monthly schedule plan additive apply regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/monthly_schedule_plan_apply.sql
+      - name: Run rollback-only dated availability exception regression
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/dated_availability_exception.sql
 
   frontend:
     runs-on: ubuntu-latest
