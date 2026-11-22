@@ -1493,12 +1493,20 @@
 }
 
 
-/* Availability record deletion is a clear destructive action on every screen. */
-.availability-workspace .availability-row .availability-delete-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:36px;padding:8px 11px;border:1px solid #b42318!important;border-radius:9px;background:#b42318!important;color:#ffffff!important}
+/* Destructive action layout is shared; the danger appearance is defined once below. */
 .availability-delete-label{display:none;font-size:12px;font-weight:750}
-@media(max-width:760px){.availability-workspace .availability-row .availability-delete-button{grid-column:1 / -1;justify-self:stretch;width:100%;min-width:0;max-width:100%;min-height:42px;margin:0}.availability-delete-label{display:inline}}
-:root[data-theme="dark"] .availability-workspace .availability-row .availability-delete-button{border-color:#b84957!important;background:#8f2637!important;color:#ffffff!important}
-
+@media(max-width:760px){
+  .availability-workspace .availability-row .availability-delete-button{
+    grid-column:1 / -1;
+    justify-self:stretch;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    min-height:42px;
+    margin:0;
+  }
+  .availability-delete-label{display:inline}
+}
 
 /* Consistent danger treatment for every destructive action in Availability. */
 .availability-workspace .availability-delete-button{
