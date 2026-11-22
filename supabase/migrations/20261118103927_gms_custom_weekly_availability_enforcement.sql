@@ -64,7 +64,7 @@ REVOKE ALL ON FUNCTION public.gms_availability_rule_matches(
 COMMENT ON FUNCTION public.gms_availability_rule_matches(
   public.servant_availability_rules, date
 ) IS
-'MATCHES legacy recurring availability patterns and custom_weekly rules using weekdays plus a Monday-anchored interval_weeks cycle.';
+'Matches legacy recurring availability patterns and custom_weekly rules using weekdays plus a Monday-anchored interval_weeks cycle.';
 
 DO $migration$
 DECLARE
