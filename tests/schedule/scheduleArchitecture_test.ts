@@ -202,3 +202,20 @@ Deno.test("Monthly planning month input remains contained on narrow mobile scree
     !styles.includes(".monthly-smart-controls > label:first-child > input[type=\"month\"]"),
     "The native month picker must be constrained through its actual wrapper, not an unmatched direct-child selector.");
 });
+
+
+Deno.test("Monthly AI usage allowance is a separate presentation module", async () => {
+  const [scheduler, allowance] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlyAiUsageAllowanceNote.tsx", import.meta.url)),
+  ]);
+  assert(scheduler.includes('import { MonthlyAiUsageAllowanceNote } from "./MonthlyAiUsageAllowanceNote";') &&
+    scheduler.includes("<MonthlyAiUsageAllowanceNote") &&
+    !scheduler.includes("function AiUsageAllowanceNote("),
+    "The scheduler must compose its AI usage presentation through the dedicated component module.");
+  assert(allowance.includes("export function MonthlyAiUsageAllowanceNote(") &&
+    allowance.includes("workersAiNeuronsDailySafety") &&
+    allowance.includes("workersRequestsDailySafety") &&
+    allowance.includes("workersObservabilityEventsDaily"),
+    "The extracted presentation must retain all three Cloudflare usage metrics and their safety ceilings.");
+});
