@@ -756,26 +756,93 @@
 }
 
 
-/* Mobile containment: prevent the native month control's intrinsic width from
-   extending beyond the planning-controls card. */
+/* Month control: a CSS-owned frame contains iOS's native month input.
+   The wrapper owns the visible border so WebKit cannot clip the field's right edge. */
+.monthly-smart-month-control{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.monthly-smart-month-field{
+  position:relative;
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:48px;
+  box-sizing:border-box;
+  overflow:hidden;
+  border:1px solid #ccd5e3;
+  border-radius:9px;
+  background:#fff;
+}
+.monthly-smart-month-field:focus-within{
+  border-color:#7770e6;
+  box-shadow:0 0 0 2px rgba(119,112,230,.18);
+}
+.monthly-smart-month-field input[type="month"]{
+  appearance:none;
+  -webkit-appearance:none;
+  display:block;
+  flex:1 1 0%;
+  width:0;
+  min-width:0;
+  max-width:100%;
+  min-height:46px;
+  box-sizing:border-box;
+  margin:0;
+  padding:8px 10px;
+  border:0!important;
+  border-radius:0;
+  outline:0;
+  box-shadow:none!important;
+  background:transparent!important;
+  color:#25334a;
+  font:inherit;
+  font-size:16px;
+  text-align:center;
+}
+.monthly-smart-month-field input[type="month"]::-webkit-calendar-picker-indicator{
+  flex:none;
+  max-width:18px;
+  margin:0 8px 0 0;
+}
+:root[data-theme="dark"] .monthly-smart-month-field{
+  border-color:#4c607a;
+  background:#18253a;
+}
+:root[data-theme="dark"] .monthly-smart-month-field input[type="month"]{
+  color:#f3f6fc;
+}
 @media(max-width:600px){
+  .monthly-smart-scheduler,
+  .monthly-smart-content,
+  .monthly-smart-controls,
+  .monthly-smart-controls>*{
+    box-sizing:border-box;
+    min-width:0;
+    min-inline-size:0;
+    max-width:100%;
+  }
   .monthly-smart-controls{
     grid-template-columns:minmax(0,1fr);
   }
-  .monthly-smart-controls>label,
-  .monthly-smart-location-control{
-    width:100%;
-    min-width:0;
-  }
-  .monthly-smart-controls input[type="month"]{
-    display:block;
-    box-sizing:border-box;
+  .monthly-smart-month-control,
+  .monthly-smart-month-field{
     width:100%;
     min-width:0;
     max-width:100%;
   }
+  .monthly-smart-month-field input[type="month"]{
+    min-width:0;
+    min-inline-size:0;
+    max-width:100%;
+  }
 }
-
 
 .monthly-smart-church-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:3px 0 10px}
 .monthly-smart-church-tabs button{
