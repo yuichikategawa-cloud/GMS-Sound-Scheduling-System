@@ -51,6 +51,7 @@ jobs:
       - run: deno test --no-lock tests/app/assignmentConfirmation_test.ts
       - run: deno test --no-lock tests/schedule/dailyDisplay_test.ts
       - run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
+      - run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
       - run: deno test --no-lock tests/requests/swapValidation_test.ts
       - run: deno test --no-lock --allow-read=src,tests tests/styles/styleOwnership_test.ts
   sql-regression-source:
@@ -75,5 +76,16 @@ jobs:
             "DELETE FROM public.servant_availability_rules"; do
             grep -Fq "$assertion" "$sql_file"
           done
+          echo "Rollback-only SQL regression source checks passed."
+          group_swap_sql=supabase/tests/same_day_assignment_group_swap.sql
+          group_swap_migration=supabase/migrations/20261122160000_gms_atomic_same_day_assignment_group_swap.sql
+          test -f "$group_swap_sql"
+          test -f "$group_swap_migration"
+          grep -Eiq '^BEGIN;[[:space:]]* "$group_swap_sql"
+          grep -Eiq '^ROLLBACK;[[:space:]]* "$group_swap_sql"
+          grep -Fq "One seed assignment must exchange all three services" "$group_swap_sql"
+          grep -Fq "The RPC did not exchange all six assignments" "$group_swap_sql"
+          grep -Fq "UPDATE public.assignments" "$group_swap_migration"
+          grep -Fq "gms_availability_rule_matches(r, sc.service_date)" "$group_swap_migration"
           echo "Rollback-only SQL regression source checks passed."
           echo "Live Staging execution remains a separate, explicitly authorized validation step."
