@@ -41,6 +41,19 @@ export function getInclusiveDateCount(from: string, to: string): number | null {
 }
 
 
+/**
+ * A dated Available submission may override only a virtual recurring
+ * Unavailable row for the same servant/date. Explicit dated records remain
+ * authoritative and all other status conflicts remain blocking.
+ */
+export function isRecurringUnavailableOverride(
+  submittedStatus: string,
+  existingStatus: string,
+  isRecurring: boolean,
+): boolean {
+  return isRecurring && submittedStatus === "available" && existingStatus === "unavailable";
+}
+
 export interface BulkAvailabilityInputRow {
   servant_id: string;
   service_date: string;
