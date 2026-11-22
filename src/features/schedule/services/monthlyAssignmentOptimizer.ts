@@ -968,6 +968,7 @@ export function optimizeMonthlyAssignments(
         historicalProfiles,
         derivedRoleCounts,
         input.availability,
+        input.preferences,
         month,
       );
       const secondScore = scoreCandidate(
