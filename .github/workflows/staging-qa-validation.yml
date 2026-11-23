@@ -16,6 +16,7 @@ on:
   pull_request:
     branches:
       - develop
+      - main
     paths:
       - "src/**"
       - "supabase/migrations/**"
@@ -53,26 +54,35 @@ jobs:
       - run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
       - run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/privateDefinerRpcMigration_test.ts
       - run: deno test --no-lock tests/requests/swapValidation_test.ts
       - run: deno test --no-lock --allow-read=src,tests tests/styles/styleOwnership_test.ts
   sql-regression-source:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify rollback-only temporal and group-swap SQL regression coverage
+      - name: Verify rollback-only temporal, D-1 and group-swap SQL regression coverage
         shell: bash
         run: |
           set -euo pipefail
           sql_file=supabase/tests/expired_serving_action_guards.sql
           group_swap_sql=supabase/tests/same_day_assignment_group_swap.sql
           group_swap_migration=supabase/migrations/20261122160000_gms_atomic_same_day_assignment_group_swap.sql
+          d1_sql=supabase/tests/assignment_confirmation_d1_policy.sql
+          d1_migration=supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql
+          d1_hardening_migration=supabase/migrations/20261123083654_gms_harden_d1_confirmation_context_and_admin_notifications.sql
+          recovered_bundle=supabase/migrations/20261123091740_gms_production_parity_release_bundle_20261123.sql
+          parity_bundle=supabase/migrations/20261123092506_gms_production_parity_promotion_bundle_20261123.sql
+          matcher_hardening=supabase/migrations/20261123093553_gms_harden_exact_date_preference_matcher.sql
+          private_rpc_migration=supabase/migrations/20261123103000_gms_private_definer_rpc_wrappers.sql
+          private_rpc_sql=supabase/tests/public_security_definer_wrappers.sql
 
           test -f "$sql_file"
           grep -Eiq '^BEGIN;[[:space:]]*$' "$sql_file"
           grep -Eiq '^ROLLBACK;[[:space:]]*$' "$sql_file"
           for assertion in \
             "The original service has already started" \
-            "Assignments are automatically confirmed at H-7; manual servant confirmation is disabled" \
+            "Assignments are automatically confirmed at D-1; manual servant confirmation is disabled" \
             "The target service has already started" \
             "Both services must still be in the future" \
             "The availability submission deadline has passed" \
@@ -80,6 +90,52 @@ jobs:
             "DELETE FROM public.servant_availability_rules"; do
             grep -Fq "$assertion" "$sql_file"
           done
+
+          test -f "$d1_sql"
+          test -f "$d1_migration"
+          test -f "$d1_hardening_migration"
+          grep -Eiq '^BEGIN;[[:space:]]*$' "$d1_sql"
+          grep -Eiq '^ROLLBACK;[[:space:]]*$' "$d1_sql"
+          grep -Fq "Assignments are automatically confirmed at D-1; manual servant confirmation is disabled" "$d1_sql"
+          grep -Fq "Published assignment for tomorrow was not automatically confirmed" "$d1_sql"
+          grep -Fq "Assignment beyond D-1 was confirmed prematurely" "$d1_sql"
+          grep -Fq "s.service_date = v_due_date" "$d1_migration"
+          grep -Fq "gms-auto-confirm-d1" "$d1_migration"
+          grep -Fq "CREATE SCHEMA IF NOT EXISTS gms_internal" "$d1_migration"
+          grep -Fq "'d1-admin-summary:' || v_due_date::text || ':' || p.id::text" "$d1_hardening_migration"
+
+          test -f "$recovered_bundle"
+          grep -Fq "allow_d1_confirmation boolean NOT NULL DEFAULT false" "$recovered_bundle"
+          grep -Fq "admin_swap_same_day_assignments" "$recovered_bundle"
+          grep -Fq "admin_replace_generated_weekend_schedules" "$recovered_bundle"
+          test -f "$parity_bundle"
+          grep -Fq "Expected active D-1 cron at 0 17 * * * is missing" "$parity_bundle"
+          grep -Fq "allow_same_day_swap boolean NOT NULL DEFAULT false" "$parity_bundle"
+          grep -Fq "allow_d1_confirmation boolean NOT NULL DEFAULT false" "$parity_bundle"
+          grep -Fq "ALTER TABLE public.schedules ADD COLUMN IF NOT EXISTS is_special" "$parity_bundle"
+          grep -Fq "ALTER TABLE public.servant_serving_preferences ADD COLUMN IF NOT EXISTS specific_service_date" "$parity_bundle"
+          test "$(grep -Fc '$function$;' "$parity_bundle")" -eq 10
+          test -f "$matcher_hardening"
+          grep -Fq "gms_servant_matches_preferences" "$matcher_hardening"
+          grep -Fq "allowed_specific_service_date" "$matcher_hardening"
+          grep -Fq "REVOKE ALL ON FUNCTION public.gms_servant_matches_preferences" "$matcher_hardening"
+          test -f "$private_rpc_migration"
+          test -f "$private_rpc_sql"
+          grep -Fq "ALTER FUNCTION %s SET SCHEMA gms_internal" "$private_rpc_migration"
+          grep -Fq "SECURITY INVOKER" "$private_rpc_migration"
+          grep -Fq "NOTIFY pgrst, 'reload schema'" "$private_rpc_migration"
+          grep -Fq "must be SECURITY INVOKER" "$private_rpc_sql"
+          grep -Fq "Private implementation is missing" "$private_rpc_sql"
+          rollback_script=docs/release/PRODUCTION_PARITY_ROLLBACK_2026-11-23.sql
+          test -f "$rollback_script"
+          grep -Fq "DROP FUNCTION IF EXISTS public.admin_swap_same_day_assignments" "$rollback_script"
+          grep -Fq "DROP FUNCTION IF EXISTS public.gms_servant_has_specific_date_service_allowance" "$rollback_script"
+          grep -Fq "Intentionally retain additive columns/private context" "$rollback_script"
+          release_runbook=docs/release/PRODUCTION_PARITY_RELEASE_RUNBOOK_2026-11-23.md
+          test -f "$release_runbook"
+          grep -Fq "Migration provenance resolved" "$release_runbook"
+          grep -Fq "Confirm the latest successful database backup" "$release_runbook"
+          ! grep -Fq "gms-auto-confirm-h7" "$parity_bundle" || grep -Fq "Active H-7 cron detected" "$parity_bundle"
 
           test -f "$group_swap_sql"
           test -f "$group_swap_migration"
@@ -89,6 +145,27 @@ jobs:
           grep -Fq "The RPC did not exchange all six assignments" "$group_swap_sql"
           grep -Fq "UPDATE public.assignments" "$group_swap_migration"
           grep -Fq "gms_availability_rule_matches(r, sc.service_date)" "$group_swap_migration"
+
+          dated_available_sql=supabase/tests/dated_availability_exception.sql
+          specific_service_sql=supabase/tests/specific_service_date_availability_override.sql
+          monthly_plan_sql=supabase/tests/monthly_schedule_plan_apply.sql
+          specific_service_migration=supabase/migrations/20261122171000_gms_specific_service_date_overrides_recurring_unavailability.sql
+          final_schedule_save_migration=supabase/migrations/20261123121000_gms_specific_service_override_recurring_unavailability.sql
+
+          for regression_sql in "$dated_available_sql" "$specific_service_sql" "$monthly_plan_sql"; do
+            test -f "$regression_sql"
+            grep -Fxq 'BEGIN;' "$regression_sql"
+            grep -Fxq 'ROLLBACK;' "$regression_sql"
+          done
+          test -f "$specific_service_migration"
+          test -f "$final_schedule_save_migration"
+          grep -Fq "The recurring matcher did not yield to the exact-date Available exception" "$dated_available_sql"
+          grep -Fq "An explicit date-specific Unavailable record was incorrectly bypassed" "$dated_available_sql"
+          grep -Fq "The matching specific-date AOG/Karawaci exception did not allow assignment" "$specific_service_sql"
+          grep -Fq "Karawaci exception incorrectly allowed AOG at Alam Sutera" "$specific_service_sql"
+          grep -Fq "r.rule_type = 'allowed_specific_service_date'" "$specific_service_migration"
+          grep -Fq "av.status = 'unavailable'" "$final_schedule_save_migration"
+          grep -Fq "s.is_special IS TRUE" "$monthly_plan_sql"
 
           echo "Rollback-only SQL regression source checks passed."
           echo "Live Staging execution remains a separate, explicitly authorized validation step."
