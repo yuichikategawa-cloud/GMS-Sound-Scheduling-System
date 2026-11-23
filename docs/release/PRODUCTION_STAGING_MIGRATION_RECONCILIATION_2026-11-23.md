@@ -283,3 +283,35 @@ The ledger row for `20261123091740 / gms_production_parity_release_bundle_202611
 The recovered SQL contains ten `CREATE OR REPLACE FUNCTION` definitions and the private context bootstrap, including D-1 confirmation, exact-date helper, assignment guards, schedule-save, monthly planner, group swap, grouped publish and generated-weekend replacement. The source file now matches the ledger version/name. It is not a guessed reconstruction.
 
 The Production release runbook now specifies the three Staging-applied migrations in ledger order: `20261123091740`, `20261123092506`, then `20261123093553`. The later migrations remain necessary because they add the subsequent parity hardening and final exact-date preference matcher. This resolves the missing-source hold; backup/PITR verification and separate release approval remain outstanding.
+
+
+## Chronological addendum — post-promotion live audit (2026-11-23)
+
+This addendum supersedes earlier point-in-time statements in this document that Production was still missing the parity objects or had not yet received the four approved parity migrations. Those earlier sections record the pre-promotion snapshot and remain as historical audit evidence; they are not the current state.
+
+### Current verified database state
+
+A subsequent read-only audit of the live Production and Staging projects confirmed:
+
+- Production migration ledger: 36 entries; Staging: 52 entries.
+- The four parity / private-wrapper migrations are present in Production under runtime ledger versions `20261123095415`, `20261123095454`, `20261123095613`, and `20261123100748`. Staging records the private-wrapper migration at `20261123100704`.
+- Both environments contain `schedules.is_special`, `servant_serving_preferences.specific_service_date`, and the postgres-owned, RLS-enabled `gms_internal.assignment_operation_context` table with both capability columns.
+- The existing D-1 cron remains active at `0 17 * * *` in both environments; no active H-7 cron was found.
+- Both environments have zero authenticated-callable SECURITY DEFINER functions in `public`. Public RPC entry points are SECURITY INVOKER wrappers; anonymous execution is denied. The private context table has no authenticated or service-role table privileges.
+- No additional Production migration, cron change, secret change, Edge Function deployment, Vercel deployment, or Cloudflare deployment was performed during this later audit.
+
+### Remaining Production / Staging functional drift
+
+The function `gms_internal.admin_link_servant_account` still differs:
+
+- Staging transfers the temporary duplicate servant's self-service data, deletes that duplicate row, and writes a `MERGE_SERVANT_ROW` audit entry.
+- Production currently deactivates the duplicate row but does not delete it or write the merge audit entry.
+- Staging contains migration `gms_remove_merged_servant_row` (ledger version `20261119154523`); Production does not contain that ledger entry.
+
+This is a separate database reconciliation item. Do not apply or replay that migration as part of the source-code promotion. Review its exact SQL, effects, rollback/data-retention implications, and obtain separate explicit Production approval before any application.
+
+### Security-advisor notes and release boundary
+
+The latest advisor review reports informational RLS-without-policy notices for the private transaction-context table and service-role push queue, the existing non-relocatable `pg_net`-in-`public` warning, and leaked-password protection disabled as a documented plan limitation. No authenticated-callable public SECURITY DEFINER finding remains.
+
+The database parity migration sequence is therefore no longer the earlier pre-promotion state described in the historical sections above. The remaining servant-account function/migration drift is not resolved by PR #60 and must remain a separately approved database task. PR #60 is still a draft source-promotion PR; this addendum does not authorize merging it or deploying the application.
