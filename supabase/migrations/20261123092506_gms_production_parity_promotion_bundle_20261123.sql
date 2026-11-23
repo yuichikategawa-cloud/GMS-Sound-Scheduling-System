@@ -44,7 +44,7 @@ AS $function$
       AND r.location_id = p_location_id
       AND p_service_name = ANY(r.service_names)
   );
-$function$
+$function$;
 ALTER FUNCTION public.gms_servant_has_specific_date_service_allowance(uuid,date,uuid,text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.gms_servant_has_specific_date_service_allowance(uuid,date,uuid,text) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.gms_servant_has_specific_date_service_allowance(uuid,date,uuid,text) TO postgres;
@@ -106,7 +106,7 @@ AS $function$
       ELSE false
     END
   END;
-$function$
+$function$;
 ALTER FUNCTION public.gms_availability_rule_matches(servant_availability_rules,date) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.gms_availability_rule_matches(servant_availability_rules,date) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.gms_availability_rule_matches(servant_availability_rules,date) TO postgres;
@@ -197,7 +197,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
+$function$;
 ALTER FUNCTION public.gms_guard_assignment_preferences() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.gms_guard_assignment_preferences() FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.gms_guard_assignment_preferences() TO postgres;
@@ -250,7 +250,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
+$function$;
 ALTER FUNCTION public.guard_servant_assignment_update() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.guard_servant_assignment_update() FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.guard_servant_assignment_update() TO postgres;
@@ -723,7 +723,7 @@ BEGIN
     ON CONFLICT (event_key) WHERE event_key IS NOT NULL DO NOTHING;
   END LOOP;
 END;
-$function$
+$function$;
 ALTER FUNCTION public.admin_swap_same_day_assignments(uuid,uuid) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.admin_swap_same_day_assignments(uuid,uuid) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.admin_swap_same_day_assignments(uuid,uuid) TO postgres;
@@ -1063,7 +1063,7 @@ BEGIN
 
   RETURN v_schedule_id;
 END;
-$function$
+$function$;
 ALTER FUNCTION public.admin_save_schedule_with_assignments(uuid,jsonb,jsonb) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.admin_save_schedule_with_assignments(uuid,jsonb,jsonb) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.admin_save_schedule_with_assignments(uuid,jsonb,jsonb) TO postgres;
@@ -1825,7 +1825,7 @@ BEGIN
     ), '[]'::jsonb)
   );
 END;
-$function$
+$function$;
 ALTER FUNCTION public.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean) TO postgres;
@@ -2065,7 +2065,7 @@ BEGIN
 
   RETURN v_changed;
 END;
-$function$
+$function$;
 ALTER FUNCTION public.admin_publish_schedules_grouped(uuid,uuid[],text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.admin_publish_schedules_grouped(uuid,uuid[],text) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.admin_publish_schedules_grouped(uuid,uuid[],text) TO postgres;
@@ -2392,7 +2392,7 @@ BEGIN
 
   RETURN v_total;
 END;
-$function$
+$function$;
 ALTER FUNCTION public.admin_replace_generated_weekend_schedules(jsonb) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.admin_replace_generated_weekend_schedules(jsonb) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.admin_replace_generated_weekend_schedules(jsonb) TO postgres;
@@ -2491,7 +2491,7 @@ BEGIN
 
   RETURN v_affected;
 END;
-$function$
+$function$;
 ALTER FUNCTION public.auto_confirm_d1_assignments() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.auto_confirm_d1_assignments() FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments() TO postgres;
