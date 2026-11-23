@@ -93,7 +93,7 @@ Deno.test("latest specific-service override migration preserves hard blocks and 
 
 Deno.test("D-1 confirmation migration replaces H-7 with a Jakarta calendar-day checkpoint", async () => {
   const migration = await Deno.readTextFile(new URL(
-    "../../supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql",
+    "../../supabase/migrations/20261123150000_gms_harden_d1_confirmation_context_and_admin_notifications.sql",
     import.meta.url,
   ));
 
