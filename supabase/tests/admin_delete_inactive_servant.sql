@@ -82,6 +82,7 @@ BEGIN
   INSERT INTO public.assignments(schedule_id, servant_id, role)
   VALUES (v_test_schedule, v_request_blocked, 'Monitor')
   RETURNING id INTO v_request_assignment;
+  UPDATE public.schedules SET status='published' WHERE id=v_test_schedule;
   INSERT INTO public.serving_requests(schedule_id, assignment_id, requester_servant_id, request_type, status)
   VALUES (v_test_schedule, v_request_assignment, v_request_blocked, 'replacement', 'pending');
   v_result := public.admin_delete_servant_record(v_request_blocked, false);
