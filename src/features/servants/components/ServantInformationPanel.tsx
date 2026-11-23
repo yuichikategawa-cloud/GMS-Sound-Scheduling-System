@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
-import { dailyChurchColor } from "../../schedule/services/dailyDisplay";
+import { dailyChurchColor } from "../../../shared/churchColors";
 
 type ServantInformationPanelProps = {
   isAdmin: boolean;
