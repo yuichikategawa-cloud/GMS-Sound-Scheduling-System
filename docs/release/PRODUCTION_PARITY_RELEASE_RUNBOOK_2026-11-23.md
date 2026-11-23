@@ -12,26 +12,24 @@ Projects:
 
 ## Source migrations, exact order
 
-1. `supabase/migrations/20261123092506_gms_production_parity_promotion_bundle_20261123.sql`
+1. `supabase/migrations/20261123091740_gms_production_parity_release_bundle_20261123.sql`
+   - Original applied Staging migration source recovered verbatim from `supabase_migrations.schema_migrations.statements` (record created by `yuichikategawa@gmail.com`); its ledger version/name are `20261123091740 / gms_production_parity_release_bundle_20261123`.
+   - Defines the D-1 guard/function, availability matcher, assignment preference guard, same-day swap, schedule-save, monthly planner, grouped publish and generated-weekend replacement functions, and bootstraps the private transaction context.
+
+2. `supabase/migrations/20261123092506_gms_production_parity_promotion_bundle_20261123.sql`
    - Adds `schedules.is_special`, `servant_serving_preferences.specific_service_date`, the exact-date rule constraints, and private transaction context.
    - Promotes the final D-1 guard/function, availability-rule matcher, assignment preference trigger guard, same-day group swap, schedule save, monthly planner, grouped publish, and generated-weekend replacement functions.
    - Preflight requires the existing active D-1 cron at `0 17 * * *` and refuses an active H-7 cron. It does not reschedule cron or touch push polling/Edge Functions.
 
-2. `supabase/migrations/20261123093553_gms_harden_exact_date_preference_matcher.sql`
+3. `supabase/migrations/20261123093553_gms_harden_exact_date_preference_matcher.sql`
    - Promotes `gms_servant_matches_preferences(...)` to the final exact-date-aware implementation.
    - Removes the Production-only `service_role` EXECUTE grant; only postgres may execute this SECURITY DEFINER helper directly.
 
 Both migrations have been applied successfully in Staging. The bundle and follow-up each passed a transaction rollback dry run; all five existing rollback-only integration suites passed again after the follow-up.
 
-## Mandatory hold: unresolved Staging migration provenance
+## Migration provenance resolved
 
-Staging's migration ledger contains:
-- version `20261123091740`
-- name `gms_production_parity_release_bundle_20261123`
-
-No corresponding SQL migration file exists in the current PR branch, and GitHub code/commit search did not locate one. The database ledger records only version/name, not the original SQL body. Its effects cannot safely be inferred from the name.
-
-**Do not promote the two migrations to Production until this missing source migration is recovered from its authoring history or its effects are independently reconstructed and reviewed.** Do not create a guessed placeholder migration. The later two migrations are source-controlled and their ledger entries match their filenames.
+The missing Staging ledger source for version `20261123091740` has been recovered from the database's `statements` array and committed at the exact matching filename. Its ten function definitions and private-context schema bootstrap were inspected. The later `20261123092506` and `20261123093553` migrations remain in the sequence because they contain the subsequent parity-bundle hardening and final exact-date matcher correction. The three migration ledger entries are present in Staging in this order.
 
 ## Pre-release backup and recovery gate
 
@@ -85,14 +83,12 @@ If any preflight differs, stop and reconcile before executing.
 ## Execution sequence — only after explicit release approval
 
 1. Confirm PR #59 is reviewed and its head matches the approved SHA.
-2. Resolve the missing Staging ledger migration provenance above.
-3. Confirm backup/PITR gate and freeze schedule/availability editing during the maintenance window.
-4. Re-run the read-only Production preflight.
-5. Apply migration 1 using the Supabase migration mechanism. Do not run it through an ad-hoc SQL editor if that would leave the migration ledger untracked.
-6. Verify migration 1 ledger entry and run its read-only postflight checks.
-7. Apply migration 2 using the migration mechanism and verify its ledger entry.
-8. Run the read-only postflight checks below. Rollback-only integration suites may be run only if explicitly included in the approved Production change window.
-9. Keep application deployment separate. No Vercel deployment is part of this database promotion.
+2. Confirm backup/PITR gate and freeze schedule/availability editing during the maintenance window.
+3. Re-run the read-only Production preflight.
+4. Apply migrations 1, 2 and 3 in the exact order above using the Supabase migration mechanism. Do not run them through an ad-hoc SQL Editor if that would leave the migration ledger untracked.
+5. Verify each migration ledger entry after its individual apply; stop immediately on any error or unexpected object definition.
+6. Run the read-only postflight checks below. Rollback-only integration suites may be run only if explicitly included in the approved Production change window.
+7. Keep application deployment separate. No Vercel deployment is part of this database promotion.
 
 ## Read-only postflight
 
