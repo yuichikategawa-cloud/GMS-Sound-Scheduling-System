@@ -107,5 +107,29 @@ jobs:
           grep -Fq "UPDATE public.assignments" "$group_swap_migration"
           grep -Fq "gms_availability_rule_matches(r, sc.service_date)" "$group_swap_migration"
 
+          dated_available_sql=supabase/tests/dated_availability_exception.sql
+          specific_service_sql=supabase/tests/specific_service_date_availability_override.sql
+          monthly_plan_sql=supabase/tests/monthly_schedule_plan_apply.sql
+          specific_service_migration=supabase/migrations/20261122171000_gms_specific_service_date_overrides_recurring_unavailability.sql
+          final_schedule_save_migration=supabase/migrations/20261123121000_gms_specific_service_override_recurring_unavailability.sql
+
+          for regression_sql in "$dated_available_sql" "$specific_service_sql" "$monthly_plan_sql"; do
+            test -f "$regression_sql"
+            grep -Eiq '^BEGIN;[[:space:]]*
+          echo "Live Staging execution remains a separate, explicitly authorized validation step."
+ "$regression_sql"
+            grep -Eiq '^ROLLBACK;[[:space:]]*
+          echo "Live Staging execution remains a separate, explicitly authorized validation step."
+ "$regression_sql"
+          done
+          test -f "$specific_service_migration"
+          test -f "$final_schedule_save_migration"
+          grep -Fq "The recurring matcher did not yield to the exact-date Available exception" "$dated_available_sql"
+          grep -Fq "An explicit date-specific Unavailable record was incorrectly bypassed" "$dated_available_sql"
+          grep -Fq "The matching specific-date AOG/Karawaci exception did not allow assignment" "$specific_service_sql"
+          grep -Fq "Karawaci exception incorrectly allowed AOG at Alam Sutera" "$specific_service_sql"
+          grep -Fq "p.rule_type = 'allowed_specific_service_date'" "$specific_service_migration"
+          grep -Fq "av.status = 'unavailable'" "$final_schedule_save_migration"
+
           echo "Rollback-only SQL regression source checks passed."
           echo "Live Staging execution remains a separate, explicitly authorized validation step."
