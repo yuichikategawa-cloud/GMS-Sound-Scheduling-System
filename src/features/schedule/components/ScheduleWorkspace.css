@@ -2854,3 +2854,7 @@
 :root[data-theme="dark"] .bulk-church-group>summary{background:color-mix(in srgb,var(--church-band,#64748b) 24%,#202c42)!important}
 :root[data-theme="dark"] .bulk-church-group>summary b{color:#f2f5fb!important}
 :root[data-theme="dark"] .template-location{border-left-color:var(--church-band,#64748b)}
+
+.assignment-overview-locations>div{border-left:4px solid var(--church-band,#64748b);padding-left:10px}
+.assignment-overview-locations>div>span{font-weight:800}
+:root[data-theme="dark"] .assignment-overview-locations>div{border-left-color:var(--church-band,#64748b)}
