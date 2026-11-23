@@ -348,3 +348,25 @@ The function already checks for assignment history, serving-request references, 
 6. Test the corrected private implementation in Staging, compare its owner/search path/ACLs, and verify the public wrapper remains `SECURITY INVOKER`.
 
 This finding is based on read-only schema/function inspection. No rows, functions, migrations, or permissions were changed in either database. Do not apply the historical Staging migration to Production as-is. A corrected follow-up requires its own reviewed source migration and separate explicit Production approval.
+
+
+## Qualification-preserving account-merge remediation — 2026-11-23
+
+The follow-up implementation and rollback-only regression coverage are now included in PR #61:
+
+- Migration: `20261123130000_gms_merge_servant_qualifications_safely.sql`.
+- Regression test: `supabase/tests/servant_account_qualification_merge.sql`.
+
+The migration replaces only `gms_internal.admin_link_servant_account(uuid,uuid,text)`. It does not recreate or alter the public RPC wrapper. `CREATE OR REPLACE FUNCTION` preserves the existing private function owner and ACL; the migration explicitly retains the pinned `pg_catalog, public, pg_temp` search path.
+
+Qualification merge semantics are intentionally additive and non-widening:
+
+- Source-only `servant_location_roles` tuples are copied to the canonical target.
+- Identical source/target tuples are deduplicated with the target row retained.
+- Different positive role qualifications at the same church are both preserved; neither is treated as a destructive conflict.
+- The legacy `qualified_roles` arrays are unioned with each other and with the resulting location-specific role set. Legacy-only values remain in the compatibility array; they are not expanded to every church, which would incorrectly widen church-specific permissions.
+- Existing assignment and serving-request history guards remain blocking. Availability, recurring rules, serving preferences and church-specific qualifications are transferred before deletion. Any future unhandled FK still causes the delete to fail closed.
+
+The rollback-only test covers source-only, target-only, identical and differing/additive qualification cases; verifies the audit snapshot and target link; inventories all eight current foreign keys; and asserts the private owner/search path/ACL plus the public SECURITY INVOKER boundary.
+
+No Staging or Production database has been changed by adding these files to PR #61. The test is not yet reported as executed. Staging application and rollback-only execution remain the next validation step; Production remains separately gated and untouched.
