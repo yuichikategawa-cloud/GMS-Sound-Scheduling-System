@@ -18,7 +18,7 @@ Projects:
 | Public triggers | 32 | 32 |
 | Public functions | 42 | 45 |
 
-The source migration directory on this branch contains 34 SQL files. Matching migration names often have different ledger version numbers between environments. The ledger is therefore not a safe replay list.
+The source migration directory on this branch contains 35 SQL files. Matching migration names often have different ledger version numbers between environments. The ledger is therefore not a safe replay list.
 
 ## Confirmed Staging feature state
 
@@ -134,3 +134,62 @@ Each test is wrapped in `BEGIN` / `ROLLBACK`; the tests create temporary fixture
 6. Present the Production SQL batch for a separate explicit approval.
 
 No Production migration or deployment is authorized by this document.
+
+
+## Full source migration crosswalk and runtime function audit (completed 2026-11-23)
+
+A fresh inventory was taken from the PR head `9db62e601a2e335f3d9b14d4154e6a819dd5c77a`:
+- Source migration files: 35.
+- Production migration ledger: 32 entries.
+- Staging migration ledger: 48 entries.
+- Migration name/version drift is extensive; 23 matching migration names have different ledger versions. Several source migrations have already landed under alternate Staging versions, while other Staging runtime objects have no exact source-ledger provenance. Neither ledger can be treated as a replay list.
+
+### Key crosswalk entries
+
+| Capability | Source migration(s) | Staging ledger / runtime | Production status |
+|---|---|---|---|
+| D-1 confirmation base + hardening | `20261123081507...`, `20261123083654...` | `20261123081507`, `20261123083654`; live definitions match the canonical source function bodies | Legacy D-1 function/guard/ACL; no private context |
+| Special-service planner | `20261123100000...` | ledger `20261123041156`; live planner matches source | Missing `schedules.is_special`; planner does not persist the flag |
+| Dated Available exception | `20261122164000...` | ledger `20261122163046`; live matcher includes the date-specific Available override | Missing behavior in the helper/guard chain |
+| Exact-date church/service allowance | `20261122171000...` | ledger `20261122175958`; helper and patched RPCs exist | Missing `specific_service_date` column and helper |
+| Same-day group swap | `20261122160000...` followed by `20261122171000...` | ledger `20261122162615`; final live RPC includes later dated-availability checks | RPC absent |
+| Final schedule-save behavior | `20261123120000...` followed by `20261123121000...` | runtime definition matches the final `20261123121000` source body | Production has an older implementation |
+| Legacy H-7 transition | `20261121190000...` | superseded by D-1 migrations | Must not be replayed alone |
+
+The `specific_service_date` column exists in Staging but is not created by the currently identified exact-date helper migration. Its schema provenance therefore remains unresolved in source history. A production bundle must include an explicit, reviewed, idempotent column addition and verify any required validation constraints before creating the helper.
+
+### Runtime definition and ACL comparisons
+
+- Staging `guard_servant_assignment_update()` and `auto_confirm_d1_assignments()` match the canonical D-1 migration function bodies after PostgreSQL formatting normalization. Production definitions are older.
+- Staging `admin_save_schedule_with_assignments(uuid,jsonb,jsonb)` matches the final dated-availability override source migration after formatting normalization. Production does not.
+- The final Staging same-day swap RPC is the result of the base group-swap migration plus the subsequent exact-date override patch; the base migration alone is not the final function definition.
+- Staging `admin_publish_schedules_grouped` and `admin_replace_generated_weekend_schedules` each contain an additional exact-date allowance predicate absent in Production. The current source chain patches these functions; do not copy only their earlier base definitions.
+- `admin_bulk_assignments_grouped(jsonb,text)` has identical function hash in Production and Staging.
+- Staging also has `admin_replace_weekend_schedules_atomic(jsonb)`, but the current frontend persistence path calls `admin_replace_generated_weekend_schedules(jsonb)`. The extra atomic RPC has no confirmed frontend call site and is excluded from the proposed Production scope until its product purpose is verified.
+- D-1 function in Staging is postgres-owned, has restricted `search_path`, and is executable only by postgres. Production's legacy D-1 function still has `search_path=public` and an additional `service_role` execute grant. The existing Production cron is already correct at `0 17 * * *`; preserve it rather than rescheduling it.
+- The existing 30-second push polling cadence is intentionally outside this reconciliation and must not be changed.
+
+### Release bundle decision
+
+**A Production SQL bundle is not yet safe to publish or apply.** The current migration files contain the right ordered ingredients for several features, but some live Staging definitions are composite results of later patch migrations, and the exact-date column's schema provenance is missing. Replaying the individual files in isolation could install an earlier implementation or fail on missing prerequisites.
+
+The next safe source-preparation step is to create a single, reviewed, idempotent promotion migration from the final Staging function definitions and explicit schema prerequisites, with:
+1. `schedules.is_special boolean NOT NULL DEFAULT false`;
+2. `servant_serving_preferences.specific_service_date date` (plus any verified constraint/index requirement);
+3. the private `gms_internal.assignment_operation_context` table with only the required `allow_same_day_swap` and `allow_d1_confirmation` capabilities, RLS enabled, postgres ownership and no API-role grants;
+4. final D-1 guard/function definitions and least-privilege ACLs, preserving the existing cron schedule;
+5. the final matcher, exact-date helper, assignment preference guard, schedule-save, monthly planner, group-swap, grouped-publish and generated-weekend-replace definitions, including the final exact-date predicates;
+6. explicit owner, search-path and EXECUTE ACL statements for every SECURITY DEFINER function;
+7. rollback-only tests for D-1, special services, date overrides, same-day group swap and schedule replacement.
+
+That promotion migration must be run in Staging first and its generated migration version added to source history. It is not safe to infer a source filename/version from the current ledger. No Production approval is implied.
+
+## Final CI and branch state (2026-11-23)
+
+All four relevant GitHub Actions runs completed successfully on head `9db62e601a2e335f3d9b14d4154e6a819dd5c77a`:
+- Staging QA validation: Deno, frontend and SQL regression source checks passed.
+- Monthly Smart Scheduler validation: Deno and frontend build passed; isolated Staging AI Worker deployment was skipped.
+- Production branch validation: build passed.
+- Phase 1 full validation: frontend, Staging SQL and full Deno suite passed.
+
+PR #59 remains open and draft, mergeable, and unmerged. No merge, Production mutation, deployment, cron change or new branch was performed during this continuation.
