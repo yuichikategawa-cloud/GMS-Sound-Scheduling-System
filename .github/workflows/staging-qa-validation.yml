@@ -111,6 +111,11 @@ jobs:
           grep -Fq "gms_servant_matches_preferences" "$matcher_hardening"
           grep -Fq "allowed_specific_service_date" "$matcher_hardening"
           grep -Fq "REVOKE ALL ON FUNCTION public.gms_servant_matches_preferences" "$matcher_hardening"
+          rollback_script=docs/release/PRODUCTION_PARITY_ROLLBACK_2026-11-23.sql
+          test -f "$rollback_script"
+          grep -Fq "DROP FUNCTION IF EXISTS public.admin_swap_same_day_assignments" "$rollback_script"
+          grep -Fq "DROP FUNCTION IF EXISTS public.gms_servant_has_specific_date_service_allowance" "$rollback_script"
+          grep -Fq "Intentionally retain additive columns/private context" "$rollback_script"
           ! grep -Fq "gms-auto-confirm-h7" "$parity_bundle" || grep -Fq "Active H-7 cron detected" "$parity_bundle"
 
           test -f "$group_swap_sql"
