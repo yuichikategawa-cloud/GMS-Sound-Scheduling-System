@@ -283,3 +283,105 @@ The ledger row for `20261123091740 / gms_production_parity_release_bundle_202611
 The recovered SQL contains ten `CREATE OR REPLACE FUNCTION` definitions and the private context bootstrap, including D-1 confirmation, exact-date helper, assignment guards, schedule-save, monthly planner, group swap, grouped publish and generated-weekend replacement. The source file now matches the ledger version/name. It is not a guessed reconstruction.
 
 The Production release runbook now specifies the three Staging-applied migrations in ledger order: `20261123091740`, `20261123092506`, then `20261123093553`. The later migrations remain necessary because they add the subsequent parity hardening and final exact-date preference matcher. This resolves the missing-source hold; backup/PITR verification and separate release approval remain outstanding.
+
+
+## Chronological addendum — post-promotion live audit (2026-11-23)
+
+This addendum supersedes earlier point-in-time statements in this document that Production was still missing the parity objects or had not yet received the four approved parity migrations. Those earlier sections record the pre-promotion snapshot and remain as historical audit evidence; they are not the current state. The earlier statement that PR #59 remained a draft is also historical: PR #59 was subsequently approved and squash-merged into `develop` (merge commit `0e9e565031157fc787706df7566b3b365ea7e117`).
+
+### Current verified database state
+
+A subsequent read-only audit of the live Production and Staging projects confirmed:
+
+- Production migration ledger: 36 entries; Staging: 52 entries.
+- The four parity / private-wrapper migrations are present in Production under runtime ledger versions `20261123095415`, `20261123095454`, `20261123095613`, and `20261123100748`. Staging records the private-wrapper migration at `20261123100704`.
+- Both environments contain `schedules.is_special`, `servant_serving_preferences.specific_service_date`, and the postgres-owned, RLS-enabled `gms_internal.assignment_operation_context` table with both capability columns.
+- The existing D-1 cron remains active at `0 17 * * *` in both environments; no active H-7 cron was found.
+- Both environments have zero authenticated-callable SECURITY DEFINER functions in `public`. Public RPC entry points are SECURITY INVOKER wrappers; anonymous execution is denied. The private context table has no authenticated or service-role table privileges.
+- No additional Production migration, cron change, secret change, Edge Function deployment, Vercel deployment, or Cloudflare deployment was performed during this later audit.
+
+### Remaining Production / Staging functional drift
+
+The function `gms_internal.admin_link_servant_account` still differs:
+
+- Staging transfers the temporary duplicate servant's self-service data, deletes that duplicate row, and writes a `MERGE_SERVANT_ROW` audit entry.
+- Production currently deactivates the duplicate row but does not delete it or write the merge audit entry.
+- Staging contains migration `gms_remove_merged_servant_row` (ledger version `20261119154523`); Production does not contain that ledger entry.
+
+This is a separate database reconciliation item. Do not apply or replay that migration as part of the source-code promotion. Review its exact SQL, effects, rollback/data-retention implications, and obtain separate explicit Production approval before any application.
+
+### Security-advisor notes and release boundary
+
+The latest advisor review reports informational RLS-without-policy notices for the private transaction-context table and service-role push queue, the existing non-relocatable `pg_net`-in-`public` warning, and leaked-password protection disabled as a documented plan limitation. No authenticated-callable public SECURITY DEFINER finding remains.
+
+The database parity migration sequence is therefore no longer the earlier pre-promotion state described in the historical sections above. The remaining servant-account function/migration drift is not resolved by PR #60 and must remain a separately approved database task. PR #60 is still a draft source-promotion PR; this addendum does not authorize merging it or deploying the application.
+
+
+## Additional servant-merge data-retention review — 2026-11-23
+
+A follow-up read-only review recovered the exact Staging migration statement for ledger entry `20261119154523 / gms_remove_merged_servant_row` and compared the live private function definitions and foreign keys in both environments.
+
+### Confirmed implementation difference
+
+- Production `gms_internal.admin_link_servant_account(uuid,uuid,text)` transfers `servant_availability`, `servant_availability_rules`, and `servant_serving_preferences`, then deactivates the duplicate servant row and clears its `auth_user_id`.
+- Staging transfers those same three data sets, deletes the duplicate servant row, and records a `MERGE_SERVANT_ROW` audit event containing the old row snapshot and canonical target ID.
+- Both public RPCs are `SECURITY INVOKER` wrappers; the differing implementation is in the private `gms_internal` function. The reconciliation must update the private implementation after wrapper hardening and must not recreate a public `SECURITY DEFINER` function.
+
+### Newly identified data-retention hazard
+
+The duplicate-row delete is not yet safe to promote unchanged:
+
+- `public.servant_location_roles.servant_id` references `public.servants(id)` with `ON DELETE CASCADE`.
+- The recovered Staging function does not transfer or explicitly reject `servant_location_roles` rows for the source servant.
+- It also does not merge or explicitly reject the source servant's `qualified_roles` array.
+- Consequently, deleting a duplicate row can silently discard location-specific role qualifications. The role-qualification table is present in both environments and has a uniqueness key on `(servant_id, location_id, role)`.
+
+The function already checks for assignment history, serving-request references, duplicate dated availability and conflicting recurring rules before transferring the three self-service data sets. Those guards are useful but do not cover the qualification data described above.
+
+### Required remediation before any migration application
+
+1. Preserve source qualifications by merging them into the target with explicit conflict-safe semantics, or fail closed if any source qualification conflicts or cannot be transferred.
+2. Reconcile the legacy `qualified_roles` array with the location-specific qualification rows; do not silently drop either representation.
+3. Verify every foreign-key reference to the source row and distinguish data that must be migrated from historical references that must block deletion.
+4. Add rollback-only SQL tests covering source-only qualifications, target-only qualifications, identical duplicates, conflicting qualifications, and the existing assignment/request/availability guards.
+5. Confirm audit rows preserve the deleted source snapshot and target linkage.
+6. Test the corrected private implementation in Staging, compare its owner/search path/ACLs, and verify the public wrapper remains `SECURITY INVOKER`.
+
+This finding is based on read-only schema/function inspection. No rows, functions, migrations, or permissions were changed in either database. Do not apply the historical Staging migration to Production as-is. A corrected follow-up requires its own reviewed source migration and separate explicit Production approval.
+
+
+## Qualification-preserving account-merge remediation — 2026-11-23
+
+The follow-up implementation and rollback-only regression coverage are now included in PR #61:
+
+- Migration: `20261123130000_gms_merge_servant_qualifications_safely.sql`.
+- Regression test: `supabase/tests/servant_account_qualification_merge.sql`.
+
+The migration replaces only `gms_internal.admin_link_servant_account(uuid,uuid,text)`. It does not recreate or alter the public RPC wrapper. `CREATE OR REPLACE FUNCTION` preserves the existing private function owner and ACL; the migration explicitly retains the pinned `pg_catalog, public, pg_temp` search path.
+
+Qualification merge semantics are intentionally additive and non-widening:
+
+- Source-only `servant_location_roles` tuples are copied to the canonical target.
+- Identical source/target tuples are deduplicated with the target row retained.
+- Different positive role qualifications at the same church are both preserved; neither is treated as a destructive conflict.
+- The legacy `qualified_roles` arrays are unioned with each other and with the resulting location-specific role set. Legacy-only values remain in the compatibility array; they are not expanded to every church, which would incorrectly widen church-specific permissions.
+- Existing assignment and serving-request history guards remain blocking. Availability, recurring rules, serving preferences and church-specific qualifications are transferred before deletion. Any future unhandled FK still causes the delete to fail closed.
+
+The rollback-only test covers source-only, target-only, identical and differing/additive qualification cases; verifies the audit snapshot and target link; inventories all eight current foreign keys; and asserts the private owner/search path/ACL plus the public SECURITY INVOKER boundary.
+
+No Staging or Production database has been changed by adding these files to PR #61. The test is not yet reported as executed. Staging application and rollback-only execution remain the next validation step; Production remains separately gated and untouched.
+
+
+### Staging validation result — 2026-11-23
+
+The corrected migration was applied to Staging as ledger entry `20261123105903 / gms_merge_servant_qualifications_safely`. The rollback-only qualification regression script then completed successfully.
+
+The first test attempt correctly stopped before any merge because Staging has no linked servant account without assignment/request history. The test was revised to use an existing unlinked servant auth profile, create a synthetic member profile inside the transaction, reuse its profile-triggered temporary servant row, and roll the entire scenario back. The revised script passed all five qualification cases and the wrapper/ACL/FK assertions. A follow-up query confirmed zero test-named source servant rows remained.
+
+Post-application metadata verification confirmed:
+- Private implementation owner remains `postgres`.
+- Private implementation remains `SECURITY DEFINER` with `search_path=pg_catalog, public, pg_temp`.
+- Private ACL remains `postgres, authenticated, service_role`; anonymous execute is false.
+- Public wrapper remains `SECURITY INVOKER`; anonymous execute is false and authenticated execute is true.
+
+This validates the migration on Staging only. Production remains unchanged and separately gated. GitHub Actions for the current PR head are still running; their final results are recorded separately when complete.
