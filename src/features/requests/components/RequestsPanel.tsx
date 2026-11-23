@@ -8,6 +8,19 @@ import type { ServingRequestRecord } from "../services/requestData";
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
 
+type NotificationKind = "replacement" | "swap" | "availability" | "assignment";
+function getNotificationKind(title:string,body:string):NotificationKind{
+ const value=`${title} ${body}`.toLowerCase();
+ if(value.includes("replacement")) return "replacement";
+ if(value.includes("swap")||value.includes("swapped")) return "swap";
+ if(value.includes("availability")||value.includes("unavailable")) return "availability";
+ return "assignment";
+}
+function getNotificationKindLabel(title:string,body:string):string{
+ const kind=getNotificationKind(title,body);
+ return kind==="replacement"?"Replacement":kind==="swap"?"Swap":kind==="availability"?"Availability":"Assignment";
+}
+
 export default function RequestsPanel({
   requests,
   schedules,
@@ -121,6 +134,7 @@ export default function RequestsPanel({
             <h2>Notification history</h2>
             <span>{notifications.length} in the last 30 days</span>
           </div>
+          {notifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages"><span>Page {notificationPage} of {notificationPageCount} · {notifications.length} notifications</span><div><button type="button" className="btn tiny secondary" disabled={notificationPage===1} onClick={()=>setNotificationPage(page=>Math.max(1,page-1))}><ChevronLeft size={14}/> Previous</button><button type="button" className="btn tiny secondary" disabled={notificationPage===notificationPageCount} onClick={()=>setNotificationPage(page=>Math.min(notificationPageCount,page+1))}>Next <ChevronRight size={14}/></button></div></nav>}
           {notifications.length === 0 ? <div className="requests-empty-note">No notifications in the last 30 days.</div> : (
             <div className="notification-history-list">
               {visibleNotifications.map(notification => <article
@@ -137,15 +151,15 @@ export default function RequestsPanel({
                 }}
               >
                 <div className="inbox-item-body">
-                  <b>{notification.title}</b>
+                  <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification.title,notification.body)}`}>{getNotificationKindLabel(notification.title,notification.body)}</span></div>
                   <p>{notification.body}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
-                <span className="inbox-status approved">{notification.is_read ? "Read" : "New"}</span>
+                <span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span>
               </article>)}
             </div>
           )}
-          {notifications.length>notificationPageSize&&<nav className="notification-pagination" aria-label="Notification history pages"><span>Page {notificationPage} of {notificationPageCount} · {notifications.length} notifications</span><div><button type="button" className="btn tiny secondary" disabled={notificationPage===1} onClick={()=>setNotificationPage(page=>Math.max(1,page-1))}><ChevronLeft size={14}/> Previous</button><button type="button" className="btn tiny secondary" disabled={notificationPage===notificationPageCount} onClick={()=>setNotificationPage(page=>Math.min(notificationPageCount,page+1))}>Next <ChevronRight size={14}/></button></div></nav>}
+
         </section>
       </>}
     </section>
