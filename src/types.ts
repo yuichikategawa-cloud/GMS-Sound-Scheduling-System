@@ -12,7 +12,7 @@ export type Servant = {
   qualified_roles_by_location?: Record<string, Role[]>;
 };
 export type Schedule = {
-  id: string; service_date: string; location_id: string; service_name: string;
+  id: string; service_date: string; location_id: string; service_name: string; is_special?: boolean;
   start_time: string; end_time: string; status?: "draft" | "published";
 };
 export type Assignment = { id: string; schedule_id: string; servant_id: string; role: Role; confirmation_status?: "pending" | "confirmed" | "declined" };

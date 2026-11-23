@@ -39,6 +39,7 @@ const service = {
   service_date: "2026-11-07",
   location_id: "loc-as",
   service_name: "Saturday Service",
+  is_special: false,
   start_time: "17:00",
   end_time: "19:00",
 };
@@ -54,6 +55,7 @@ const generatedRows: SchedulePersistenceRow[] = [
     service_date: "2026-11-08",
     location_id: "loc-as",
     service_name: "Sunday Service",
+    is_special: false,
     start_time: "09:00",
     end_time: "11:00",
   },
