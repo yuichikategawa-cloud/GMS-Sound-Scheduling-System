@@ -1,0 +1,124 @@
+-- Rollback-only integration regression for the D-1 automatic confirmation policy.
+-- Requires 20261123130000_gms_restore_d1_automatic_assignment_confirmation.sql.
+-- Run manually in the Supabase SQL Editor as a database role allowed to call
+-- SECURITY DEFINER routines. GitHub Actions currently checks SQL source only.
+
+BEGIN;
+
+DO $d1_confirmation_regression$
+DECLARE
+  v_admin_user_id uuid;
+  v_servant_user_id uuid;
+  v_servant_id uuid;
+  v_location_id uuid;
+  v_tomorrow_schedule_id uuid;
+  v_future_schedule_id uuid;
+  v_tomorrow_assignment_id uuid;
+  v_future_assignment_id uuid;
+  v_today_jakarta date := (pg_catalog.now() AT TIME ZONE 'Asia/Jakarta')::date;
+  v_event_count bigint;
+  v_message text;
+BEGIN
+  SELECT id INTO v_admin_user_id
+  FROM public.profiles
+  WHERE role = 'admin'
+  ORDER BY created_at
+  LIMIT 1;
+
+  SELECT id INTO v_servant_user_id
+  FROM public.profiles
+  WHERE role = 'servant'
+  ORDER BY created_at
+  LIMIT 1;
+
+  SELECT id INTO v_location_id
+  FROM public.locations
+  ORDER BY name
+  LIMIT 1;
+
+  IF v_admin_user_id IS NULL OR v_servant_user_id IS NULL OR v_location_id IS NULL THEN
+    RAISE EXCEPTION 'D-1 test requires admin and servant profiles plus a location';
+  END IF;
+
+  INSERT INTO public.servants(full_name, active, auth_user_id)
+  VALUES ('GMS rollback-only D-1 confirmation servant', true, v_servant_user_id)
+  RETURNING id INTO v_servant_id;
+
+  INSERT INTO public.servant_location_roles(servant_id, location_id, role)
+  VALUES (v_servant_id, v_location_id, 'FOH')
+  ON CONFLICT (servant_id, location_id, role) DO NOTHING;
+
+  PERFORM set_config('request.jwt.claim.sub', v_admin_user_id::text, true);
+
+  INSERT INTO public.schedules(service_date, location_id, service_name, start_time, end_time, status)
+  VALUES (
+    v_today_jakarta + 1, v_location_id, 'GMS_TEST_D1_' || gen_random_uuid()::text,
+    time '09:00', time '10:00', 'published'
+  )
+  RETURNING id INTO v_tomorrow_schedule_id;
+
+  INSERT INTO public.schedules(service_date, location_id, service_name, start_time, end_time, status)
+  VALUES (
+    v_today_jakarta + 2, v_location_id, 'GMS_TEST_D2_' || gen_random_uuid()::text,
+    time '09:00', time '10:00', 'published'
+  )
+  RETURNING id INTO v_future_schedule_id;
+
+  INSERT INTO public.assignments(schedule_id, servant_id, role, confirmation_status)
+  VALUES (v_tomorrow_schedule_id, v_servant_id, 'FOH', 'pending')
+  RETURNING id INTO v_tomorrow_assignment_id;
+
+  INSERT INTO public.assignments(schedule_id, servant_id, role, confirmation_status)
+  VALUES (v_future_schedule_id, v_servant_id, 'FOH', 'pending')
+  RETURNING id INTO v_future_assignment_id;
+
+  -- Run as a servant identity to exercise the private transaction capability
+  -- required by the assignment-update trigger.
+  PERFORM set_config('request.jwt.claim.sub', v_servant_user_id::text, true);
+  PERFORM public.auto_confirm_d1_assignments();
+
+  IF (SELECT confirmation_status FROM public.assignments WHERE id = v_tomorrow_assignment_id)
+     IS DISTINCT FROM 'confirmed' THEN
+    RAISE EXCEPTION 'Published assignment for tomorrow was not automatically confirmed';
+  END IF;
+
+  IF (SELECT confirmation_status FROM public.assignments WHERE id = v_future_assignment_id)
+     IS DISTINCT FROM 'pending' THEN
+    RAISE EXCEPTION 'Assignment beyond D-1 was confirmed prematurely';
+  END IF;
+
+  SELECT count(*) INTO v_event_count
+  FROM public.serving_notifications
+  WHERE event_key = 'd1-auto-confirmed:' || v_tomorrow_assignment_id::text;
+
+  IF v_event_count <> 1 THEN
+    RAISE EXCEPTION 'Expected exactly one D-1 servant notification, found %', v_event_count;
+  END IF;
+
+  -- A repeated run must not re-confirm or duplicate the notification.
+  PERFORM public.auto_confirm_d1_assignments();
+
+  SELECT count(*) INTO v_event_count
+  FROM public.serving_notifications
+  WHERE event_key = 'd1-auto-confirmed:' || v_tomorrow_assignment_id::text;
+
+  IF v_event_count <> 1 THEN
+    RAISE EXCEPTION 'Repeated D-1 execution duplicated its notification';
+  END IF;
+
+  -- Manual servant confirmation remains prohibited outside the private job.
+  BEGIN
+    UPDATE public.assignments
+       SET confirmation_status = 'confirmed'
+     WHERE id = v_future_assignment_id;
+    RAISE EXCEPTION USING ERRCODE = 'ZXD01', MESSAGE = 'Manual servant confirmation was accepted';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message NOT LIKE 'Assignments are automatically confirmed at D-1; manual servant confirmation is disabled%' THEN
+      RAISE EXCEPTION 'Unexpected manual confirmation guard result: %', v_message;
+    END IF;
+  END;
+END;
+$d1_confirmation_regression$;
+
+ROLLBACK;
