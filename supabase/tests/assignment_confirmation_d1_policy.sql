@@ -17,6 +17,7 @@ DECLARE
   v_future_assignment_id uuid;
   v_today_jakarta date := (pg_catalog.now() AT TIME ZONE 'Asia/Jakarta')::date;
   v_event_count bigint;
+  v_admin_count bigint;
   v_message text;
   v_guard_definition text;
 BEGIN
@@ -71,6 +72,8 @@ BEGIN
   FROM public.locations
   ORDER BY name
   LIMIT 1;
+
+  SELECT count(*) INTO v_admin_count FROM public.profiles WHERE role = 'admin';
 
   IF v_admin_user_id IS NULL OR v_servant_user_id IS NULL OR v_location_id IS NULL THEN
     RAISE EXCEPTION 'D-1 test requires an admin profile, an unlinked servant profile, and a location';
@@ -139,6 +142,21 @@ BEGIN
     RAISE EXCEPTION 'Expected exactly one D-1 servant notification, found %', v_event_count;
   END IF;
 
+  -- Every administrator must receive one recipient-specific summary key.
+  SELECT count(*) INTO v_event_count
+  FROM public.profiles p
+  WHERE p.role = 'admin'
+    AND (
+      SELECT count(*)
+      FROM public.serving_notifications n
+      WHERE n.recipient_user_id = p.id
+        AND n.event_key = 'd1-admin-summary:' || v_today_jakarta + 1 || ':' || p.id::text
+    ) = 1;
+
+  IF v_event_count <> v_admin_count THEN
+    RAISE EXCEPTION 'Expected one D-1 summary for each of % admins; found %', v_admin_count, v_event_count;
+  END IF;
+
   -- A repeated run must not re-confirm or duplicate the notification.
   PERFORM public.auto_confirm_d1_assignments();
 
@@ -148,6 +166,20 @@ BEGIN
 
   IF v_event_count <> 1 THEN
     RAISE EXCEPTION 'Repeated D-1 execution duplicated its notification';
+  END IF;
+
+  SELECT count(*) INTO v_event_count
+  FROM public.profiles p
+  WHERE p.role = 'admin'
+    AND (
+      SELECT count(*)
+      FROM public.serving_notifications n
+      WHERE n.recipient_user_id = p.id
+        AND n.event_key = 'd1-admin-summary:' || v_today_jakarta + 1 || ':' || p.id::text
+    ) = 1;
+
+  IF v_event_count <> v_admin_count THEN
+    RAISE EXCEPTION 'Repeated D-1 execution changed per-admin summary count';
   END IF;
 
   -- Manual servant confirmation remains prohibited outside the private job.
