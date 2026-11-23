@@ -198,9 +198,14 @@ BEGIN
 END
 $schedule$;
 
-REVOKE ALL ON FUNCTION public.auto_confirm_h7_assignments()
-  FROM PUBLIC, anon, authenticated, service_role;
-DROP FUNCTION IF EXISTS public.auto_confirm_h7_assignments();
+DO $retire_h7$
+BEGIN
+  IF pg_catalog.to_regprocedure('public.auto_confirm_h7_assignments()') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.auto_confirm_h7_assignments() FROM PUBLIC, anon, authenticated, service_role';
+    DROP FUNCTION public.auto_confirm_h7_assignments();
+  END IF;
+END
+$retire_h7$;
 
 -- Remove the obsolete H-7-only capability after its routine and guard path
 -- have been retired.
