@@ -123,7 +123,7 @@ jobs:
           grep -Fq "Intentionally retain additive columns/private context" "$rollback_script"
           release_runbook=docs/release/PRODUCTION_PARITY_RELEASE_RUNBOOK_2026-11-23.md
           test -f "$release_runbook"
-          grep -Fq "unresolved Staging migration provenance" "$release_runbook"
+          grep -Fq "Migration provenance resolved" "$release_runbook"
           grep -Fq "Confirm the latest successful database backup" "$release_runbook"
           ! grep -Fq "gms-auto-confirm-h7" "$parity_bundle" || grep -Fq "Active H-7 cron detected" "$parity_bundle"
 
