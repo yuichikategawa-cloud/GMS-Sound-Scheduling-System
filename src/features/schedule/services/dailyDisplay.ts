@@ -1,4 +1,4 @@
-const DAILY_CHURCH_COLORS = ["#405A78", "#5B5076", "#3F665F"] as const;
+const DAILY_CHURCH_COLORS = ["#347DB5", "#8060A5", "#32836F"] as const;
 const DAILY_TEAM_TINTS = [
   "rgba(133,180,211,.085)",
   "rgba(177,155,211,.085)",
