@@ -5,22 +5,6 @@
 
 BEGIN;
 
--- Production may not yet have received the earlier private-context migration.
--- Create the same server-only capability store defensively so this migration
--- can be applied to Production without assuming Staging-only schema state.
-CREATE SCHEMA IF NOT EXISTS gms_internal AUTHORIZATION postgres;
-REVOKE ALL ON SCHEMA gms_internal FROM PUBLIC, anon, authenticated, service_role;
-
-CREATE TABLE IF NOT EXISTS gms_internal.assignment_operation_context (
-  transaction_id bigint PRIMARY KEY,
-  allow_same_day_swap boolean NOT NULL DEFAULT false,
-  allow_d1_confirmation boolean NOT NULL DEFAULT false
-);
-ALTER TABLE gms_internal.assignment_operation_context OWNER TO postgres;
-ALTER TABLE gms_internal.assignment_operation_context ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON TABLE gms_internal.assignment_operation_context
-  FROM PUBLIC, anon, authenticated, service_role;
-
 ALTER TABLE gms_internal.assignment_operation_context
   ADD COLUMN IF NOT EXISTS allow_d1_confirmation boolean NOT NULL DEFAULT false;
 
@@ -150,7 +134,7 @@ BEGIN
         ' pending assignment(s) were automatically confirmed for services tomorrow.',
       'assignment_confirmed',
       false,
-      'd1-admin-summary:' || v_due_date::text || ':' || p.id::text
+      'd1-admin-summary:' || v_due_date::text
     FROM public.profiles p
     WHERE p.role = 'admin'
       AND EXISTS (SELECT 1 FROM updated)
@@ -171,9 +155,6 @@ REVOKE ALL ON FUNCTION public.auto_confirm_d1_assignments()
 
 COMMENT ON FUNCTION public.auto_confirm_d1_assignments() IS
   'Server-side D-1 confirmation for published assignments. Confirms only pending assignments whose service date is tomorrow in Asia/Jakarta.';
-
-ALTER TABLE gms_internal.assignment_operation_context
-  ADD COLUMN IF NOT EXISTS allow_d1_confirmation boolean NOT NULL DEFAULT false;
 
 -- Remove the H-7 job and obsolete function. Fail the migration rather than
 -- silently shipping a database without the required scheduled confirmation.
