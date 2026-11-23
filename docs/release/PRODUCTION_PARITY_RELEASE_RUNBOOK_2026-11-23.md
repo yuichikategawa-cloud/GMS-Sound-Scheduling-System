@@ -99,7 +99,7 @@ If any preflight differs, stop and reconcile before executing.
 
 - Both new migration versions appear once in the Production ledger.
 - Both columns exist with expected types/default/nullability.
-- The private context table is postgres-owned, RLS-enabled, and grants no schema/table access to PUBLIC, anon, authenticated or service_role.
+- The private context table is postgres-owned, RLS-enabled, and grants no table privileges to PUBLIC, anon, authenticated or service_role. `authenticated` and `service_role` have schema USAGE on `gms_internal` so the SECURITY INVOKER public wrappers can resolve the private implementations; schema USAGE does not grant table access.
 - D-1 cron remains active at `0 17 * * *`; no H-7 cron is active.
 - D-1 function is postgres-owned, has a restricted search path, and is not executable by anon/authenticated/service_role.
 - Preference matcher is postgres-owned SECURITY DEFINER with restricted search path and no API-role EXECUTE grants.
@@ -115,7 +115,7 @@ The rollback intentionally retains additive columns, constraints and the private
 
 ## Remaining security-advisor items and out of scope
 
-- `gms_internal.assignment_operation_context` and `public.serving_push_queue` are intentionally RLS-enabled with no policies; neither anon nor authenticated has table privileges. `serving_push_queue` is service-role only, and the private context table is postgres-only.
+- `gms_internal.assignment_operation_context` and `public.serving_push_queue` are intentionally RLS-enabled with no policies; anon/authenticated have no table privileges. `authenticated` and `service_role` have schema USAGE on `gms_internal` only so invoker wrappers can resolve private RPCs; the context table itself remains postgres-only. `serving_push_queue` is service-role only.
 - Production reports `pg_net` installed in `public`, while Staging reports its extension namespace as `extensions`. The installed `pg_net` 0.20.4 is non-relocatable; moving it would require extension replacement/reinstallation and is not a safe in-place change. Leave it unchanged pending a planned extension maintenance operation.
 - Both environments report Supabase Auth leaked-password protection disabled. This is an Auth project setting, not a SQL ACL; enable it in Authentication → Settings → Password Security in each Supabase dashboard. The connector used for this release does not expose an Auth configuration update action.
 - No Vercel deployment, Cloudflare Worker deployment, PR merge or branch protection change has been performed.
