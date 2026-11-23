@@ -1,4 +1,4 @@
-const CHURCH_COLORS = ["#347DB5", "#8060A5", "#32836F"] as const;
+const CHURCH_COLORS = ["#B85F4B", "#A77A2D", "#A65E78"] as const;
 
 function stableHash(value: string): number {
   let hash = 0;
