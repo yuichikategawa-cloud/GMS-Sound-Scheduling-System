@@ -19,9 +19,6 @@ DECLARE
   v_expected text[];
   v_actual text[];
   v_count integer;
-  v_location_count integer;
-  v_message text;
-  v_case_number integer := 0;
 BEGIN
   SELECT id INTO v_admin
   FROM public.profiles
@@ -71,8 +68,6 @@ BEGIN
     ) AS cases(case_no, source_legacy, target_legacy, source_location, source_role, target_location, target_role)
     ORDER BY case_no
   LOOP
-    v_case_number := v_case.case_no;
-
     IF v_source IS NULL THEN
       INSERT INTO public.servants(full_name, active, auth_user_id, qualified_roles)
       VALUES (
@@ -192,15 +187,51 @@ BEGIN
     v_source := NULL;
   END LOOP;
 
+  -- Verify all current servant foreign keys are accounted for: history
+  -- references block deletion; self-service/qualification rows are migrated.
+  SELECT count(*) INTO v_count
+  FROM pg_constraint
+  WHERE contype = 'f' AND confrelid = 'public.servants'::regclass;
+
+  IF v_count <> 8 THEN
+    RAISE EXCEPTION 'Servant FK inventory changed; review every new reference before allowing source-row deletion (found %)', v_count;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_constraint c
+    JOIN pg_class child ON child.oid = c.conrelid
+    JOIN pg_namespace ns ON ns.oid = child.relnamespace
+    JOIN unnest(c.conkey) AS key(attnum) ON true
+    JOIN pg_attribute a ON a.attrelid = child.oid AND a.attnum = key.attnum
+    WHERE c.contype = 'f'
+      AND c.confrelid = 'public.servants'::regclass
+      AND NOT (
+        (ns.nspname = 'public' AND child.relname = 'assignments' AND a.attname = 'servant_id' AND c.confdeltype = 'r')
+        OR (ns.nspname = 'public' AND child.relname = 'servant_availability' AND a.attname = 'servant_id' AND c.confdeltype = 'c')
+        OR (ns.nspname = 'public' AND child.relname = 'servant_availability_rules' AND a.attname = 'servant_id' AND c.confdeltype = 'c')
+        OR (ns.nspname = 'public' AND child.relname = 'servant_location_roles' AND a.attname = 'servant_id' AND c.confdeltype = 'c')
+        OR (ns.nspname = 'public' AND child.relname = 'servant_serving_preferences' AND a.attname = 'servant_id' AND c.confdeltype = 'c')
+        OR (ns.nspname = 'public' AND child.relname = 'serving_requests' AND a.attname = 'requester_servant_id' AND c.confdeltype = 'c')
+        OR (ns.nspname = 'public' AND child.relname = 'serving_requests' AND a.attname = 'target_servant_id' AND c.confdeltype = 'c')
+        OR (ns.nspname = 'public' AND child.relname = 'serving_requests' AND a.attname = 'replacement_servant_id' AND c.confdeltype = 'n')
+      )
+  ) THEN
+    RAISE EXCEPTION 'An unreviewed servant foreign-key relationship or delete action exists';
+  END IF;
+
   -- Verify the hardening boundary was not changed by CREATE OR REPLACE:
-  -- private implementation remains SECURITY DEFINER with pinned path; public
-  -- endpoint remains SECURITY INVOKER and anon cannot execute it.
-  IF NOT (
-    SELECT p.prosecdef
+  -- private implementation remains postgres-owned SECURITY DEFINER with a
+  -- pinned path; public endpoint remains SECURITY INVOKER.
+  IF NOT EXISTS (
+    SELECT 1
     FROM pg_proc p
     WHERE p.oid = 'gms_internal.admin_link_servant_account(uuid,uuid,text)'::regprocedure
+      AND p.prosecdef
+      AND pg_get_userbyid(p.proowner) = 'postgres'
+      AND p.proconfig @> ARRAY['search_path=pg_catalog, public, pg_temp']
   ) THEN
-    RAISE EXCEPTION 'Private implementation is no longer SECURITY DEFINER';
+    RAISE EXCEPTION 'Private implementation owner, SECURITY DEFINER mode or pinned search_path changed';
   END IF;
 
   IF (
@@ -219,8 +250,10 @@ BEGIN
     RAISE EXCEPTION 'Authenticated RPC execution grant was not preserved';
   END IF;
 
-  IF NOT has_function_privilege('authenticated', 'gms_internal.admin_link_servant_account(uuid,uuid,text)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'Private implementation execution grant was not preserved';
+  IF NOT has_function_privilege('authenticated', 'gms_internal.admin_link_servant_account(uuid,uuid,text)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'gms_internal.admin_link_servant_account(uuid,uuid,text)', 'EXECUTE')
+     OR has_function_privilege('anon', 'gms_internal.admin_link_servant_account(uuid,uuid,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Private implementation ACLs were not preserved';
   END IF;
 END;
 $qualification_merge_tests$;
