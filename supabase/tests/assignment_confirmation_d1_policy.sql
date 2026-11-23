@@ -29,6 +29,27 @@ BEGIN
     RETURN;
   END IF;
 
+  IF to_regprocedure('public.auto_confirm_h7_assignments()') IS NOT NULL THEN
+    RAISE EXCEPTION 'Obsolete H-7 confirmation function is still installed';
+  END IF;
+  IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'gms-auto-confirm-h7') THEN
+    RAISE EXCEPTION 'Obsolete H-7 cron job is still active';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM cron.job
+    WHERE jobname = 'gms-auto-confirm-d1'
+      AND schedule = '0 17 * * *'
+      AND command LIKE '%public.auto_confirm_d1_assignments()%'
+      AND active
+  ) THEN
+    RAISE EXCEPTION 'D-1 cron job is missing, inactive or incorrectly scheduled';
+  END IF;
+  IF has_function_privilege('anon', 'public.auto_confirm_d1_assignments()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.auto_confirm_d1_assignments()', 'EXECUTE')
+     OR has_function_privilege('service_role', 'public.auto_confirm_d1_assignments()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'D-1 confirmation routine is executable by an API role';
+  END IF;
+
   SELECT id INTO v_admin_user_id
   FROM public.profiles
   WHERE role = 'admin'
