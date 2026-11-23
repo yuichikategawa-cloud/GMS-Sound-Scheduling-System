@@ -59,10 +59,11 @@ export default function ServantInbox({ requests, schedules, reads, onRead, notif
     {notificationSettings}
     <div className="list-heading"><h3>Notification history</h3><span>{historyItems.length} recent</span></div>
     {historyItems.length > pageSize && <nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
-      <span>Page {safePage} of {pageCount} · {historyItems.length} items</span>
+      <span>{`Showing ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, historyItems.length)} of ${historyItems.length} records`}</span>
       <div>
-        <button type="button" className="btn tiny secondary" disabled={safePage === 1} onClick={() => setHistoryPage(page => Math.max(1, page - 1))}><ChevronLeft size={14}/> Previous</button>
-        <button type="button" className="btn tiny secondary" disabled={safePage === pageCount} onClick={() => setHistoryPage(page => Math.min(pageCount, page + 1))}>Next <ChevronRight size={14}/></button>
+        <button type="button" disabled={safePage === 1} onClick={() => setHistoryPage(current => Math.max(1, current - 1))}><ChevronLeft size={14}/> Previous</button>
+        <button type="button" className="notification-page-indicator" disabled aria-live="polite">Page {safePage} of {pageCount}</button>
+        <button type="button" disabled={safePage === pageCount} onClick={() => setHistoryPage(current => Math.min(pageCount, current + 1))}>Next <ChevronRight size={14}/></button>
       </div>
     </nav>}
     {visibleItems.map(item => {
