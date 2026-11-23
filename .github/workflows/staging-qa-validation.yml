@@ -69,7 +69,7 @@ jobs:
           group_swap_migration=supabase/migrations/20261122160000_gms_atomic_same_day_assignment_group_swap.sql
           d1_sql=supabase/tests/assignment_confirmation_d1_policy.sql
           d1_migration=supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql
-          d1_hardening_migration=supabase/migrations/20261123150000_gms_harden_d1_confirmation_context_and_admin_notifications.sql
+          d1_hardening_migration=supabase/migrations/20261123083654_gms_harden_d1_confirmation_context_and_admin_notifications.sql
 
           test -f "$sql_file"
           grep -Eiq '^BEGIN;[[:space:]]*$' "$sql_file"
