@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
 import { CalendarDays, Pencil, Trash2, ChevronDown, AlertTriangle } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, shortTime } from "../../../shared/formatters";
@@ -7,15 +8,15 @@ import { ROLES } from "../constants";
 
 export function MyUpcomingAssignments({items,servantId,onRequest}:{items:ScheduleView[];servantId:string;onRequest:(s:ScheduleView,kind:"replacement"|"swap")=>void}){
  const actionable=(s:ScheduleView)=>isScheduleUpcoming(s.service_date,s.start_time); const grouped=[...new Map(items.map(s=>[s.location_id,{id:s.location_id,name:s.location_name}])).values()];
- return <section className="my-upcoming-panel"><div className="my-upcoming-panel-head"><div><h3>My upcoming serving assignments</h3><p className="subtle">Assignments are automatically confirmed 7 calendar days before service. Request a swap or replacement if needed.</p></div><span>{items.length} upcoming</span></div>{!items.length?<p className="my-upcoming-empty">You have no upcoming published assignments.</p>:grouped.map(location=><div className="my-upcoming-location" key={location.id}><h4>{location.name}</h4><div className="my-upcoming-list">{items.filter(s=>s.location_id===location.id).map(s=>{const own=s.assignments.find(a=>a.servant_id===servantId);return <article className="my-upcoming-item" key={s.id}><div className="my-upcoming-info"><b>{fmtDate(s.service_date)} · {s.service_name}</b><span>{shortTime(s.start_time)}–{shortTime(s.end_time)} · Your role: {own?.role??"Assigned"}</span><small>Confirmation: {own?.confirmation_status??"pending"}</small></div>{actionable(s)&&<div className="my-upcoming-actions"><button type="button" className="btn tiny secondary request-swap-action" onClick={()=>onRequest(s,"swap")}>Request swap</button><button type="button" className="btn tiny secondary request-replacement-action" onClick={()=>onRequest(s,"replacement")}>Request replacement</button></div>}</article>;})}</div></div>)}</section>;
+ return <section className="my-upcoming-panel"><div className="my-upcoming-panel-head"><div><h3>My upcoming serving assignments</h3><p className="subtle">Assignments are automatically confirmed 7 calendar days before service. Request a swap or replacement if needed.</p></div><span>{items.length} upcoming</span></div>{!items.length?<p className="my-upcoming-empty">You have no upcoming published assignments.</p>:grouped.map(location=><div className="my-upcoming-location" key={location.id} style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}><h4>{location.name}</h4><div className="my-upcoming-list">{items.filter(s=>s.location_id===location.id).map(s=>{const own=s.assignments.find(a=>a.servant_id===servantId);return <article className={`my-upcoming-item category-${dailyServiceCategory(s.service_name)}`} key={s.id}><div className="my-upcoming-info"><b>{fmtDate(s.service_date)} · {s.service_name}</b><span>{shortTime(s.start_time)}–{shortTime(s.end_time)} · Your role: {own?.role??"Assigned"}</span><small>Confirmation: {own?.confirmation_status??"pending"}</small></div>{actionable(s)&&<div className="my-upcoming-actions"><button type="button" className="btn tiny secondary request-swap-action" onClick={()=>onRequest(s,"swap")}>Request swap</button><button type="button" className="btn tiny secondary request-replacement-action" onClick={()=>onRequest(s,"replacement")}>Request replacement</button></div>}</article>;})}</div></div>)}</section>;
 }
 
 export function MyScheduleSummary({upcomingUniqueServingDays,nextMonthLabel,upcoming,servantId}:{upcomingUniqueServingDays:number;nextMonthLabel:string;upcoming:ScheduleView|null;servantId:string}){
  const myRole=upcoming?.assignments.find(a=>a.servant_id===servantId)?.role;
  return <section className="my-schedule-summary">
   <div className="my-days-card"><span className="my-schedule-label">UPCOMING SERVING DAYS</span><strong>{upcomingUniqueServingDays}</strong><small>Unique serving days in {nextMonthLabel}</small></div>
-  <div className="my-next-card"><div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
-   {upcoming?<><div className="my-next-date">{fmtDate(upcoming.service_date)}</div><div className="my-next-detail"><b>{upcoming.location_name}</b><span>{upcoming.service_name} · {shortTime(upcoming.start_time)}–{shortTime(upcoming.end_time)}</span><span>Your role: <b>{myRole??"Assigned"}</b></span></div></>:<p className="my-next-empty">No upcoming published assignment.</p>}
+  <div className="my-next-card" style={upcoming?{"--church-band":dailyChurchColor(upcoming.location_name)} as React.CSSProperties:undefined}><div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
+   {upcoming?<><div className="my-next-date">{fmtDate(upcoming.service_date)}</div><div className="my-next-detail"><b className="church-identity-label">{upcoming.location_name}</b><span>{upcoming.service_name} · {shortTime(upcoming.start_time)}–{shortTime(upcoming.end_time)}</span><span>Your role: <b>{myRole??"Assigned"}</b></span></div></>:<p className="my-next-empty">No upcoming published assignment.</p>}
   </div>
  </section>;
 }
@@ -37,7 +38,7 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
   <summary className="daily-head"><div className="daily-head-copy"><div className="daily-date"><span className="daily-date-full">{dayLabel}</span><span className="daily-date-compact">{compactDayLabel}</span></div><div className="daily-subtitle">{items.length} services · {locations.length} {locations.length===1?"location":"locations"}</div></div><div className="daily-head-right">{isAdmin&&<div className={`coverage-pill ${assigned>=required?"complete":"pending"}`}>{assigned}/{required} required roles filled</div>}<ChevronDown size={19}/></div></summary>
   {crossLocationConflicts.length>0&&<div className="day-conflict-warning"><AlertTriangle size={16}/><span><b>Cross-location conflict:</b> {crossLocationConflicts.join(", ")} assigned at more than one church location on this date.</span></div>}
   <nav className="daily-church-tabs" role="tablist" aria-label={`Church locations for ${dayLabel}`}>
-   {locations.map(location=><button type="button" role="tab" aria-selected={activeLocation?.id===location.id} className={activeLocation?.id===location.id?"selected":""} key={location.id} onClick={()=>setActiveLocationId(location.id)}><b>{location.name}</b><span>{items.filter(item=>item.location_id===location.id).length} services</span></button>)}
+   {locations.map(location=><button type="button" role="tab" aria-selected={activeLocation?.id===location.id} className={activeLocation?.id===location.id?"selected":""} key={location.id} style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties} onClick={()=>setActiveLocationId(location.id)}><b>{location.name}</b><span>{items.filter(item=>item.location_id===location.id).length} services</span></button>)}
   </nav>
   {activeLocation&&<section className="daily-location" role="tabpanel" aria-label={activeLocation.name+" services"}>
    <div className="daily-service-cards">
@@ -46,7 +47,7 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
       const assistantAssigned=item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id);
       const showAssistant=item.status!=="published"||assistantAssigned;
       const roles:Role[]=showAssistant?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
-      return <article className={`daily-service-card category-${category}`} key={item.id}>
+      return <article className={`daily-service-card category-${category}`} key={item.id} style={{"--church-band":dailyChurchColor(activeLocation.name)} as React.CSSProperties}>
        <div className="daily-service-card-heading">
         <div><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span><em className="service-category-label">{category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em></div>
         {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
@@ -95,7 +96,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true}:{groups:Array<{date:
       const assistantAssigned=item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id);
       const showAssistant=item.status!=="published"||assistantAssigned;
       const roles:Role[]=showAssistant?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
-      return <article className={`daily-service-card category-${category}`} key={item.id}>
+      return <article className={`daily-service-card category-${category}`} key={item.id} style={{"--church-band":dailyChurchColor(activeLocation.name)} as React.CSSProperties}>
        <div className="daily-service-card-heading">
         <div><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span></div>
         {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
