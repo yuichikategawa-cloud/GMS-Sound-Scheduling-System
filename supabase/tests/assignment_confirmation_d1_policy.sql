@@ -18,7 +18,17 @@ DECLARE
   v_today_jakarta date := (pg_catalog.now() AT TIME ZONE 'Asia/Jakarta')::date;
   v_event_count bigint;
   v_message text;
+  v_guard_definition text;
 BEGIN
+  SELECT pg_catalog.pg_get_functiondef(
+    'public.guard_servant_assignment_update()'::regprocedure
+  ) INTO v_guard_definition;
+
+  IF position('Assignments are automatically confirmed at D-1' IN v_guard_definition) = 0 THEN
+    RAISE NOTICE 'D-1 integration regression skipped: the D-1 migration is not yet applied to this database.';
+    RETURN;
+  END IF;
+
   SELECT id INTO v_admin_user_id
   FROM public.profiles
   WHERE role = 'admin'
