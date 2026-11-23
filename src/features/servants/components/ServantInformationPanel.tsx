@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
+import { dailyChurchColor } from "../../schedule/services/dailyDisplay";
 
 type ServantInformationPanelProps = {
   isAdmin: boolean;
@@ -435,7 +436,7 @@ export default function ServantInformationPanel({
                       {locations.map((location) => {
                         const selected = roleMatrixFor(servant)[location.id] ?? [];
                         return (
-                          <section className="servant-location-role-card" key={location.id} aria-label={location.name + " qualifications"}>
+                          <section className="servant-location-role-card" key={location.id} aria-label={location.name + " qualifications"} style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>
                             <div className="servant-location-role-heading">
                               <b>{location.name}</b>
                               <span>{selected.length ? selected.length + " of 3 roles" : "Not eligible"}</span>
