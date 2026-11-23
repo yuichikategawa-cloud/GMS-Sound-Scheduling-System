@@ -26,6 +26,7 @@ export default function ServantInbox({requests,schedules,reads,onRead,notificati
       </div>
     </article>
   ))}
+  {notifications.length>notificationPageSize&&<nav className="notification-pagination" aria-label="Notification history pages"><span>Page {notificationPage} of {notificationPageCount} · {notifications.length} notifications</span><div><button type="button" className="btn tiny secondary" disabled={notificationPage===1} onClick={()=>setNotificationPage(page=>Math.max(1,page-1))}><ChevronLeft size={14}/> Previous</button><button type="button" className="btn tiny secondary" disabled={notificationPage===notificationPageCount} onClick={()=>setNotificationPage(page=>Math.min(notificationPageCount,page+1))}>Next <ChevronRight size={14}/></button></div></nav>}
   {decisions.map(r => {
     const s = schedules.find(x => x.id === r.schedule_id);
     const approved = String(r.status).toLowerCase() === "approved";
