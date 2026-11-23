@@ -496,3 +496,14 @@ gap:13px
   .servant-inbox .inbox-item{padding:14px}
   .servant-inbox .inbox-item-body{min-width:0;overflow-wrap:anywhere}
 }
+
+
+/* Compact, accessible pagination shared by servant and admin notification history. */
+.notification-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#e3e8f1)}
+.notification-pagination>span{font-size:11px;font-weight:700;color:var(--muted,#68758b)}
+.notification-pagination>div{display:flex;gap:7px}
+.notification-pagination button{display:inline-flex;align-items:center;gap:4px;min-height:34px}
+.notification-pagination button:disabled{opacity:.42;cursor:not-allowed}
+:root[data-theme="dark"] .notification-pagination{border-top-color:#3b4b65}
+:root[data-theme="dark"] .notification-pagination>span{color:#bdcbe0}
+@media(max-width:520px){.notification-pagination{align-items:flex-start;flex-direction:column}.notification-pagination>div{width:100%}.notification-pagination button{flex:1;justify-content:center}}
