@@ -1,0 +1,228 @@
+-- Rollback-only regression coverage for servant qualification preservation
+-- during account consolidation. Run after
+-- 20261123130000_gms_merge_servant_qualifications_safely.sql.
+--
+-- The test temporarily borrows one eligible servant account and changes only
+-- its NIJ inside this transaction. ROLLBACK restores the account, source row,
+-- target rows, qualifications, audit entries and NIJ.
+
+BEGIN;
+
+DO $qualification_merge_tests$
+DECLARE
+  v_admin uuid;
+  v_user uuid;
+  v_source uuid;
+  v_target uuid;
+  v_nij text;
+  v_case record;
+  v_expected text[];
+  v_actual text[];
+  v_count integer;
+  v_location_count integer;
+  v_message text;
+  v_case_number integer := 0;
+BEGIN
+  SELECT id INTO v_admin
+  FROM public.profiles
+  WHERE role = 'admin'
+  ORDER BY created_at
+  LIMIT 1;
+
+  SELECT s.id, s.auth_user_id
+    INTO v_source, v_user
+  FROM public.servants s
+  JOIN public.profiles p ON p.id = s.auth_user_id AND p.role = 'servant'
+  JOIN public.member_profiles mp ON mp.user_id = s.auth_user_id
+  WHERE s.active = true
+    AND s.auth_user_id IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM public.assignments a WHERE a.servant_id = s.id)
+    AND NOT EXISTS (
+      SELECT 1 FROM public.serving_requests r
+      WHERE r.requester_servant_id = s.id
+         OR r.target_servant_id = s.id
+         OR r.replacement_servant_id = s.id
+    )
+  ORDER BY s.full_name
+  LIMIT 1;
+
+  IF v_admin IS NULL OR v_user IS NULL THEN
+    RAISE EXCEPTION 'An admin and an eligible servant account are required';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Admin JWT simulation failed';
+  END IF;
+
+  v_nij := 'GMS-QUAL-TEST-' || upper(left(md5(v_user::text), 12));
+  UPDATE public.member_profiles SET nij = v_nij WHERE user_id = v_user;
+
+  -- The four cases exercise source-only, target-only, identical and differing
+  -- (additive-union) qualification sets. Different roles at one church are
+  -- not destructive conflicts: both positive qualifications must survive.
+  FOR v_case IN
+    SELECT *
+    FROM (VALUES
+      (1, ARRAY['FOH']::text[], ARRAY[]::text[], '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'FOH'::text, NULL::uuid, NULL::text),
+      (2, ARRAY[]::text[], ARRAY['Monitor']::text[], NULL::uuid, NULL::text, 'f92a877c-1248-4732-b5cb-ab8a71f3070c'::uuid, 'Monitor'::text),
+      (3, ARRAY['Assistant']::text[], ARRAY['Assistant']::text[], '2c1b1e94-ea77-4d14-9fbf-160c513b4138'::uuid, 'Assistant'::text, '2c1b1e94-ea77-4d14-9fbf-160c513b4138'::uuid, 'Assistant'::text),
+      (4, ARRAY['FOH']::text[], ARRAY['Monitor']::text[], '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'FOH'::text, '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'Monitor'::text)
+    ) AS cases(case_no, source_legacy, target_legacy, source_location, source_role, target_location, target_role)
+    ORDER BY case_no
+  LOOP
+    v_case_number := v_case.case_no;
+
+    IF v_source IS NULL THEN
+      INSERT INTO public.servants(full_name, active, auth_user_id, qualified_roles)
+      VALUES (
+        'GMS Qualification Merge Source ' || v_case.case_no,
+        true,
+        v_user,
+        v_case.source_legacy
+      )
+      RETURNING id INTO v_source;
+    ELSE
+      UPDATE public.servants
+         SET qualified_roles = v_case.source_legacy
+       WHERE id = v_source;
+    END IF;
+
+    DELETE FROM public.servant_location_roles WHERE servant_id = v_source;
+
+    IF v_case.source_location IS NOT NULL THEN
+      INSERT INTO public.servant_location_roles(servant_id, location_id, role)
+      VALUES (v_source, v_case.source_location, v_case.source_role);
+    END IF;
+
+    INSERT INTO public.servants(full_name, active, qualified_roles)
+    VALUES (
+      'GMS Qualification Merge Target ' || v_case.case_no,
+      true,
+      v_case.target_legacy
+    )
+    RETURNING id INTO v_target;
+
+    IF v_case.target_location IS NOT NULL THEN
+      INSERT INTO public.servant_location_roles(servant_id, location_id, role)
+      VALUES (v_target, v_case.target_location, v_case.target_role);
+    END IF;
+
+    v_expected := ARRAY(
+      SELECT DISTINCT role
+      FROM unnest(v_case.source_legacy || v_case.target_legacy) AS roles(role)
+      UNION
+      SELECT DISTINCT role
+      FROM (
+        SELECT v_case.source_role AS role WHERE v_case.source_role IS NOT NULL
+        UNION
+        SELECT v_case.target_role AS role WHERE v_case.target_role IS NOT NULL
+      ) AS location_roles
+      ORDER BY role
+    );
+
+    PERFORM public.admin_link_servant_account(v_target, v_user, v_nij);
+
+    SELECT qualified_roles INTO v_actual
+    FROM public.servants
+    WHERE id = v_target;
+
+    IF v_actual IS DISTINCT FROM v_expected THEN
+      RAISE EXCEPTION 'Case % lost or incorrectly merged legacy qualification array: expected %, got %',
+        v_case.case_no, v_expected, v_actual;
+    END IF;
+
+    IF v_case.source_location IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.servant_location_roles
+      WHERE servant_id = v_target
+        AND location_id = v_case.source_location
+        AND role = v_case.source_role
+    ) THEN
+      RAISE EXCEPTION 'Case % lost the source-only church qualification', v_case.case_no;
+    END IF;
+
+    IF v_case.target_location IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.servant_location_roles
+      WHERE servant_id = v_target
+        AND location_id = v_case.target_location
+        AND role = v_case.target_role
+    ) THEN
+      RAISE EXCEPTION 'Case % lost the target church qualification', v_case.case_no;
+    END IF;
+
+    IF v_case.case_no = 3 THEN
+      SELECT count(*) INTO v_count
+      FROM public.servant_location_roles
+      WHERE servant_id = v_target
+        AND location_id = v_case.source_location
+        AND role = v_case.source_role;
+      IF v_count <> 1 THEN
+        RAISE EXCEPTION 'Identical source/target qualification was not deduplicated';
+      END IF;
+    END IF;
+
+    IF v_case.case_no = 4 THEN
+      SELECT count(*) INTO v_count
+      FROM public.servant_location_roles
+      WHERE servant_id = v_target
+        AND location_id = v_case.source_location
+        AND role IN ('FOH', 'Monitor');
+      IF v_count <> 2 THEN
+        RAISE EXCEPTION 'Differing source/target qualifications did not merge additively';
+      END IF;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM public.servants WHERE id = v_source) THEN
+      RAISE EXCEPTION 'Case % did not remove the temporary source row', v_case.case_no;
+    END IF;
+
+    IF NOT EXISTS (
+      SELECT 1 FROM public.audit_logs
+      WHERE table_name = 'servants'
+        AND record_id = v_source::text
+        AND action = 'MERGE_SERVANT_ROW'
+        AND new_data->>'merged_into_servant_id' = v_target::text
+    ) THEN
+      RAISE EXCEPTION 'Case % did not preserve source snapshot and target linkage in audit', v_case.case_no;
+    END IF;
+
+    -- Release the account from this test target so the next case can create a
+    -- fresh temporary source row for the same synthetic account.
+    UPDATE public.servants SET auth_user_id = NULL WHERE id = v_target;
+    v_source := NULL;
+  END LOOP;
+
+  -- Verify the hardening boundary was not changed by CREATE OR REPLACE:
+  -- private implementation remains SECURITY DEFINER with pinned path; public
+  -- endpoint remains SECURITY INVOKER and anon cannot execute it.
+  IF NOT (
+    SELECT p.prosecdef
+    FROM pg_proc p
+    WHERE p.oid = 'gms_internal.admin_link_servant_account(uuid,uuid,text)'::regprocedure
+  ) THEN
+    RAISE EXCEPTION 'Private implementation is no longer SECURITY DEFINER';
+  END IF;
+
+  IF (
+    SELECT p.prosecdef
+    FROM pg_proc p
+    WHERE p.oid = 'public.admin_link_servant_account(uuid,uuid,text)'::regprocedure
+  ) THEN
+    RAISE EXCEPTION 'Public RPC wrapper must remain SECURITY INVOKER';
+  END IF;
+
+  IF has_function_privilege('anon', 'public.admin_link_servant_account(uuid,uuid,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Anonymous execution was unexpectedly granted';
+  END IF;
+
+  IF NOT has_function_privilege('authenticated', 'public.admin_link_servant_account(uuid,uuid,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Authenticated RPC execution grant was not preserved';
+  END IF;
+
+  IF NOT has_function_privilege('authenticated', 'gms_internal.admin_link_servant_account(uuid,uuid,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Private implementation execution grant was not preserved';
+  END IF;
+END;
+$qualification_merge_tests$;
+
+ROLLBACK;
