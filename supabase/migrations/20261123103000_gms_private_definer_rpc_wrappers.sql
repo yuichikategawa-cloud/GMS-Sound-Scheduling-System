@@ -14,6 +14,7 @@ DECLARE
   v_call_arguments text;
   v_volatility text;
   v_strict text;
+  v_is_strict boolean;
   v_parallel text;
   v_acl aclitem[];
   v_owner oid;
@@ -82,7 +83,7 @@ BEGIN
       v_owner,
       v_arg_count,
       v_volatility,
-      v_strict,
+      v_is_strict,
       v_parallel,
       v_old_search_path
     FROM pg_catalog.pg_proc p
@@ -127,7 +128,7 @@ BEGIN
       WHEN 's' THEN 'STABLE'
       ELSE 'VOLATILE'
     END;
-    v_strict := CASE WHEN v_strict THEN ' STRICT' ELSE '' END;
+    v_strict := CASE WHEN v_is_strict THEN ' STRICT' ELSE '' END;
     v_parallel := CASE v_parallel
       WHEN 's' THEN ' PARALLEL SAFE'
       WHEN 'r' THEN ' PARALLEL RESTRICTED'
