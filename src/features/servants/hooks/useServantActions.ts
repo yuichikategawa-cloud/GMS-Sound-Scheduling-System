@@ -4,7 +4,7 @@ import { errorText } from "../../../shared/formatters";
 import {
   createServantRecord,
   linkServantAccountRecord,
-  mergeServantRecords as mergeServantRecordsRpc,
+  mergeServantRecords as mergeServantRecordsRpc,\n  deleteServantRecord as deleteServantRecordRpc,
   setServantActive,
   setServantLocationRoles,
 } from "../services/servantManagement";
@@ -73,7 +73,7 @@ export function useServantActions({
     return data ?? null;
   }
 
-  async function savePerson(event: FormEvent<HTMLFormElement>) {
+  async function deleteServantRecord(servantId: string, execute: boolean): Promise<any | null> {\n    if (!client || !isAdmin) return null;\n    const { data, error } = await deleteServantRecordRpc(client, servantId, execute);\n    if (error) { setMessage(errorText(error)); return null; }\n    if (execute) {\n      await loadData();\n      setMessage("Inactive servant record deleted. Its linked login account was retained.");\n    }\n    return data ?? null;\n  }\n\n  async function savePerson(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!client || !isAdmin) return;
     setScheduleError("");
@@ -121,5 +121,5 @@ export function useServantActions({
     return true;
   }
 
-  return { linkServantAccount, mergeServantRecords, savePerson, togglePerson, saveServantLocationRoles };
+  return { linkServantAccount, mergeServantRecords, deleteServantRecord, savePerson, togglePerson, saveServantLocationRoles };
 }

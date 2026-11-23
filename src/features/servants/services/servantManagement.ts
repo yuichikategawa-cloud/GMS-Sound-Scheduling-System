@@ -144,3 +144,4 @@ export function mergeServantRecords(
     p_execute: execute,
   });
 }
+\n\n/** Previews or executes an audited hard delete guarded by inactive status and zero protected history. */\nexport function deleteServantRecord(\n  client: ServantManagementClient,\n  servantId: string,\n  execute: boolean,\n): PromiseLike<ServantManagementResponse> {\n  return client.rpc("admin_delete_servant_record", {\n    p_servant_id: servantId,\n    p_execute: execute,\n  });\n}\n
