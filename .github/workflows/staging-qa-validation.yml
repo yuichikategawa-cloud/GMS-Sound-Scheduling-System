@@ -115,12 +115,8 @@ jobs:
 
           for regression_sql in "$dated_available_sql" "$specific_service_sql" "$monthly_plan_sql"; do
             test -f "$regression_sql"
-            grep -Eiq '^BEGIN;[[:space:]]*
-          echo "Live Staging execution remains a separate, explicitly authorized validation step."
- "$regression_sql"
-            grep -Eiq '^ROLLBACK;[[:space:]]*
-          echo "Live Staging execution remains a separate, explicitly authorized validation step."
- "$regression_sql"
+            grep -Fxq 'BEGIN;' "$regression_sql"
+            grep -Fxq 'ROLLBACK;' "$regression_sql"
           done
           test -f "$specific_service_migration"
           test -f "$final_schedule_save_migration"
