@@ -2930,3 +2930,33 @@
 :root[data-theme="dark"] .assignment-overview-locations>div.assignment-overview-location{background:color-mix(in srgb,var(--church-band) 22%,#1b263a);border-color:color-mix(in srgb,var(--church-band) 65%,#40516d);border-left-color:var(--church-band);}
 :root[data-theme="dark"] .assignment-overview-location-name{background:color-mix(in srgb,var(--church-band) 42%,#17243a);border-color:color-mix(in srgb,var(--church-band) 82%,#fff);color:#fff;}
 :root[data-theme="dark"] .assignment-overview-location>b{color:#f1f5fb;}
+
+
+/* Monthly calendar: service type owns the card palette; church identity stays in its location tab. */
+.daily-service-card.category-vss{background:#e5f2fb!important;border:1px solid #9bc8e5!important;border-left:5px solid #287db4!important;}
+.daily-service-card.category-regular{background:#e7f3e9!important;border:1px solid #a8d0b1!important;border-left:5px solid #398451!important;}
+.daily-service-card.category-aog{background:#f1eafa!important;border:1px solid #c6addd!important;border-left:5px solid #8052a8!important;}
+.daily-service-card.category-special{background:#fff4d8!important;border:1px solid #e5c77e!important;border-left:5px solid #c18a24!important;}
+:root[data-theme="dark"] .daily-service-card.category-vss{background:#203b52!important;border-color:#527fa0!important;border-left-color:#68b6e8!important;}
+:root[data-theme="dark"] .daily-service-card.category-regular{background:#214536!important;border-color:#54866b!important;border-left-color:#78c695!important;}
+:root[data-theme="dark"] .daily-service-card.category-aog{background:#3b2d4d!important;border-color:#765b91!important;border-left-color:#ba91df!important;}
+:root[data-theme="dark"] .daily-service-card.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}
+:root[data-theme="dark"] .daily-service-card.category-vss .daily-service-card-heading>div>b,
+:root[data-theme="dark"] .daily-service-card.category-regular .daily-service-card-heading>div>b,
+:root[data-theme="dark"] .daily-service-card.category-aog .daily-service-card-heading>div>b{color:#f8fbff!important;}
+:root[data-theme="dark"] .daily-service-card.category-vss .daily-service-card-heading>div>span,
+:root[data-theme="dark"] .daily-service-card.category-regular .daily-service-card-heading>div>span,
+:root[data-theme="dark"] .daily-service-card.category-aog .daily-service-card-heading>div>span{color:#d8e5f3!important;}
+/* Give the month label a distinct, padded heading treatment so it cannot blend into the panel edge. */
+.calendar-period>h3{display:block;margin:12px 2px 14px;padding:10px 13px;border-left:4px solid var(--focus-border,#7775df);border-radius:8px;background:var(--surface-muted,#f3f5fa);font-size:15px;line-height:1.35;font-weight:850;letter-spacing:.01em;}
+/* Improve scanability while keeping the existing card hierarchy and spacing. */
+.daily-service-card{padding:14px;}
+.daily-service-card-heading>div>b{font-size:15px;line-height:1.4;}
+.daily-service-card-heading>div>span{font-size:12px;line-height:1.35;}
+.daily-service-card-heading>small{font-size:10px;}
+.daily-service-role{padding:9px 10px;}
+.daily-service-role>span{font-size:10px;}
+.daily-service-role>b{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}
+.monthly-church-date>h4{padding:12px 14px;font-size:14px;line-height:1.4;}
+.monthly-church-date>h4 span{font-size:11px;}
+@media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-card-heading>div>b{font-size:14px;}.daily-service-role>b{font-size:12px;}}
