@@ -449,3 +449,42 @@ gap:13px
 :root[data-theme="dark"] .requests-center-tabs button{color:#e6edf7}
 :root[data-theme="dark"] .requests-center-tabs button.selected{background:#55448c;color:#fff}
 @media(max-width:560px){.requests-center-tabs{display:grid;grid-template-columns:1fr}.requests-center-tabs button{justify-content:flex-start}}
+
+
+/* Retain the established feature-owned dark selectors and focus accessibility. */
+:root[data-theme="dark"] .requests-section-heading{
+  border-top-color:#394862!important;color:#f1f5fb!important;
+}
+:root[data-theme="dark"] .request-main b{color:#f1f5fb!important}
+:root[data-theme="dark"] .servant-requests-section .request-row{
+  background:transparent!important;border-bottom-color:#3b4b65!important;
+}
+:root[data-theme="dark"] .inbox-intro{
+  color:#edf3fb!important;background:transparent!important;
+}
+:root[data-theme="dark"] .inbox-intro h2{color:#f4f7fc!important}
+:root[data-theme="dark"] .inbox-intro p{color:#c5d1e2!important}
+:root[data-theme="dark"] .inbox-intro > .inbox-unread-count{
+  background:#34345c!important;color:#e4dfff!important;border:1px solid #514d80!important;
+}
+:root[data-theme="dark"] .inbox-item{
+  background: #202f46 !important;border-color:#40516d!important;color:#edf3fb!important;
+  box-shadow:none!important;opacity:1!important;
+}
+:root[data-theme="dark"] .inbox-item.unread{
+  background: #292744 !important;border-color:#625b91!important;
+}
+:root[data-theme="dark"] .inbox-item + .inbox-item{border-top-color:#40516d!important}
+:root[data-theme="dark"] .notification-history-section .inbox-item{
+  background:#202f46!important;border-color:#40516d!important;
+}
+:root[data-theme="dark"] .notification-history-section .inbox-item.unread{
+  background:#292744!important;border-color:#625b91!important;
+}
+.notification-history-section .inbox-item{min-width:0}
+.inbox-item[role="button"]:focus-visible{
+  outline:3px solid #91b9ff!important;outline-offset:3px;
+}
+:root[data-theme="dark"] .inbox-item[role="button"]:focus-visible{
+  outline-color:#c2b5ff!important;
+}
