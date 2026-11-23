@@ -134,7 +134,22 @@ export default function RequestsPanel({
             <h2>Notification history</h2>
             <span>{notifications.length} in the last 30 days</span>
           </div>
-          {notifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages"><span>Page {notificationPage} of {notificationPageCount} · {notifications.length} notifications</span><div><button type="button" className="btn tiny secondary" disabled={notificationPage===1} onClick={()=>setNotificationPage(page=>Math.max(1,page-1))}><ChevronLeft size={14}/> Previous</button><button type="button" className="btn tiny secondary" disabled={notificationPage===notificationPageCount} onClick={()=>setNotificationPage(page=>Math.min(notificationPageCount,page+1))}>Next <ChevronRight size={14}/></button></div></nav>}
+          {notifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
+      <span>{`Showing ${(notificationPage - 1) * notificationPageSize + 1}–${Math.min(notificationPage * notificationPageSize, notifications.length)} of ${notifications.length} notifications`}</span>
+      <div>
+        <button type="button" className="btn tiny secondary" disabled={notificationPage === 1} onClick={() => setNotificationPage(page => Math.max(1, page - 1))}><ChevronLeft size={14}/> Previous</button>
+        {Array.from({ length: notificationPageCount }, (_, index) => index + 1).map(page => <button
+          key={page}
+          type="button"
+          className={`notification-page-number ${notificationPage === page ? "is-active" : ""}`}
+          aria-label={`Page ${page}`}
+          aria-current={notificationPage === page ? "page" : undefined}
+          disabled={notificationPage === page}
+          onClick={() => setNotificationPage(page)}
+        >{page}</button>)}
+        <button type="button" className="btn tiny secondary" disabled={notificationPage === notificationPageCount} onClick={() => setNotificationPage(page => Math.min(notificationPageCount, page + 1))}>Next <ChevronRight size={14}/></button>
+      </div>
+    </nav>}
           {notifications.length === 0 ? <div className="requests-empty-note">No notifications in the last 30 days.</div> : (
             <div className="notification-history-list">
               {visibleNotifications.map(notification => <article
