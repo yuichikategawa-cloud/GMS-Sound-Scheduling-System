@@ -2911,3 +2911,13 @@
 .availability-guidance-title{justify-content:flex-start;text-align:left}
 .availability-guidance p{text-align:left;max-width:72ch}
 .modal-actions{justify-content:flex-end;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+
+/* Keep the one-off flag compact, left-aligned, and grouped with final assignment options. */
+.special-service-toggle{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:12px 14px!important;text-align:left!important;border:1px solid #d8b66b!important;border-radius:10px!important;background:color-mix(in srgb,#d8b66b 12%,var(--surface-control,#fff))!important}
+.special-service-toggle>input[type=checkbox]{flex:0 0 auto!important;width:18px!important;height:18px!important;margin:0!important;align-self:center!important}
+.special-service-toggle>span{display:grid;gap:3px;min-width:0;text-align:left!important}
+.special-service-toggle b{font-size:12px;line-height:1.3}
+.special-service-toggle small{font-size:11px;line-height:1.4;color:var(--muted)!important}
+:root[data-theme="dark"] .special-service-toggle{background:color-mix(in srgb,#d8b66b 18%,#1b263a)!important;border-color:#c49b43!important}
+:root[data-theme="dark"] .special-service-toggle b{color:#f5e3b5!important}
+:root[data-theme="dark"] .special-service-toggle small{color:#e4d2a5!important}
