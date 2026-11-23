@@ -54,6 +54,7 @@ jobs:
       - run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
       - run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/privateDefinerRpcMigration_test.ts
       - run: deno test --no-lock tests/requests/swapValidation_test.ts
       - run: deno test --no-lock --allow-read=src,tests tests/styles/styleOwnership_test.ts
   sql-regression-source:
@@ -73,6 +74,8 @@ jobs:
           recovered_bundle=supabase/migrations/20261123091740_gms_production_parity_release_bundle_20261123.sql
           parity_bundle=supabase/migrations/20261123092506_gms_production_parity_promotion_bundle_20261123.sql
           matcher_hardening=supabase/migrations/20261123093553_gms_harden_exact_date_preference_matcher.sql
+          private_rpc_migration=supabase/migrations/20261123103000_gms_private_definer_rpc_wrappers.sql
+          private_rpc_sql=supabase/tests/public_security_definer_wrappers.sql
 
           test -f "$sql_file"
           grep -Eiq '^BEGIN;[[:space:]]*$' "$sql_file"
@@ -116,6 +119,13 @@ jobs:
           grep -Fq "gms_servant_matches_preferences" "$matcher_hardening"
           grep -Fq "allowed_specific_service_date" "$matcher_hardening"
           grep -Fq "REVOKE ALL ON FUNCTION public.gms_servant_matches_preferences" "$matcher_hardening"
+          test -f "$private_rpc_migration"
+          test -f "$private_rpc_sql"
+          grep -Fq "ALTER FUNCTION %s SET SCHEMA gms_internal" "$private_rpc_migration"
+          grep -Fq "SECURITY INVOKER" "$private_rpc_migration"
+          grep -Fq "NOTIFY pgrst, 'reload schema'" "$private_rpc_migration"
+          grep -Fq "must be SECURITY INVOKER" "$private_rpc_sql"
+          grep -Fq "Private implementation is missing" "$private_rpc_sql"
           rollback_script=docs/release/PRODUCTION_PARITY_ROLLBACK_2026-11-23.sql
           test -f "$rollback_script"
           grep -Fq "DROP FUNCTION IF EXISTS public.admin_swap_same_day_assignments" "$rollback_script"
