@@ -2881,3 +2881,12 @@
 :root[data-theme="dark"] .my-upcoming-item.category-special{background:#493a20!important;border-top-color:#e0b34d}
 :root[data-theme="dark"] .my-upcoming-item.category-special .my-upcoming-info b{color:#ffedbd}
 :root[data-theme="dark"] .schedule-card .service-title.category-special .service-category-label{background:#60491f;border-color:#d5a641;color:#ffedbd}
+
+
+/* Explicit special-service control in the schedule editor. */
+.special-service-toggle{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid #d7b66e;border-radius:12px;background:#fff4d8;color:#60470f}
+.special-service-toggle input{width:18px;height:18px;accent-color:#b7811d;flex:0 0 auto}
+.special-service-toggle span{display:grid;gap:3px}
+.special-service-toggle small{font-size:12px;color:#80652b}
+:root[data-theme="dark"] .special-service-toggle{background:#493a20;border-color:#8d6b2d;color:#ffedbd}
+:root[data-theme="dark"] .special-service-toggle small{color:#e2c98f}
