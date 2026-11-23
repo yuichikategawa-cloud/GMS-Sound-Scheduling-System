@@ -31,6 +31,14 @@ export interface ServantManagementClient {
     },
   ): PromiseLike<ServantManagementResponse>;
   rpc(
+    functionName: "admin_merge_servant_records",
+    args: {
+      p_keep_servant_id: string;
+      p_duplicate_servant_id: string;
+      p_execute: boolean;
+    },
+  ): PromiseLike<{ data: unknown | null; error: unknown | null }>;
+  rpc(
     functionName: "admin_set_servant_location_roles",
     args: {
       p_servant_id: string;
@@ -118,5 +126,20 @@ export function linkServantAccountRecord(
     p_servant_id: input.servantId,
     p_user_id: input.userId,
     p_verified_nij: input.verifiedNij.trim(),
+  });
+}
+
+
+/** Runs a guarded preview or transactional execution of an administrator servant merge. */
+export function mergeServantRecords(
+  client: ServantManagementClient,
+  keepServantId: string,
+  duplicateServantId: string,
+  execute: boolean,
+): PromiseLike<{ data: unknown | null; error: unknown | null }> {
+  return client.rpc("admin_merge_servant_records", {
+    p_keep_servant_id: keepServantId,
+    p_duplicate_servant_id: duplicateServantId,
+    p_execute: execute,
   });
 }

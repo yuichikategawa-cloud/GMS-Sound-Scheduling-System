@@ -4,6 +4,7 @@ import { errorText } from "../../../shared/formatters";
 import {
   createServantRecord,
   linkServantAccountRecord,
+  mergeServantRecords as mergeServantRecordsRpc,
   setServantActive,
   setServantLocationRoles,
 } from "../services/servantManagement";
@@ -50,6 +51,26 @@ export function useServantActions({
       `Account successfully linked to ${servant.full_name}. Identity verification was recorded in the audit trail.`,
     );
     return true;
+  }
+
+  async function mergeServantRecords(
+    keepServantId: string,
+    duplicateServantId: string,
+    execute: boolean,
+  ): Promise<any | null> {
+    if (!client || !isAdmin) return null;
+    const { data, error } = await mergeServantRecordsRpc(
+      client, keepServantId, duplicateServantId, execute,
+    );
+    if (error) {
+      setMessage(errorText(error));
+      return null;
+    }
+    if (execute) {
+      await loadData();
+      setMessage("Servant records merged. The primary profile and login were retained; the duplicate servant record was deactivated.");
+    }
+    return data;
   }
 
   async function savePerson(event: FormEvent<HTMLFormElement>) {
@@ -100,5 +121,5 @@ export function useServantActions({
     return true;
   }
 
-  return { linkServantAccount, savePerson, togglePerson, saveServantLocationRoles };
+  return { linkServantAccount, mergeServantRecords, savePerson, togglePerson, saveServantLocationRoles };
 }

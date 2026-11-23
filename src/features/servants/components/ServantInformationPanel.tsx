@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import "./ServantInformationPanel.css";
 import type { ReactNode } from "react";
-import { ChevronDown, Plus, X } from "lucide-react";
+import { ChevronDown, GitMerge, Plus, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
 import { dailyChurchColor } from "../../../shared/churchColors";
@@ -19,6 +19,7 @@ type ServantInformationPanelProps = {
   onToggle: (servant: Servant) => void;
   onSaveLocationRoles: (servant: Servant, rolesByLocation: Record<string, Role[]>) => Promise<boolean>;
   onLink: (servant: Servant, userId: string, verifiedNij: string) => Promise<boolean>;
+  onMerge: (keepId: string, duplicateId: string, execute: boolean) => Promise<any | null>;
 };
 
 export default function ServantInformationPanel({
@@ -33,6 +34,7 @@ export default function ServantInformationPanel({
   onToggle,
   onSaveLocationRoles,
   onLink,
+  onMerge,
 }: ServantInformationPanelProps) {
   const [query, setQuery] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
@@ -52,6 +54,12 @@ export default function ServantInformationPanel({
   const [linkBusy, setLinkBusy] = useState<Record<string, boolean>>({});
   const [linkErrors, setLinkErrors] = useState<Record<string, string>>({});
   const [linkingServant, setLinkingServant] = useState<Servant | null>(null);
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const [mergeKeepId, setMergeKeepId] = useState("");
+  const [mergeDuplicateId, setMergeDuplicateId] = useState("");
+  const [mergePreview, setMergePreview] = useState<any | null>(null);
+  const [mergeConfirm, setMergeConfirm] = useState("");
+  const [mergeBusy, setMergeBusy] = useState(false);
   const [roleMatrixDrafts, setRoleMatrixDrafts] = useState<Record<string, Record<string, Role[]>>>({});
   const [roleBusy, setRoleBusy] = useState<Record<string, boolean>>({});
   const soundRoles: Role[] = ["FOH", "Monitor", "Assistant"];
@@ -486,6 +494,54 @@ export default function ServantInformationPanel({
           ))}
         </div>
       </div>
+
+      {mergeOpen && typeof document !== "undefined" && createPortal(
+        <div className="servant-link-backdrop" onMouseDown={event => {
+          if (event.target === event.currentTarget && !mergeBusy) setMergeOpen(false);
+        }}>
+          <section className="servant-link-dialog" role="dialog" aria-modal="true" aria-labelledby="servant-merge-title">
+            <div className="servant-link-dialog-heading">
+              <div><h3 id="servant-merge-title">Merge duplicate servant records</h3><p>Choose which record to keep and which record to deactivate.</p></div>
+              <button type="button" className="icon-btn servant-link-dialog-close" aria-label="Close merge dialog" disabled={mergeBusy} onClick={() => setMergeOpen(false)}><X size={20}/></button>
+            </div>
+            <p className="servant-link-dialog-description">The primary account's personal and CG information will remain unchanged. Assignments and church qualifications will move from the duplicate record. Both login accounts remain intact; the duplicate servant record is deactivated.</p>
+            <div className="servant-link-dialog-fields">
+              <label>Keep this record
+                <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergePreview(null); }}>
+                  <option value="">Choose primary record</option>
+                  {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id)?.email || s.auth_user_id.slice(0,8)}</option>)}
+                </select>
+              </label>
+              <label>Merge this duplicate
+                <select value={mergeDuplicateId} onChange={event => { setMergeDuplicateId(event.target.value); setMergePreview(null); }}>
+                  <option value="">Choose duplicate record</option>
+                  {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id)?.email || s.auth_user_id.slice(0,8)}</option>)}
+                </select>
+              </label>
+            </div>
+            <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy || !mergeKeepId || !mergeDuplicateId || mergeKeepId === mergeDuplicateId} onClick={async () => {
+              setMergeBusy(true); setMergePreview(null);
+              try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) setMergePreview(result); }
+              finally { setMergeBusy(false); }
+            }}>{mergeBusy ? "Checking records…" : "Check merge eligibility"}</button>
+            {mergePreview && <div className="servant-merge-preview">
+              <b>Pre-check passed</b>
+              <p>{mergePreview.assignments_to_move ?? 0} assignments · {mergePreview.church_qualifications_to_copy ?? 0} church qualifications</p>
+              <p>{mergePreview.availability_entries_to_move ?? 0} availability entries · {mergePreview.recurring_rules_to_move ?? 0} recurring rules · {mergePreview.serving_preferences_to_move ?? 0} preferences</p>
+              <p>Primary profile information and both login accounts will be retained. The duplicate servant record will become inactive.</p>
+              <label>Type MERGE to confirm
+                <input value={mergeConfirm} onChange={event => setMergeConfirm(event.target.value)} autoComplete="off" placeholder="MERGE"/>
+              </label>
+              <button type="button" className="btn danger servant-link-dialog-submit" disabled={mergeBusy || mergeConfirm !== "MERGE"} onClick={async () => {
+                setMergeBusy(true);
+                try { const result = await onMerge(mergeKeepId, mergeDuplicateId, true); if (result) { setMergeOpen(false); setMergeKeepId(""); setMergeDuplicateId(""); setMergePreview(null); setMergeConfirm(""); } }
+                finally { setMergeBusy(false); }
+              }}>{mergeBusy ? "Merging records…" : "Confirm and merge records"}</button>
+            </div>}
+            <p className="servant-link-dialog-footnote">The database rechecks authorization, identity, assignment conflicts and availability conflicts inside one transaction. Failed checks make no changes.</p>
+          </section>
+        </div>, document.body
+      )}
       {linkingServant && typeof document !== "undefined" && createPortal(
         <div
           className="servant-link-backdrop"
