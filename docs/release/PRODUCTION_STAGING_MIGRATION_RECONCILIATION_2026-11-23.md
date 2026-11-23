@@ -43,13 +43,9 @@ Production is missing:
 
 The Production D-1 routine and assignment guard are older than Staging. Production currently has the D-1 cron active at `0 17 * * *`, but its function implementation does not yet contain the Staging hardening (including recipient-specific admin notification idempotency and the private D-1 capability context).
 
-## Important source/runtime discrepancy
+## Historical source/runtime discrepancy (resolved)
 
-The deployed Staging `admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)` contains special-service behavior (`is_special` / `new_special`) that is not present in either current source migration:
-- `20261111113446_gms_monthly_schedule_plan_apply.sql`
-- `20261111114149_gms_monthly_schedule_plan_temp_table_hardening.sql`
-
-Capture and reconcile the deployed Staging function definition into a reviewed source migration before any Production promotion. Do not assume the existing source migration reproduces the live function.
+The original monthly-plan migrations `20261111113446_gms_monthly_schedule_plan_apply.sql` and `20261111114149_gms_monthly_schedule_plan_temp_table_hardening.sql` do not contain special-service behavior. The later `20261123100000_gms_schedule_special_service_flag.sql` is the authoritative source migration for the live Staging function; its function body was compared with the deployed definition and reconciled below.
 
 ## Monthly planner source/runtime reconciliation (completed 2026-11-23)
 
