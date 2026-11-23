@@ -51,7 +51,13 @@ export type DashboardStateAction =
     type: "set-request-reads";
     update: DashboardStateUpdater<DashboardState["requestReads"]>;
   }
-  | { type: "set-availability-deadline"; value: string };
+  | { type: "set-availability-deadline"; value: string }
+  | { type: "set-audit-logs"; value: DashboardState["auditLogs"] }
+  | {
+    type: "set-servant-directory";
+    memberDirectory: DashboardState["memberDirectory"];
+    accountProfiles: DashboardState["accountProfiles"];
+  };
 
 function resolveUpdate<Value>(
   current: Value,
@@ -111,6 +117,14 @@ export function dashboardStateReducer(
       };
     case "set-availability-deadline":
       return { ...state, availabilityDeadline: action.value };
+    case "set-audit-logs":
+      return { ...state, auditLogs: action.value };
+    case "set-servant-directory":
+      return {
+        ...state,
+        memberDirectory: action.memberDirectory,
+        accountProfiles: action.accountProfiles,
+      };
     default:
       return state;
   }
