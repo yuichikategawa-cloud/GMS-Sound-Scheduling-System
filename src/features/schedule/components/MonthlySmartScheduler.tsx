@@ -10,7 +10,7 @@ import {
   type MonthlyGeneratedAssignment,
   type MonthlyUnfilledPosition,
 } from "../services/monthlyAssignmentOptimizer";
-import type { MonthlyScheduleSlot } from "../services/monthlyScheduleGeneration";
+import type { MonthlyScheduleSlot, MonthlySpecialServiceInput } from "../services/monthlyScheduleGeneration";
 import { mapHistoricalRosterProfiles } from "../services/historicalRosterProfiles";
 import type { MonthlyPlanApplyInput, MonthlyPlanAssignment, MonthlyPlanExpectedSlot } from "../services/schedulePersistence";
 import { fmtDate } from "../../../shared/formatters";
@@ -132,6 +132,14 @@ export default function MonthlySmartScheduler({
   const [month, setMonth] = useState(nextMonthKey);
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
   const [includeAssistant, setIncludeAssistant] = useState(false);
+  const [specialServices, setSpecialServices] = useState<MonthlySpecialServiceInput[]>([]);
+  const [specialServiceMode, setSpecialServiceMode] = useState<"single" | "lineup">("single");
+  const [specialServiceLineupDay, setSpecialServiceLineupDay] = useState(0);
+  const [specialServiceDate, setSpecialServiceDate] = useState(nextMonthKey() + "-25");
+  const [specialServiceLocation, setSpecialServiceLocation] = useState("");
+  const [specialServiceName, setSpecialServiceName] = useState("");
+  const [specialServiceStart, setSpecialServiceStart] = useState("10:00");
+  const [specialServiceEnd, setSpecialServiceEnd] = useState("12:00");
   const [teamPatternOverrides, setTeamPatternOverrides] = useState<Record<string, MonthlyServingTeamPattern>>({});
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const [reviewLocationId, setReviewLocationId] = useState("");
@@ -157,6 +165,31 @@ export default function MonthlySmartScheduler({
       current.filter((id) => locations.some((location) => location.id === id))
     );
   }, [locations]);
+
+  useEffect(() => {
+    if (!selectedLocationIds.length) {
+      setSpecialServiceLocation("");
+      return;
+    }
+    if (!selectedLocationIds.includes(specialServiceLocation)) {
+      setSpecialServiceLocation(selectedLocationIds[0]);
+    }
+  }, [selectedLocationIds, specialServiceLocation]);
+
+  const specialServiceLineupTemplates = useMemo(() => templates
+    .filter((template) => template.location_id === specialServiceLocation &&
+      template.active !== false && Number(template.day_of_week) === specialServiceLineupDay)
+    .slice()
+    .sort((a, b) => a.start_time.localeCompare(b.start_time) ||
+      a.service_name.localeCompare(b.service_name)),
+  [templates, specialServiceLocation, specialServiceLineupDay]);
+
+  const specialServiceDateMax = useMemo(() => {
+    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)) return undefined;
+    const [year, monthNumber] = month.split("-").map(Number);
+    const lastDay = new Date(year, monthNumber, 0).getDate();
+    return month + "-" + String(lastDay).padStart(2, "0");
+  }, [month]);
 
   const teamPatternWeeks = useMemo(() => buildMonthlyServingTeamWeeks({
     month,
@@ -243,6 +276,7 @@ export default function MonthlySmartScheduler({
       locationIds: selectedLocationIds,
       templates,
       existingSchedules: schedules,
+      specialServices,
       pendingRequestScheduleIds,
       dataErrors: inputErrors,
     });
@@ -414,6 +448,65 @@ export default function MonthlySmartScheduler({
       teamGroups: recalculated.teamGroups,
       teamWarnings: recalculated.teamWarnings,
     });
+  };
+
+  const addSpecialService = () => {
+    const normalizedName = specialServiceName.trim();
+    if (!normalizedName || !specialServiceLocation || !specialServiceDate ||
+        !specialServiceDate.startsWith(month + "-")) {
+      setError("Enter a service name, selected church and valid date in the planning month.");
+      return;
+    }
+
+    let additions: MonthlySpecialServiceInput[];
+    if (specialServiceMode === "lineup") {
+      if (!specialServiceLineupTemplates.length) {
+        setError("The selected church has no active templates for that service day.");
+        return;
+      }
+      additions = specialServiceLineupTemplates.map((template) => ({
+        service_date: specialServiceDate,
+        location_id: specialServiceLocation,
+        service_name: normalizedName + " - " + template.service_name,
+        start_time: template.start_time.slice(0, 5),
+        end_time: template.end_time.slice(0, 5),
+      }));
+    } else {
+      if (specialServiceStart >= specialServiceEnd) {
+        setError("The service end time must be later than its start time.");
+        return;
+      }
+      additions = [{
+        service_date: specialServiceDate,
+        location_id: specialServiceLocation,
+        service_name: normalizedName,
+        start_time: specialServiceStart,
+        end_time: specialServiceEnd,
+      }];
+    }
+
+    const existingKeys = new Set([
+      ...specialServices.map((service) =>
+        [service.service_date, service.location_id, service.service_name.trim()].join("|")),
+      ...schedules.map((schedule) =>
+        [schedule.service_date, schedule.location_id, schedule.service_name.trim()].join("|")),
+    ]);
+    const additionKeys = additions.map((service) =>
+      [service.service_date, service.location_id, service.service_name.trim()].join("|"));
+    if (new Set(additionKeys).size !== additionKeys.length ||
+        additionKeys.some((key) => existingKeys.has(key))) {
+      setError("One or more services in this lineup already exist for that date and church. No services were added.");
+      return;
+    }
+
+    setSpecialServices((current) => [...current, ...additions].sort((first, second) =>
+      first.service_date.localeCompare(second.service_date) ||
+      first.location_id.localeCompare(second.location_id) ||
+      first.start_time.localeCompare(second.start_time)
+    ));
+    setSpecialServiceName("");
+    setError("");
+    setPreview(null);
   };
 
   const candidateOptionsByRole = useMemo(() => {
@@ -599,6 +692,8 @@ export default function MonthlySmartScheduler({
               const nextMonth = event.target.value;
               setMonth(nextMonth);
               setTeamPatternOverrides({});
+              setSpecialServices([]);
+              setSpecialServiceDate(nextMonth ? nextMonth + "-25" : "");
               setPreview(null);
             }} disabled={Boolean(inputErrors.length)} aria-label="Planning month"/>
           </div>
@@ -667,6 +762,90 @@ export default function MonthlySmartScheduler({
           <small className="monthly-smart-team-note">GMS Alam Sutera AOG Teen and AOG Youth always share one serving team. VSS remains a separate service.</small>
         </section>
       )}
+
+      <section className="monthly-smart-special-service" aria-labelledby="monthly-smart-special-heading">
+        <div className="monthly-smart-special-heading">
+          <div>
+            <b id="monthly-smart-special-heading">Add one-off / special service</b>
+            <p>For Christmas, Good Friday, Easter, conferences or other weekday services. Added to this preview only until you apply the reviewed draft plan.</p>
+          </div>
+          <span>Special service</span>
+        </div>
+        <div className="monthly-smart-special-mode" role="group" aria-label="Special service creation mode">
+          <button type="button" className={specialServiceMode === "single" ? "selected" : ""}
+            aria-pressed={specialServiceMode === "single"} onClick={() => setSpecialServiceMode("single")}>Single service</button>
+          <button type="button" className={specialServiceMode === "lineup" ? "selected" : ""}
+            aria-pressed={specialServiceMode === "lineup"} onClick={() => setSpecialServiceMode("lineup")}>Generate full church lineup</button>
+        </div>
+        <div className={"monthly-smart-special-fields" + (specialServiceMode === "lineup" ? " is-lineup" : "")}>
+          <label>
+            <span>Service date</span>
+            <input type="date" value={specialServiceDate} min={month + "-01"} max={specialServiceDateMax}
+              onChange={(event) => { setSpecialServiceDate(event.target.value); setPreview(null); }}/>
+          </label>
+          <label>
+            <span>Church</span>
+            <select value={specialServiceLocation} onChange={(event) => { setSpecialServiceLocation(event.target.value); setPreview(null); }}>
+              <option value="">Choose church</option>
+              {locations.filter((location) => selectedLocationIds.includes(location.id))
+                .map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+            </select>
+          </label>
+          {specialServiceMode === "lineup" ? (
+            <>
+              <label>
+                <span>Copy service lineup</span>
+                <select value={specialServiceLineupDay}
+                  onChange={(event) => setSpecialServiceLineupDay(Number(event.target.value))}>
+                  <option value={0}>Sunday lineup</option>
+                  <option value={6}>Saturday lineup</option>
+                </select>
+              </label>
+              <label className="monthly-smart-special-name">
+                <span>Special service name prefix</span>
+                <input value={specialServiceName} onChange={(event) => setSpecialServiceName(event.target.value)}
+                  placeholder="e.g. Christmas Special Service"/>
+              </label>
+              <div className="monthly-smart-special-lineup-summary">
+                <b>{specialServiceLineupTemplates.length} services will be generated</b>
+                <small>{specialServiceLineupTemplates.map((template) => template.service_name).join(" · ") || "No active lineup for this church"}</small>
+              </div>
+              <button type="button" className="btn secondary" disabled={!specialServiceLineupTemplates.length}
+                onClick={addSpecialService}>Add {specialServiceLineupTemplates.length} services</button>
+            </>
+          ) : (
+            <>
+              <label className="monthly-smart-special-name">
+                <span>Service name</span>
+                <input value={specialServiceName} onChange={(event) => setSpecialServiceName(event.target.value)}
+                  placeholder="e.g. Christmas Service"/>
+              </label>
+              <label>
+                <span>Starts</span>
+                <input type="time" value={specialServiceStart} onChange={(event) => setSpecialServiceStart(event.target.value)}/>
+              </label>
+              <label>
+                <span>Ends</span>
+                <input type="time" value={specialServiceEnd} onChange={(event) => setSpecialServiceEnd(event.target.value)}/>
+              </label>
+              <button type="button" className="btn secondary" onClick={addSpecialService}>Add service</button>
+            </>
+          )}
+        </div>
+        {specialServices.length > 0 && (
+          <div className="monthly-smart-special-list">
+            {specialServices.map((service, index) => (
+              <div className="monthly-smart-special-chip"
+                key={service.service_date + "|" + service.location_id + "|" + service.service_name}>
+                <span><b>{fmtDate(service.service_date)}</b> · {locationNames.get(service.location_id) ?? "Unknown church"} · {service.service_name} · {service.start_time}–{service.end_time}</span>
+                <button type="button" aria-label={"Remove " + service.service_name}
+                  onClick={() => { setSpecialServices((current) => current.filter((_, i) => i !== index)); setPreview(null); }}>Remove</button>
+              </div>
+            ))}
+          </div>
+        )}
+        <small className="monthly-smart-team-note">One-off services are validated against the selected month, church, duplicate service names and time range before generation.</small>
+      </section>
 
       <div className="monthly-smart-rule-summary">
         <div><b>Missing availability</b><span>Eligible</span></div>
