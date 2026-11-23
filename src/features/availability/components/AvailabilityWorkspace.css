@@ -1600,3 +1600,14 @@
   background:#111c2e;
   color:#f1f5fb;
 }
+
+
+/* Preview feedback: use the available width in Bulk per day instead of leaving an empty column. */
+.bulk-form-grid.is-day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bulk-form-grid.is-day>.bulk-servant-picker{grid-column:1/-1;width:100%;box-sizing:border-box}
+.bulk-form-grid.is-day>.bulk-from-date,.bulk-form-grid.is-day>.bulk-to-date,.bulk-form-grid.is-day>.bulk-status,.bulk-form-grid.is-day>.bulk-apply-to{grid-column:auto;min-width:0}
+.bulk-form-grid.is-day>.wide,.bulk-form-grid.is-day>.bulk-weekdays{grid-column:1/-1}
+.bulk-form-grid.is-day .bulk-servant-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 14px;max-height:240px}
+.bulk-form-grid.is-day .bulk-servant-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bulk-form-grid.is-day .bulk-servant-picker-heading>b{font-size:13px}
+@media(max-width:640px){.bulk-form-grid.is-day{grid-template-columns:minmax(0,1fr)}.bulk-form-grid.is-day>.bulk-from-date,.bulk-form-grid.is-day>.bulk-to-date,.bulk-form-grid.is-day>.bulk-status,.bulk-form-grid.is-day>.bulk-apply-to{grid-column:1/-1}.bulk-form-grid.is-day .bulk-servant-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
