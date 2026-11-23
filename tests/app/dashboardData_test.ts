@@ -40,10 +40,6 @@ const scheduleData = {
     confirmation_status: "pending",
   }], error: null },
 };
-const servantDirectory = {
-  memberProfiles: { data: [{ user_id: "user-1", full_name: "Ada" }], error: null },
-  accountProfiles: { data: [{ id: "user-1", role: "servant", username: "ada" }], error: null },
-};
 
 function createLoaders(overrides: Record<string, unknown> = {}) {
   const calls: Array<{ loader: string; args: unknown[] }> = [];
