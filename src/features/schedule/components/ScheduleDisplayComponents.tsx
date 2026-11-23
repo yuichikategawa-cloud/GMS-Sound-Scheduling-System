@@ -97,7 +97,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true}:{groups:Array<{date:
       const roles:Role[]=showAssistant?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
       return <article className={`daily-service-card category-${category}`} key={item.id} style={{"--church-band":dailyChurchColor(activeLocation.name)} as React.CSSProperties}>
        <div className="daily-service-card-heading">
-        <div><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span></div>
+        <div><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span>{category==="special"&&<em className="service-category-label">SPECIAL</em>}</div>
         {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
        </div>
        <div className={`daily-service-role-grid roles-${roles.length}`}>
