@@ -507,3 +507,13 @@ gap:13px
 :root[data-theme="dark"] .notification-pagination{border-top-color:#3b4b65}
 :root[data-theme="dark"] .notification-pagination>span{color:#bdcbe0}
 @media(max-width:520px){.notification-pagination{align-items:flex-start;flex-direction:column}.notification-pagination>div{width:100%}.notification-pagination button{flex:1;justify-content:center}}
+
+
+/* Preview feedback: make notification pagination read as a distinct history footer. */
+.notification-pagination{clear:both;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 2px;padding:16px 2px 2px;border-top:2px solid var(--border-strong,#c8d0df)}
+.notification-pagination>span{font-size:11px;font-weight:750;letter-spacing:.01em}
+.notification-pagination>div{display:flex;align-items:center;gap:8px}
+.notification-pagination button{min-width:86px}
+:root[data-theme="dark"] .notification-pagination{border-top:2px solid #657795!important;padding-top:16px}
+:root[data-theme="dark"] .notification-pagination>span{color:#e0e8f5!important}
+@media(max-width:520px){.notification-pagination{align-items:stretch;gap:10px}.notification-pagination>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.notification-pagination>div>span{text-align:center}}
