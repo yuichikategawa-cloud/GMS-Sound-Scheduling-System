@@ -19,6 +19,7 @@ DECLARE
   v_expected text[];
   v_actual text[];
   v_count integer;
+  v_expected_location_count integer;
 BEGIN
   SELECT id INTO v_admin
   FROM public.profiles
@@ -64,7 +65,8 @@ BEGIN
       (1, ARRAY['FOH']::text[], ARRAY[]::text[], '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'FOH'::text, NULL::uuid, NULL::text),
       (2, ARRAY[]::text[], ARRAY['Monitor']::text[], NULL::uuid, NULL::text, 'f92a877c-1248-4732-b5cb-ab8a71f3070c'::uuid, 'Monitor'::text),
       (3, ARRAY['Assistant']::text[], ARRAY['Assistant']::text[], '2c1b1e94-ea77-4d14-9fbf-160c513b4138'::uuid, 'Assistant'::text, '2c1b1e94-ea77-4d14-9fbf-160c513b4138'::uuid, 'Assistant'::text),
-      (4, ARRAY['FOH']::text[], ARRAY['Monitor']::text[], '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'FOH'::text, '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'Monitor'::text)
+      (4, ARRAY['FOH']::text[], ARRAY['Monitor']::text[], '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'FOH'::text, '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'Monitor'::text),
+      (5, ARRAY['FOH']::text[], ARRAY[]::text[], NULL::uuid, NULL::text, '108c8406-394f-44e0-85f7-837046b58844'::uuid, 'Monitor'::text)
     ) AS cases(case_no, source_legacy, target_legacy, source_location, source_role, target_location, target_role)
     ORDER BY case_no
   LOOP
@@ -167,6 +169,24 @@ BEGIN
       END IF;
     END IF;
 
+    v_expected_location_count :=
+      CASE WHEN v_case.source_location IS NULL THEN 0 ELSE 1 END
+      + CASE
+          WHEN v_case.target_location IS NULL THEN 0
+          WHEN v_case.target_location = v_case.source_location
+               AND v_case.target_role = v_case.source_role THEN 0
+          ELSE 1
+        END;
+
+    SELECT count(*) INTO v_count
+    FROM public.servant_location_roles
+    WHERE servant_id = v_target;
+
+    IF v_count <> v_expected_location_count THEN
+      RAISE EXCEPTION 'Case % widened or dropped the church-specific role matrix: expected % rows, got %',
+        v_case.case_no, v_expected_location_count, v_count;
+    END IF;
+
     IF EXISTS (SELECT 1 FROM public.servants WHERE id = v_source) THEN
       RAISE EXCEPTION 'Case % did not remove the temporary source row', v_case.case_no;
     END IF;
@@ -176,6 +196,7 @@ BEGIN
       WHERE table_name = 'servants'
         AND record_id = v_source::text
         AND action = 'MERGE_SERVANT_ROW'
+        AND old_data->>'id' = v_source::text
         AND new_data->>'merged_into_servant_id' = v_target::text
     ) THEN
       RAISE EXCEPTION 'Case % did not preserve source snapshot and target linkage in audit', v_case.case_no;
