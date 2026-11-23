@@ -51,6 +51,24 @@ The deployed Staging `admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean
 
 Capture and reconcile the deployed Staging function definition into a reviewed source migration before any Production promotion. Do not assume the existing source migration reproduces the live function.
 
+## Monthly planner source/runtime reconciliation (completed 2026-11-23)
+
+The deployed Staging function `public.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)` was captured with `pg_get_functiondef` and compared against the later source migration:
+- Source: `supabase/migrations/20261123100000_gms_schedule_special_service_flag.sql`
+- Staging ledger: version `20261123041156`, name `gms_schedule_special_service_flag`
+
+The function body matches the deployed Staging definition. The only textual differences are declaration formatting and explicit `VOLATILE` in source (PostgreSQL's default volatility, omitted by `pg_get_functiondef`). The earlier base and temp-table-hardening migrations do not contain this complete feature.
+
+The authoritative function supports:
+- `new_special` plan slots without a weekend template and on any weekday.
+- Explicit `schedules.is_special = true` persistence for special slots.
+- Normal weekend-template validation for ordinary `new` slots.
+- Proposed-role qualification against `servants.qualified_roles`.
+- Additive draft creation only; existing schedules/assignments and confirmation states are preserved.
+- `SECURITY DEFINER`, empty `search_path`, owner `postgres`; execute is denied to `anon` and granted to `authenticated` and `service_role`, with the function's internal admin check enforcing authorization.
+
+The existing monthly-plan rollback test already exercised a Friday one-off special service and role qualification, but did not assert that the persisted schedule row had `is_special = true`. The test now explicitly asserts `s.is_special IS TRUE`; the Staging QA workflow also checks for this assertion. No duplicate function migration is needed or has been applied.
+
 ## H-7 migration hazard
 
 `20261121190000_gms_scheduling_experience_overhaul.sql` contains an intermediate H-7 confirmation policy. The later D-1 migrations supersede it. Any Production migration plan must apply the D-1 base and hardening in the correct order and verify the final guard, function ACL, and cron state. Do not promote the H-7 migration in isolation.
