@@ -376,139 +376,67 @@ gap:13px
   border-color:#394862!important;
 }
 
-/* Dark-mode ownership for the servant request inbox. */
+/* One consistent dark surface palette for the servant Inbox. */
 :root[data-theme="dark"] .servant-inbox{
-  width: 100%;
-  min-width: 0;
-  gap: 18px;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
+  color:#edf3fb;
 }
-:root[data-theme="dark"] .inbox-intro{
-  min-width: 0;
-  width: 100%;
-  gap: 12px;
-  padding: 2px 1px;
+:root[data-theme="dark"] .servant-inbox .inbox-intro h2,
+:root[data-theme="dark"] .servant-inbox .inbox-item-title b{
+  color:#f4f7fc!important;
 }
-:root[data-theme="dark"] .inbox-intro h2{
-  color: #f3f6fc !important;
+:root[data-theme="dark"] .servant-inbox .inbox-intro p,
+:root[data-theme="dark"] .servant-inbox .inbox-item-body p{
+  color:#c5d1e2!important;
 }
-:root[data-theme="dark"] .inbox-intro p{
-  color: #bdcbe0 !important;
+:root[data-theme="dark"] .servant-inbox .inbox-intro .inbox-unread-count{
+  background:#34345c!important;color:#e4dfff!important;border:1px solid #514d80!important;
 }
-:root[data-theme="dark"] .inbox-intro > .inbox-unread-count{
-  background: #34345f !important;
-  color: #e6e2ff !important;
-  border: 1px solid #514d80 !important;
+:root[data-theme="dark"] .servant-inbox .list-heading span,
+:root[data-theme="dark"] .servant-inbox .inbox-item-body small{
+  color:#aebdd2!important;
 }
-:root[data-theme="dark"] .inbox-item{
-  background: #202f46 !important;
-  border: 1px solid #3b4d68 !important;
-  border-radius: 13px !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
+:root[data-theme="dark"] .servant-inbox .inbox-item{
+  background:#202f46!important;border:1px solid #40516d!important;
+  color:#edf3fb!important;box-shadow:none!important;opacity:1!important;
 }
-:root[data-theme="dark"] .inbox-item.unread{
-  background: #292744 !important;
-  border-color: #514b7b !important;
+:root[data-theme="dark"] .servant-inbox .inbox-item.unread{
+  background:#292744!important;border-color:#625b91!important;
 }
-:root[data-theme="dark"] .inbox-item + .inbox-item{
-  margin-top: 0 !important;
+:root[data-theme="dark"] .servant-inbox .inbox-item-icon{
+  background:#34345c!important;color:#d5ceff!important;
 }
-@media (max-width: 760px){
-  :root[data-theme="dark"] .inbox-intro{
-    align-items: center;
-  }
-  :root[data-theme="dark"] .inbox-intro > .inbox-unread-count{
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
+:root[data-theme="dark"] .servant-inbox .inbox-status.approved{
+  background:#194b39!important;color:#b8f2d2!important;
+}
+:root[data-theme="dark"] .servant-inbox .inbox-status.rejected{
+  background:#512b34!important;color:#ffc0c6!important;
+}
+:root[data-theme="dark"] .servant-inbox .inbox-status.pending{
+  background:#514024!important;color:#ffe0a2!important;
 }
 
-/* Dark theme rules for admin replacement/swap requests. */
-:root[data-theme="dark"] .requests-section-heading{
-  border-color:#3b4b65!important;
-  border-top-color:#394862!important;
+/* Distinct actions: blue for swapping, warm amber for replacement. */
+.my-upcoming-actions .request-swap-action{
+  background:#eaf2ff!important;border:1px solid #9bb9e8!important;color:#244f91!important;
 }
-:root[data-theme="dark"] .request-main b{color:#f1f5fb!important}
-:root[data-theme="dark"] .request-target{background:#182437!important;border-color:#3b4b65!important}
-:root[data-theme="dark"] .request-target small{color:#b8c5d8!important}
-:root[data-theme="dark"] .servant-requests-section .request-row{background:transparent!important;border-bottom-color:#3b4b65!important}
-
-
-/* Keyboard affordance for inbox cards that mark a notification or request as read. */
-.inbox-item[role="button"]:focus-visible{
-  outline:3px solid #8b5cf6;
-  outline-offset:2px;
+.my-upcoming-actions .request-swap-action:hover{
+  background:#dceaff!important;border-color:#739bd8!important;
 }
-
-:root[data-theme="dark"] .inbox-item,:root[data-theme="dark"] .requests-panel{
-  background:#1b2437!important;
-  border-color:#354059!important;
-  color:#e8edf7;
-  box-shadow:0 4px 18px rgba(0,0,0,.16);
-}:root[data-theme="dark"] .inbox-item-title b{
-  color:#edf2fb!important;
-}:root[data-theme="dark"] .inbox-item-body p,:root[data-theme="dark"] .inbox-item-body small{
-  color:#a3aec3!important;
+.my-upcoming-actions .request-replacement-action{
+  background:#fff1e6!important;border:1px solid #edb58c!important;color:#934516!important;
 }
-:root[data-theme="dark"] .inbox-item.unread{background:#26233d!important;border-color:#514875!important}
-:root[data-theme="dark"] .inbox-item.read{opacity:.9}
-:root[data-theme="dark"] .inbox-item-icon{background:#302b50;color:#c5baff}
-:root[data-theme="dark"] .inbox-intro>span{background:#302b50;color:#d0c7ff}
-:root[data-theme="dark"] .inbox-status.approved{background:var(--status-success-bg);color:var(--status-success-text)}
-:root[data-theme="dark"] .inbox-status.rejected{background:#492727;color:#ffb8b2}
-:root[data-theme="dark"] .inbox-status.pending{background:var(--status-warning-bg);color:var(--status-warning-text)}:root[data-theme="dark"] .servant-requests-section,:root[data-theme="dark"] .servant-inbox{
-  background:#1b263a!important;
-  border-color:#3a4963!important;
-  color:#edf2fa!important;
-  box-shadow:0 5px 18px rgba(0,0,0,.16);
-}:root[data-theme="dark"] .request-main small,:root[data-theme="dark"] .inbox-item-body p,:root[data-theme="dark"] .inbox-item-body small{
-  color:#b9c6da!important;
-}:root[data-theme="dark"] .inbox-intro h2,:root[data-theme="dark"] .servant-requests-section h2{
-  color:#f2f5fc!important;
-}/* Inbox and admin requests are separate, balanced cards rather than one long forced panel. */
-
-
-:root[data-theme="dark"] .inbox-item{background:#222f46!important;border-color:#40516d!important;box-shadow:none!important}
-:root[data-theme="dark"] .inbox-item.unread{background:#292744!important;border-color:#514a79!important}
-:root[data-theme="dark"] .inbox-item.read{opacity:1!important}
-:root[data-theme="dark"] .inbox-item-title b,:root[data-theme="dark"] .inbox-item-body>b{color:#f1f4fb!important}
-:root[data-theme="dark"] .inbox-item-body p{color:#c2cde0!important}
-:root[data-theme="dark"] .inbox-item-body small{color:#9faec5!important}
-:root[data-theme="dark"] .inbox-status.approved{background:#194b39!important;color:#a7ecc9!important}
-:root[data-theme="dark"] .inbox-status.rejected{background:#512b34!important;color:#ffc0c6!important}
-:root[data-theme="dark"] .inbox-status.pending{background:#514024!important;color:#ffe0a2!important}
-:root[data-theme="dark"] .inbox-item-icon{background:#34345c!important;color:#d5ceff!important}
-:root[data-theme="dark"] .inbox-intro>span{background:#34345c!important;color:#e0dcff!important}:root[data-theme="dark"] .request-row{border-color:#3b4b65!important}:root[data-theme="dark"] .requests-panel{
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: #eaf0fa !important;
-}/* Remove residual light-mode styling from inner inbox/request wrappers. */
-
-
-
-
-:root[data-theme="dark"] .inbox-item,:root[data-theme="dark"] .notification-history-section .inbox-item{
-  background: #24334b !important;
-  border-color: #40536f !important;
-  color: #edf3fb !important;
+.my-upcoming-actions .request-replacement-action:hover{
+  background:#ffe5d2!important;border-color:#df9864!important;
 }
-:root[data-theme="dark"] .inbox-item-title b,:root[data-theme="dark"] .inbox-item-body>b{
-  color: #f4f7fc !important;
+:root[data-theme="dark"] .my-upcoming-actions .request-swap-action{
+  background:#263e62!important;border-color:#557db6!important;color:#d8e8ff!important;
 }
-:root[data-theme="dark"] .inbox-item-body p{
-  color: #cad5e5 !important;
+:root[data-theme="dark"] .my-upcoming-actions .request-swap-action:hover{background:#304d78!important}
+:root[data-theme="dark"] .my-upcoming-actions .request-replacement-action{
+  background:#513a2d!important;border-color:#956344!important;color:#ffe0c8!important;
 }
-:root[data-theme="dark"] .inbox-item-body small{
-  color: #aebdd2 !important;
-}
-:root[data-theme="dark"] .inbox-status.approved{
-  background: #174b38 !important;
-  color: #b8f2d2 !important;
-}
+:root[data-theme="dark"] .my-upcoming-actions .request-replacement-action:hover{background:#624531!important}
+
 .requests-center-heading{margin:2px 0 12px}
 .requests-center-heading h2{margin:0;font-size:21px;letter-spacing:-.02em}
 .requests-center-heading p{margin:5px 0 0;font-size:12px}
@@ -521,3 +449,91 @@ gap:13px
 :root[data-theme="dark"] .requests-center-tabs button{color:#e6edf7}
 :root[data-theme="dark"] .requests-center-tabs button.selected{background:#55448c;color:#fff}
 @media(max-width:560px){.requests-center-tabs{display:grid;grid-template-columns:1fr}.requests-center-tabs button{justify-content:flex-start}}
+
+
+/* Retain the established feature-owned dark selectors and focus accessibility. */
+:root[data-theme="dark"] .requests-section-heading{
+  border-top-color:#394862!important;color:#f1f5fb!important;
+}
+:root[data-theme="dark"] .request-main b{color:#f1f5fb!important}
+:root[data-theme="dark"] .servant-requests-section .request-row{
+  background:transparent!important;border-bottom-color:#3b4b65!important;
+}
+:root[data-theme="dark"] .inbox-intro{
+  color:#edf3fb!important;background:transparent!important;
+}
+:root[data-theme="dark"] .inbox-intro h2{color:#f4f7fc!important}
+:root[data-theme="dark"] .inbox-intro p{color:#c5d1e2!important}
+:root[data-theme="dark"] .inbox-intro > .inbox-unread-count{
+  background:#34345c!important;color:#e4dfff!important;border:1px solid #514d80!important;
+}
+:root[data-theme="dark"] .inbox-item{
+  background: #202f46 !important;border-color:#40516d!important;color:#edf3fb!important;
+  box-shadow:none!important;opacity:1!important;
+}
+:root[data-theme="dark"] .inbox-item.unread{
+  background: #292744 !important;border-color:#625b91!important;
+}
+:root[data-theme="dark"] .inbox-item + .inbox-item{border-top-color:#40516d!important}
+:root[data-theme="dark"] .notification-history-section .inbox-item{
+  background:#202f46!important;border-color:#40516d!important;
+}
+:root[data-theme="dark"] .notification-history-section .inbox-item.unread{
+  background:#292744!important;border-color:#625b91!important;
+}
+.notification-history-section .inbox-item{min-width:0}
+.inbox-item[role="button"]:focus-visible{
+  outline:3px solid #91b9ff!important;outline-offset:3px;
+}
+:root[data-theme="dark"] .inbox-item[role="button"]:focus-visible{
+  outline-color:#c2b5ff!important;
+}
+
+
+@media (max-width: 760px){
+  .servant-inbox .inbox-intro{align-items:flex-start;gap:12px}
+  .servant-inbox .inbox-intro > .inbox-unread-count{flex:0 0 auto}
+  .servant-inbox .inbox-item{padding:14px}
+  .servant-inbox .inbox-item-body{min-width:0;overflow-wrap:anywhere}
+}
+
+
+/* Compact, accessible pagination shared by servant and admin notification history. */
+.notification-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#e3e8f1)}
+.notification-pagination>span{font-size:11px;font-weight:700;color:var(--muted,#68758b)}
+.notification-pagination>div{display:flex;gap:7px}
+.notification-pagination button{display:inline-flex;align-items:center;gap:4px;min-height:34px}
+.notification-pagination button:disabled{opacity:.42;cursor:not-allowed}
+:root[data-theme="dark"] .notification-pagination{border-top-color:#3b4b65}
+:root[data-theme="dark"] .notification-pagination>span{color:#bdcbe0}
+@media(max-width:520px){.notification-pagination{align-items:flex-start;flex-direction:column}.notification-pagination>div{width:100%}.notification-pagination button{flex:1;justify-content:center}}
+
+
+/* Preview feedback: make notification pagination read as a distinct history footer. */
+.notification-pagination{clear:both;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 2px;padding:16px 2px 2px;border-top:2px solid var(--border-strong,#c8d0df)}
+.notification-pagination>span{font-size:11px;font-weight:750;letter-spacing:.01em}
+.notification-pagination>div{display:flex;align-items:center;gap:8px}
+.notification-pagination button{min-width:86px}
+:root[data-theme="dark"] .notification-pagination{border-top:2px solid #657795!important;padding-top:16px}
+:root[data-theme="dark"] .notification-pagination>span{color:#e0e8f5!important}
+@media(max-width:520px){.notification-pagination{align-items:stretch;gap:10px}.notification-pagination>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.notification-pagination>div>span{text-align:center}}
+
+
+/* Notification categories are explicit text pills; status (Read/New) remains separate. */
+.notification-kind-pill{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;flex:0 0 auto;min-height:24px;padding:4px 9px;border:1px solid transparent;border-radius:999px;font-size:10px;font-weight:850;line-height:1.2;white-space:nowrap;letter-spacing:.01em;}
+.notification-kind-pill.assignment{background:#e6efff;border-color:#a9c4f2;color:#234d8a;}
+.notification-kind-pill.swap{background:#eee9ff;border-color:#c4b6f1;color:#503b91;}
+.notification-kind-pill.replacement{background:#fff0e3;border-color:#efc09b;color:#874313;}
+.notification-kind-pill.availability{background:#e3f4ed;border-color:#a7d8c1;color:#176343;}
+.notification-history-section .inbox-item-title{justify-content:flex-start;flex-wrap:wrap;gap:8px;}
+.notification-history-section .inbox-item-title>b,.servant-inbox .inbox-item-title>b{flex:1 1 100%;min-width:0;}
+.notification-pagination-top{margin:0 0 14px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line,#e3e8f1);}
+:root[data-theme="dark"] .notification-kind-pill.assignment{background:#203b63;border-color:#547db6;color:#e1edff;}
+:root[data-theme="dark"] .notification-kind-pill.swap{background:#38305e;border-color:#7567ad;color:#eee9ff;}
+:root[data-theme="dark"] .notification-kind-pill.replacement{background:#513a2d;border-color:#a8754e;color:#ffe4cf;}
+:root[data-theme="dark"] .notification-kind-pill.availability{background:#1d493b;border-color:#4e9276;color:#d2f7e5;}
+:root[data-theme="dark"] .notification-history-section .inbox-item-title>b,:root[data-theme="dark"] .servant-inbox .inbox-item-title>b{color:#f8fbff!important;}
+:root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:#d6e1f0!important;}
+:root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:#b9c9dd!important;}
+:root[data-theme="dark"] .notification-history-section .inbox-status.pending,:root[data-theme="dark"] .servant-inbox .inbox-status.pending{background:#514024!important;color:#ffe0a2!important;border:1px solid #8d6b35;}
+@media(max-width:560px){.notification-pagination-top{align-items:stretch}.notification-pagination-top>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.notification-pagination-top>div>span{text-align:center}}

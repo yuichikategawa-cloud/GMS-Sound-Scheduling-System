@@ -1,12 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, LifeBuoy } from "lucide-react";
+import { AlertTriangle, Bell, LifeBuoy, ChevronLeft, ChevronRight } from "lucide-react";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestRecord } from "../services/requestData";
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
+
+type NotificationKind = "replacement" | "swap" | "availability" | "assignment";
+function getNotificationKind(title:string,body:string):NotificationKind{
+ const value=`${title} ${body}`.toLowerCase();
+ if(value.includes("replacement")) return "replacement";
+ if(value.includes("swap")||value.includes("swapped")) return "swap";
+ if(value.includes("availability")||value.includes("unavailable")) return "availability";
+ return "assignment";
+}
+function getNotificationKindLabel(title:string,body:string):string{
+ const kind=getNotificationKind(title,body);
+ return kind==="replacement"?"Replacement":kind==="swap"?"Swap":kind==="availability"?"Availability":"Assignment";
+}
 
 export default function RequestsPanel({
   requests,
@@ -30,6 +43,10 @@ export default function RequestsPanel({
   notificationSettings:ReactNode;
 }) {
   const [section, setSection] = useState<RequestsSection>("coverage");
+  const [notificationPage,setNotificationPage]=useState(1);
+  const notificationPageSize=5;
+  const notificationPageCount=Math.max(1,Math.ceil(notifications.length/notificationPageSize));
+  const visibleNotifications=useMemo(()=>notifications.slice((notificationPage-1)*notificationPageSize,notificationPage*notificationPageSize),[notifications,notificationPage]);
   const pendingCoverage = requests.filter(request => request.request_type === "replacement" && request.status === "pending").length;
   const pendingSwaps = requests.filter(request => request.request_type === "swap" && request.status === "pending").length;
   const unreadNotifications = notifications.filter(notification => !notification.is_read).length;
@@ -117,9 +134,10 @@ export default function RequestsPanel({
             <h2>Notification history</h2>
             <span>{notifications.length} in the last 30 days</span>
           </div>
+          {notifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages"><span>Page {notificationPage} of {notificationPageCount} · {notifications.length} notifications</span><div><button type="button" className="btn tiny secondary" disabled={notificationPage===1} onClick={()=>setNotificationPage(page=>Math.max(1,page-1))}><ChevronLeft size={14}/> Previous</button><button type="button" className="btn tiny secondary" disabled={notificationPage===notificationPageCount} onClick={()=>setNotificationPage(page=>Math.min(notificationPageCount,page+1))}>Next <ChevronRight size={14}/></button></div></nav>}
           {notifications.length === 0 ? <div className="requests-empty-note">No notifications in the last 30 days.</div> : (
             <div className="notification-history-list">
-              {notifications.map(notification => <article
+              {visibleNotifications.map(notification => <article
                 className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
                 key={notification.id}
                 role="button"
@@ -133,14 +151,15 @@ export default function RequestsPanel({
                 }}
               >
                 <div className="inbox-item-body">
-                  <b>{notification.title}</b>
+                  <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification.title,notification.body)}`}>{getNotificationKindLabel(notification.title,notification.body)}</span></div>
                   <p>{notification.body}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
-                <span className="inbox-status approved">{notification.is_read ? "Read" : "New"}</span>
+                <span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span>
               </article>)}
             </div>
           )}
+
         </section>
       </>}
     </section>

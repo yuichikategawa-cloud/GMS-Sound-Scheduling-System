@@ -671,3 +671,7 @@
   .servant-location-role-card .servant-role-qualification-options{grid-template-columns:repeat(3,minmax(0,1fr))}
   .servant-location-role-card .servant-role-qualification-options label{justify-content:center;padding:6px 5px}
 }
+
+.servant-location-role-card{border-top:3px solid var(--church-band,#64748b)}
+.servant-location-role-heading{border-left:3px solid var(--church-band,#64748b);padding-left:9px}
+:root[data-theme="dark"] .servant-location-role-card{border-top-color:var(--church-band,#64748b)}

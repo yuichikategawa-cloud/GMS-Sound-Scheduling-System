@@ -97,6 +97,10 @@ jobs:
         run: deno test --no-lock tests/schedule/eligibility_test.ts
       - name: Test schedule assignment validation
         run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
+      - name: Test complete same-day assignment block swap eligibility
+        run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
+      - name: Test Production compatibility of exact-date availability migration
+        run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
       - name: Test weekend schedule generation
         run: deno test --no-lock tests/schedule/weekendGeneration_test.ts
       - name: Test monthly schedule slot generation
@@ -144,7 +148,7 @@ jobs:
       - name: Test serving request swap conflict validation
         run: deno test --no-lock tests/requests/swapValidation_test.ts
       - name: Test Requests workflow architecture boundaries
-        run: deno test --no-lock --allow-read=src,tests tests/requests/requestArchitecture_test.ts
+        run: deno test --no-lock --allow-read=src,tests,supabase/migrations tests/requests/requestArchitecture_test.ts
       - name: Test notification data loading
         run: deno test --no-lock tests/notifications/notificationData_test.ts
       - name: Test notification persistence operations
@@ -193,14 +197,21 @@ jobs:
           DO \$schema_check\$
           DECLARE
             monthly_rpc regprocedure := to_regprocedure('public.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)');
+            private_monthly_rpc regprocedure := to_regprocedure('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)');
           BEGIN
             IF monthly_rpc IS NULL THEN
               RAISE EXCEPTION 'Staging schema is missing admin_apply_monthly_schedule_plan';
             END IF;
-            IF position('new_special' in pg_get_functiondef(monthly_rpc)) = 0 THEN
+            IF private_monthly_rpc IS NULL OR NOT (SELECT prosecdef FROM pg_proc WHERE oid = private_monthly_rpc) THEN
+              RAISE EXCEPTION 'Staging private monthly RPC implementation is missing or not SECURITY DEFINER';
+            END IF;
+            IF (SELECT prosecdef FROM pg_proc WHERE oid = monthly_rpc) THEN
+              RAISE EXCEPTION 'Staging public monthly RPC wrapper must be SECURITY INVOKER';
+            END IF;
+            IF position('new_special' in pg_get_functiondef(private_monthly_rpc)) = 0 THEN
               RAISE EXCEPTION 'Staging monthly RPC is stale: special-service support is missing';
             END IF;
-            IF position('gms_availability_rule_matches' in pg_get_functiondef(monthly_rpc)) = 0 THEN
+            IF position('gms_availability_rule_matches' in pg_get_functiondef(private_monthly_rpc)) = 0 THEN
               RAISE EXCEPTION 'Staging monthly RPC is stale: recurring availability guard is missing';
             END IF;
             IF to_regclass('public.servant_location_roles') IS NULL THEN
@@ -222,6 +233,8 @@ jobs:
             END IF;
           END
           \$schema_check\$;";
+      - name: Run rollback-only public SECURITY DEFINER wrapper regression
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/public_security_definer_wrappers.sql
       - name: Run rollback-only assignment-confirmation notification idempotency regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/assignment_confirmation_notification_idempotency.sql
       - name: Run rollback-only bulk-assignment pending-request guard regression
@@ -238,10 +251,16 @@ jobs:
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/admin_rpc_authorization.sql
       - name: Run rollback-only expired serving action and availability deadline regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/expired_serving_action_guards.sql
+      - name: Run rollback-only D-1 automatic confirmation regression (gated on migration presence)
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/assignment_confirmation_d1_policy.sql
       - name: Run rollback-only authenticated TRUNCATE privilege regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/authenticated_truncate_privileges.sql
       - name: Run rollback-only monthly schedule plan additive apply regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/monthly_schedule_plan_apply.sql
+      - name: Run rollback-only dated availability exception regression
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/dated_availability_exception.sql
+      - name: Run rollback-only exact-date church and service availability override regression
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/specific_service_date_availability_override.sql
 
   frontend:
     runs-on: ubuntu-latest

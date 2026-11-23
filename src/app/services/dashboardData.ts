@@ -6,7 +6,6 @@ import type {
 import { mapSchedules } from "../../features/schedule/services/mapSchedules";
 import {
   loadScheduleWorkspaceData,
-  type ScheduleWorkspaceData,
   type ServiceTemplate,
 } from "../../features/schedule/services/scheduleData";
 import type {
@@ -26,10 +25,10 @@ export type { NotificationPreferenceState } from "../../features/notifications/s
 import type { AuditLogRecord } from "../../features/audit/services/auditData";
 import { loadAvailabilityWorkspaceData } from "../../features/availability/services/availabilityData";
 import { loadServantLocationRoleRecords, loadServantRecords } from "../../features/servants/services/servantManagement";
-import { loadServantDirectoryData, type ServantDirectoryData } from "../../features/servants/services/servantDirectory";
-import { loadServingRequestData, type ServingRequestData } from "../../features/requests/services/requestData";
-import { loadServingNotificationData, type ServingNotificationData } from "../../features/notifications/services/notificationData";
-import { loadRecentAuditLogs, type AuditQueryResponse } from "../../features/audit/services/auditData";
+import { loadServantDirectoryData } from "../../features/servants/services/servantDirectory";
+import { loadServingRequestData } from "../../features/requests/services/requestData";
+import { loadServingNotificationData } from "../../features/notifications/services/notificationData";
+import { loadRecentAuditLogs } from "../../features/audit/services/auditData";
 
 export interface DashboardDataLoaders {
   loadScheduleWorkspaceData: typeof loadScheduleWorkspaceData;

@@ -4,6 +4,7 @@ export type ServantAssignmentCounts = {
   id: string;
   name: string;
   total: number;
+  uniqueDays: number;
 } & Record<Role, number>;
 
 export type LocationAssignmentCount = {
@@ -65,7 +66,20 @@ export function calculateServingStatistics(
     .filter(servant => servant.active && (counts.get(servant.id)?.total ?? 0) > 0)
     .map(servant => {
       const count = counts.get(servant.id)!;
-      return { id: servant.id, name: servant.full_name, ...count };
+      const uniqueDays = new Set(
+        schedules
+          .filter(schedule => schedule.assignments.some(assignment => assignment.servant_id === servant.id))
+          .map(schedule => schedule.service_date),
+      ).size;
+      return {
+        id: servant.id,
+        name: servant.full_name,
+        total: count.total,
+        uniqueDays,
+        FOH: count.FOH,
+        Monitor: count.Monitor,
+        Assistant: count.Assistant,
+      };
     })
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 

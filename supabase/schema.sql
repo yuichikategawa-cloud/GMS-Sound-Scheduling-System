@@ -42,6 +42,7 @@ create table if not exists public.schedules (
   service_date date not null,
   location_id uuid not null references public.locations(id) on delete restrict,
   service_name text not null,
+  is_special boolean not null default false,
   start_time time not null,
   end_time time not null,
   created_at timestamptz not null default now(),

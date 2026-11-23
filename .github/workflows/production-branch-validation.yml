@@ -25,5 +25,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Audit unused TypeScript locals and parameters
+        run: npm run typecheck:unused
       - name: Type-check and build
         run: npm run build

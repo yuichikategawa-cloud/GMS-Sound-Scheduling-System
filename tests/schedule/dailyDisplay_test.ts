@@ -12,9 +12,9 @@ function assertEqual(actual: unknown, expected: unknown, message: string): void 
 }
 
 Deno.test("dailyChurchColor preserves known church palette and deterministic fallback", () => {
-  assertEqual(dailyChurchColor("GMS Alam Sutera"), "#405A78", "Alam Sutera uses its assigned color.");
-  assertEqual(dailyChurchColor("BSD Church"), "#5B5076", "BSD uses its assigned color.");
-  assertEqual(dailyChurchColor("Karawaci Church"), "#3F665F", "Karawaci uses its assigned color.");
+  assertEqual(dailyChurchColor("GMS Alam Sutera"), "#B85F4B", "Alam Sutera uses its assigned color.");
+  assertEqual(dailyChurchColor("BSD Church"), "#A77A2D", "BSD uses its assigned color.");
+  assertEqual(dailyChurchColor("Karawaci Church"), "#A65E78", "Karawaci uses its assigned color.");
   assertEqual(dailyChurchColor("Unknown Location"), dailyChurchColor("Unknown Location"), "Unknown locations use a stable fallback.");
 });
 
@@ -23,6 +23,11 @@ Deno.test("dailyServiceCategory normalizes VSS and AOG service names", () => {
   assertEqual(dailyServiceCategory("VSS Sunday"), "vss", "VSS-prefixed services should be categorized.");
   assertEqual(dailyServiceCategory("AOG Youth"), "aog", "AOG services should be categorized.");
   assertEqual(dailyServiceCategory("Sunday Service"), "regular", "Other services should be regular.");
+  assertEqual(dailyServiceCategory("Special Christmas Service"), "special", "Special services should use the reserved category.");
+  assertEqual(dailyServiceCategory("One-off Worship Night"), "special", "One-off services should use the reserved category.");
+  assertEqual(dailyServiceCategory("One Off Gathering"), "special", "One off services should use the reserved category.");
+  assertEqual(dailyServiceCategory("Sunday Service", true), "special", "An explicit special flag overrides the ordinary service name.");
+  assertEqual(dailyServiceCategory("VSS", true), "special", "An explicit special flag takes precedence over the VSS category.");
 });
 
 Deno.test("dailyTeamTint is stable and handles missing servant identity", () => {

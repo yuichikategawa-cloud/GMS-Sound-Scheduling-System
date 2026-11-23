@@ -22,6 +22,8 @@ DECLARE
   v_dated_availability_id uuid;
   v_recurring_availability_id uuid;
   v_message text;
+  v_confirmation_guard_message text;
+  v_confirmation_guard_definition text;
 BEGIN
   SELECT id INTO v_admin FROM public.profiles WHERE role='admin' ORDER BY created_at LIMIT 1;
   SELECT id INTO v_target_servant FROM public.servants
@@ -30,6 +32,21 @@ BEGIN
 
   IF v_admin IS NULL OR v_target_servant IS NULL OR v_location IS NULL THEN
     RAISE EXCEPTION 'Test requires an admin profile, one active target servant, and a location';
+  END IF;
+
+  -- Staging may be on the previous H-7 migration while this branch prepares
+  -- the D-1 replacement. Assert the deployed policy version without treating
+  -- an unapplied migration as a false regression failure.
+  SELECT pg_catalog.pg_get_functiondef(
+    'public.guard_servant_assignment_update()'::regprocedure
+  ) INTO v_confirmation_guard_definition;
+
+  IF position('D-1' IN v_confirmation_guard_definition) > 0 THEN
+    v_confirmation_guard_message := 'Assignments are automatically confirmed at D-1; manual servant confirmation is disabled';
+  ELSIF position('H-7' IN v_confirmation_guard_definition) > 0 THEN
+    v_confirmation_guard_message := 'Assignments are automatically confirmed at H-7; manual servant confirmation is disabled';
+  ELSE
+    RAISE EXCEPTION 'Unknown assignment confirmation guard policy; manual confirmation must remain blocked';
   END IF;
 
   -- Reuse the existing authenticated admin identity as a temporary servant.
@@ -73,17 +90,19 @@ BEGIN
     END IF;
   END;
 
-  -- A servant cannot change confirmation status after service start.
+  -- D-1 confirmation is server-controlled. Servants cannot manually confirm
+  -- assignments; the scheduled D-1 routine confirms published assignments for
+  -- the next Jakarta calendar day. This also rejects the expired fixture.
   UPDATE public.profiles SET role='servant' WHERE id=v_servant_user;
   PERFORM set_config('request.jwt.claim.sub',v_servant_user::text,true);
   IF public.is_admin() THEN RAISE EXCEPTION 'Servant JWT unexpectedly resolves as admin'; END IF;
   BEGIN
     UPDATE public.assignments SET confirmation_status='confirmed' WHERE id=v_past_assignment;
-    RAISE EXCEPTION USING ERRCODE='ZX902', MESSAGE='Expired confirmation update was accepted';
+    RAISE EXCEPTION USING ERRCODE='ZX902', MESSAGE='Manual servant confirmation was accepted';
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
-    IF v_message NOT LIKE 'This service has started%' THEN
-      RAISE EXCEPTION 'Unexpected expired confirmation result: %',v_message;
+    IF v_message NOT LIKE v_confirmation_guard_message || '%' THEN
+      RAISE EXCEPTION 'Unexpected H-7 confirmation policy result: %',v_message;
     END IF;
   END;
 

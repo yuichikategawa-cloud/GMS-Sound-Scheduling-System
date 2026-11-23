@@ -2,9 +2,9 @@ import type { Dispatch, FormEvent, SetStateAction } from "react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { today, fmtDate, errorText, dayNameForTemplate } from "../../../shared/formatters";
 import { ROLES } from "../constants";
-import { validateScheduleAssignment } from "../services/assignmentValidation";
+import { getAvailabilityStatusForDate, validateScheduleAssignment } from "../services/assignmentValidation";
 import { buildWeekendScheduleRows } from "../services/weekendGeneration";
-import { applyMonthlySchedulePlan as persistMonthlySchedulePlan, archiveScheduleServiceTemplate, createScheduleLocation, deleteLocationSchedules, deleteScheduleById, saveBulkScheduleAssignments, saveScheduleWithAssignments, updateSchedulePublication, upsertGeneratedSchedules, upsertScheduleServiceTemplate, type MonthlyPlanApplyInput } from "../services/schedulePersistence";
+import { applyMonthlySchedulePlan as persistMonthlySchedulePlan, archiveScheduleServiceTemplate, createScheduleLocation, deleteLocationSchedules, deleteScheduleById, saveBulkScheduleAssignments, saveScheduleWithAssignments, swapSameDayAssignments as persistSameDayAssignmentSwap, updateSchedulePublication, upsertGeneratedSchedules, upsertScheduleServiceTemplate, type MonthlyPlanApplyInput } from "../services/schedulePersistence";
 
 type ScheduleModalMode = "schedule" | "person" | null;
 type AskAction = (title: string, message: string, confirmLabel?: string, danger?: boolean) => Promise<boolean>;
@@ -39,7 +39,7 @@ export function useScheduleActions({
     e.preventDefault();if(!client||!isAdmin)return;
     setScheduleError("");
     const fd=new FormData(e.currentTarget);
-    const payload={service_date:String(fd.get("service_date")),location_id:String(fd.get("location_id")),service_name:String(fd.get("service_name")),start_time:String(fd.get("start_time")),end_time:String(fd.get("end_time"))};
+    const payload={service_date:String(fd.get("service_date")),location_id:String(fd.get("location_id")),service_name:String(fd.get("service_name")),is_special:fd.get("is_special")==="on",start_time:String(fd.get("start_time")),end_time:String(fd.get("end_time"))};
     const selected:Record<Role,string>={FOH:String(fd.get("FOH")||""),Monitor:String(fd.get("Monitor")||""),Assistant:String(fd.get("Assistant")||"")};
     const chosen=Object.entries(selected).filter(([,id])=>id).map(([role,id])=>({role,id}));
     const validation=validateScheduleAssignment({
@@ -128,7 +128,7 @@ export function useScheduleActions({
     if(status==="published"){
       const candidates=schedules.filter(s=>(allChurches||s.location_id===locationId)&&s.service_date>=today());
       const missing=candidates.filter(s=>!["FOH","Monitor"].every(role=>s.assignments.some(a=>a.role===role&&a.servant_id)));
-      const unavailable=candidates.flatMap(s=>s.assignments.filter(a=>a.servant_id&&availability.some(v=>v.servant_id===a.servant_id&&v.service_date===s.service_date&&v.status==="unavailable")).map(a=>`${a.servant_name} · ${s.location_name} · ${s.service_name} · ${fmtDate(s.service_date)}`));
+      const unavailable=candidates.flatMap(s=>s.assignments.filter(a=>a.servant_id&&getAvailabilityStatusForDate(a.servant_id,s.service_date,availability,{preferences:servingPreferences,locationId:s.location_id,serviceName:s.service_name})==="unavailable").map(a=>`${a.servant_name} · ${s.location_name} · ${s.service_name} · ${fmtDate(s.service_date)}`));
       const conflicts=candidates.flatMap(s=>s.assignments.filter(a=>a.servant_id&&schedules.some(other=>other.id!==s.id&&other.service_date===s.service_date&&other.location_id!==s.location_id&&other.assignments.some(x=>x.servant_id===a.servant_id))).map(a=>`${a.servant_name} · ${s.location_name} · ${s.service_name} · ${fmtDate(s.service_date)}`));
       if(missing.length||unavailable.length||conflicts.length){
         const report=[missing.length?`${missing.length} service(s) missing FOH or Monitor`:null,unavailable.length?`Unavailable servants: ${unavailable.join("; ")}`:null,conflicts.length?`Cross-church conflicts: ${conflicts.join("; ")}`:null].filter(Boolean).join("\n");
@@ -283,9 +283,45 @@ export function useScheduleActions({
     setMessage(`${template.service_name} was removed from active templates. Existing schedules were preserved.`);
   }
 
+  async function swapSameDayAssignments(firstAssignmentId:string,secondAssignmentId:string):Promise<boolean>{
+    if(!client||!isAdmin)return false;
+    if(!firstAssignmentId||!secondAssignmentId||firstAssignmentId===secondAssignmentId){
+      setMessage("Choose two different existing assignments before swapping.");
+      return false;
+    }
+    const assignedRows=schedules.flatMap(schedule=>schedule.assignments.map(assignment=>({schedule,assignment})));
+    const first=assignedRows.find(row=>row.assignment.id===firstAssignmentId);
+    const second=assignedRows.find(row=>row.assignment.id===secondAssignmentId);
+    if(!first||!second||first.schedule.service_date!==second.schedule.service_date||first.schedule.location_id===second.schedule.location_id){
+      setMessage("The direct swap requires two existing assignments at different churches on the same date.");
+      return false;
+    }
+    const approved=await askAction(
+      "Confirm same-day assignment swap",
+      `Exchange all published assignments held by ${first.assignment.servant_name} at ${first.schedule.location_name} with all published assignments held by ${second.assignment.servant_name} at ${second.schedule.location_name} on ${fmtDate(first.schedule.service_date)}? Every affected confirmation will reset to pending. The database will atomically recheck every destination role, church qualification, availability, serving preference, pending request, overlapping service, consecutive-day and four-services-per-day rule.`,
+      "Swap assignments",
+      true
+    );
+    if(!approved)return false;
+    setLoading(true);
+    setMessage("");
+    try{
+      const {error}=await persistSameDayAssignmentSwap(client,firstAssignmentId,secondAssignmentId);
+      if(error)throw error;
+      await loadData();
+      setMessage("Both servants’ complete assignment blocks were swapped successfully. All affected confirmations have been reset to pending.");
+      return true;
+    }catch(error){
+      setMessage("The swap was not applied. "+errorText(error));
+      return false;
+    }finally{
+      setLoading(false);
+    }
+  }
+
   return {
     saveSchedule, generateWeekend, deleteSchedule, publishSchedule,
-    bulkSetLocationStatus, applyBulkAssignments, applyMonthlyPlan, deleteAllLocationSchedules,
+    bulkSetLocationStatus, applyBulkAssignments, applyMonthlyPlan, deleteAllLocationSchedules, swapSameDayAssignments,
     addLocation, addRecurringTemplate, addServiceTemplate, archiveServiceTemplate
   };
 }
