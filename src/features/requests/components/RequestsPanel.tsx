@@ -29,7 +29,11 @@ export default function RequestsPanel({
   onNotificationRead: (id: string) => void;
   notificationSettings:ReactNode;
 }) {
-  const [section, setSection] = useState<RequestsSection>("coverage");\n  const [notificationPage,setNotificationPage]=useState(1);\n  const notificationPageSize=5;\n  const notificationPageCount=Math.max(1,Math.ceil(notifications.length/notificationPageSize));\n  const visibleNotifications=useMemo(()=>notifications.slice((notificationPage-1)*notificationPageSize,notificationPage*notificationPageSize),[notifications,notificationPage]);
+  const [section, setSection] = useState<RequestsSection>("coverage");
+  const [notificationPage,setNotificationPage]=useState(1);
+  const notificationPageSize=5;
+  const notificationPageCount=Math.max(1,Math.ceil(notifications.length/notificationPageSize));
+  const visibleNotifications=useMemo(()=>notifications.slice((notificationPage-1)*notificationPageSize,notificationPage*notificationPageSize),[notifications,notificationPage]);
   const pendingCoverage = requests.filter(request => request.request_type === "replacement" && request.status === "pending").length;
   const pendingSwaps = requests.filter(request => request.request_type === "swap" && request.status === "pending").length;
   const unreadNotifications = notifications.filter(notification => !notification.is_read).length;
