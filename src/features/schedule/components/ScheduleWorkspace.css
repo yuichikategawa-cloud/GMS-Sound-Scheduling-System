@@ -2867,3 +2867,17 @@
 :root[data-theme="dark"] .my-upcoming-item.category-vss{background:#203b52!important}
 :root[data-theme="dark"] .my-upcoming-item.category-regular{background:#214536!important}
 :root[data-theme="dark"] .my-upcoming-item.category-aog{background:#3b2d4d!important}
+
+
+/* Reserved special / one-off service color: amber-gold, distinct from VSS, regular and AOG. */
+.daily-service-card.category-special{border-top:3px solid #c18a24;border-color:#e5c77e;border-top-color:#c18a24;background:#fff4d8}
+.daily-service-card.category-special .service-category-label{background:#f4dfaa;color:#704b08;border-color:#c18a24}
+.my-upcoming-item.category-special{background:#fff1cd;border-top:3px solid #c18a24}
+.my-upcoming-item.category-special .my-upcoming-info b{color:#704b08}
+.schedule-card .service-title.category-special{display:flex;align-items:center;gap:8px}
+.schedule-card .service-title.category-special .service-category-label{margin:0}
+:root[data-theme="dark"] .daily-service-card.category-special{background:#493a20;border-color:#8d6b2d;border-top-color:#e0b34d}
+:root[data-theme="dark"] .daily-service-card.category-special .service-category-label{background:#60491f;border-color:#d5a641;color:#ffedbd}
+:root[data-theme="dark"] .my-upcoming-item.category-special{background:#493a20!important;border-top-color:#e0b34d}
+:root[data-theme="dark"] .my-upcoming-item.category-special .my-upcoming-info b{color:#ffedbd}
+:root[data-theme="dark"] .schedule-card .service-title.category-special .service-category-label{background:#60491f;border-color:#d5a641;color:#ffedbd}
