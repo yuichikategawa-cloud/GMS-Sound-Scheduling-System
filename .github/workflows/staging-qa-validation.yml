@@ -71,6 +71,7 @@ jobs:
           d1_migration=supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql
           d1_hardening_migration=supabase/migrations/20261123083654_gms_harden_d1_confirmation_context_and_admin_notifications.sql
           parity_bundle=supabase/migrations/20261123092506_gms_production_parity_promotion_bundle_20261123.sql
+          matcher_hardening=supabase/migrations/20261123093553_gms_harden_exact_date_preference_matcher.sql
 
           test -f "$sql_file"
           grep -Eiq '^BEGIN;[[:space:]]*$' "$sql_file"
@@ -106,6 +107,10 @@ jobs:
           grep -Fq "ALTER TABLE public.schedules ADD COLUMN IF NOT EXISTS is_special" "$parity_bundle"
           grep -Fq "ALTER TABLE public.servant_serving_preferences ADD COLUMN IF NOT EXISTS specific_service_date" "$parity_bundle"
           test "$(grep -Fc '$function$;' "$parity_bundle")" -eq 10
+          test -f "$matcher_hardening"
+          grep -Fq "gms_servant_matches_preferences" "$matcher_hardening"
+          grep -Fq "allowed_specific_service_date" "$matcher_hardening"
+          grep -Fq "REVOKE ALL ON FUNCTION public.gms_servant_matches_preferences" "$matcher_hardening"
           ! grep -Fq "gms-auto-confirm-h7" "$parity_bundle" || grep -Fq "Active H-7 cron detected" "$parity_bundle"
 
           test -f "$group_swap_sql"
