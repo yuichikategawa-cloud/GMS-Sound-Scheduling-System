@@ -60,7 +60,9 @@ BEGIN
     IF v_message <> 'Servant must be inactive before deletion' THEN RAISE; END IF;
   END;
 
-  -- Any assignment history blocks deletion.
+  -- Any assignment history blocks deletion. Satisfy the normal role guard first.
+  INSERT INTO public.servant_location_roles(servant_id, location_id, role)
+  VALUES (v_assignment_blocked, v_location, 'FOH');
   INSERT INTO public.assignments(schedule_id, servant_id, role)
   VALUES (v_schedule, v_assignment_blocked, 'FOH');
   v_result := public.admin_delete_servant_record(v_assignment_blocked, false);
