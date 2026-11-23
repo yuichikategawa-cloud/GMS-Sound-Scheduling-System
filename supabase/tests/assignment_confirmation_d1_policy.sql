@@ -1,5 +1,5 @@
 -- Rollback-only integration regression for the D-1 automatic confirmation policy.
--- Requires 20261123150000_gms_harden_d1_confirmation_context_and_admin_notifications.sql.
+-- Requires 20261123083654_gms_harden_d1_confirmation_context_and_admin_notifications.sql.
 -- Run manually in the Supabase SQL Editor as a database role allowed to call
 -- SECURITY DEFINER routines. GitHub Actions currently checks SQL source only.
 
