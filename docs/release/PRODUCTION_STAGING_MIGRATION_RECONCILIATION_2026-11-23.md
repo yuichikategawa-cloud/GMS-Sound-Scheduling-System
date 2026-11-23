@@ -193,3 +193,45 @@ All four relevant GitHub Actions runs completed successfully on head `9db62e601a
 - Phase 1 full validation: frontend, Staging SQL and full Deno suite passed.
 
 PR #59 remains open and draft, mergeable, and unmerged. No merge, Production mutation, deployment, cron change or new branch was performed during this continuation.
+
+
+## Consolidated promotion bundle applied and verified in Staging (2026-11-23)
+
+Created source migration:
+`supabase/migrations/20261123092506_gms_production_parity_promotion_bundle_20261123.sql`
+
+Applied to Staging only; ledger version: `20261123092506`.
+
+The bundle is built from the ten verified final Staging function definitions:
+- exact-date allowance helper and dated availability matcher;
+- assignment preference trigger guard and servant assignment update guard;
+- same-day assignment group swap;
+- schedule-save RPC;
+- monthly schedule plan RPC;
+- grouped publish RPC and generated weekend schedule replacement RPC;
+- D-1 automatic confirmation function.
+
+Schema and security prerequisites included:
+- `schedules.is_special boolean NOT NULL DEFAULT false`;
+- `servant_serving_preferences.specific_service_date date`, plus the specific-date rule-type and validation constraints;
+- postgres-owned private `gms_internal.assignment_operation_context` with both `allow_same_day_swap` and `allow_d1_confirmation`, RLS enabled and no API-role grants;
+- explicit postgres ownership and function ACLs matching verified Staging behavior.
+
+The migration has fail-closed preflight checks for required scheduling helpers, the active D-1 cron at `0 17 * * *`, and absence of an active H-7 cron. It does not reschedule cron, alter the 30-second push polling cadence, change Edge Functions, or modify Production.
+
+### Staging verification
+
+- The complete promotion SQL was executed in a transaction and rolled back as an idempotency/syntax dry run.
+- The migration was then applied successfully through the migration mechanism; Staging ledger records `20261123092506`.
+- Post-apply function hashes, owners, SECURITY DEFINER status, search paths and ACLs match the captured final Staging definitions.
+- The D-1 cron remains active at `0 17 * * *`; the D-1 function is not executable by anon, authenticated or service_role.
+- The private context table is postgres-owned, RLS-enabled, and readable only by postgres.
+- No routine references the retired `allow_h7_confirmation` capability; the private context table now contains only the two active capabilities.
+- All five rollback-only integration suites executed successfully after the promotion: D-1 confirmation, dated Available exception, exact-date church/service allowance, same-day group swap, and monthly schedule plan (including special-service persistence).
+- Security advisor results show no new finding category. Existing informational RLS-without-policy findings on the private context and push queue, existing authenticated SECURITY DEFINER RPC warnings, and leaked-password protection warning remain documented; these were not indiscriminately changed.
+
+### Source and workflow follow-up
+
+- The exact applied migration was added to this PR branch and its SQL function-definition terminators were verified with a successful rollback-only execution.
+- Staging QA workflow now checks the bundle's D-1 guard, both transaction capabilities, both schema columns, and all ten function definition terminators.
+- This migration has only been applied to Staging. Production remains unchanged and requires a separate explicit release approval after the final PR review.
