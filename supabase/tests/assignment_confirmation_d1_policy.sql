@@ -56,10 +56,15 @@ BEGIN
   ORDER BY created_at
   LIMIT 1;
 
-  SELECT id INTO v_servant_user_id
-  FROM public.profiles
-  WHERE role = 'servant'
-  ORDER BY created_at
+  SELECT p.id INTO v_servant_user_id
+  FROM public.profiles p
+  WHERE p.role = 'servant'
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.servants existing_servant
+      WHERE existing_servant.auth_user_id = p.id
+    )
+  ORDER BY p.created_at
   LIMIT 1;
 
   SELECT id INTO v_location_id
@@ -68,7 +73,7 @@ BEGIN
   LIMIT 1;
 
   IF v_admin_user_id IS NULL OR v_servant_user_id IS NULL OR v_location_id IS NULL THEN
-    RAISE EXCEPTION 'D-1 test requires admin and servant profiles plus a location';
+    RAISE EXCEPTION 'D-1 test requires an admin profile, an unlinked servant profile, and a location';
   END IF;
 
   INSERT INTO public.servants(full_name, active, auth_user_id)
