@@ -19,9 +19,7 @@ import type { Servant } from "../../src/types.ts";
 function assertEqual(actual: unknown, expected: unknown, message: string): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(
-      message + "
-Expected: " + JSON.stringify(expected) + "
-Actual: " + JSON.stringify(actual),
+      message + "\nExpected: " + JSON.stringify(expected) + "\nActual: " + JSON.stringify(actual),
     );
   }
 }
