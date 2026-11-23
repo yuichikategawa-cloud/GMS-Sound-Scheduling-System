@@ -885,3 +885,40 @@
     margin:0;
   }
 }
+
+/* One-off / special-service authoring in the monthly planner. */
+.monthly-smart-special-service{
+  display:grid;gap:12px;min-width:0;margin-top:14px;padding:15px;
+  border:1px solid var(--border-color,#dbe2ee);border-radius:12px;
+  background:var(--surface,#fff);
+}
+.monthly-smart-special-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.monthly-smart-special-heading b{font-size:13px}
+.monthly-smart-special-heading p{margin:4px 0 0;color:var(--text-muted,#667085);font-size:11px;line-height:1.5}
+.monthly-smart-special-heading>span{flex:none;padding:4px 8px;border-radius:6px;background:var(--accent-soft,#eef0ff);color:var(--accent-hover,#4d56ad);font-size:10px;font-weight:700}
+.monthly-smart-special-mode{display:inline-flex;flex-wrap:wrap;gap:5px;width:max-content;max-width:100%;padding:4px;border:1px solid var(--border-color,#dbe2ee);border-radius:9px;background:var(--surface-muted,#f5f7fb)}
+.monthly-smart-special-mode button{min-height:32px;padding:6px 11px;border:0;border-radius:7px;background:transparent;color:var(--text-muted,#667085);font-size:11px;font-weight:650;cursor:pointer}
+.monthly-smart-special-mode button.selected{background:var(--surface,#fff);color:var(--text-primary,#1f2937);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.monthly-smart-special-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.monthly-smart-special-fields label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px;font-weight:650}
+.monthly-smart-special-fields label>span{color:var(--text-muted,#667085)}
+.monthly-smart-special-fields input,.monthly-smart-special-fields select{box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:7px 9px;border:1px solid var(--border-color,#dbe2ee);border-radius:8px;background:var(--input-bg,#fff);color:var(--text-primary,#1f2937);font:inherit;font-size:12px}
+.monthly-smart-special-fields .monthly-smart-special-name{grid-column:span 2}
+.monthly-smart-special-fields.is-lineup{grid-template-columns:repeat(5,minmax(0,1fr))}
+.monthly-smart-special-lineup-summary{display:grid;gap:3px;align-self:center;min-width:0;color:var(--text-primary,#1f2937);font-size:11px}
+.monthly-smart-special-lineup-summary small{color:var(--text-muted,#667085);font-size:10px;line-height:1.4}
+.monthly-smart-special-list{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.monthly-smart-special-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:8px 10px;border:1px solid var(--border-color,#dbe2ee);border-radius:8px;background:var(--surface-muted,#f7f9fc);font-size:11px}
+.monthly-smart-special-chip>span{min-width:0;overflow-wrap:anywhere}
+.monthly-smart-special-chip button{flex:none;padding:5px 8px;border:1px solid var(--border-color,#dbe2ee);border-radius:6px;background:var(--surface,#fff);color:var(--text-primary,#1f2937);font-size:10px;font-weight:650;cursor:pointer}
+:root[data-theme="dark"] .monthly-smart-special-service{background:#111d30;border-color:#35455e}
+:root[data-theme="dark"] .monthly-smart-special-mode{background:#1a2940;border-color:#35455e}
+:root[data-theme="dark"] .monthly-smart-special-mode button{color:#c8d3e5}
+:root[data-theme="dark"] .monthly-smart-special-mode button.selected{background:#263a58;color:#eef3fa}
+:root[data-theme="dark"] .monthly-smart-special-fields input,:root[data-theme="dark"] .monthly-smart-special-fields select{background:#17243a;color:#eef3fa;border-color:#455a75}
+:root[data-theme="dark"] .monthly-smart-special-lineup-summary{color:#eef3fa}
+:root[data-theme="dark"] .monthly-smart-special-lineup-summary small{color:#c5d2e5}
+:root[data-theme="dark"] .monthly-smart-special-chip{background:#1a2940;border-color:#35455e;color:#eef3fa}
+:root[data-theme="dark"] .monthly-smart-special-chip button{background:#17243a;border-color:#455a75;color:#eef3fa}
+@media(max-width:900px){.monthly-smart-special-fields,.monthly-smart-special-fields.is-lineup{grid-template-columns:repeat(2,minmax(0,1fr))}.monthly-smart-special-lineup-summary{grid-column:span 2}}
+@media(max-width:560px){.monthly-smart-special-heading{flex-direction:column}.monthly-smart-special-mode{display:flex;width:100%;box-sizing:border-box}.monthly-smart-special-mode button{flex:1 1 0}.monthly-smart-special-fields,.monthly-smart-special-fields.is-lineup{grid-template-columns:1fr 1fr}.monthly-smart-special-fields .monthly-smart-special-name,.monthly-smart-special-lineup-summary{grid-column:span 2}.monthly-smart-special-chip{align-items:flex-start}}
