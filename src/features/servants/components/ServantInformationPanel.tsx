@@ -36,6 +36,7 @@ export default function ServantInformationPanel({
   onSaveLocationRoles,
   onLink,
   onMerge,
+  onDelete,
 }: ServantInformationPanelProps) {
   const [query, setQuery] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
@@ -60,7 +61,11 @@ export default function ServantInformationPanel({
   const [mergeDuplicateId, setMergeDuplicateId] = useState("");
   const [mergePreview, setMergePreview] = useState<any | null>(null);
   const [mergeConfirm, setMergeConfirm] = useState("");
-  const [mergeBusy, setMergeBusy] = useState(false);\n  const [deletingServant, setDeletingServant] = useState<Servant | null>(null);\n  const [deletePreview, setDeletePreview] = useState<any | null>(null);\n  const [deleteConfirm, setDeleteConfirm] = useState("");\n  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [mergeBusy, setMergeBusy] = useState(false);
+  const [deletingServant, setDeletingServant] = useState<Servant | null>(null);
+  const [deletePreview, setDeletePreview] = useState<any | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [roleMatrixDrafts, setRoleMatrixDrafts] = useState<Record<string, Record<string, Role[]>>>({});
   const [roleBusy, setRoleBusy] = useState<Record<string, boolean>>({});
   const soundRoles: Role[] = ["FOH", "Monitor", "Assistant"];
@@ -429,9 +434,16 @@ export default function ServantInformationPanel({
                     <p><b>Profile verified:</b> {profile?.last_verified_at ? fmtDate(new Date(profile.last_verified_at).toLocaleDateString("en-CA")) : "Not yet verified"}</p>
                     <p><b>Serving status:</b> {servant.active ? "Active" : "Inactive"}</p>
 
-                    <button className={`btn tiny servant-status-toggle ${servant.active ? "danger" : "primary"}`} onClick={() => onToggle(servant)}>
-                      {servant.active ? "Deactivate servant" : "Activate servant"}
-                    </button>
+                    <div className="servant-status-actions">
+                      <button className={`btn tiny servant-status-toggle ${servant.active ? "danger" : "primary"}`} onClick={() => onToggle(servant)}>
+                        {servant.active ? "Deactivate servant" : "Activate servant"}
+                      </button>
+                      {isAdmin && !servant.active && (
+                        <button type="button" className="btn tiny danger" onClick={() => { setDeletingServant(servant); setDeletePreview(null); setDeleteConfirm(""); }}>
+                          <Trash2 size={14}/> Delete servant
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <div className="servant-role-qualification">
                     <div className="servant-role-qualification-heading">

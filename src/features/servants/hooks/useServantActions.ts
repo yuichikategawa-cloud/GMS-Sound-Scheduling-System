@@ -4,7 +4,8 @@ import { errorText } from "../../../shared/formatters";
 import {
   createServantRecord,
   linkServantAccountRecord,
-  mergeServantRecords as mergeServantRecordsRpc,\n  deleteServantRecord as deleteServantRecordRpc,
+  mergeServantRecords as mergeServantRecordsRpc,
+  deleteServantRecord as deleteServantRecordRpc,
   setServantActive,
   setServantLocationRoles,
 } from "../services/servantManagement";
@@ -73,7 +74,18 @@ export function useServantActions({
     return data ?? null;
   }
 
-  async function deleteServantRecord(servantId: string, execute: boolean): Promise<any | null> {\n    if (!client || !isAdmin) return null;\n    const { data, error } = await deleteServantRecordRpc(client, servantId, execute);\n    if (error) { setMessage(errorText(error)); return null; }\n    if (execute) {\n      await loadData();\n      setMessage("Inactive servant record deleted. Its linked login account was retained.");\n    }\n    return data ?? null;\n  }\n\n  async function savePerson(event: FormEvent<HTMLFormElement>) {
+  async function deleteServantRecord(servantId: string, execute: boolean): Promise<any | null> {
+    if (!client || !isAdmin) return null;
+    const { data, error } = await deleteServantRecordRpc(client, servantId, execute);
+    if (error) { setMessage(errorText(error)); return null; }
+    if (execute) {
+      await loadData();
+      setMessage("Inactive servant record deleted. Its linked login account was retained.");
+    }
+    return data ?? null;
+  }
+
+  async function savePerson(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!client || !isAdmin) return;
     setScheduleError("");
