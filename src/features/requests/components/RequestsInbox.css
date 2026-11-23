@@ -488,3 +488,11 @@ gap:13px
 :root[data-theme="dark"] .inbox-item[role="button"]:focus-visible{
   outline-color:#c2b5ff!important;
 }
+
+
+@media (max-width: 760px){
+  .servant-inbox .inbox-intro{align-items:flex-start;gap:12px}
+  .servant-inbox .inbox-intro > .inbox-unread-count{flex:0 0 auto}
+  .servant-inbox .inbox-item{padding:14px}
+  .servant-inbox .inbox-item-body{min-width:0;overflow-wrap:anywhere}
+}
