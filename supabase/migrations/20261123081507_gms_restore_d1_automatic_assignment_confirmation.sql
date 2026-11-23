@@ -5,6 +5,22 @@
 
 BEGIN;
 
+-- Bootstrap the server-only transaction context for environments that have
+-- not yet received the scheduling-overhaul prerequisite migration.
+CREATE SCHEMA IF NOT EXISTS gms_internal AUTHORIZATION postgres;
+REVOKE ALL ON SCHEMA gms_internal FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE TABLE IF NOT EXISTS gms_internal.assignment_operation_context (
+  transaction_id bigint PRIMARY KEY,
+  allow_h7_confirmation boolean NOT NULL DEFAULT false,
+  allow_same_day_swap boolean NOT NULL DEFAULT false,
+  allow_d1_confirmation boolean NOT NULL DEFAULT false
+);
+ALTER TABLE gms_internal.assignment_operation_context OWNER TO postgres;
+ALTER TABLE gms_internal.assignment_operation_context ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE gms_internal.assignment_operation_context
+  FROM PUBLIC, anon, authenticated, service_role;
+
 ALTER TABLE gms_internal.assignment_operation_context
   ADD COLUMN IF NOT EXISTS allow_d1_confirmation boolean NOT NULL DEFAULT false;
 
