@@ -72,6 +72,12 @@ BEGIN
     ARRAY['+620000000000']::text[]
   );
 
+  -- The member-profile trigger may create the account's initial servant row.
+  -- Reuse that row as the merge source so the test exercises the real lifecycle.
+  SELECT s.id INTO v_source
+  FROM public.servants s
+  WHERE s.auth_user_id = v_user;
+
   -- The four cases exercise source-only, target-only, identical and differing
   -- (additive-union) qualification sets. Different roles at one church are
   -- not destructive conflicts: both positive qualifications must survive.
