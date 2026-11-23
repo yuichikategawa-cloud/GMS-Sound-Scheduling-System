@@ -2921,3 +2921,12 @@
 :root[data-theme="dark"] .special-service-toggle{background:color-mix(in srgb,#d8b66b 18%,#1b263a)!important;border-color:#c49b43!important}
 :root[data-theme="dark"] .special-service-toggle b{color:#f5e3b5!important}
 :root[data-theme="dark"] .special-service-toggle small{color:#e4d2a5!important}
+
+
+/* Make church identity visible in the assignment overview, not only schedule cards. */
+.assignment-overview-locations>div.assignment-overview-location{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:11px 13px;border:1px solid color-mix(in srgb,var(--church-band) 48%,var(--line));border-left:5px solid var(--church-band);border-radius:11px;background:color-mix(in srgb,var(--church-band) 12%,var(--surface,#fff));}
+.assignment-overview-location-name{display:inline-flex;align-items:center;min-width:0;padding:5px 9px;border-radius:7px;background:color-mix(in srgb,var(--church-band) 22%,var(--surface,#fff));border:1px solid color-mix(in srgb,var(--church-band) 62%,var(--line));color:var(--ink,#263248);font-size:12px;font-weight:850;line-height:1.3;}
+.assignment-overview-location>b{font-size:12px;font-weight:800;color:var(--ink,#263248);text-align:right;}
+:root[data-theme="dark"] .assignment-overview-locations>div.assignment-overview-location{background:color-mix(in srgb,var(--church-band) 22%,#1b263a);border-color:color-mix(in srgb,var(--church-band) 65%,#40516d);border-left-color:var(--church-band);}
+:root[data-theme="dark"] .assignment-overview-location-name{background:color-mix(in srgb,var(--church-band) 42%,#17243a);border-color:color-mix(in srgb,var(--church-band) 82%,#fff);color:#fff;}
+:root[data-theme="dark"] .assignment-overview-location>b{color:#f1f5fb;}
