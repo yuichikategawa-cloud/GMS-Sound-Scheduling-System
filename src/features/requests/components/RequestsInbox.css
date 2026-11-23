@@ -498,109 +498,17 @@ gap:13px
 }
 
 
-/* Compact notification-history pagination shared by servant and admin views. */
-.notification-pagination{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  min-width:0;
-  margin:0 0 12px;
-  padding:8px 10px;
-  border:1px solid var(--line,#e3e8f1);
-  border-radius:10px;
-  background:#f6f8fc;
-}
-.notification-pagination>span{
-  min-width:0;
-  color:var(--muted,#68758b);
-  font-size:11px;
-  font-weight:650;
-  line-height:1.4;
-}
-.notification-pagination>div{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  flex-wrap:wrap;
-  gap:5px;
-}
-.notification-pagination button{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  min-width:32px;
-  min-height:32px;
-  padding:6px 9px;
-  border:1px solid var(--line,#dce3ee);
-  border-radius:8px;
-  background:var(--surface,#fff);
-  color:var(--text,#344054);
-  font-size:11px;
-  font-weight:700;
-  line-height:1;
-  white-space:nowrap;
-  cursor:pointer;
-}
-.notification-pagination button:hover:not(:disabled){
-  border-color:var(--brand,#6476c8);
-  background:#eef2ff;
-}
-.notification-pagination button:focus-visible{
-  outline:3px solid #91b9ff;
-  outline-offset:2px;
-}
-.notification-pagination button:disabled{
-  opacity:.4;
-  cursor:not-allowed;
-}
-.notification-pagination button.notification-page-number{
-  min-width:32px;
-  padding-inline:7px;
-}
-.notification-pagination button.notification-page-number.is-active{
-  border-color:var(--brand,#4f5fc4);
-  background:var(--brand,#4f5fc4);
-  color:#fff;
-  cursor:default;
-}
-:root[data-theme="dark"] .notification-pagination{
-  border-color:#3b4b65;
-  background:#172338;
-}
-:root[data-theme="dark"] .notification-pagination>span{
-  color:#bdcbe0;
-}
-:root[data-theme="dark"] .notification-pagination button{
-  border-color:#40516d;
-  background:#202f46;
-  color:#e6edf7;
-}
-:root[data-theme="dark"] .notification-pagination button:hover:not(:disabled){
-  border-color:#7589b2;
-  background:#293b57;
-}
-:root[data-theme="dark"] .notification-pagination button.notification-page-number.is-active{
-  border-color:#7165b2;
-  background:#55448c;
-  color:#fff;
-}
-@media(max-width:560px){
-  .notification-pagination{
-    align-items:flex-start;
-    flex-direction:column;
-    gap:8px;
-    padding:9px 10px;
-  }
-  .notification-pagination>div{
-    width:100%;
-    justify-content:flex-start;
-  }
-  .notification-pagination button{
-    min-height:34px;
-  }
-}
+/* Compact, single-row history pagination. */
+.notification-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;margin:0 0 12px;padding:9px 12px;border:1px solid #405675;border-radius:10px;background:#203149;color:#dce7f6}
+.notification-pagination>span{min-width:0;color:#c5d5e9;font-size:11px;font-weight:600;line-height:1.4}
+.notification-pagination>div{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:8px}
+.notification-pagination button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:6px 10px;border:1px solid #405675;border-radius:9px;background:#263953;color:#e5edf8;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.notification-pagination button:hover:not(:disabled){border-color:#7189ad;background:#304762}
+.notification-pagination button:focus-visible{outline:3px solid #91b9ff;outline-offset:2px}
+.notification-pagination button:disabled{opacity:.42;cursor:not-allowed}
+.notification-pagination .notification-page-indicator{min-width:76px;padding-inline:4px;border-color:transparent;background:transparent;color:#f0f4fb;cursor:default}
+.notification-pagination .notification-page-indicator:disabled{opacity:1}
+@media(max-width:560px){.notification-pagination{align-items:flex-start;flex-direction:column;gap:9px;padding:10px}.notification-pagination>div{width:100%;justify-content:flex-end}.notification-pagination button{min-height:34px}.notification-pagination .notification-page-indicator{min-width:66px}}
 
 /* Notification categories are explicit text pills; status (Read/New) remains separate. */
 .notification-kind-pill{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;flex:0 0 auto;min-height:24px;padding:4px 9px;border:1px solid transparent;border-radius:999px;font-size:10px;font-weight:850;line-height:1.2;white-space:nowrap;letter-spacing:.01em;}
@@ -617,4 +525,4 @@ gap:13px
 :root[data-theme="dark"] .notification-history-section .inbox-item-title>b,:root[data-theme="dark"] .servant-inbox .inbox-item-title>b{color:#f8fbff!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:#d6e1f0!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:#b9c9dd!important;}
-:root[data-theme="dark"] .notification-history-section .inbox-status.pending,:root[data-theme="dark"] .servant-inbox .inbox-status.pending{background:#514024!important;color:#ffe0a2!important;border:1px solid #8d6b35;}.notification-pagination-top>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.notification-pagination-top>div>span{text-align:center}}
+:root[data-theme="dark"] .notification-history-section .inbox-status.pending,:root[data-theme="dark"] .servant-inbox .inbox-status.pending{background:#514024!important;color:#ffe0a2!important;border:1px solid #8d6b35;}
