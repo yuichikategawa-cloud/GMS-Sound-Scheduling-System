@@ -29,4 +29,6 @@ Deno.test("Monthly Smart Scheduler keeps the one-off special-service UI connecte
     "The authored one-off services must be passed into monthly slot generation.");
   assertIncludes(source, "setSpecialServices((current) => current.filter",
     "Admins must be able to remove a pending one-off service.");
+  assertIncludes(source, "current.filter((service) => service.location_id !== location.id)",
+    "Draft services for a deselected church must not block generation for the remaining churches.");
 });
