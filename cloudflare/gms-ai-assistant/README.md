@@ -57,7 +57,7 @@ The AI response is advisory text only. Existing eligibility rules, the determini
 
 ## Configuration
 
-The Production Worker is configured with `GMS_AI_ENABLED = "true"` following explicit approval and confirmation that the Cloudflare account is on Workers Free. The configuration declares all five runtime secrets as required, so Wrangler will refuse a deploy if any are missing.
+The repository's Production Wrangler config currently sets `GMS_AI_ENABLED = "true"`. This source setting is not proof that a Production Worker version is deployed or enabled in the Cloudflare dashboard. Before any deployment, verify the actual account plan and deployed Worker variables in Cloudflare. If Production AI is not explicitly approved and confirmed to remain on Workers Free, keep the deployed Production Worker disabled and do not deploy this configuration. The configuration declares all five runtime secrets as required, so Wrangler will refuse a deploy if any are missing.
 
 Before deployment, open **Workers & Pages → gms-ai-assistant → Settings → Variables and Secrets** and create all of the following as Secret values. Add them together before deploying; do not deploy a partially configured Worker.
 
@@ -104,7 +104,7 @@ deno check cloudflare/gms-ai-assistant/src/index.ts
 
 For staging diagnostics, use `wrangler.staging.toml` only. It deploys a separate Worker named `gms-ai-assistant-staging` with its own SQLite-backed Durable Object namespace. It does not reuse the production Worker's Durable Object namespace.
 
-The isolated staging config currently sets `GMS_AI_ENABLED = "true"` for the approved staging-only AI pilot. Keep this configuration isolated from Production and verify that the Cloudflare account is on Workers Free before deploying or invoking inference. The Production config remains `false`.
+The isolated staging config currently sets `GMS_AI_ENABLED = "true"` for the staging AI pilot. Keep this configuration isolated from Production and verify that the Cloudflare account is on Workers Free before deploying or invoking inference. Do not infer Production enablement from this staging setting; the Production Wrangler config is separately set to `true` in source and must be explicitly verified or disabled before any Production deployment.
 
 Set these secrets on the staging Worker only (never copy production secrets):
 
