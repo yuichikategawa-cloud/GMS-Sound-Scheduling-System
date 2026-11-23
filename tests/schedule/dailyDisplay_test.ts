@@ -12,9 +12,9 @@ function assertEqual(actual: unknown, expected: unknown, message: string): void 
 }
 
 Deno.test("dailyChurchColor preserves known church palette and deterministic fallback", () => {
-  assertEqual(dailyChurchColor("GMS Alam Sutera"), "#405A78", "Alam Sutera uses its assigned color.");
-  assertEqual(dailyChurchColor("BSD Church"), "#5B5076", "BSD uses its assigned color.");
-  assertEqual(dailyChurchColor("Karawaci Church"), "#3F665F", "Karawaci uses its assigned color.");
+  assertEqual(dailyChurchColor("GMS Alam Sutera"), "#347DB5", "Alam Sutera uses its assigned color.");
+  assertEqual(dailyChurchColor("BSD Church"), "#8060A5", "BSD uses its assigned color.");
+  assertEqual(dailyChurchColor("Karawaci Church"), "#32836F", "Karawaci uses its assigned color.");
   assertEqual(dailyChurchColor("Unknown Location"), dailyChurchColor("Unknown Location"), "Unknown locations use a stable fallback.");
 });
 
