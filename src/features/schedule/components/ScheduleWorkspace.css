@@ -2890,3 +2890,34 @@
 .special-service-toggle small{font-size:12px;color:#80652b}
 :root[data-theme="dark"] .special-service-toggle{background:#493a20;border-color:#8d6b2d;color:#ffedbd}
 :root[data-theme="dark"] .special-service-toggle small{color:#e2c98f}
+
+
+/* Preview feedback: stronger, readable church identity and clearer service hierarchy. */
+.my-next-card{border-top-width:5px}
+.my-next-detail{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;align-items:start;gap:7px}
+.my-next-detail>.church-identity-label{display:inline-flex;justify-self:start;align-self:start;margin:0;line-height:1.25}
+.my-next-detail>span{display:block;min-width:0;line-height:1.45}
+.daily-service-card-heading>div>b{font-size:16px!important;font-weight:850!important;line-height:1.25;text-decoration:none!important;letter-spacing:-.01em}
+.daily-service-card-heading>div>span{font-size:11px}
+:root[data-theme="dark"] .my-next-card{border-top-color:var(--church-band)!important}
+:root[data-theme="dark"] .church-identity-label{background:color-mix(in srgb,var(--church-band) 38%,#17243a)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--church-band) 88%,#fff)!important;border-left:5px solid var(--church-band)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--church-band) 30%,transparent)}
+:root[data-theme="dark"] .daily-church-tabs button,:root[data-theme="dark"] .monthly-church-tabs button{border-top:4px solid var(--church-band)!important}
+:root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}
+:root[data-theme="dark"] .daily-service-card{border-left:5px solid var(--church-band)!important}
+:root[data-theme="dark"] .my-upcoming-location{border-left:5px solid var(--church-band)!important}
+:root[data-theme="dark"] .my-upcoming-item{border-left:5px solid var(--church-band)!important}
+:root[data-theme="dark"] .daily-service-card-heading>div>b{color:#f8fbff!important}
+.availability-guidance{align-self:stretch;text-align:left;justify-items:start;justify-content:start;margin:18px 0 0;padding:12px 14px;background:var(--surface-muted,#f7f8fc);border-color:var(--border-strong,#d9deea);border-radius:10px}
+.availability-guidance-title{justify-content:flex-start;text-align:left}
+.availability-guidance p{text-align:left;max-width:72ch}
+.modal-actions{justify-content:flex-end;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+
+/* Keep the one-off flag compact, left-aligned, and grouped with final assignment options. */
+.special-service-toggle{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:12px 14px!important;text-align:left!important;border:1px solid #d8b66b!important;border-radius:10px!important;background:color-mix(in srgb,#d8b66b 12%,var(--surface-control,#fff))!important}
+.special-service-toggle>input[type=checkbox]{flex:0 0 auto!important;width:18px!important;height:18px!important;margin:0!important;align-self:center!important}
+.special-service-toggle>span{display:grid;gap:3px;min-width:0;text-align:left!important}
+.special-service-toggle b{font-size:12px;line-height:1.3}
+.special-service-toggle small{font-size:11px;line-height:1.4;color:var(--muted)!important}
+:root[data-theme="dark"] .special-service-toggle{background:color-mix(in srgb,#d8b66b 18%,#1b263a)!important;border-color:#c49b43!important}
+:root[data-theme="dark"] .special-service-toggle b{color:#f5e3b5!important}
+:root[data-theme="dark"] .special-service-toggle small{color:#e4d2a5!important}
