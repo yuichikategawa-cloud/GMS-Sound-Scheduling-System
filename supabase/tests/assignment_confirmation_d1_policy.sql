@@ -53,6 +53,15 @@ BEGIN
     RAISE EXCEPTION 'Private assignment operation context must have RLS enabled';
   END IF;
 
+  IF has_schema_privilege('anon', 'gms_internal', 'USAGE')
+     OR has_schema_privilege('authenticated', 'gms_internal', 'USAGE')
+     OR has_schema_privilege('service_role', 'gms_internal', 'USAGE')
+     OR has_table_privilege('anon', 'gms_internal.assignment_operation_context', 'SELECT')
+     OR has_table_privilege('authenticated', 'gms_internal.assignment_operation_context', 'SELECT')
+     OR has_table_privilege('service_role', 'gms_internal.assignment_operation_context', 'SELECT') THEN
+    RAISE EXCEPTION 'API roles must not access the private assignment operation context';
+  END IF;
+
   IF to_regprocedure('public.auto_confirm_h7_assignments()') IS NOT NULL THEN
     RAISE EXCEPTION 'Obsolete H-7 confirmation function is still installed';
   END IF;
