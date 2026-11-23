@@ -55,9 +55,13 @@ export function useScheduleWorkspace({
       .map(schedule => schedule.service_date)
   ).size;
   const nextMonthLabel = nextMonthStart.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const nextMySchedule = [...myPublishedSchedules]
+  const sortedNextSchedules = [...myPublishedSchedules]
     .filter(schedule => isScheduleUpcoming(schedule.service_date, schedule.start_time, now))
-    .sort((a, b) => a.service_date.localeCompare(b.service_date) || a.start_time.localeCompare(b.start_time))[0] ?? null;
+    .sort((a, b) => a.service_date.localeCompare(b.service_date) || a.start_time.localeCompare(b.start_time));
+  const firstUpcomingDate = sortedNextSchedules[0]?.service_date;
+  const nextMySchedule = firstUpcomingDate
+    ? sortedNextSchedules.filter(schedule => schedule.service_date === firstUpcomingDate)
+    : [];
   const myUpcomingSchedules = [...myPublishedSchedules]
     .filter(schedule => isScheduleUpcoming(schedule.service_date, schedule.start_time, now))
     .sort((a, b) => a.service_date.localeCompare(b.service_date) || a.start_time.localeCompare(b.start_time));
