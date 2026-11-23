@@ -175,7 +175,7 @@ export default function App() {
     lazyTabDataState.current.auditLoadedUserId = null;
     lazyTabDataState.current.directoryLoadedUserId = null;
     setLazyTabDataRefresh(value => value + 1);
-  }, [loadDashboardData, profile?.role, tab]);
+  }, [loadCoreDashboard]);
 
   const { installPrompt, pwaInstalled, isOnline, clearInstallPrompt } = useBrowserLifecycle({
     profileId: profile?.id,
