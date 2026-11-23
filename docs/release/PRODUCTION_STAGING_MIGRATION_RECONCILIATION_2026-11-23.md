@@ -272,3 +272,14 @@ The available Supabase project connector does not expose Production backup/PITR 
 - Existing Production D-1 cron remains active at `0 17 * * *`.
 - No merge, Production migration, cron change, Edge Function deploy or Vercel deployment.
 - PR #59 remains draft pending review and resolution of the missing Staging migration provenance.
+
+
+## Recovery of the previously missing Staging migration source
+
+The ledger row for `20261123091740 / gms_production_parity_release_bundle_20261123` was queried directly from `supabase_migrations.schema_migrations`. Unlike the summary migration listing, the ledger row contains a `statements` array. Its original SQL was recovered from that array and committed verbatim at:
+
+`supabase/migrations/20261123091740_gms_production_parity_release_bundle_20261123.sql`
+
+The recovered SQL contains ten `CREATE OR REPLACE FUNCTION` definitions and the private context bootstrap, including D-1 confirmation, exact-date helper, assignment guards, schedule-save, monthly planner, group swap, grouped publish and generated-weekend replacement. The source file now matches the ledger version/name. It is not a guessed reconstruction.
+
+The Production release runbook now specifies the three Staging-applied migrations in ledger order: `20261123091740`, `20261123092506`, then `20261123093553`. The later migrations remain necessary because they add the subsequent parity hardening and final exact-date preference matcher. This resolves the missing-source hold; backup/PITR verification and separate release approval remain outstanding.
