@@ -707,11 +707,17 @@ export default function MonthlySmartScheduler({
                   type="checkbox"
                   checked={selectedLocationIds.includes(location.id)}
                   onChange={(event) => {
+                    const selected = event.target.checked;
                     setSelectedLocationIds((current) =>
-                      event.target.checked
+                      selected
                         ? [...current, location.id]
                         : current.filter((id) => id !== location.id)
                     );
+                    if (!selected) {
+                      setSpecialServices((current) =>
+                        current.filter((service) => service.location_id !== location.id)
+                      );
+                    }
                     setPreview(null);
                   }}
                 />
