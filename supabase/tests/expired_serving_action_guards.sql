@@ -22,6 +22,8 @@ DECLARE
   v_dated_availability_id uuid;
   v_recurring_availability_id uuid;
   v_message text;
+  v_confirmation_guard_message text;
+  v_confirmation_guard_definition text;
 BEGIN
   SELECT id INTO v_admin FROM public.profiles WHERE role='admin' ORDER BY created_at LIMIT 1;
   SELECT id INTO v_target_servant FROM public.servants
@@ -30,6 +32,21 @@ BEGIN
 
   IF v_admin IS NULL OR v_target_servant IS NULL OR v_location IS NULL THEN
     RAISE EXCEPTION 'Test requires an admin profile, one active target servant, and a location';
+  END IF;
+
+  -- Staging may be on the previous H-7 migration while this branch prepares
+  -- the D-1 replacement. Assert the deployed policy version without treating
+  -- an unapplied migration as a false regression failure.
+  SELECT pg_catalog.pg_get_functiondef(
+    'public.guard_servant_assignment_update()'::regprocedure
+  ) INTO v_confirmation_guard_definition;
+
+  IF position('D-1' IN v_confirmation_guard_definition) > 0 THEN
+    v_confirmation_guard_message := 'Assignments are automatically confirmed at D-1; manual servant confirmation is disabled';
+  ELSIF position('H-7' IN v_confirmation_guard_definition) > 0 THEN
+    v_confirmation_guard_message := 'Assignments are automatically confirmed at H-7; manual servant confirmation is disabled';
+  ELSE
+    RAISE EXCEPTION 'Unknown assignment confirmation guard policy; manual confirmation must remain blocked';
   END IF;
 
   -- Reuse the existing authenticated admin identity as a temporary servant.
@@ -84,7 +101,7 @@ BEGIN
     RAISE EXCEPTION USING ERRCODE='ZX902', MESSAGE='Manual servant confirmation was accepted';
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
-    IF v_message NOT LIKE 'Assignments are automatically confirmed at D-1; manual servant confirmation is disabled%' THEN
+    IF v_message NOT LIKE v_confirmation_guard_message || '%' THEN
       RAISE EXCEPTION 'Unexpected H-7 confirmation policy result: %',v_message;
     END IF;
   END;
