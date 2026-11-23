@@ -85,9 +85,9 @@ export default function ServantInbox({ requests, schedules, reads, onRead, notif
       const approved = status === "approved";
       const isRead = reads.some(marker => marker.request_id === request.id);
       return <article className={`inbox-item ${isRead ? "read" : "unread"}`} key={item.key}
-        role={reviewed ? "button" : undefined} tabIndex={reviewed ? 0 : undefined}
-        onClick={reviewed ? () => onRead(request.id) : undefined}
-        onKeyDown={reviewed ? event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onRead(request.id); } } : undefined}>
+        role="button" tabIndex={0}
+        onClick={() => onRead(request.id)}
+        onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onRead(request.id); } }}>
         <div className="inbox-item-icon"><ClipboardCheck size={19}/></div>
         <div className="inbox-item-body">
           <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
