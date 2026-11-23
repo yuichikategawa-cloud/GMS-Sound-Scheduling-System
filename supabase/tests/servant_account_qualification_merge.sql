@@ -27,25 +27,20 @@ BEGIN
   ORDER BY created_at
   LIMIT 1;
 
-  SELECT s.id, s.auth_user_id
-    INTO v_source, v_user
-  FROM public.servants s
-  JOIN public.profiles p ON p.id = s.auth_user_id AND p.role = 'servant'
-  JOIN public.member_profiles mp ON mp.user_id = s.auth_user_id
-  WHERE s.active = true
-    AND s.auth_user_id IS NOT NULL
-    AND NOT EXISTS (SELECT 1 FROM public.assignments a WHERE a.servant_id = s.id)
-    AND NOT EXISTS (
-      SELECT 1 FROM public.serving_requests r
-      WHERE r.requester_servant_id = s.id
-         OR r.target_servant_id = s.id
-         OR r.replacement_servant_id = s.id
-    )
-  ORDER BY s.full_name
+  -- Use an existing servant auth profile that has no member-profile or
+  -- roster row, then create a fully synthetic member profile and servant rows
+  -- inside this transaction. This avoids borrowing a real servant account
+  -- whose historical assignments correctly block account consolidation.
+  SELECT p.id INTO v_user
+  FROM public.profiles p
+  WHERE p.role = 'servant'
+    AND NOT EXISTS (SELECT 1 FROM public.member_profiles mp WHERE mp.user_id = p.id)
+    AND NOT EXISTS (SELECT 1 FROM public.servants s WHERE s.auth_user_id = p.id)
+  ORDER BY p.created_at
   LIMIT 1;
 
   IF v_admin IS NULL OR v_user IS NULL THEN
-    RAISE EXCEPTION 'An admin and an eligible servant account are required';
+    RAISE EXCEPTION 'An admin and an unlinked servant auth profile are required for isolated rollback testing';
   END IF;
 
   PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
@@ -54,7 +49,28 @@ BEGIN
   END IF;
 
   v_nij := 'GMS-QUAL-TEST-' || upper(left(md5(v_user::text), 12));
-  UPDATE public.member_profiles SET nij = v_nij WHERE user_id = v_user;
+
+  INSERT INTO public.member_profiles (
+    user_id, full_name, email, gender, date_of_birth, nij, phone_number,
+    domicile_area, cg_category, cg_status, cg_number, cg_days, cg_time,
+    leader_phone_numbers
+  )
+  VALUES (
+    v_user,
+    'GMS Qualification Merge Test',
+    'gms-qualification-merge-' || left(md5(v_user::text), 12) || '@example.invalid',
+    'Prefer not to say',
+    DATE '2000-01-01',
+    v_nij,
+    '+620000000000',
+    'Alam Sutera',
+    'Young Adult',
+    'Member',
+    'GMS-ROLLBACK-TEST',
+    ARRAY[]::text[],
+    'N/A',
+    ARRAY['+620000000000']::text[]
+  );
 
   -- The four cases exercise source-only, target-only, identical and differing
   -- (additive-union) qualification sets. Different roles at one church are
