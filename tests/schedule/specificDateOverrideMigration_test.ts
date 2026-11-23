@@ -91,48 +91,55 @@ Deno.test("latest specific-service override migration preserves hard blocks and 
   );
 });
 
-Deno.test("D-1 confirmation migration replaces H-7 with a Jakarta calendar-day checkpoint", async () => {
-  const migration = await Deno.readTextFile(new URL(
+Deno.test("D-1 confirmation migrations enforce Jakarta D-1 and per-admin idempotency", async () => {
+  const baseMigration = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql",
+    import.meta.url,
+  ));
+  const hardeningMigration = await Deno.readTextFile(new URL(
     "../../supabase/migrations/20261123150000_gms_harden_d1_confirmation_context_and_admin_notifications.sql",
     import.meta.url,
   ));
 
   assert(
-    migration.includes("v_due_date := v_jakarta_today + 1;"),
-    "The automatic confirmation target must be exactly the next Jakarta calendar day.",
+    baseMigration.includes("v_due_date := v_jakarta_today + 1;") &&
+      baseMigration.includes("s.service_date = v_due_date"),
+    "Only services scheduled for tomorrow in Jakarta may be automatically confirmed.",
   );
   assert(
-    migration.includes("s.service_date = v_due_date"),
-    "Only services scheduled for tomorrow may be automatically confirmed.",
-  );
-  assert(
-    migration.includes("allow_d1_confirmation") &&
-      migration.includes("Assignments are automatically confirmed at D-1; manual servant confirmation is disabled."),
+    baseMigration.includes("allow_d1_confirmation") &&
+      baseMigration.includes("Assignments are automatically confirmed at D-1; manual servant confirmation is disabled."),
     "The database trigger must authorize only the private D-1 confirmation routine.",
   );
   assert(
-    migration.includes("gms-auto-confirm-d1") &&
-      migration.includes("'0 17 * * *'") &&
-      migration.includes("SELECT public.auto_confirm_d1_assignments();"),
+    baseMigration.includes("gms-auto-confirm-d1") &&
+      baseMigration.includes("'0 17 * * *'") &&
+      baseMigration.includes("SELECT public.auto_confirm_d1_assignments();"),
     "The D-1 job must be scheduled at midnight Asia/Jakarta (17:00 UTC).",
   );
   assert(
-    migration.includes("DROP FUNCTION IF EXISTS public.auto_confirm_h7_assignments()"),
-    "The obsolete H-7 routine must be removed.",
+    baseMigration.includes("to_regprocedure('public.auto_confirm_h7_assignments()')") &&
+      baseMigration.includes("DROP FUNCTION public.auto_confirm_h7_assignments()"),
+    "The obsolete H-7 routine must be retired safely when it exists.",
   );
   assert(
-    migration.includes("DROP COLUMN IF EXISTS allow_h7_confirmation"),
+    baseMigration.includes("DROP COLUMN IF EXISTS allow_h7_confirmation"),
     "The obsolete H-7-only private capability must be removed.",
   );
   assert(
-    migration.includes("CREATE SCHEMA IF NOT EXISTS gms_internal") &&
-      migration.includes("CREATE TABLE IF NOT EXISTS gms_internal.assignment_operation_context") &&
-      migration.includes("ENABLE ROW LEVEL SECURITY") &&
-      migration.includes("REVOKE ALL ON TABLE gms_internal.assignment_operation_context"),
-    "The D-1 migration must bootstrap the private transaction context safely when Production lacks it.",
+    baseMigration.includes("CREATE SCHEMA IF NOT EXISTS gms_internal") &&
+      baseMigration.includes("CREATE TABLE IF NOT EXISTS gms_internal.assignment_operation_context") &&
+      baseMigration.includes("ENABLE ROW LEVEL SECURITY") &&
+      baseMigration.includes("REVOKE ALL ON TABLE gms_internal.assignment_operation_context"),
+    "The base D-1 migration must bootstrap the private transaction context safely when Production lacks it.",
   );
   assert(
-    migration.includes("'d1-admin-summary:' || v_due_date::text || ':' || p.id::text"),
+    hardeningMigration.includes("'d1-admin-summary:' || v_due_date::text || ':' || p.id::text"),
     "Each administrator must receive an independently idempotent D-1 summary notification.",
+  );
+  assert(
+    !hardeningMigration.includes("cron.schedule(") &&
+      !hardeningMigration.includes("auto_confirm_h7_assignments"),
+    "The follow-up migration must not replay cron scheduling or H-7 retirement from the base migration.",
   );
 });
