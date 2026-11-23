@@ -498,6 +498,15 @@ gap:13px
 }
 
 
+/* Tighten the heading-to-pagination spacing in notification history. */
+.notification-history-section .requests-content-heading{
+  margin-bottom:5px;
+  padding-bottom:0;
+}
+.servant-inbox > .list-heading:has(+ .notification-pagination-top){
+  margin-bottom:5px;
+}
+
 /* Compact, single-row history pagination. */
 .notification-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;margin:0 0 12px;padding:9px 12px;border:1px solid #d7dfeb;border-radius:10px;background:#f5f7fb;color:#34445d}
 .notification-pagination>span{min-width:0;color:#61718a;font-size:11px;font-weight:600;line-height:1.4}
