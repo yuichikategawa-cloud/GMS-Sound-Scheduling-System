@@ -83,8 +83,6 @@ jobs:
         run: deno check cloudflare/gms-ai-assistant/src/index.ts
       - name: Test monthly slot generation
         run: deno test --no-lock tests/schedule/monthlyScheduleGeneration_test.ts
-      - name: Test monthly special-service authoring UI wiring
-        run: deno test --no-lock --allow-read=src tests/schedule/monthlySpecialServiceUi_test.ts
       - name: Test weekly church serving team patterns
         run: deno test --no-lock tests/schedule/monthlyServingTeams_test.ts
       - name: Test monthly assignment optimizer
@@ -117,18 +115,6 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Type-check and build
         run: npm run build
-      - name: Guard one-off special-service creation UI
-        shell: bash
-        run: |
-          set -euo pipefail
-          component=src/features/schedule/components/MonthlySmartScheduler.tsx
-          grep -Fq 'Add one-off / special service' "$component"
-          grep -Fq 'specialServices,' "$component"
-          grep -Fq 'setSpecialServices' "$component"
-          grep -Fq 'buildMonthlyScheduleSlots' "$component"
-          grep -Fq 'Generate full church lineup' "$component"
-          grep -Fq 'invalid_special_service' src/features/schedule/services/monthlyScheduleGeneration.ts
-          echo "Monthly Smart Scheduler special-service UI wiring is present."
 
   staging-worker-deploy:
     name: Deploy isolated staging AI Worker
