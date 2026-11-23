@@ -1611,3 +1611,10 @@
 .bulk-form-grid.is-day .bulk-servant-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bulk-form-grid.is-day .bulk-servant-picker-heading>b{font-size:13px}
 @media(max-width:640px){.bulk-form-grid.is-day{grid-template-columns:minmax(0,1fr)}.bulk-form-grid.is-day>.bulk-from-date,.bulk-form-grid.is-day>.bulk-to-date,.bulk-form-grid.is-day>.bulk-status,.bulk-form-grid.is-day>.bulk-apply-to{grid-column:1/-1}.bulk-form-grid.is-day .bulk-servant-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Keep the three bulk-entry modes tightly grouped; do not stretch the control across unused space. */
+.availability-mode-switch{display:inline-grid!important;grid-template-columns:repeat(3,max-content)!important;align-self:flex-start;width:max-content!important;max-width:100%;}
+.availability-mode-switch button{white-space:nowrap;min-width:0;}
+@media(max-width:760px){.availability-mode-switch{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;}
+.availability-mode-switch button{white-space:normal;min-height:44px;padding:9px 6px;}}
