@@ -53,3 +53,71 @@ Deno.test("specific-date migration keeps same-day swap validation required and f
     "The narrow exact-date church/service allowance must remain enforced.",
   );
 });
+
+
+Deno.test("latest specific-service override migration preserves hard blocks and exact scope", async () => {
+  const latestMigration = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261123121000_gms_specific_service_override_recurring_unavailability.sql",
+    import.meta.url,
+  ));
+
+  assert(
+    latestMigration.includes("CREATE OR REPLACE FUNCTION public.admin_save_schedule_with_assignments"),
+    "The latest migration must update the final schedule-save RPC definition.",
+  );
+  assert(
+    latestMigration.includes("JOIN public.servant_availability av"),
+    "Explicit dated Unavailable records must remain a hard block.",
+  );
+  assert(
+    latestMigration.includes("av.status = 'unavailable'"),
+    "The explicit dated Unavailable guard must remain active.",
+  );
+  assert(
+    latestMigration.includes("public.gms_availability_rule_matches(r, v_service_date)"),
+    "Recurring unavailability must still be evaluated for the service date.",
+  );
+  assert(
+    latestMigration.includes("p.rule_type = 'allowed_specific_service_date'") &&
+      latestMigration.includes("p.specific_service_date = v_service_date") &&
+      latestMigration.includes("p.location_id = v_location_id") &&
+      latestMigration.includes("v_service_name = ANY(p.service_names)"),
+    "The exception must match the exact date, church and service name.",
+  );
+  assert(
+    latestMigration.includes("IF v_metadata_changed THEN") &&
+      latestMigration.includes("SET confirmation_status = 'pending'"),
+    "Material schedule edits must still reset affected confirmations to pending.",
+  );
+});
+
+Deno.test("D-1 confirmation migration replaces H-7 with a Jakarta calendar-day checkpoint", async () => {
+  const migration = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261123130000_gms_restore_d1_automatic_assignment_confirmation.sql",
+    import.meta.url,
+  ));
+
+  assert(
+    migration.includes("v_due_date := v_jakarta_today + 1;"),
+    "The automatic confirmation target must be exactly the next Jakarta calendar day.",
+  );
+  assert(
+    migration.includes("s.service_date = v_due_date"),
+    "Only services scheduled for tomorrow may be automatically confirmed.",
+  );
+  assert(
+    migration.includes("allow_d1_confirmation") &&
+      migration.includes("Assignments are automatically confirmed at D-1; manual servant confirmation is disabled."),
+    "The database trigger must authorize only the private D-1 confirmation routine.",
+  );
+  assert(
+    migration.includes("gms-auto-confirm-d1") &&
+      migration.includes("'0 17 * * *'") &&
+      migration.includes("SELECT public.auto_confirm_d1_assignments();"),
+    "The D-1 job must be scheduled at midnight Asia/Jakarta (17:00 UTC).",
+  );
+  assert(
+    migration.includes("DROP FUNCTION IF EXISTS public.auto_confirm_h7_assignments()"),
+    "The obsolete H-7 routine must be removed.",
+  );
+});
