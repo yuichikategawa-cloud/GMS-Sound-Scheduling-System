@@ -1,5 +1,5 @@
 -- Rollback-only regression for the additive monthly schedule plan RPC.
--- Run after 20261119000000_gms_monthly_schedule_plan_apply.sql on Staging.
+-- Run after the monthly plan apply, temp-table hardening, and special-service flag migrations on Staging.
 -- Every fixture row, schedule, assignment and audit record is rolled back.
 
 BEGIN;
@@ -789,6 +789,7 @@ BEGIN
          AND s.location_id=v_alam
          AND s.service_name=v_prefix || '_christmas'
          AND s.status='draft'
+         AND s.is_special IS TRUE
          AND a.role='FOH'
          AND a.servant_id=v_new_foh
          AND a.confirmation_status='pending'
