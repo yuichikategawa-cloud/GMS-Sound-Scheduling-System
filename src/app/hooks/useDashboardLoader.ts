@@ -9,12 +9,14 @@ import { createDashboardLoadController } from "../services/dashboardLoadControll
 export function useDashboardLoader({
   client,
   userId,
+  isAdmin,
   dispatchDashboardState,
   setLoading,
   setMessage,
 }: {
   client: typeof import("../../supabase").supabase;
   userId?: string;
+  isAdmin: boolean;
   dispatchDashboardState: Dispatch<DashboardStateAction>;
   setLoading: Dispatch<SetStateAction<boolean>>;
   setMessage: Dispatch<SetStateAction<string>>;
@@ -22,7 +24,7 @@ export function useDashboardLoader({
   const controller = useMemo(() => createDashboardLoadController({
     load: activeUserId => {
       if (!client) throw new Error("The dashboard data client is unavailable.");
-      return loadDashboardData(client, activeUserId);
+      return loadDashboardData(client, activeUserId, undefined, undefined, isAdmin);
     },
     hydrate: data => dispatchDashboardState({ type: "hydrate", data }),
     setLoading,
@@ -31,7 +33,7 @@ export function useDashboardLoader({
     reportOptionalErrors: errors => {
       console.warn("Some optional GMS dashboard data could not be loaded:", errors);
     },
-  }), [client, dispatchDashboardState, setLoading, setMessage]);
+  }), [client, dispatchDashboardState, isAdmin, setLoading, setMessage]);
 
   // Invalidate in-flight work whenever the authenticated user changes or the hook unmounts.
   useEffect(() => () => controller.invalidate(), [controller, userId]);
