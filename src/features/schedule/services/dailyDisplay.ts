@@ -1,4 +1,3 @@
-const DAILY_CHURCH_COLORS = ["#347DB5", "#8060A5", "#32836F"] as const;
 const DAILY_TEAM_TINTS = [
   "rgba(133,180,211,.085)",
   "rgba(177,155,211,.085)",
@@ -21,13 +20,7 @@ function dailyHash(value: string): number {
   return Math.abs(hash);
 }
 
-export function dailyChurchColor(name: string): string {
-  const normalized = name.toLowerCase();
-  if (normalized.includes("alam sutera")) return DAILY_CHURCH_COLORS[0];
-  if (normalized.includes("bsd")) return DAILY_CHURCH_COLORS[1];
-  if (normalized.includes("karawaci")) return DAILY_CHURCH_COLORS[2];
-  return DAILY_CHURCH_COLORS[dailyHash(normalized) % DAILY_CHURCH_COLORS.length];
-}
+export { dailyChurchColor } from "../../../shared/churchColors";
 
 export function dailyServiceCategory(name: string): "vss" | "aog" | "regular" {
   const normalized = name.trim().toLowerCase();
