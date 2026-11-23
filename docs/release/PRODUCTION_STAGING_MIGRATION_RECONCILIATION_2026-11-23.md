@@ -235,3 +235,40 @@ The migration has fail-closed preflight checks for required scheduling helpers, 
 - The exact applied migration was added to this PR branch and its SQL function-definition terminators were verified with a successful rollback-only execution.
 - Staging QA workflow now checks the bundle's D-1 guard, both transaction capabilities, both schema columns, and all ten function definition terminators.
 - This migration has only been applied to Staging. Production remains unchanged and requires a separate explicit release approval after the final PR review.
+
+
+## Final Production-readiness review — additional matcher and provenance findings (2026-11-23)
+
+### Exact-date preference matcher gap corrected
+
+The deeper function-by-function comparison found that Production's `gms_servant_matches_preferences(...)` was still the legacy implementation. The first parity bundle replaced its calling trigger guard but did not replace this helper, so exact-date allowance evaluation would still be wrong in Production.
+
+Corrective action:
+- Added `supabase/migrations/20261123093553_gms_harden_exact_date_preference_matcher.sql` as a separate follow-up migration; the already-applied `20261123092506` migration was kept immutable.
+- Applied the follow-up to Staging; ledger version `20261123093553` matches the source filename.
+- Verified helper owner postgres, SECURITY DEFINER, restricted `search_path=pg_catalog, public`, ACL postgres only; anon/authenticated/service_role EXECUTE checks are all false.
+- Re-ran all five rollback-only integration suites after the helper update; all executed successfully.
+- Staging QA workflow now checks the matcher migration and the rollback artifact.
+
+### Production rollback artifact and runbook
+
+- Added `docs/release/PRODUCTION_PARITY_ROLLBACK_2026-11-23.sql`, generated from nine pre-promotion Production function definitions and their actual ACLs. It restores those definitions and drops the two routines absent before promotion. It intentionally retains additive columns/context to avoid data loss.
+- The rollback script passed a rollback-only execution against Staging; it did not leave changes.
+- Added `docs/release/PRODUCTION_PARITY_RELEASE_RUNBOOK_2026-11-23.md` with exact migration order, read-only preflight/postflight, execution gates, backup/PITR requirements and rollback steps.
+
+### New blocking issue: untracked Staging migration ledger entry
+
+Staging's migration ledger contains version `20261123091740`, name `gms_production_parity_release_bundle_20261123`. No matching SQL file exists in the PR branch; GitHub code and commit search did not locate it. Supabase's migration listing exposes only version/name, not the original SQL body.
+
+This is an unresolved source-history gap. Do not guess or fabricate the migration file, and do not promote to Production until the original source is recovered or the migration's effects are independently reconstructed and reviewed.
+
+### Backup/PITR verification limitation
+
+The available Supabase project connector does not expose Production backup/PITR status. The runbook therefore makes dashboard confirmation of the latest successful backup, PITR recovery window and restore operator a mandatory pre-release gate. Backup status has not been claimed as verified.
+
+### Current release boundary
+
+- Production remains unchanged; read-only audit still confirms the two schema columns and private context table are absent there.
+- Existing Production D-1 cron remains active at `0 17 * * *`.
+- No merge, Production migration, cron change, Edge Function deploy or Vercel deployment.
+- PR #59 remains draft pending review and resolution of the missing Staging migration provenance.
