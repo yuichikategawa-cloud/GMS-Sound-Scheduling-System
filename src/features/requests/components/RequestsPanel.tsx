@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, LifeBuoy } from "lucide-react";
+import { AlertTriangle, Bell, LifeBuoy, ChevronLeft, ChevronRight } from "lucide-react";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
@@ -29,7 +29,7 @@ export default function RequestsPanel({
   onNotificationRead: (id: string) => void;
   notificationSettings:ReactNode;
 }) {
-  const [section, setSection] = useState<RequestsSection>("coverage");
+  const [section, setSection] = useState<RequestsSection>("coverage");\n  const [notificationPage,setNotificationPage]=useState(1);\n  const notificationPageSize=5;\n  const notificationPageCount=Math.max(1,Math.ceil(notifications.length/notificationPageSize));\n  const visibleNotifications=useMemo(()=>notifications.slice((notificationPage-1)*notificationPageSize,notificationPage*notificationPageSize),[notifications,notificationPage]);
   const pendingCoverage = requests.filter(request => request.request_type === "replacement" && request.status === "pending").length;
   const pendingSwaps = requests.filter(request => request.request_type === "swap" && request.status === "pending").length;
   const unreadNotifications = notifications.filter(notification => !notification.is_read).length;
@@ -119,7 +119,7 @@ export default function RequestsPanel({
           </div>
           {notifications.length === 0 ? <div className="requests-empty-note">No notifications in the last 30 days.</div> : (
             <div className="notification-history-list">
-              {notifications.map(notification => <article
+              {visibleNotifications.map(notification => <article
                 className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
                 key={notification.id}
                 role="button"
