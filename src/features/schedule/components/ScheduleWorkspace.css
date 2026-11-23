@@ -2960,3 +2960,26 @@
 .monthly-church-date>h4{padding:12px 14px;font-size:14px;line-height:1.4;}
 .monthly-church-date>h4 span{font-size:11px;}
 @media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-card-heading>div>b{font-size:14px;}.daily-service-role>b{font-size:12px;}}
+
+
+/* Servant-facing assignment cards use service identity, not church identity. */
+.my-upcoming-item.category-vss{--assignment-accent:#287fb8;border-left:5px solid var(--assignment-accent)!important;background:color-mix(in srgb,var(--assignment-accent) 11%,#fff)!important;border-color:color-mix(in srgb,var(--assignment-accent) 48%,#dbe3ed)!important}
+.my-upcoming-item.category-aog{--assignment-accent:#8062c7;border-left:5px solid var(--assignment-accent)!important;background:color-mix(in srgb,var(--assignment-accent) 11%,#fff)!important;border-color:color-mix(in srgb,var(--assignment-accent) 48%,#dbe3ed)!important}
+.my-upcoming-item.category-regular{--assignment-accent:#39865d;border-left:5px solid var(--assignment-accent)!important;background:color-mix(in srgb,var(--assignment-accent) 10%,#fff)!important;border-color:color-mix(in srgb,var(--assignment-accent) 45%,#dbe3ed)!important}
+.my-upcoming-item.category-special{--assignment-accent:#c18a24;border-left:5px solid var(--assignment-accent)!important}
+.my-next-day-group{display:grid;gap:7px;margin-top:12px}
+.my-next-service{display:grid;gap:3px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--assignment-accent) 45%,var(--line));border-left:4px solid var(--assignment-accent);border-radius:9px;background:color-mix(in srgb,var(--assignment-accent) 9%,#fff)}
+.my-next-service.category-vss{--assignment-accent:#287fb8}
+.my-next-service.category-aog{--assignment-accent:#8062c7}
+.my-next-service.category-regular{--assignment-accent:#39865d}
+.my-next-service.category-special{--assignment-accent:#c18a24}
+.my-next-service>b{font-size:13px;color:var(--ink)}
+.my-next-service>span{font-size:11px;color:var(--muted);line-height:1.45}
+.my-next-service>span strong{color:var(--ink)}
+:root[data-theme="dark"] .my-upcoming-item.category-vss{background:color-mix(in srgb,#287fb8 24%,#202f46)!important;border-color:color-mix(in srgb,#287fb8 62%,#40516d)!important;border-left-color:#56b5ed!important}
+:root[data-theme="dark"] .my-upcoming-item.category-aog{background:color-mix(in srgb,#8062c7 25%,#202f46)!important;border-color:color-mix(in srgb,#8062c7 65%,#40516d)!important;border-left-color:#b39af0!important}
+:root[data-theme="dark"] .my-upcoming-item.category-regular{background:color-mix(in srgb,#39865d 25%,#202f46)!important;border-color:color-mix(in srgb,#39865d 65%,#40516d)!important;border-left-color:#65c58b!important}
+:root[data-theme="dark"] .my-upcoming-item.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important}
+:root[data-theme="dark"] .my-next-service{background:color-mix(in srgb,var(--assignment-accent) 23%,#17243a);border-color:color-mix(in srgb,var(--assignment-accent) 65%,#40516d)}
+:root[data-theme="dark"] .my-next-service>b,:root[data-theme="dark"] .my-next-service>span strong{color:#f2f6fc}
+:root[data-theme="dark"] .my-next-service>span{color:#c0cbe0}
