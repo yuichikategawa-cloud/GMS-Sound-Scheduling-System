@@ -504,7 +504,11 @@ gap:13px
   padding-bottom:0;
 }
 .servant-inbox > .list-heading:has(+ .notification-pagination-top){
-  margin-bottom:5px;
+  /* Cancel the inbox grid's 16px row gap and leave only a 5px visual gap. */
+  margin-bottom:-11px;
+}
+.servant-inbox > .list-heading:has(+ .notification-pagination-top) h3{
+  margin-bottom:0;
 }
 
 /* Compact, single-row history pagination. */
