@@ -2858,3 +2858,12 @@
 .assignment-overview-locations>div{border-left:4px solid var(--church-band,#64748b);padding-left:10px}
 .assignment-overview-locations>div>span{font-weight:800}
 :root[data-theme="dark"] .assignment-overview-locations>div{border-left-color:var(--church-band,#64748b)}
+
+
+/* Upcoming assignments use service-category surfaces while retaining the church accent rail. */
+.my-upcoming-item.category-vss{background:#e4f1fa}
+.my-upcoming-item.category-regular{background:#e4f2e9}
+.my-upcoming-item.category-aog{background:#f0e7f7}
+:root[data-theme="dark"] .my-upcoming-item.category-vss{background:#203b52!important}
+:root[data-theme="dark"] .my-upcoming-item.category-regular{background:#214536!important}
+:root[data-theme="dark"] .my-upcoming-item.category-aog{background:#3b2d4d!important}
