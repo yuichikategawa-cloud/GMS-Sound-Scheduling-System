@@ -287,7 +287,7 @@ The Production release runbook now specifies the three Staging-applied migration
 
 ## Chronological addendum — post-promotion live audit (2026-11-23)
 
-This addendum supersedes earlier point-in-time statements in this document that Production was still missing the parity objects or had not yet received the four approved parity migrations. Those earlier sections record the pre-promotion snapshot and remain as historical audit evidence; they are not the current state.
+This addendum supersedes earlier point-in-time statements in this document that Production was still missing the parity objects or had not yet received the four approved parity migrations. Those earlier sections record the pre-promotion snapshot and remain as historical audit evidence; they are not the current state. The earlier statement that PR #59 remained a draft is also historical: PR #59 was subsequently approved and squash-merged into `develop` (merge commit `0e9e565031157fc787706df7566b3b365ea7e117`).
 
 ### Current verified database state
 
