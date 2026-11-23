@@ -93,7 +93,7 @@ Deno.test("latest specific-service override migration preserves hard blocks and 
 
 Deno.test("D-1 confirmation migration replaces H-7 with a Jakarta calendar-day checkpoint", async () => {
   const migration = await Deno.readTextFile(new URL(
-    "../../supabase/migrations/20261123130000_gms_restore_d1_automatic_assignment_confirmation.sql",
+    "../../supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql",
     import.meta.url,
   ));
 
@@ -123,5 +123,16 @@ Deno.test("D-1 confirmation migration replaces H-7 with a Jakarta calendar-day c
   assert(
     migration.includes("DROP COLUMN IF EXISTS allow_h7_confirmation"),
     "The obsolete H-7-only private capability must be removed.",
+  );
+  assert(
+    migration.includes("CREATE SCHEMA IF NOT EXISTS gms_internal") &&
+      migration.includes("CREATE TABLE IF NOT EXISTS gms_internal.assignment_operation_context") &&
+      migration.includes("ENABLE ROW LEVEL SECURITY") &&
+      migration.includes("REVOKE ALL ON TABLE gms_internal.assignment_operation_context"),
+    "The D-1 migration must bootstrap the private transaction context safely when Production lacks it.",
+  );
+  assert(
+    migration.includes("'d1-admin-summary:' || v_due_date::text || ':' || p.id::text"),
+    "Each administrator must receive an independently idempotent D-1 summary notification.",
   );
 });
