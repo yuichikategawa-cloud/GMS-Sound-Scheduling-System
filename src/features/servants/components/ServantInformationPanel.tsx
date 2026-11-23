@@ -286,7 +286,10 @@ export default function ServantInformationPanel({
           <h2>Servant Information</h2>
           <p className="subtle">A complete overview of the serving community, CG structure and profile readiness.</p>
         </div>
-        <button className="btn primary" onClick={onAdd}><Plus size={16} /> Add servant</button>
+        <div className="toolbar-actions">
+          {isAdmin && <button className="btn secondary" onClick={() => { setMergeOpen(true); setMergePreview(null); setMergeConfirm(""); }}><GitMerge size={16} /> Merge duplicate</button>}
+          <button className="btn primary" onClick={onAdd}><Plus size={16} /> Add servant</button>
+        </div>
       </div>
 
       <div className="servant-kpi-grid">
