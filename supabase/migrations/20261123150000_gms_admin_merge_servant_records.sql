@@ -57,7 +57,15 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_assignments FROM public.assignments WHERE servant_id = p_duplicate_servant_id;
-  SELECT count(*) INTO v_roles FROM public.servant_location_roles WHERE servant_id = p_duplicate_servant_id;
+  SELECT count(*) INTO v_roles
+    FROM public.servant_location_roles source_role
+   WHERE source_role.servant_id = p_duplicate_servant_id
+     AND NOT EXISTS (
+       SELECT 1 FROM public.servant_location_roles keep_role
+        WHERE keep_role.servant_id = p_keep_servant_id
+          AND keep_role.location_id = source_role.location_id
+          AND keep_role.role = source_role.role
+     );
   SELECT count(*) INTO v_availability FROM public.servant_availability WHERE servant_id = p_duplicate_servant_id;
   SELECT count(*) INTO v_rules FROM public.servant_availability_rules WHERE servant_id = p_duplicate_servant_id;
   SELECT count(*) INTO v_preferences FROM public.servant_serving_preferences WHERE servant_id = p_duplicate_servant_id;
@@ -89,8 +97,46 @@ BEGIN
   IF v_pending_requests > 0 THEN
     RAISE EXCEPTION 'The duplicate record has % pending serving request(s). Resolve them before merging', v_pending_requests;
   END IF;
+  -- Match the assignment preference/availability trigger for the primary record
+  -- so the preview can identify blockers before any row is changed.
+  SELECT v_conflicts + count(*) INTO v_conflicts
+    FROM public.assignments source_a
+    JOIN public.schedules source_s ON source_s.id = source_a.schedule_id
+   WHERE source_a.servant_id = p_duplicate_servant_id
+     AND (
+       EXISTS (
+         SELECT 1 FROM public.servant_availability av
+          WHERE av.servant_id = p_keep_servant_id
+            AND av.service_date = source_s.service_date
+            AND av.status = 'unavailable'
+       )
+       OR (
+         NOT EXISTS (
+           SELECT 1 FROM public.servant_availability av
+            WHERE av.servant_id = p_keep_servant_id
+              AND av.service_date = source_s.service_date
+              AND av.status = 'available'
+         )
+         AND EXISTS (
+           SELECT 1 FROM public.servant_availability_rules rule
+            WHERE rule.servant_id = p_keep_servant_id
+              AND rule.status = 'unavailable'
+              AND rule.effective_from <= source_s.service_date
+              AND (rule.effective_until IS NULL OR rule.effective_until >= source_s.service_date)
+              AND public.gms_availability_rule_matches(rule, source_s.service_date)
+              AND NOT public.gms_servant_has_specific_date_service_allowance(
+                p_keep_servant_id, source_s.service_date, source_s.location_id, source_s.service_name
+              )
+         )
+       )
+       OR NOT public.gms_servant_matches_preferences(
+         p_keep_servant_id, source_s.service_date, source_s.location_id,
+         source_s.service_name, source_s.start_time, source_s.end_time
+       )
+     ); 
+
   IF v_conflicts > 0 THEN
-    RAISE EXCEPTION 'Merge blocked: % schedule or availability conflict(s) must be resolved first', v_conflicts;
+    RAISE EXCEPTION 'Merge blocked: % schedule, availability or preference conflict(s) must be resolved first', v_conflicts;
   END IF;
 
   IF NOT p_execute THEN
@@ -130,6 +176,9 @@ BEGIN
      ), ARRAY[]::text[])
    WHERE target.id = p_keep_servant_id;
 
+
+  -- Avoid sending one push/inbox notification per assignment during consolidation.
+  PERFORM set_config('gms.suppress_assignment_notifications', 'on', true);
 
   UPDATE public.assignments
      SET servant_id = p_keep_servant_id
