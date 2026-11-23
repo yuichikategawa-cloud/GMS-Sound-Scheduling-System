@@ -1,5 +1,5 @@
 -- Rollback-only integration regression for the D-1 automatic confirmation policy.
--- Requires 20261123130000_gms_restore_d1_automatic_assignment_confirmation.sql.
+-- Requires 20261123150000_gms_harden_d1_confirmation_context_and_admin_notifications.sql.
 -- Run manually in the Supabase SQL Editor as a database role allowed to call
 -- SECURITY DEFINER routines. GitHub Actions currently checks SQL source only.
 
@@ -20,14 +20,37 @@ DECLARE
   v_admin_count bigint;
   v_message text;
   v_guard_definition text;
+  v_confirmation_definition text;
 BEGIN
   SELECT pg_catalog.pg_get_functiondef(
     'public.guard_servant_assignment_update()'::regprocedure
   ) INTO v_guard_definition;
 
-  IF position('Assignments are automatically confirmed at D-1' IN v_guard_definition) = 0 THEN
-    RAISE NOTICE 'D-1 integration regression skipped: the D-1 migration is not yet applied to this database.';
+  SELECT pg_catalog.pg_get_functiondef(
+    'public.auto_confirm_d1_assignments()'::regprocedure
+  ) INTO v_confirmation_definition;
+
+  IF position('Assignments are automatically confirmed at D-1' IN v_guard_definition) = 0
+     OR position('d1-admin-summary:' IN v_confirmation_definition) = 0
+     OR position('p.id::text' IN v_confirmation_definition) = 0 THEN
+    RAISE NOTICE 'D-1 integration regression skipped: the hardened D-1 migration is not yet applied to this database.';
     RETURN;
+  END IF;
+
+  IF to_regnamespace('gms_internal') IS NULL
+     OR to_regclass('gms_internal.assignment_operation_context') IS NULL THEN
+    RAISE EXCEPTION 'Private assignment operation context is missing';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'gms_internal'
+      AND c.relname = 'assignment_operation_context'
+      AND c.relrowsecurity
+  ) THEN
+    RAISE EXCEPTION 'Private assignment operation context must have RLS enabled';
   END IF;
 
   IF to_regprocedure('public.auto_confirm_h7_assignments()') IS NOT NULL THEN
