@@ -134,7 +134,14 @@ export default function RequestsPanel({
             <h2>Notification history</h2>
             <span>{notifications.length} in the last 30 days</span>
           </div>
-          {notifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages"><span>Page {notificationPage} of {notificationPageCount} · {notifications.length} notifications</span><div><button type="button" className="btn tiny secondary" disabled={notificationPage===1} onClick={()=>setNotificationPage(page=>Math.max(1,page-1))}><ChevronLeft size={14}/> Previous</button><button type="button" className="btn tiny secondary" disabled={notificationPage===notificationPageCount} onClick={()=>setNotificationPage(page=>Math.min(notificationPageCount,page+1))}>Next <ChevronRight size={14}/></button></div></nav>}
+          {notifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
+      <span>{`Showing ${(notificationPage - 1) * notificationPageSize + 1}–${Math.min(notificationPage * notificationPageSize, notifications.length)} of ${notifications.length} notifications`}</span>
+      <div>
+        <button type="button" disabled={notificationPage === 1} onClick={() => setNotificationPage(current => Math.max(1, current - 1))}><ChevronLeft size={14}/> Previous</button>
+        <button type="button" className="notification-page-indicator" disabled aria-live="polite">Page {notificationPage} of {notificationPageCount}</button>
+        <button type="button" disabled={notificationPage === notificationPageCount} onClick={() => setNotificationPage(current => Math.min(notificationPageCount, current + 1))}>Next <ChevronRight size={14}/></button>
+      </div>
+    </nav>}
           {notifications.length === 0 ? <div className="requests-empty-note">No notifications in the last 30 days.</div> : (
             <div className="notification-history-list">
               {visibleNotifications.map(notification => <article
