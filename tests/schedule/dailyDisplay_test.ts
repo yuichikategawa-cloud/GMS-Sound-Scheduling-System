@@ -26,6 +26,8 @@ Deno.test("dailyServiceCategory normalizes VSS and AOG service names", () => {
   assertEqual(dailyServiceCategory("Special Christmas Service"), "special", "Special services should use the reserved category.");
   assertEqual(dailyServiceCategory("One-off Worship Night"), "special", "One-off services should use the reserved category.");
   assertEqual(dailyServiceCategory("One Off Gathering"), "special", "One off services should use the reserved category.");
+  assertEqual(dailyServiceCategory("Sunday Service", true), "special", "An explicit special flag overrides the ordinary service name.");
+  assertEqual(dailyServiceCategory("VSS", true), "special", "An explicit special flag takes precedence over the VSS category.");
 });
 
 Deno.test("dailyTeamTint is stable and handles missing servant identity", () => {
