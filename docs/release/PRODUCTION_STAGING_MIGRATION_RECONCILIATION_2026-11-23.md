@@ -315,3 +315,36 @@ This is a separate database reconciliation item. Do not apply or replay that mig
 The latest advisor review reports informational RLS-without-policy notices for the private transaction-context table and service-role push queue, the existing non-relocatable `pg_net`-in-`public` warning, and leaked-password protection disabled as a documented plan limitation. No authenticated-callable public SECURITY DEFINER finding remains.
 
 The database parity migration sequence is therefore no longer the earlier pre-promotion state described in the historical sections above. The remaining servant-account function/migration drift is not resolved by PR #60 and must remain a separately approved database task. PR #60 is still a draft source-promotion PR; this addendum does not authorize merging it or deploying the application.
+
+
+## Additional servant-merge data-retention review — 2026-11-23
+
+A follow-up read-only review recovered the exact Staging migration statement for ledger entry `20261119154523 / gms_remove_merged_servant_row` and compared the live private function definitions and foreign keys in both environments.
+
+### Confirmed implementation difference
+
+- Production `gms_internal.admin_link_servant_account(uuid,uuid,text)` transfers `servant_availability`, `servant_availability_rules`, and `servant_serving_preferences`, then deactivates the duplicate servant row and clears its `auth_user_id`.
+- Staging transfers those same three data sets, deletes the duplicate servant row, and records a `MERGE_SERVANT_ROW` audit event containing the old row snapshot and canonical target ID.
+- Both public RPCs are `SECURITY INVOKER` wrappers; the differing implementation is in the private `gms_internal` function. The reconciliation must update the private implementation after wrapper hardening and must not recreate a public `SECURITY DEFINER` function.
+
+### Newly identified data-retention hazard
+
+The duplicate-row delete is not yet safe to promote unchanged:
+
+- `public.servant_location_roles.servant_id` references `public.servants(id)` with `ON DELETE CASCADE`.
+- The recovered Staging function does not transfer or explicitly reject `servant_location_roles` rows for the source servant.
+- It also does not merge or explicitly reject the source servant's `qualified_roles` array.
+- Consequently, deleting a duplicate row can silently discard location-specific role qualifications. The role-qualification table is present in both environments and has a uniqueness key on `(servant_id, location_id, role)`.
+
+The function already checks for assignment history, serving-request references, duplicate dated availability and conflicting recurring rules before transferring the three self-service data sets. Those guards are useful but do not cover the qualification data described above.
+
+### Required remediation before any migration application
+
+1. Preserve source qualifications by merging them into the target with explicit conflict-safe semantics, or fail closed if any source qualification conflicts or cannot be transferred.
+2. Reconcile the legacy `qualified_roles` array with the location-specific qualification rows; do not silently drop either representation.
+3. Verify every foreign-key reference to the source row and distinguish data that must be migrated from historical references that must block deletion.
+4. Add rollback-only SQL tests covering source-only qualifications, target-only qualifications, identical duplicates, conflicting qualifications, and the existing assignment/request/availability guards.
+5. Confirm audit rows preserve the deleted source snapshot and target linkage.
+6. Test the corrected private implementation in Staging, compare its owner/search path/ACLs, and verify the public wrapper remains `SECURITY INVOKER`.
+
+This finding is based on read-only schema/function inspection. No rows, functions, migrations, or permissions were changed in either database. Do not apply the historical Staging migration to Production as-is. A corrected follow-up requires its own reviewed source migration and separate explicit Production approval.
