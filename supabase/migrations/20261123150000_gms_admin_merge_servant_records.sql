@@ -85,29 +85,6 @@ BEGIN
          AND source_s.end_time > keep_s.start_time)
      );
 
-  IF EXISTS (
-    SELECT 1
-      FROM public.servant_availability source_av
-      JOIN public.servant_availability keep_av
-        ON keep_av.servant_id = p_keep_servant_id
-       AND keep_av.service_date = source_av.service_date
-     WHERE source_av.servant_id = p_duplicate_servant_id
-  ) THEN
-    v_conflicts := v_conflicts + 1;
-  END IF;
-
-  IF EXISTS (
-    SELECT 1
-      FROM public.servant_availability_rules source_rule
-      JOIN public.servant_availability_rules keep_rule
-        ON keep_rule.servant_id = p_keep_servant_id
-       AND source_rule.status <> keep_rule.status
-       AND (source_rule.effective_until IS NULL OR source_rule.effective_until >= keep_rule.effective_from)
-       AND (keep_rule.effective_until IS NULL OR keep_rule.effective_until >= source_rule.effective_from)
-     WHERE source_rule.servant_id = p_duplicate_servant_id
-  ) THEN
-    v_conflicts := v_conflicts + 1;
-  END IF;
 
   IF v_pending_requests > 0 THEN
     RAISE EXCEPTION 'The duplicate record has % pending serving request(s). Resolve them before merging', v_pending_requests;
@@ -124,9 +101,9 @@ BEGIN
       'duplicate_name', v_duplicate.full_name,
       'assignments_to_move', v_assignments,
       'church_qualifications_to_copy', v_roles,
-      'availability_entries_to_move', v_availability,
-      'recurring_rules_to_move', v_rules,
-      'serving_preferences_to_move', v_preferences,
+      'availability_entries_retained_on_duplicate', v_availability,
+      'recurring_rules_retained_on_duplicate', v_rules,
+      'serving_preferences_retained_on_duplicate', v_preferences,
       'pending_requests', v_pending_requests,
       'conflicts', v_conflicts
     );
@@ -153,17 +130,6 @@ BEGIN
      ), ARRAY[]::text[])
    WHERE target.id = p_keep_servant_id;
 
-  UPDATE public.servant_availability
-     SET servant_id = p_keep_servant_id
-   WHERE servant_id = p_duplicate_servant_id;
-
-  UPDATE public.servant_availability_rules
-     SET servant_id = p_keep_servant_id
-   WHERE servant_id = p_duplicate_servant_id;
-
-  UPDATE public.servant_serving_preferences
-     SET servant_id = p_keep_servant_id
-   WHERE servant_id = p_duplicate_servant_id;
 
   UPDATE public.assignments
      SET servant_id = p_keep_servant_id
@@ -194,9 +160,9 @@ BEGIN
     'duplicate_name', v_duplicate.full_name,
     'assignments_moved', v_assignments,
     'church_qualifications_copied', v_roles,
-    'availability_entries_moved', v_availability,
-    'recurring_rules_moved', v_rules,
-    'serving_preferences_moved', v_preferences,
+    'availability_entries_retained_on_duplicate', v_availability,
+    'recurring_rules_retained_on_duplicate', v_rules,
+    'serving_preferences_retained_on_duplicate', v_preferences,
     'duplicate_deactivated', true
   );
 END;

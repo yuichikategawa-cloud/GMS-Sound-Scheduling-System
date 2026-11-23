@@ -527,7 +527,7 @@ export default function ServantInformationPanel({
             {mergePreview && <div className="servant-merge-preview">
               <b>Pre-check passed</b>
               <p>{mergePreview.assignments_to_move ?? 0} assignments · {mergePreview.church_qualifications_to_copy ?? 0} church qualifications</p>
-              <p>{mergePreview.availability_entries_to_move ?? 0} availability entries · {mergePreview.recurring_rules_to_move ?? 0} recurring rules · {mergePreview.serving_preferences_to_move ?? 0} preferences</p>
+              <p>{mergePreview.availability_entries_retained_on_duplicate ?? 0} availability entries and {mergePreview.recurring_rules_retained_on_duplicate ?? 0} recurring rules will stay with the inactive duplicate</p>
               <p>Primary profile information and both login accounts will be retained. The duplicate servant record will become inactive.</p>
               <label>Type MERGE to confirm
                 <input value={mergeConfirm} onChange={event => setMergeConfirm(event.target.value)} autoComplete="off" placeholder="MERGE"/>
