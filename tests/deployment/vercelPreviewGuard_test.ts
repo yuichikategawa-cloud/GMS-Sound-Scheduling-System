@@ -4,9 +4,10 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-Deno.test("Vercel Git deployments require an explicit branch allowlist", async () => {
+Deno.test("Vercel Git deployments remain disabled until an explicit manual deployment", async () => {
   const source = await Deno.readTextFile(new URL("../../vercel.json", import.meta.url));
   const config = JSON.parse(source) as {
+    ignoreCommand?: string;
     git?: { deploymentEnabled?: boolean | Record<string, boolean> };
   };
   const deploymentEnabled = config.git?.deploymentEnabled;
@@ -17,14 +18,18 @@ Deno.test("Vercel Git deployments require an explicit branch allowlist", async (
   );
   assert(
     deploymentEnabled["**"] === false,
-    "Unapproved branches, including feature branches, must not auto-deploy.",
+    "All unlisted branches must have Git deployments disabled.",
   );
   assert(
-    deploymentEnabled.main === true,
-    "The Production branch must remain eligible for deployment.",
+    deploymentEnabled.main === false,
+    "Production must not deploy automatically from Git.",
   );
   assert(
     deploymentEnabled.develop === false,
     "The develop branch must not create automatic Preview deployments.",
+  );
+  assert(
+    config.ignoreCommand === "exit 0",
+    "The ignore command must skip every Git-triggered deployment; manual deployments remain separate.",
   );
 });
