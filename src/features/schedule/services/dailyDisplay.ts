@@ -24,7 +24,7 @@ export { dailyChurchColor } from "../../../shared/churchColors";
 
 export function dailyServiceCategory(name: string): "special" | "vss" | "aog" | "regular" {
   const normalized = name.trim().toLowerCase();
-  if (/\\b(special|one[- ]off|one[- ]time)\\b/.test(normalized)) return "special";
+  if (/\b(special|one[- ]off|one[- ]time)\b/.test(normalized)) return "special";
   if (normalized === "vss" || normalized.startsWith("vss ")) return "vss";
   if (normalized.includes("aog")) return "aog";
   return "regular";
