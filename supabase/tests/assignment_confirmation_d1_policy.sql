@@ -53,14 +53,14 @@ BEGIN
   INSERT INTO public.schedules(service_date, location_id, service_name, start_time, end_time, status)
   VALUES (
     v_today_jakarta + 1, v_location_id, 'GMS_TEST_D1_' || gen_random_uuid()::text,
-    time '09:00', time '10:00', 'published'
+    time '09:00', time '10:00', 'draft'
   )
   RETURNING id INTO v_tomorrow_schedule_id;
 
   INSERT INTO public.schedules(service_date, location_id, service_name, start_time, end_time, status)
   VALUES (
     v_today_jakarta + 2, v_location_id, 'GMS_TEST_D2_' || gen_random_uuid()::text,
-    time '09:00', time '10:00', 'published'
+    time '09:00', time '10:00', 'draft'
   )
   RETURNING id INTO v_future_schedule_id;
 
@@ -71,6 +71,14 @@ BEGIN
   INSERT INTO public.assignments(schedule_id, servant_id, role, confirmation_status)
   VALUES (v_future_schedule_id, v_servant_id, 'FOH', 'pending')
   RETURNING id INTO v_future_assignment_id;
+
+  -- Publish through the production RPC so the test exercises the same
+  -- integrity checks as normal administrator publishing.
+  PERFORM public.admin_publish_schedules_grouped(
+    v_location_id,
+    ARRAY[v_tomorrow_schedule_id, v_future_schedule_id],
+    'published'
+  );
 
   -- Run as a servant identity to exercise the private transaction capability
   -- required by the assignment-update trigger.
