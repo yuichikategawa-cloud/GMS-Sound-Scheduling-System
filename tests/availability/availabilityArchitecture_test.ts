@@ -62,7 +62,7 @@ Deno.test("Requests and Inbox accept Notifications through app composition, not 
   ] as const) {
     assert(!/from\s+["'][^"']*features\/notifications\//.test(source),
       path + " must not import the Notifications feature implementation.");
-    assert(/notificationSettings\\s*:\\s*ReactNode/.test(source) && source.includes("{notificationSettings}"),
+    assert(/notificationSettings\s*:\s*ReactNode/.test(source) && source.includes("{notificationSettings}"),
       path + " must render notification settings through its composition slot.");
   }
   assert(
