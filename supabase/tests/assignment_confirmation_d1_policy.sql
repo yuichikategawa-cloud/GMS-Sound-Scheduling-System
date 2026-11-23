@@ -53,13 +53,23 @@ BEGIN
     RAISE EXCEPTION 'Private assignment operation context must have RLS enabled';
   END IF;
 
-  IF has_schema_privilege('anon', 'gms_internal', 'USAGE')
-     OR has_schema_privilege('authenticated', 'gms_internal', 'USAGE')
-     OR has_schema_privilege('service_role', 'gms_internal', 'USAGE')
-     OR has_table_privilege('anon', 'gms_internal.assignment_operation_context', 'SELECT')
-     OR has_table_privilege('authenticated', 'gms_internal.assignment_operation_context', 'SELECT')
-     OR has_table_privilege('service_role', 'gms_internal.assignment_operation_context', 'SELECT') THEN
-    RAISE EXCEPTION 'API roles must not access the private assignment operation context';
+  -- Schema USAGE is intentionally granted to authenticated/service_role so
+  -- SECURITY INVOKER public wrappers can resolve their private implementations.
+  -- That does not grant access to the context table itself. Assert every table
+  -- privilege is absent rather than incorrectly treating schema USAGE as table access.
+  IF EXISTS (
+    SELECT 1
+    FROM unnest(ARRAY['anon', 'authenticated', 'service_role']) AS api_role(role_name)
+    CROSS JOIN unnest(ARRAY[
+      'SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'
+    ]) AS table_privilege(privilege_name)
+    WHERE pg_catalog.has_table_privilege(
+      api_role.role_name,
+      'gms_internal.assignment_operation_context',
+      table_privilege.privilege_name
+    )
+  ) THEN
+    RAISE EXCEPTION 'API roles must not have table privileges on the private assignment operation context';
   END IF;
 
   IF to_regprocedure('public.auto_confirm_h7_assignments()') IS NOT NULL THEN
