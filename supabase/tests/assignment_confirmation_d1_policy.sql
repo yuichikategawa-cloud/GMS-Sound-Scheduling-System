@@ -150,7 +150,7 @@ BEGIN
       SELECT count(*)
       FROM public.serving_notifications n
       WHERE n.recipient_user_id = p.id
-        AND n.event_key = 'd1-admin-summary:' || v_today_jakarta + 1 || ':' || p.id::text
+        AND n.event_key = 'd1-admin-summary:' || (v_today_jakarta + 1)::text || ':' || p.id::text
     ) = 1;
 
   IF v_event_count <> v_admin_count THEN
@@ -175,7 +175,7 @@ BEGIN
       SELECT count(*)
       FROM public.serving_notifications n
       WHERE n.recipient_user_id = p.id
-        AND n.event_key = 'd1-admin-summary:' || v_today_jakarta + 1 || ':' || p.id::text
+        AND n.event_key = 'd1-admin-summary:' || (v_today_jakarta + 1)::text || ':' || p.id::text
     ) = 1;
 
   IF v_event_count <> v_admin_count THEN
