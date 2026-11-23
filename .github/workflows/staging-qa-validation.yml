@@ -60,20 +60,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify rollback-only temporal and group-swap SQL regression coverage
+      - name: Verify rollback-only temporal, D-1 and group-swap SQL regression coverage
         shell: bash
         run: |
           set -euo pipefail
           sql_file=supabase/tests/expired_serving_action_guards.sql
           group_swap_sql=supabase/tests/same_day_assignment_group_swap.sql
           group_swap_migration=supabase/migrations/20261122160000_gms_atomic_same_day_assignment_group_swap.sql
+          d1_sql=supabase/tests/assignment_confirmation_d1_policy.sql
+          d1_migration=supabase/migrations/20261123130000_gms_restore_d1_automatic_assignment_confirmation.sql
 
           test -f "$sql_file"
           grep -Eiq '^BEGIN;[[:space:]]*$' "$sql_file"
           grep -Eiq '^ROLLBACK;[[:space:]]*$' "$sql_file"
           for assertion in \
             "The original service has already started" \
-            "Assignments are automatically confirmed at H-7; manual servant confirmation is disabled" \
+            "Assignments are automatically confirmed at D-1; manual servant confirmation is disabled" \
             "The target service has already started" \
             "Both services must still be in the future" \
             "The availability submission deadline has passed" \
@@ -81,6 +83,16 @@ jobs:
             "DELETE FROM public.servant_availability_rules"; do
             grep -Fq "$assertion" "$sql_file"
           done
+
+          test -f "$d1_sql"
+          test -f "$d1_migration"
+          grep -Eiq '^BEGIN;[[:space:]]*$' "$d1_sql"
+          grep -Eiq '^ROLLBACK;[[:space:]]*$' "$d1_sql"
+          grep -Fq "Assignments are automatically confirmed at D-1; manual servant confirmation is disabled" "$d1_sql"
+          grep -Fq "Published assignment for tomorrow was not automatically confirmed" "$d1_sql"
+          grep -Fq "Assignment beyond D-1 was confirmed prematurely" "$d1_sql"
+          grep -Fq "s.service_date = v_due_date" "$d1_migration"
+          grep -Fq "gms-auto-confirm-d1" "$d1_migration"
 
           test -f "$group_swap_sql"
           test -f "$group_swap_migration"
