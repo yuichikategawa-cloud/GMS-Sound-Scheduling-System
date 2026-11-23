@@ -128,7 +128,7 @@ jobs:
           grep -Fq "An explicit date-specific Unavailable record was incorrectly bypassed" "$dated_available_sql"
           grep -Fq "The matching specific-date AOG/Karawaci exception did not allow assignment" "$specific_service_sql"
           grep -Fq "Karawaci exception incorrectly allowed AOG at Alam Sutera" "$specific_service_sql"
-          grep -Fq "p.rule_type = 'allowed_specific_service_date'" "$specific_service_migration"
+          grep -Fq "r.rule_type = 'allowed_specific_service_date'" "$specific_service_migration"
           grep -Fq "av.status = 'unavailable'" "$final_schedule_save_migration"
 
           echo "Rollback-only SQL regression source checks passed."
