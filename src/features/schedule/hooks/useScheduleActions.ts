@@ -39,7 +39,7 @@ export function useScheduleActions({
     e.preventDefault();if(!client||!isAdmin)return;
     setScheduleError("");
     const fd=new FormData(e.currentTarget);
-    const payload={service_date:String(fd.get("service_date")),location_id:String(fd.get("location_id")),service_name:String(fd.get("service_name")),start_time:String(fd.get("start_time")),end_time:String(fd.get("end_time"))};
+    const payload={service_date:String(fd.get("service_date")),location_id:String(fd.get("location_id")),service_name:String(fd.get("service_name")),is_special:fd.get("is_special")==="on",start_time:String(fd.get("start_time")),end_time:String(fd.get("end_time"))};
     const selected:Record<Role,string>={FOH:String(fd.get("FOH")||""),Monitor:String(fd.get("Monitor")||""),Assistant:String(fd.get("Assistant")||"")};
     const chosen=Object.entries(selected).filter(([,id])=>id).map(([role,id])=>({role,id}));
     const validation=validateScheduleAssignment({
