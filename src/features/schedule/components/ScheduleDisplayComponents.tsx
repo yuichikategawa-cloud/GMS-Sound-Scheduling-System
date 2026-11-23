@@ -3,7 +3,6 @@ import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay
 import { CalendarDays, Pencil, Trash2, ChevronDown, AlertTriangle } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, shortTime } from "../../../shared/formatters";
-import { dailyServiceCategory } from "../services/dailyDisplay";
 import { ROLES } from "../constants";
 
 export function MyUpcomingAssignments({items,servantId,onRequest}:{items:ScheduleView[];servantId:string;onRequest:(s:ScheduleView,kind:"replacement"|"swap")=>void}){
