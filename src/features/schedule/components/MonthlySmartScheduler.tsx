@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, ChevronDown, Clock3, Info, WandSparkles } from "lucide-react";
+import { AlertTriangle, ChevronDown, Clock3, Info, WandSparkles } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant, ServiceTemplate } from "../../../types";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
 import { buildMonthlyScheduleSlots } from "../services/monthlyScheduleGeneration";
@@ -10,11 +10,12 @@ import {
   type MonthlyGeneratedAssignment,
   type MonthlyUnfilledPosition,
 } from "../services/monthlyAssignmentOptimizer";
-import type { MonthlyScheduleSlot, MonthlySpecialServiceInput } from "../services/monthlyScheduleGeneration";
+import type { MonthlyScheduleSlot } from "../services/monthlyScheduleGeneration";
 import { mapHistoricalRosterProfiles } from "../services/historicalRosterProfiles";
 import type { MonthlyPlanApplyInput, MonthlyPlanAssignment, MonthlyPlanExpectedSlot } from "../services/schedulePersistence";
 import { fmtDate } from "../../../shared/formatters";
-import { buildAiSchedulingSnapshot, requestAiSchedulingExplanation, resolveAiWorkerEndpoint, type AiSchedulingSnapshot } from "../services/aiSchedulingAssistant";
+import { buildAiSchedulingSnapshot, requestAiSchedulingExplanation, type AiSchedulingSnapshot } from "../services/aiSchedulingAssistant";
+import { useMonthlyAiUsage } from "../hooks/useMonthlyAiUsage";
 import {
   applyMonthlyServingTeamAssignments,
   buildMonthlyServingTeamGroups,
@@ -22,6 +23,8 @@ import {
   type MonthlyServingTeamGroup,
   type MonthlyServingTeamPattern,
 } from "../services/monthlyServingTeams";
+import { MonthlyAiUsageAllowanceNote } from "./MonthlyAiUsageAllowanceNote";
+import { GeneratedOrExistingRole, reasonLabel } from "./MonthlySchedulerPresentation";
 import "./MonthlySmartScheduler.css";
 
 type SuccessfulOptimizerResult = Extract<MonthlyAssignmentOptimizerResult, { ok: true }>;
@@ -84,67 +87,6 @@ function applyManualOverrides(
   });
 }
 
-function AiUsageAllowanceNote({
-  dailyNeurons,
-  providerStatus,
-  workersRequests,
-  workersRequestsStatus,
-  observabilityEvents,
-  observabilityEventsStatus,
-  limits,
-}: {
-  dailyNeurons: number | null;
-  providerStatus: string;
-  workersRequests: number | null;
-  workersRequestsStatus: string;
-  observabilityEvents: number | null;
-  observabilityEventsStatus: string;
-  limits: {
-    workersRequestsDaily: number;
-    workersRequestsDailySafety: number;
-    workersObservabilityEventsDaily: number;
-    workersAiNeuronsDaily: number;
-    workersAiNeuronsDailySafety: number;
-  };
-}) {
-  const statusText = (status: string) => ({
-    available: "Reported by Cloudflare.",
-    estimated: "Cloudflare adaptive analytics estimate; sampling may apply.",
-    not_configured: "Cloudflare account credentials are not configured.",
-    permission_denied: "The API token does not have the required permission.",
-    metric_not_returned: "Cloudflare did not return this metric.",
-    logs_not_available: "Workers Observability data is not available for this account or Worker.",
-    provider_unavailable: "Cloudflare's usage service is temporarily unavailable.",
-  }[status] ?? status.replace(/_/g, " "));
-
-  const metricValue = (value: number | null, status: string, limit: number) =>
-    value === null ? `— / ${limit.toLocaleString()}` :
-      `${status === "estimated" ? "≈" : ""}${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} / ${limit.toLocaleString()}`;
-
-  return (
-    <div className="monthly-smart-ai-allowance" aria-label="Cloudflare daily usage and GMS safety ceilings">
-      <div className="monthly-smart-ai-allowance-card is-neurons">
-        <span>Workers AI Neurons today</span>
-        <strong>{metricValue(dailyNeurons, providerStatus, limits.workersAiNeuronsDailySafety)}</strong>
-        <p>GMS safety ceiling: {limits.workersAiNeuronsDailySafety.toLocaleString()} Neurons/day (75% of Cloudflare's {limits.workersAiNeuronsDaily.toLocaleString()} Free allowance).</p>
-        <small>{statusText(providerStatus)} Neurons measure GPU compute, not tokens.</small>
-      </div>
-      <div className="monthly-smart-ai-allowance-card">
-        <span>Workers requests today</span>
-        <strong>{metricValue(workersRequests, workersRequestsStatus, limits.workersRequestsDailySafety)}</strong>
-        <p>GMS safety ceiling: {limits.workersRequestsDailySafety.toLocaleString()} requests/day (75% of Cloudflare's {limits.workersRequestsDaily.toLocaleString()} Free account allowance).</p>
-        <small>{statusText(workersRequestsStatus)} Counts are account-wide across Cloudflare Workers.</small>
-      </div>
-      <div className="monthly-smart-ai-allowance-card">
-        <span>Observability events today</span>
-        <strong>{metricValue(observabilityEvents, observabilityEventsStatus, limits.workersObservabilityEventsDaily)}</strong>
-        <p>Cloudflare Workers Logs allowance: {limits.workersObservabilityEventsDaily.toLocaleString()} events/day.</p>
-        <small>{statusText(observabilityEventsStatus)} Counts include only Workers with invocation logging enabled.</small>
-      </div>
-    </div>
-  );
-}
-
 function buildOverallAiSummary(snapshot: AiSchedulingSnapshot): string {
   const lines = [
     `Overall monthly conditions · ${snapshot.month}`,
@@ -174,97 +116,6 @@ function nextMonthKey(): string {
 }
 
 
-function reasonLabel(reason: MonthlyUnfilledPosition["reason"]): string {
-  const labels: Record<MonthlyUnfilledPosition["reason"], string> = {
-    published_service: "Published service · review manually",
-    pending_request: "Pending swap/replacement · resolve first",
-    preexisting_conflict: "Existing assignment has a hard conflict",
-    declined_assignment: "Assigned servant declined · review or replace manually",
-    no_active_servants: "No active servants in the directory",
-    no_auto_assignable_servants: "No servants eligible for automatic assignment",
-    unavailable: "All candidates marked unavailable",
-    serving_preference: "Saved serving restrictions exclude candidates",
-    cross_church_conflict: "Candidates already assigned at another church",
-    consecutive_day_conflict: "Candidates served on the previous or next calendar day",
-    daily_service_limit: "Candidates already have four services on this day",
-    service_sequence_gap: "Would create a gap in the servant’s numbered service sequence",
-    overlapping_service: "Candidates have overlapping services",
-    serving_restriction: "Availability and serving restrictions exclude candidates",
-    no_eligible_candidate: "No eligible candidate remains",
-    role_not_qualified: "No servant is qualified for this role",
-  };
-  return labels[reason];
-}
-
-function GeneratedOrExistingRole({
-  slot,
-  role,
-  generated,
-  unfilled,
-  includeAssistant,
-  candidateOptions,
-  servants,
-  onManualChange,
-}: {
-  slot: MonthlyScheduleSlot;
-  role: Role;
-  generated: MonthlyGeneratedAssignment | undefined;
-  unfilled: MonthlyUnfilledPosition | undefined;
-  includeAssistant: boolean;
-  candidateOptions: Servant[];
-  servants: Servant[];
-  onManualChange: (servantId: string) => void;
-}) {
-  const selected = slot.assignments.find((assignment) => assignment.role === role);
-  if (selected && !selected.preview_manual && !selected.preview_team) {
-    return (
-      <div className="monthly-role-value is-locked">
-        <b>{selected.servant_name}</b>
-        <small><span className="monthly-lock-dot"/> Preserved · {selected.confirmation_status === "declined" ? "declined" : "locked"}</small>
-      </div>
-    );
-  }
-  if (role === "Assistant" && !includeAssistant && !selected && !generated) {
-    return <div className="monthly-role-value is-optional"><b>Not included</b><small>Optional role</small></div>;
-  }
-
-  const selectedId = selected?.servant_id ?? generated?.servant_id ?? "";
-  const selectedName = selected?.servant_name ?? generated?.servant_name ?? "";
-  const options = [...candidateOptions];
-  if (selectedId && !options.some((servant) => servant.id === selectedId)) {
-    const current = servants.find((servant) => servant.id === selectedId);
-    if (current) options.unshift(current);
-  }
-
-  return (
-    <div className="monthly-role-value">
-      <b>{selectedName || "Unfilled"}</b>
-      <small className={selected?.preview_manual ? "is-manual" : generated || selected?.preview_team ? "is-generated" : "is-unfilled"}>
-        {selected?.preview_manual
-          ? "Manual selection · preview only"
-          : selected?.preview_team
-          ? "Shared serving team · preview only"
-          : generated
-          ? "Auto-generated · preview only"
-          : unfilled
-          ? reasonLabel(unfilled.reason)
-          : "No candidate selected"}
-      </small>
-      <select
-        className="monthly-role-select"
-        aria-label={slot.service_name + " " + role + " candidate"}
-        value={selectedId}
-        onChange={(event) => onManualChange(event.target.value)}
-      >
-        <option value="">Auto assign / clear manual selection</option>
-        {options.map((servant) => (
-          <option key={servant.id} value={servant.id}>{servant.full_name}</option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 export default function MonthlySmartScheduler({
   locations,
   templates,
@@ -281,16 +132,9 @@ export default function MonthlySmartScheduler({
   const [month, setMonth] = useState(nextMonthKey);
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
   const [includeAssistant, setIncludeAssistant] = useState(false);
-  const [specialServices, setSpecialServices] = useState<MonthlySpecialServiceInput[]>([]);
-  const [specialServiceMode, setSpecialServiceMode] = useState<"single" | "lineup">("single");
-  const [specialServiceLineupDay, setSpecialServiceLineupDay] = useState(0);
-  const [specialServiceDate, setSpecialServiceDate] = useState(nextMonthKey() + "-25");
-  const [specialServiceLocation, setSpecialServiceLocation] = useState("");
-  const [specialServiceName, setSpecialServiceName] = useState("");
-  const [specialServiceStart, setSpecialServiceStart] = useState("10:00");
-  const [specialServiceEnd, setSpecialServiceEnd] = useState("12:00");
   const [teamPatternOverrides, setTeamPatternOverrides] = useState<Record<string, MonthlyServingTeamPattern>>({});
   const [preview, setPreview] = useState<PreviewData | null>(null);
+  const [reviewLocationId, setReviewLocationId] = useState("");
   const [error, setError] = useState("");
   const [acknowledgedPreferNot, setAcknowledgedPreferNot] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -299,67 +143,8 @@ export default function MonthlySmartScheduler({
   const [aiBusy, setAiBusy] = useState(false);
   const [aiProgress, setAiProgress] = useState("");
   const [aiCached, setAiCached] = useState(false);
-  const [aiUsage, setAiUsage] = useState<{
-    month: string;
-    global: { modelCalls: number; requests: number; cacheHits: number; pendingCalls: number };
-    admins: Array<{ admin: string; modelCalls: number; requests: number; cacheHits: number }>;
-    limits: {
-      workersRequestsDaily: number;
-      workersRequestsDailySafety: number;
-      workersObservabilityEventsDaily: number;
-      workersAiNeuronsDaily: number;
-      workersAiNeuronsDailySafety: number;
-    };
-    providerDailyNeurons: number | null;
-    providerUsageDate: string | null;
-    providerUsageStatus: string;
-    workersRequestsToday: number | null;
-    workersRequestsStatus: string;
-    observabilityEventsToday: number | null;
-    observabilityEventsStatus: string;
-    refreshedAt: string;
-  } | null>(null);
-  const [aiUsageError, setAiUsageError] = useState("");
-  const [aiUsageBusy, setAiUsageBusy] = useState(false);
-  const [aiUsageCooldown, setAiUsageCooldown] = useState(0);
-  const aiUsageCooldownUntil = useRef(0);
+  const { aiUsage, aiUsageError, aiUsageBusy, aiUsageCooldown, loadAiUsage } = useMonthlyAiUsage(aiWorkerUrl, aiAccessToken);
   const initializedLocations = useRef(false);
-
-  async function loadAiUsage() {
-    if (!aiWorkerUrl || !aiAccessToken || aiUsageBusy || Date.now() < aiUsageCooldownUntil.current) return;
-    setAiUsageBusy(true);
-    aiUsageCooldownUntil.current = Date.now() + 60_000;
-    setAiUsageCooldown(60);
-    setAiUsageError("");
-    try {
-      const response = await fetch(resolveAiWorkerEndpoint(aiWorkerUrl), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${aiAccessToken}` },
-        body: JSON.stringify({ kind: "usage_report", month: new Date().toISOString().slice(0, 7) }),
-      });
-      const payload = await response.json() as NonNullable<typeof aiUsage> & { error?: string; retryAfterSeconds?: number };
-      if (response.status === 429) {
-        const retry = Number(payload?.retryAfterSeconds ?? 60);
-        aiUsageCooldownUntil.current = Date.now() + Math.max(1, retry) * 1000;
-        setAiUsageCooldown(Math.max(1, retry));
-        throw new Error("Please wait before refreshing usage again.");
-      }
-      if (!response.ok || !payload?.global || !payload.limits) throw new Error(payload?.error || "Usage report unavailable.");
-      aiUsageCooldownUntil.current = Date.now() + 60_000;
-      setAiUsageCooldown(60);
-      setAiUsage(payload);
-    } catch (usageError) {
-      setAiUsageError(usageError instanceof Error ? usageError.message : "Usage report unavailable.");
-    } finally {
-      setAiUsageBusy(false);
-    }
-  }
-
-  useEffect(() => {
-    if (aiUsageCooldown <= 0) return;
-    const timer = window.setTimeout(() => setAiUsageCooldown((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearTimeout(timer);
-  }, [aiUsageCooldown]);
 
   useEffect(() => {
     if (!locations.length) return;
@@ -373,22 +158,6 @@ export default function MonthlySmartScheduler({
     );
   }, [locations]);
 
-  useEffect(() => {
-    if (!selectedLocationIds.length) {
-      setSpecialServiceLocation("");
-      return;
-    }
-    if (!selectedLocationIds.includes(specialServiceLocation)) {
-      setSpecialServiceLocation(selectedLocationIds[0]);
-    }
-  }, [selectedLocationIds, specialServiceLocation]);
-
-  const specialServiceLineupTemplates = useMemo(() => templates
-    .filter((template) => template.location_id === specialServiceLocation && template.active !== false && Number(template.day_of_week) === specialServiceLineupDay)
-    .slice()
-    .sort((a, b) => a.start_time.localeCompare(b.start_time) || a.service_name.localeCompare(b.service_name)),
-  [templates, specialServiceLocation, specialServiceLineupDay]);
-
   const teamPatternWeeks = useMemo(() => buildMonthlyServingTeamWeeks({
     month,
     locations,
@@ -400,13 +169,6 @@ export default function MonthlySmartScheduler({
     week.key,
     teamPatternOverrides[week.key] ?? week.defaultPattern,
   ])) as Record<string, MonthlyServingTeamPattern>, [teamPatternWeeks, teamPatternOverrides]);
-
-  const specialServiceDateMax = useMemo(() => {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return undefined;
-    const [year, monthNumber] = month.split("-").map(Number);
-    const lastDay = new Date(year, monthNumber, 0).getDate();
-    return month + "-" + String(lastDay).padStart(2, "0");
-  }, [month]);
 
   const historicalRoster = useMemo(
     () => mapHistoricalRosterProfiles(servants),
@@ -481,7 +243,6 @@ export default function MonthlySmartScheduler({
       locationIds: selectedLocationIds,
       templates,
       existingSchedules: schedules,
-      specialServices,
       pendingRequestScheduleIds,
       dataErrors: inputErrors,
     });
@@ -595,7 +356,6 @@ export default function MonthlySmartScheduler({
       }
       setPreview(null);
       setAcknowledgedPreferNot(false);
-      setSpecialServices([]);
     } finally {
       setApplying(false);
     }
@@ -738,62 +498,12 @@ export default function MonthlySmartScheduler({
       .filter((group) => group.slots.length > 0);
   }, [preview, locations, selectedLocationIds]);
 
-  const addSpecialService = () => {
-    const normalizedName = specialServiceName.trim();
-    if (!normalizedName || !specialServiceLocation || !specialServiceDate ||
-        !specialServiceDate.startsWith(month + "-")) {
-      setError("Enter a service name, selected church and valid date in the planning month.");
-      return;
+  useEffect(() => {
+    if (!previewChurchGroups.some(group => group.location.id === reviewLocationId)) {
+      setReviewLocationId(previewChurchGroups[0]?.location.id ?? "");
     }
-
-    let additions: MonthlySpecialServiceInput[];
-    if (specialServiceMode === "lineup") {
-      if (!specialServiceLineupTemplates.length) {
-        setError("The selected church has no active templates for that service day.");
-        return;
-      }
-      additions = specialServiceLineupTemplates.map((template) => ({
-        service_date: specialServiceDate,
-        location_id: specialServiceLocation,
-        service_name: normalizedName + " - " + template.service_name,
-        start_time: template.start_time.slice(0, 5),
-        end_time: template.end_time.slice(0, 5),
-      }));
-    } else {
-      if (specialServiceStart >= specialServiceEnd) {
-        setError("The service end time must be later than its start time.");
-        return;
-      }
-      additions = [{
-        service_date: specialServiceDate,
-        location_id: specialServiceLocation,
-        service_name: normalizedName,
-        start_time: specialServiceStart,
-        end_time: specialServiceEnd,
-      }];
-    }
-
-    const existingKeys = new Set([
-      ...specialServices.map((service) => [service.service_date, service.location_id, service.service_name.trim()].join("|")),
-      ...schedules.map((schedule) => [schedule.service_date, schedule.location_id, schedule.service_name.trim()].join("|")),
-    ]);
-    const additionKeys = additions.map((service) =>
-      [service.service_date, service.location_id, service.service_name.trim()].join("|")
-    );
-    if (new Set(additionKeys).size !== additionKeys.length || additionKeys.some((key) => existingKeys.has(key))) {
-      setError("One or more services in this lineup already exist for that date and church. No services were added.");
-      return;
-    }
-
-    setSpecialServices((current) => [...current, ...additions].sort((first, second) =>
-      first.service_date.localeCompare(second.service_date) ||
-      first.location_id.localeCompare(second.location_id) ||
-      first.start_time.localeCompare(second.start_time)
-    ));
-    setSpecialServiceName("");
-    setError("");
-    setPreview(null);
-  };
+  }, [previewChurchGroups, reviewLocationId]);
+  const activePreviewChurchGroup = previewChurchGroups.find(group => group.location.id === reviewLocationId) ?? previewChurchGroups[0];
 
   const explainPreviewWithAi = async () => {
     if (!preview || aiBusy) return;
@@ -882,16 +592,16 @@ export default function MonthlySmartScheduler({
       )}
 
       <div className="monthly-smart-controls">
-        <label>
+        <label className="monthly-smart-month-control">
           <span>Planning month</span>
-          <input type="month" value={month} onChange={(event) => {
-            const nextMonth = event.target.value;
-            setMonth(nextMonth);
-            setSpecialServiceDate(nextMonth ? nextMonth + "-25" : "");
-            setSpecialServices([]);
-            setTeamPatternOverrides({});
-            setPreview(null);
-          }} disabled={Boolean(inputErrors.length)}/>
+          <div className="monthly-smart-month-field">
+            <input type="month" value={month} onChange={(event) => {
+              const nextMonth = event.target.value;
+              setMonth(nextMonth);
+              setTeamPatternOverrides({});
+              setPreview(null);
+            }} disabled={Boolean(inputErrors.length)} aria-label="Planning month"/>
+          </div>
         </label>
         <div className="monthly-smart-location-control">
           <span className="monthly-smart-field-label">Church locations</span>
@@ -958,79 +668,6 @@ export default function MonthlySmartScheduler({
         </section>
       )}
 
-      <div className="monthly-smart-special-service">
-        <div className="monthly-smart-special-heading">
-          <div>
-            <b>Add one-off / special service</b>
-            <p>For Christmas, Good Friday, Easter, conferences or other weekday services. These slots are added to this preview only until you apply the draft plan.</p>
-          </div>
-          <span>Special service</span>
-        </div>
-        <div className="monthly-smart-special-mode" role="group" aria-label="Special service creation mode">
-          <button type="button" className={specialServiceMode === "single" ? "selected" : ""} aria-pressed={specialServiceMode === "single"} onClick={() => setSpecialServiceMode("single")}>Single service</button>
-          <button type="button" className={specialServiceMode === "lineup" ? "selected" : ""} aria-pressed={specialServiceMode === "lineup"} onClick={() => setSpecialServiceMode("lineup")}>Generate full church lineup</button>
-        </div>
-        <div className={"monthly-smart-special-fields" + (specialServiceMode === "lineup" ? " is-lineup" : "")}>
-          <label>
-            <span>Service date</span>
-            <input type="date" value={specialServiceDate} min={month + "-01"} max={specialServiceDateMax} onChange={(event) => setSpecialServiceDate(event.target.value)}/>
-          </label>
-          <label>
-            <span>Church</span>
-            <select value={specialServiceLocation} onChange={(event) => setSpecialServiceLocation(event.target.value)}>
-              <option value="">Choose church</option>
-              {locations.filter((location) => selectedLocationIds.includes(location.id)).map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
-            </select>
-          </label>
-          {specialServiceMode === "lineup" ? (
-            <>
-              <label>
-                <span>Copy service lineup</span>
-                <select value={specialServiceLineupDay} onChange={(event) => setSpecialServiceLineupDay(Number(event.target.value))}>
-                  <option value={0}>Sunday lineup</option>
-                  <option value={6}>Saturday lineup</option>
-                </select>
-              </label>
-              <label className="monthly-smart-special-name">
-                <span>Special service name prefix</span>
-                <input value={specialServiceName} onChange={(event) => setSpecialServiceName(event.target.value)} placeholder="e.g. Christmas Special Service"/>
-              </label>
-              <div className="monthly-smart-special-lineup-summary">
-                <b>{specialServiceLineupTemplates.length} services will be generated</b>
-                <small>{specialServiceLineupTemplates.map((template) => template.service_name).join(" · ") || "No active lineup for this church"}</small>
-              </div>
-              <button type="button" className="btn secondary" disabled={!specialServiceLineupTemplates.length} onClick={addSpecialService}>Add {specialServiceLineupTemplates.length} services</button>
-            </>
-          ) : (
-            <>
-              <label className="monthly-smart-special-name">
-                <span>Service name</span>
-                <input value={specialServiceName} onChange={(event) => setSpecialServiceName(event.target.value)} placeholder="e.g. Christmas Service"/>
-              </label>
-              <label>
-                <span>Starts</span>
-                <input type="time" value={specialServiceStart} onChange={(event) => setSpecialServiceStart(event.target.value)}/>
-              </label>
-              <label>
-                <span>Ends</span>
-                <input type="time" value={specialServiceEnd} onChange={(event) => setSpecialServiceEnd(event.target.value)}/>
-              </label>
-              <button type="button" className="btn secondary" onClick={addSpecialService}>Add service</button>
-            </>
-          )}
-        </div>
-        {specialServices.length > 0 && (
-          <div className="monthly-smart-special-list">
-            {specialServices.map((service, index) => (
-              <div className="monthly-smart-special-chip" key={service.service_date + "|" + service.location_id + "|" + service.service_name}>
-                <span><b>{fmtDate(service.service_date)}</b> · {locationNames.get(service.location_id)} · {service.service_name} · {service.start_time}–{service.end_time}</span>
-                <button type="button" aria-label={"Remove " + service.service_name} onClick={() => { setSpecialServices((current) => current.filter((_, i) => i !== index)); setPreview(null); }}>Remove</button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
       <div className="monthly-smart-rule-summary">
         <div><b>Missing availability</b><span>Eligible</span></div>
         <div><b>Workload</b><span>Opportunity-adjusted balance</span></div>
@@ -1043,7 +680,7 @@ export default function MonthlySmartScheduler({
       <section className="monthly-smart-ai-usage-entry" aria-label="AI usage reporting">
         <button type="button" className="btn secondary" disabled={aiUsageBusy || aiUsageCooldown > 0 || !aiWorkerUrl || !aiAccessToken} onClick={() => void loadAiUsage()}>{aiUsageBusy ? "Refreshing AI usage…" : aiUsageCooldown > 0 ? `Refresh available in ${aiUsageCooldown}s` : "Refresh AI usage"}</button>
         {aiUsageError && <p className="monthly-smart-ai-error" role="alert">{aiUsageError}</p>}
-        {aiUsage && <AiUsageAllowanceNote
+        {aiUsage && <MonthlyAiUsageAllowanceNote
           dailyNeurons={aiUsage.providerDailyNeurons}
           providerStatus={aiUsage.providerUsageStatus}
           workersRequests={aiUsage.workersRequestsToday}
@@ -1117,55 +754,46 @@ export default function MonthlySmartScheduler({
 
           <div className="monthly-smart-section">
             <h4>Service-by-service review</h4>
-            {previewChurchGroups.map(({ location, slots }) => (
-              <div className="monthly-smart-church-group" key={location.id}>
-                <div className="monthly-smart-church-heading">
-                  <h5>{location.name}</h5>
-                  <span>{slots.length} services · {fmtDate(slots[0].service_date)} to {fmtDate(slots[slots.length - 1].service_date)}</span>
-                </div>
-                <div className="monthly-smart-table-wrap">
-                  <table className="monthly-smart-table">
-                    <thead>
-                      <tr><th>Date</th><th>Service</th><th>FOH</th><th>Monitor</th><th>Assistant</th></tr>
-                    </thead>
-                    <tbody>
-                      {slots.map((slot) => {
-                        const generated = generatedBySlot.get(slot.key);
-                        const unfilled = unfilledBySlot.get(slot.key);
-                        return (
-                          <tr key={slot.key}>
-                            <td><b>{fmtDate(slot.service_date)}</b><small>{slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)}</small></td>
-                            <td>
-                              <b>{slot.service_name}</b>
-                              {servingTeamBySlot.has(slot.key) && <small className="monthly-smart-team-chip">{servingTeamBySlot.get(slot.key)}</small>}
-                              {slot.status === "new_special" && <small className="monthly-smart-special-label">One-off special service</small>}
-                              {slot.template_id === null && slot.status !== "new_special" && <small className="monthly-smart-special-label">Existing custom service</small>}
-                              {slot.blocked_reason && <small className="monthly-smart-lock-label">Preserved · {slot.blocked_reason === "published" ? "published" : "pending request"}</small>}
-                            </td>
-                            {ROLES.map((role) => (
-                              <td key={role}>
-                                <GeneratedOrExistingRole
-                                  slot={slot}
-                                  role={role}
-                                  generated={generated?.get(role)}
-                                  unfilled={unfilled?.get(role)}
-                                  includeAssistant={includeAssistant}
-                                  candidateOptions={candidateOptionsByRole.get(slot.key + "|" + role) ?? []}
-                                  servants={servants}
-                                  onManualChange={(servantId) => handleManualChange(slot.key, role, servantId)}
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+            <div className="monthly-smart-church-tabs" role="tablist" aria-label="Review one church at a time">
+              {previewChurchGroups.map(({location,slots})=><button type="button" role="tab" aria-selected={activePreviewChurchGroup?.location.id===location.id} className={activePreviewChurchGroup?.location.id===location.id?"selected":""} key={location.id} onClick={()=>setReviewLocationId(location.id)}><b>{location.name}</b><span>{slots.length} services</span></button>)}
+            </div>
+            {activePreviewChurchGroup&&<div className="monthly-smart-church-group" key={activePreviewChurchGroup.location.id}>
+              <div className="monthly-smart-church-heading">
+                <h5>{activePreviewChurchGroup.location.name}</h5>
+                <span>{activePreviewChurchGroup.slots.length} services · {fmtDate(activePreviewChurchGroup.slots[0].service_date)} to {fmtDate(activePreviewChurchGroup.slots[activePreviewChurchGroup.slots.length-1].service_date)}</span>
               </div>
-            ))}
+              <div className="monthly-smart-table-wrap">
+                <table className="monthly-smart-table">
+                  <thead><tr><th>Date</th><th>Service</th><th>FOH</th><th>Monitor</th><th>Assistant</th></tr></thead>
+                  <tbody>
+                    {activePreviewChurchGroup.slots.map((slot) => {
+                      const generated = generatedBySlot.get(slot.key);
+                      const unfilled = unfilledBySlot.get(slot.key);
+                      return (
+                        <tr key={slot.key}>
+                          <td><b>{fmtDate(slot.service_date)}</b><small>{slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)}</small></td>
+                          <td>
+                            <b>{slot.service_name}</b>
+                            {servingTeamBySlot.has(slot.key) && <small className="monthly-smart-team-chip">{servingTeamBySlot.get(slot.key)}</small>}
+                            {slot.status === "new_special" && <small className="monthly-smart-special-label">One-off special service</small>}
+                            {slot.template_id === null && slot.status !== "new_special" && <small className="monthly-smart-special-label">Existing custom service</small>}
+                            {slot.blocked_reason && <small className="monthly-smart-lock-label">Preserved · {slot.blocked_reason === "published" ? "published" : "pending request"}</small>}
+                          </td>
+                          {ROLES.map((role) => (
+                            <td key={role}>
+                              <GeneratedOrExistingRole slot={slot} role={role} generated={generated?.get(role)} unfilled={unfilled?.get(role)}
+                                includeAssistant={includeAssistant} candidateOptions={candidateOptionsByRole.get(slot.key + "|" + role) ?? []}
+                                servants={servants} onManualChange={(servantId) => handleManualChange(slot.key, role, servantId)}/>
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>}
           </div>
-
           <div className="monthly-smart-section">
             <h4>Workload balance</h4>
             {preview.result.workloads.length ? (

@@ -62,7 +62,7 @@ Deno.test("Requests and Inbox accept Notifications through app composition, not 
   ] as const) {
     assert(!/from\s+["'][^"']*features\/notifications\//.test(source),
       path + " must not import the Notifications feature implementation.");
-    assert(source.includes("notificationSettings:ReactNode") && source.includes("{notificationSettings}"),
+    assert(/notificationSettings\s*:\s*ReactNode/.test(source) && source.includes("{notificationSettings}"),
       path + " must render notification settings through its composition slot.");
   }
   assert(
@@ -134,4 +134,51 @@ Deno.test("Availability workspace cannot expand the mobile document beyond the v
     "Mobile availability records must use shrinkable columns instead of percentage minimum widths.");
   assert(shellStyles.includes("overflow-x:clip;"),
     "The application shell must continue to prevent document-level horizontal scrolling.");
+});
+
+
+Deno.test("Serving eligibility is admin-only and is removed from the servant Availability menu", async () => {
+  const workspace = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+  assert(workspace.includes('section === "deadline" || section === "preferences" ? isAdmin : isAdmin || hasServantProfile'),
+    "Direct hashes to serving eligibility must be rejected for servant accounts.");
+  assert(workspace.includes('...(isAdmin?[{section:"preferences" as const,label:"Serving eligibility"},{section:"deadline" as const,label:"Submission deadline"}]:[])'),
+    "Serving eligibility must only be included in the administrator navigation.");
+  assert(workspace.includes('{isAdmin&&<section hidden={activeSection!=="preferences"}'),
+    "The serving preference editor must only render for administrators.");
+  assert(workspace.includes('{isAdmin&&<section className="availability-overview-group"><div className="availability-overview-group-heading"><h3>Serving preferences & eligibility</h3>'),
+    "Serving preference summaries must not appear in the servant Availability Overview.");
+  assert(workspace.includes('const visiblePreferences=isAdmin?preferences.filter') && workspace.includes(':[];'),
+    "Servant accounts must not receive visible preference records in the overview model.");
+});
+
+Deno.test("Bulk availability preview surfaces retain readable dark-mode contrast", async () => {
+  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  for (const selector of [
+    ".bulk-preview-card{",
+    ".bulk-preview-head>b",
+    ".bulk-preview-head>span",
+    ".bulk-preview-list>div",
+    ".bulk-preview-list>div>b",
+    ".bulk-preview-list>div>span",
+    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-card',
+    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-list>div',
+    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-list>div>span',
+  ]) {
+    assert(styles.includes(selector), "Bulk availability preview must explicitly style " + selector + ".");
+  }
+});
+
+
+Deno.test("All Availability delete actions use the consistent red danger treatment", async () => {
+  const [workspace, styles] = await Promise.all([
+    readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"),
+    readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
+  ]);
+  assert((workspace.match(/availability-delete-button/g) ?? []).length >= 3,
+    "Date-specific records, recurring restrictions and serving preferences must all use the shared delete action class.");
+  assert(styles.includes(".availability-workspace .availability-delete-button{") &&
+    styles.includes("background:#b42318!important;") &&
+    styles.includes(":root[data-theme=\"dark\"] .availability-workspace .availability-delete-button{") &&
+    styles.includes("background:#982d3d!important;"),
+    "Delete actions must be red and maintain sufficient contrast in both themes.");
 });

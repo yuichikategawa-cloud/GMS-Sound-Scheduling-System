@@ -68,23 +68,50 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
   }
 });
 
-Deno.test("Assignment confirmation coordination is owned by the application boundary", async () => {
-  const [app, hook, workflow] = await Promise.all([
+Deno.test("Assignment confirmation is owned by the server-side H-7 workflow", async () => {
+  const [app, scheduleWorkspace, scheduleDisplay, migration] = await Promise.all([
     readRepoFile("src/App.tsx"),
-    readRepoFile("src/app/hooks/useAssignmentConfirmationActions.ts"),
-    readRepoFile("src/app/services/assignmentConfirmation.ts"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    readRepoFile("supabase/migrations/20261121190000_gms_scheduling_experience_overhaul.sql"),
   ]);
-  assert(app.includes('import { useAssignmentConfirmationActions } from "./app/hooks/useAssignmentConfirmationActions";'),
-    "App must compose the application-owned assignment confirmation hook.");
-  assert(app.includes("onConfirmAssignment={assignmentConfirmationActions.confirmAssignment}"),
-    "Schedule workspace must receive confirmation actions from the application hook.");
-  assert(!app.includes("async function confirmAssignment(") && !app.includes("updateAssignmentConfirmation(") &&
-    !app.includes("notifyAdminAssignmentConfirmation(") && !app.includes("createServingRequest(supabase"),
-    "App must not orchestrate cross-feature assignment persistence.");
-  assert(hook.includes("runAssignmentConfirmationWorkflow") && hook.includes("updateAssignmentConfirmation") &&
-    hook.includes("notifyAdminAssignmentConfirmation") && hook.includes("createServingRequest"),
-    "The application hook must coordinate the existing Schedule and Requests persistence services.");
-  assert(workflow.includes("Decline saved, but replacement request could not be created") &&
-    workflow.includes("notification could not be sent"),
-    "The workflow must report partial failures accurately.");
+
+  assert(!app.includes("useAssignmentConfirmationActions") &&
+    !app.includes("onConfirmAssignment"),
+    "App must not compose the retired manual servant confirmation workflow.");
+  assert(!scheduleWorkspace.includes("onConfirmAssignment") &&
+    !scheduleWorkspace.includes("onConfirm="),
+    "Schedule workspace must not expose a manual confirmation callback.");
+  assert(!scheduleDisplay.includes("onConfirm") &&
+    !scheduleDisplay.includes(">Accept</button>") &&
+    !scheduleDisplay.includes(">Decline</button>"),
+    "Servant-facing schedules must not render manual Accept or Decline actions.");
+  assert(scheduleDisplay.includes("automatically confirmed 7 calendar days before service"),
+    "Servants must be told when their assignment will be automatically confirmed.");
+
+  assert(migration.includes("CREATE OR REPLACE FUNCTION public.auto_confirm_h7_assignments()") &&
+    migration.includes("'gms-auto-confirm-h7'") &&
+    migration.includes("gms_internal.assignment_operation_context") &&
+    migration.includes("allow_h7_confirmation") &&
+    migration.includes("allow_same_day_swap") &&
+    !migration.includes("set_config"),
+    "The database migration must own and schedule H-7 automatic confirmation.");
+  assert(migration.includes("Assignments are automatically confirmed at H-7; manual servant confirmation is disabled.") &&
+    migration.includes("ctx.allow_h7_confirmation"),
+    "The database trigger must reject manual servant status changes and trust only its private scheduled-job context.");
+  assert(migration.includes("'gms-auto-confirm-d1'") &&
+    migration.includes("REVOKE ALL ON FUNCTION public.auto_confirm_d1_assignments()") &&
+    !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments()"),
+    "The D-1 confirmation routine must be unscheduled and unavailable to client roles.");
+  assert(migration.includes("CREATE OR REPLACE FUNCTION public.gms_generate_daily_serving_reminders()") &&
+    !migration.includes("confirmation_reminder") &&
+    !migration.includes("Please confirm tomorrow"),
+    "Daily reminders must no longer ask servants to confirm tomorrow's assignment after the H-7 change.");
+  assert(migration.includes("'profile_verification_reminder'") &&
+    migration.includes("'availability_deadline'") &&
+    migration.includes("interval '30 days'"),
+    "Retiring H-1 assignment reminders must preserve profile, availability deadline, and notification retention behavior.");
+  assert(migration.includes("REVOKE ALL ON FUNCTION public.auto_confirm_h7_assignments()") &&
+    !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_h7_assignments()"),
+    "The H-7 job function must remain owner-only for the scheduled Cron invocation.");
 });

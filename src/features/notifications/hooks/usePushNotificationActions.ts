@@ -74,7 +74,6 @@ export function usePushNotificationActions({
       const vapidKey = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined)?.trim();
       const result = await enableServingPushSubscription(
         client,
-        userId,
         vapidKey,
         getPushLifecycleRuntime(),
         () => {

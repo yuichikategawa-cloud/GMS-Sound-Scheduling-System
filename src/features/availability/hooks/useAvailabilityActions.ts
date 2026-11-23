@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { FormEvent } from "react";
 import { errorText, fmtDate, shortTime, todayInJakarta } from "../../../shared/formatters";
-import { validateBulkAvailabilityRows } from "../services/availabilityInputValidation";
+import { isRecurringUnavailableOverride, validateBulkAvailabilityRows } from "../services/availabilityInputValidation";
 import type { ScheduleView, Servant } from "../../../types";
 import {
   deleteAvailabilityRecordById,
@@ -73,7 +73,7 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
         setMessage("Your login is not linked to a servant profile. Please ask an administrator to link your account.");
         return;
       }
-      const recurringConflict = availability.find(item => item.is_recurring && item.servant_id === row.servant_id && item.service_date === row.service_date && item.status !== row.status);
+      const recurringConflict = availability.find(item => item.is_recurring && item.servant_id === row.servant_id && item.service_date === row.service_date && item.status !== row.status && !isRecurringUnavailableOverride(row.status, item.status, true));
       if (recurringConflict) {
         setMessage("This date conflicts with a recurring " + recurringConflict.status.replace("_", " ") + " restriction. Review the recurring rule before saving.");
         return;
@@ -114,7 +114,7 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
         setMessage(inputError);
         return false;
       }
-      const conflicts = rows.filter(row => availability.some(item => item.servant_id === row.servant_id && item.service_date === row.service_date && item.status !== row.status));
+      const conflicts = rows.filter(row => availability.some(item => item.servant_id === row.servant_id && item.service_date === row.service_date && item.status !== row.status && !isRecurringUnavailableOverride(row.status, item.status, item.is_recurring === true)));
       if (conflicts.length) {
         setMessage("Cannot save: " + conflicts.length + " date/person combination(s) already have a different availability status. Resolve the conflicts first.");
         return false;

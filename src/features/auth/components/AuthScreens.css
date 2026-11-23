@@ -295,3 +295,8 @@
     font-size:16px!important;
   }
 }
+
+
+/* Preview feedback: warm gold brand accent for the Welcome Home signature. */
+.auth-card h1.welcome-home-script{color:#d8b66b!important;text-shadow:0 1px 0 rgba(255,244,210,.12)}
+:root[data-theme="dark"] .auth-card h1.welcome-home-script{color:#e4c477!important;text-shadow:0 1px 12px rgba(228,196,119,.12)}

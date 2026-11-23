@@ -45,14 +45,15 @@ export default function StatisticsPanel({
     <div className="list-heading"><h2>Assignments by servant</h2><span>{rows.length} servants</span></div>
     <div className="stats-table-wrap stats-desktop-table">
       <table className="stats-table">
-        <thead><tr><th>Servant</th><th>Total</th><th>FOH</th><th>Monitor</th><th>Assistant</th></tr></thead>
-        <tbody>{rows.length?rows.map(row=><tr key={row.id}><td><b>{row.name}</b></td><td>{row.total}</td><td>{row.FOH}</td><td>{row.Monitor}</td><td>{row.Assistant}</td></tr>):<tr><td colSpan={5}>No servants are assigned to upcoming published schedules.</td></tr>}</tbody>
+        <thead><tr><th>Servant</th><th>Total</th><th>Unique days</th><th>FOH</th><th>Monitor</th><th>Assistant</th></tr></thead>
+        <tbody>{rows.length?rows.map(row=><tr key={row.id}><td><b>{row.name}</b></td><td>{row.total}</td><td>{row.uniqueDays}</td><td>{row.FOH}</td><td>{row.Monitor}</td><td>{row.Assistant}</td></tr>):<tr><td colSpan={6}>No servants are assigned to upcoming published schedules.</td></tr>}</tbody>
       </table>
     </div>
     <div className="stats-servant-cards">{rows.length?rows.map(row=><article className="stats-servant-card" key={row.id}>
       <b className="stats-servant-name">{row.name}</b>
       <div className="stats-servant-metrics">
         <div><small>Total</small><strong>{row.total}</strong></div>
+        <div><small>Unique days</small><strong>{row.uniqueDays}</strong></div>
         <div><small>FOH</small><strong>{row.FOH}</strong></div>
         <div><small>Monitor</small><strong>{row.Monitor}</strong></div>
         <div><small>Assistant</small><strong>{row.Assistant}</strong></div>

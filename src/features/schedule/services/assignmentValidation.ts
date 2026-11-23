@@ -9,7 +9,60 @@ export type AssignmentAvailabilityEntry = {
   servant_id: string;
   service_date: string;
   status: string;
+  /** Virtual rows expanded from recurring availability rules. */
+  is_recurring?: boolean;
 };
+
+export type ResolvedAvailabilityStatus = "available" | "unavailable" | "prefer_not" | "unknown";
+
+export type ServiceScopedAvailabilityOverride = {
+  preferences: readonly ServingPreferenceRule[];
+  locationId: string;
+  serviceName: string;
+};
+
+/**
+ * Explicit date submissions take precedence over virtual recurrence rows.
+ * An exact-date allowed church/service preference can also override a
+ * recurring Unavailable rule, but only for that exact service. An explicit
+ * date-specific Unavailable submission remains a hard block.
+ */
+export function getAvailabilityStatusForDate(
+  servantId: string,
+  serviceDate: string,
+  availability: readonly AssignmentAvailabilityEntry[],
+  serviceScope?: ServiceScopedAvailabilityOverride,
+): ResolvedAvailabilityStatus {
+  const matching = availability.filter(entry =>
+    entry.servant_id === servantId && entry.service_date === serviceDate
+  );
+  const dated = matching.filter(entry => entry.is_recurring !== true);
+
+  if (dated.some(entry => entry.status === "available")) return "available";
+  if (dated.some(entry => entry.status === "unavailable")) return "unavailable";
+
+  const hasRecurringUnavailable = matching.some(entry =>
+    entry.is_recurring === true && entry.status === "unavailable"
+  );
+  if (hasRecurringUnavailable) {
+    const exactServiceException = serviceScope?.preferences.some(rule =>
+      rule.servant_id === servantId &&
+      rule.active !== false &&
+      rule.rule_type === "allowed_specific_service_date" &&
+      rule.specific_service_date === serviceDate &&
+      rule.location_id === serviceScope.locationId &&
+      (rule.service_names ?? []).includes(serviceScope.serviceName)
+    ) ?? false;
+    if (exactServiceException) {
+      return dated.some(entry => entry.status === "prefer_not") ? "prefer_not" : "available";
+    }
+    return "unavailable";
+  }
+
+  if (dated.some(entry => entry.status === "prefer_not")) return "prefer_not";
+  if (matching.some(entry => entry.status === "prefer_not")) return "prefer_not";
+  return "unknown";
+}
 export type ScheduleAssignmentConflict = { servantId: string; schedule: ScheduleView };
 export type HighWorkloadWarning = { servantId: string; days: number };
 export type ScheduleAssignmentValidationInput = {
@@ -61,10 +114,20 @@ export function validateScheduleAssignment(input: ScheduleAssignmentValidationIn
       toMinutes(input.endTime) > toMinutes(schedule.start_time));
     return other ? [{ servantId: entry.id, schedule: other }] : [];
   });
-  const unavailableServantIds = input.selected.filter(entry => input.availability.some(record =>
-    record.servant_id === entry.id && record.service_date === input.serviceDate && record.status === "unavailable")).map(entry => entry.id);
-  const preferNotServantIds = input.selected.filter(entry => input.availability.some(record =>
-    record.servant_id === entry.id && record.service_date === input.serviceDate && record.status === "prefer_not")).map(entry => entry.id);
+  const unavailableServantIds = input.selected.filter(entry =>
+    getAvailabilityStatusForDate(entry.id, input.serviceDate, input.availability, {
+      preferences: input.preferences,
+      locationId: input.locationId,
+      serviceName: input.serviceName,
+    }) === "unavailable"
+  ).map(entry => entry.id);
+  const preferNotServantIds = input.selected.filter(entry =>
+    getAvailabilityStatusForDate(entry.id, input.serviceDate, input.availability, {
+      preferences: input.preferences,
+      locationId: input.locationId,
+      serviceName: input.serviceName,
+    }) === "prefer_not"
+  ).map(entry => entry.id);
   const thirtyDayCutoff = getThirtyDayCutoff(input.serviceDate);
   const highWorkload = input.selected.flatMap(entry => {
     const days = new Set(input.schedules.filter(schedule =>

@@ -84,7 +84,6 @@ export async function isServingPushSubscriptionEnabled(
 /** Requests permission, creates/reuses the browser subscription, and calls the existing RPC. */
 export async function enableServingPushSubscription(
   client: PushLifecycleClient,
-  userId: string,
   vapidKey: string | undefined,
   runtime: PushLifecycleRuntime,
   onStart: () => void = () => {},
