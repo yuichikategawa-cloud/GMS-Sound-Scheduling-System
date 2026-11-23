@@ -499,15 +499,20 @@ gap:13px
 
 
 /* Compact, single-row history pagination. */
-.notification-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;margin:0 0 12px;padding:9px 12px;border:1px solid #405675;border-radius:10px;background:#203149;color:#dce7f6}
-.notification-pagination>span{min-width:0;color:#c5d5e9;font-size:11px;font-weight:600;line-height:1.4}
+.notification-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;margin:0 0 12px;padding:9px 12px;border:1px solid #d7dfeb;border-radius:10px;background:#f5f7fb;color:#34445d}
+.notification-pagination>span{min-width:0;color:#61718a;font-size:11px;font-weight:600;line-height:1.4}
 .notification-pagination>div{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:8px}
-.notification-pagination button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:6px 10px;border:1px solid #405675;border-radius:9px;background:#263953;color:#e5edf8;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
-.notification-pagination button:hover:not(:disabled){border-color:#7189ad;background:#304762}
+.notification-pagination button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:6px 10px;border:1px solid #d4ddeb;border-radius:9px;background:#fff;color:#40516b;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.notification-pagination button:hover:not(:disabled){border-color:#8da2c1;background:#edf2f9}
 .notification-pagination button:focus-visible{outline:3px solid #91b9ff;outline-offset:2px}
 .notification-pagination button:disabled{opacity:.42;cursor:not-allowed}
-.notification-pagination .notification-page-indicator{min-width:76px;padding-inline:4px;border-color:transparent;background:transparent;color:#f0f4fb;cursor:default}
+.notification-pagination .notification-page-indicator{min-width:76px;padding-inline:4px;border-color:transparent;background:transparent;color:#43536c;cursor:default}
 .notification-pagination .notification-page-indicator:disabled{opacity:1}
+:root[data-theme="dark"] .notification-pagination{border-color:#405675;background:#203149;color:#dce7f6}
+:root[data-theme="dark"] .notification-pagination>span{color:#c5d5e9}
+:root[data-theme="dark"] .notification-pagination button{border-color:#405675;background:#263953;color:#e5edf8}
+:root[data-theme="dark"] .notification-pagination button:hover:not(:disabled){border-color:#7189ad;background:#304762}
+:root[data-theme="dark"] .notification-pagination .notification-page-indicator{border-color:transparent;background:transparent;color:#f0f4fb}
 @media(max-width:560px){.notification-pagination{align-items:flex-start;flex-direction:column;gap:9px;padding:10px}.notification-pagination>div{width:100%;justify-content:flex-end}.notification-pagination button{min-height:34px}.notification-pagination .notification-page-indicator{min-width:66px}}
 
 /* Notification categories are explicit text pills; status (Read/New) remains separate. */
