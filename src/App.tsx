@@ -170,14 +170,11 @@ export default function App() {
 
   const loadData = useCallback(async () => {
     await loadDashboardData();
-    // Refresh deferred data only when the user is already viewing that admin page.
-    if (profile?.role === "admin" && tab === "audit") {
-      lazyTabDataState.current.auditLoadedUserId = null;
-      setLazyTabDataRefresh(value => value + 1);
-    } else if (profile?.role === "admin" && tab === "servantInfo") {
-      lazyTabDataState.current.directoryLoadedUserId = null;
-      setLazyTabDataRefresh(value => value + 1);
-    }
+    // Core hydration intentionally leaves deferred datasets empty. Mark both as stale
+    // after every full reload; the corresponding admin tab fetches them only when opened.
+    lazyTabDataState.current.auditLoadedUserId = null;
+    lazyTabDataState.current.directoryLoadedUserId = null;
+    setLazyTabDataRefresh(value => value + 1);
   }, [loadDashboardData, profile?.role, tab]);
 
   const { installPrompt, pwaInstalled, isOnline, clearInstallPrompt } = useBrowserLifecycle({
