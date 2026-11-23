@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import "./App.css";
 import { useBrowserLifecycle } from "./app/hooks/useBrowserLifecycle";
@@ -35,7 +35,8 @@ import { useAvailabilityActions } from "./features/availability/hooks/useAvailab
 
 import { useServantActions } from "./features/servants/hooks/useServantActions";
 
-import { buildServantAccountCandidates } from "./features/servants/services/servantDirectory";
+import { buildServantAccountCandidates, loadServantDirectoryData } from "./features/servants/services/servantDirectory";
+import { loadRecentAuditLogs } from "./features/audit/services/auditData";
 
 
 
@@ -125,6 +126,15 @@ export default function App() {
   const [tab,setTab] = useState<"schedule"|"servantInfo"|"availability"|"statistics"|"audit"|"profile"|"inbox"|"requests">("schedule");
   const [focusedReplacementRequestId,setFocusedReplacementRequestId] = useState<string | null>(null);
   const previousTab = useRef(tab);
+  const lazyTabDataState = useRef({
+    auditLoadedUserId: null as string | null,
+    auditRequestId: 0,
+    directoryLoadedUserId: null as string | null,
+    directoryRequestId: 0,
+  });
+  const [auditDataLoading, setAuditDataLoading] = useState(false);
+  const [directoryDataLoading, setDirectoryDataLoading] = useState(false);
+  const [lazyTabDataRefresh, setLazyTabDataRefresh] = useState(0);
   useEffect(() => {
     if (previousTab.current !== tab) {
       previousTab.current = tab;
@@ -149,13 +159,26 @@ export default function App() {
   const actionDialogResolver = useRef<((accepted:boolean)=>void)|null>(null);
   const actionTextResolver = useRef<((value:string|null)=>void)|null>(null);
 
-  const { loadData, invalidateDashboardLoad } = useDashboardLoader({
+  const { loadData: loadDashboardData, invalidateDashboardLoad } = useDashboardLoader({
     client: supabase,
     userId: session?.user?.id,
+    isAdmin: profile?.role === "admin",
     dispatchDashboardState,
     setLoading,
     setMessage,
   });
+
+  const loadData = useCallback(async () => {
+    await loadDashboardData();
+    // Refresh deferred data only when the user is already viewing that admin page.
+    if (profile?.role === "admin" && tab === "audit") {
+      lazyTabDataState.current.auditLoadedUserId = null;
+      setLazyTabDataRefresh(value => value + 1);
+    } else if (profile?.role === "admin" && tab === "servantInfo") {
+      lazyTabDataState.current.directoryLoadedUserId = null;
+      setLazyTabDataRefresh(value => value + 1);
+    }
+  }, [loadDashboardData, profile?.role, tab]);
 
   const { installPrompt, pwaInstalled, isOnline, clearInstallPrompt } = useBrowserLifecycle({
     profileId: profile?.id,
@@ -204,6 +227,12 @@ export default function App() {
     if (previousSessionUserId.current !== currentUserId) {
       setMessage("");
       previousSessionUserId.current = currentUserId;
+      lazyTabDataState.current = {
+        auditLoadedUserId: null,
+        auditRequestId: lazyTabDataState.current.auditRequestId + 1,
+        directoryLoadedUserId: null,
+        directoryRequestId: lazyTabDataState.current.directoryRequestId + 1,
+      };
     }
   }, [session?.user?.id]);
 
@@ -316,6 +345,69 @@ export default function App() {
     }
   }
   const isAdmin=profile?.role==="admin";
+
+  useEffect(() => {
+    const userId = session?.user?.id as string | undefined;
+    if (!isAdmin || !userId || !supabase) return;
+
+    let auditRequestId: number | null = null;
+    let directoryRequestId: number | null = null;
+
+    if (tab === "audit" && lazyTabDataState.current.auditLoadedUserId !== userId) {
+      auditRequestId = ++lazyTabDataState.current.auditRequestId;
+      setAuditDataLoading(true);
+      const cutoff = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
+      void loadRecentAuditLogs(supabase, cutoff).then(({ data, error }) => {
+        if (lazyTabDataState.current.auditRequestId !== auditRequestId ||
+            session?.user?.id !== userId) return;
+        if (error) {
+          setMessage(errorText(error));
+          return;
+        }
+        dispatchDashboardState({ type: "set-audit-logs", value: data ?? [] });
+        lazyTabDataState.current.auditLoadedUserId = userId;
+      }).catch(error => {
+        if (lazyTabDataState.current.auditRequestId === auditRequestId) setMessage(errorText(error));
+      }).finally(() => {
+        if (lazyTabDataState.current.auditRequestId === auditRequestId) setAuditDataLoading(false);
+      });
+    }
+
+    if (tab === "servantInfo" && lazyTabDataState.current.directoryLoadedUserId !== userId) {
+      directoryRequestId = ++lazyTabDataState.current.directoryRequestId;
+      setDirectoryDataLoading(true);
+      void loadServantDirectoryData(supabase).then(result => {
+        if (lazyTabDataState.current.directoryRequestId !== directoryRequestId ||
+            session?.user?.id !== userId) return;
+        const errors = [result.memberProfiles.error, result.accountProfiles.error].filter(Boolean);
+        if (errors.length) {
+          setMessage(errors.map(error => error!.message).join(" "));
+          return;
+        }
+        dispatchDashboardState({
+          type: "set-servant-directory",
+          memberDirectory: result.memberProfiles.data ?? [],
+          accountProfiles: result.accountProfiles.data ?? [],
+        });
+        lazyTabDataState.current.directoryLoadedUserId = userId;
+      }).catch(error => {
+        if (lazyTabDataState.current.directoryRequestId === directoryRequestId) setMessage(errorText(error));
+      }).finally(() => {
+        if (lazyTabDataState.current.directoryRequestId === directoryRequestId) setDirectoryDataLoading(false);
+      });
+    }
+
+    return () => {
+      if (auditRequestId !== null && lazyTabDataState.current.auditRequestId === auditRequestId) {
+        lazyTabDataState.current.auditRequestId += 1;
+        setAuditDataLoading(false);
+      }
+      if (directoryRequestId !== null && lazyTabDataState.current.directoryRequestId === directoryRequestId) {
+        lazyTabDataState.current.directoryRequestId += 1;
+        setDirectoryDataLoading(false);
+      }
+    };
+  }, [tab, isAdmin, session?.user?.id, lazyTabDataRefresh]);
 
   // Keep feature routes split from the entry bundle, but warm their chunks after
   // the first workspace is ready so a first navigation does not wait on a cold download.
@@ -535,7 +627,7 @@ export default function App() {
           onExportCsv={scheduleExportActions.exportCsv} onExportScheduleHistory={scheduleExportActions.exportScheduleHistory}
           onSwapAssignments={scheduleActions.swapSameDayAssignments} onSubmitServingRequest={requestActions.submitServingRequest}
           onOpenRequests={(requestId)=>{setFocusedReplacementRequestId(requestId ?? null);setTab("requests");}}
-        />:tab==="servantInfo"?<ServantInformationPanel isAdmin={isAdmin} servants={servants} memberDirectory={memberDirectory} accountCandidates={servantAccountCandidates} locations={locations} schedules={schedules} requests={requests} onAdd={()=>setModal("person")} onToggle={servantActions.togglePerson} onSaveLocationRoles={servantActions.saveServantLocationRoles} onLink={servantActions.linkServantAccount} onMerge={servantActions.mergeServantRecords} onDelete={servantActions.deleteServantRecord}/>:tab==="inbox"&&!isAdmin?<ServantInbox requests={requests.filter(r=>r.requester_servant_id===myServant?.id)} schedules={schedules} reads={requestReads} onRead={requestActions.markRequestRead} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="requests"&&isAdmin?<RequestsPanel requests={requests} schedules={schedules} servants={servants} focusedRequestId={focusedReplacementRequestId} coverageContent={<CoverageWorkspace requests={requests} schedules={schedules} servants={servants} availability={availability} preferences={servingPreferences} loading={loading} focusedRequestId={focusedReplacementRequestId} onAssignCover={requestActions.resolveReplacement} onDecline={request=>requestActions.reviewRequest(request,false)}/>} onReview={requestActions.reviewRequest} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="availability"?<AvailabilityWorkspace servants={servants} availability={availability} rules={availabilityRules} preferences={servingPreferences} locations={locations} schedules={schedules} templates={templates} isAdmin={isAdmin} currentUserId={session.user.id} onSave={availabilityActions.saveAvailability} onBulkSave={availabilityActions.saveBulkAvailability} onSaveRule={availabilityActions.saveAvailabilityRule} onSavePreference={availabilityActions.saveServingPreference} onDeletePreference={availabilityActions.deleteServingPreference} onDeleteRule={async(id)=>{const ok=await askAction("Delete recurring restriction?","Future dates generated by this rule will no longer be treated as unavailable. Existing dated availability records will remain unchanged.","Delete rule",true);if(ok)await availabilityActions.deleteAvailabilityRule(id);}} onDelete={availabilityActions.deleteAvailability} deadline={availabilityDeadline} onSaveDeadline={availabilityActions.saveDeadline}/>:tab==="statistics"?<StatisticsPanel schedules={statisticsSchedules} servants={servants}/>:tab==="audit"?<AuditPanel logs={auditLogs} onDownload={auditActions.exportAuditHistory}/>:(!isAdmin&&tab==="profile")?<MemberProfilePanel profile={memberProfile} isAdmin={false} directory={[]} onSave={memberProfileActions.saveProfile}/>:null}
+        />:tab==="servantInfo"?(directoryDataLoading?<div className="workspace-loading"><GmsLoader label="Loading servant directory…"/></div>:<ServantInformationPanel isAdmin={isAdmin} servants={servants} memberDirectory={memberDirectory} accountCandidates={servantAccountCandidates} locations={locations} schedules={schedules} requests={requests} onAdd={()=>setModal("person")} onToggle={servantActions.togglePerson} onSaveLocationRoles={servantActions.saveServantLocationRoles} onLink={servantActions.linkServantAccount} onMerge={servantActions.mergeServantRecords} onDelete={servantActions.deleteServantRecord}/>):tab==="inbox"&&!isAdmin?<ServantInbox requests={requests.filter(r=>r.requester_servant_id===myServant?.id)} schedules={schedules} reads={requestReads} onRead={requestActions.markRequestRead} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="requests"&&isAdmin?<RequestsPanel requests={requests} schedules={schedules} servants={servants} focusedRequestId={focusedReplacementRequestId} coverageContent={<CoverageWorkspace requests={requests} schedules={schedules} servants={servants} availability={availability} preferences={servingPreferences} loading={loading} focusedRequestId={focusedReplacementRequestId} onAssignCover={requestActions.resolveReplacement} onDecline={request=>requestActions.reviewRequest(request,false)}/>} onReview={requestActions.reviewRequest} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="availability"?<AvailabilityWorkspace servants={servants} availability={availability} rules={availabilityRules} preferences={servingPreferences} locations={locations} schedules={schedules} templates={templates} isAdmin={isAdmin} currentUserId={session.user.id} onSave={availabilityActions.saveAvailability} onBulkSave={availabilityActions.saveBulkAvailability} onSaveRule={availabilityActions.saveAvailabilityRule} onSavePreference={availabilityActions.saveServingPreference} onDeletePreference={availabilityActions.deleteServingPreference} onDeleteRule={async(id)=>{const ok=await askAction("Delete recurring restriction?","Future dates generated by this rule will no longer be treated as unavailable. Existing dated availability records will remain unchanged.","Delete rule",true);if(ok)await availabilityActions.deleteAvailabilityRule(id);}} onDelete={availabilityActions.deleteAvailability} deadline={availabilityDeadline} onSaveDeadline={availabilityActions.saveDeadline}/>:tab==="statistics"?<StatisticsPanel schedules={statisticsSchedules} servants={servants}/>:tab==="audit"?(auditDataLoading?<div className="workspace-loading"><GmsLoader label="Loading audit history…"/></div>:<AuditPanel logs={auditLogs} onDownload={auditActions.exportAuditHistory}/>):(!isAdmin&&tab==="profile")?<MemberProfilePanel profile={memberProfile} isAdmin={false} directory={[]} onSave={memberProfileActions.saveProfile}/>:null}
         </Suspense>
       </AppLayout>
   );
