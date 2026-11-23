@@ -22,7 +22,8 @@ function dailyHash(value: string): number {
 
 export { dailyChurchColor } from "../../../shared/churchColors";
 
-export function dailyServiceCategory(name: string): "special" | "vss" | "aog" | "regular" {
+export function dailyServiceCategory(name: string, isSpecial = false): "special" | "vss" | "aog" | "regular" {
+  if (isSpecial) return "special";
   const normalized = name.trim().toLowerCase();
   if (/\b(special|one[- ]off|one[- ]time)\b/.test(normalized)) return "special";
   if (normalized === "vss" || normalized.startsWith("vss ")) return "vss";
