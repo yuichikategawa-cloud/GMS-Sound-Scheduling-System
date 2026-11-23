@@ -186,4 +186,9 @@ REVOKE ALL ON FUNCTION public.auto_confirm_h7_assignments()
   FROM PUBLIC, anon, authenticated, service_role;
 DROP FUNCTION IF EXISTS public.auto_confirm_h7_assignments();
 
+-- Remove the obsolete H-7-only capability after its routine and guard path
+-- have been retired.
+ALTER TABLE gms_internal.assignment_operation_context
+  DROP COLUMN IF EXISTS allow_h7_confirmation;
+
 COMMIT;
