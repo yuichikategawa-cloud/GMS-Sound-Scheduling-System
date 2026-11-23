@@ -40,6 +40,10 @@ export interface ServantManagementClient {
     },
   ): PromiseLike<ServantManagementResponse>;
   rpc(
+    functionName: "admin_delete_servant_record",
+    args: { p_servant_id: string; p_execute: boolean },
+  ): PromiseLike<ServantManagementResponse>;
+  rpc(
     functionName: "admin_set_servant_location_roles",
     args: {
       p_servant_id: string;
