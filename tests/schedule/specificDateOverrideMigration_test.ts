@@ -120,4 +120,8 @@ Deno.test("D-1 confirmation migration replaces H-7 with a Jakarta calendar-day c
     migration.includes("DROP FUNCTION IF EXISTS public.auto_confirm_h7_assignments()"),
     "The obsolete H-7 routine must be removed.",
   );
+  assert(
+    migration.includes("DROP COLUMN IF EXISTS allow_h7_confirmation"),
+    "The obsolete H-7-only private capability must be removed.",
+  );
 });
