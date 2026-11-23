@@ -83,6 +83,8 @@ jobs:
         run: deno check cloudflare/gms-ai-assistant/src/index.ts
       - name: Test monthly slot generation
         run: deno test --no-lock tests/schedule/monthlyScheduleGeneration_test.ts
+      - name: Test monthly special-service authoring UI wiring
+        run: deno test --no-lock --allow-read=src tests/schedule/monthlySpecialServiceUi_test.ts
       - name: Test weekly church serving team patterns
         run: deno test --no-lock tests/schedule/monthlyServingTeams_test.ts
       - name: Test monthly assignment optimizer
