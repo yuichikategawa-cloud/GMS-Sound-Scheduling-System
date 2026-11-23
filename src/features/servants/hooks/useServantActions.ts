@@ -70,7 +70,7 @@ export function useServantActions({
       await loadData();
       setMessage("Servant records merged. The primary profile and login were retained; the duplicate servant record was deactivated.");
     }
-    return data;
+    return data ?? null;
   }
 
   async function savePerson(event: FormEvent<HTMLFormElement>) {

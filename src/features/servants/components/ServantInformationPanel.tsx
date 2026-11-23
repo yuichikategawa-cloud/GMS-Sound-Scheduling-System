@@ -509,7 +509,7 @@ export default function ServantInformationPanel({
               <label>Keep this record
                 <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergePreview(null); }}>
                   <option value="">Choose primary record</option>
-                  {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id)?.email || s.auth_user_id.slice(0,8)}</option>)}
+                  {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
                 </select>
               </label>
               <label>Merge this duplicate

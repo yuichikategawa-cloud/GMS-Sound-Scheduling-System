@@ -1,6 +1,7 @@
 import type { Role, Servant } from "../../../types";
 
 export interface ServantManagementResponse {
+  data?: unknown | null;
   error: unknown | null;
 }
 
@@ -37,7 +38,7 @@ export interface ServantManagementClient {
       p_duplicate_servant_id: string;
       p_execute: boolean;
     },
-  ): PromiseLike<{ data: unknown | null; error: unknown | null }>;
+  ): PromiseLike<ServantManagementResponse>;
   rpc(
     functionName: "admin_set_servant_location_roles",
     args: {
@@ -136,7 +137,7 @@ export function mergeServantRecords(
   keepServantId: string,
   duplicateServantId: string,
   execute: boolean,
-): PromiseLike<{ data: unknown | null; error: unknown | null }> {
+): PromiseLike<ServantManagementResponse> {
   return client.rpc("admin_merge_servant_records", {
     p_keep_servant_id: keepServantId,
     p_duplicate_servant_id: duplicateServantId,
