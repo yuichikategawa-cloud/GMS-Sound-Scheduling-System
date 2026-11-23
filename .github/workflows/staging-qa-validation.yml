@@ -70,6 +70,7 @@ jobs:
           d1_sql=supabase/tests/assignment_confirmation_d1_policy.sql
           d1_migration=supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql
           d1_hardening_migration=supabase/migrations/20261123083654_gms_harden_d1_confirmation_context_and_admin_notifications.sql
+          recovered_bundle=supabase/migrations/20261123091740_gms_production_parity_release_bundle_20261123.sql
           parity_bundle=supabase/migrations/20261123092506_gms_production_parity_promotion_bundle_20261123.sql
           matcher_hardening=supabase/migrations/20261123093553_gms_harden_exact_date_preference_matcher.sql
 
@@ -100,6 +101,10 @@ jobs:
           grep -Fq "CREATE SCHEMA IF NOT EXISTS gms_internal" "$d1_migration"
           grep -Fq "'d1-admin-summary:' || v_due_date::text || ':' || p.id::text" "$d1_hardening_migration"
 
+          test -f "$recovered_bundle"
+          grep -Fq "allow_d1_confirmation boolean NOT NULL DEFAULT false" "$recovered_bundle"
+          grep -Fq "admin_swap_same_day_assignments" "$recovered_bundle"
+          grep -Fq "admin_replace_generated_weekend_schedules" "$recovered_bundle"
           test -f "$parity_bundle"
           grep -Fq "Expected active D-1 cron at 0 17 * * * is missing" "$parity_bundle"
           grep -Fq "allow_same_day_swap boolean NOT NULL DEFAULT false" "$parity_bundle"
