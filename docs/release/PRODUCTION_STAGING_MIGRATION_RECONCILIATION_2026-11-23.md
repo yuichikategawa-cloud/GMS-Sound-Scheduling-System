@@ -370,3 +370,18 @@ Qualification merge semantics are intentionally additive and non-widening:
 The rollback-only test covers source-only, target-only, identical and differing/additive qualification cases; verifies the audit snapshot and target link; inventories all eight current foreign keys; and asserts the private owner/search path/ACL plus the public SECURITY INVOKER boundary.
 
 No Staging or Production database has been changed by adding these files to PR #61. The test is not yet reported as executed. Staging application and rollback-only execution remain the next validation step; Production remains separately gated and untouched.
+
+
+### Staging validation result — 2026-11-23
+
+The corrected migration was applied to Staging as ledger entry `20261123105903 / gms_merge_servant_qualifications_safely`. The rollback-only qualification regression script then completed successfully.
+
+The first test attempt correctly stopped before any merge because Staging has no linked servant account without assignment/request history. The test was revised to use an existing unlinked servant auth profile, create a synthetic member profile inside the transaction, reuse its profile-triggered temporary servant row, and roll the entire scenario back. The revised script passed all five qualification cases and the wrapper/ACL/FK assertions. A follow-up query confirmed zero test-named source servant rows remained.
+
+Post-application metadata verification confirmed:
+- Private implementation owner remains `postgres`.
+- Private implementation remains `SECURITY DEFINER` with `search_path=pg_catalog, public, pg_temp`.
+- Private ACL remains `postgres, authenticated, service_role`; anonymous execute is false.
+- Public wrapper remains `SECURITY INVOKER`; anonymous execute is false and authenticated execute is true.
+
+This validates the migration on Staging only. Production remains unchanged and separately gated. GitHub Actions for the current PR head are still running; their final results are recorded separately when complete.
