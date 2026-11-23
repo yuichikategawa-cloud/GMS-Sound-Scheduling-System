@@ -5,6 +5,7 @@ import {
   createServantRecord,
   linkServantAccountRecord,
   mergeServantRecords as mergeServantRecordsRpc,
+  deleteServantRecord as deleteServantRecordRpc,
   setServantActive,
   setServantLocationRoles,
 } from "../services/servantManagement";
@@ -73,6 +74,17 @@ export function useServantActions({
     return data ?? null;
   }
 
+  async function deleteServantRecord(servantId: string, execute: boolean): Promise<any | null> {
+    if (!client || !isAdmin) return null;
+    const { data, error } = await deleteServantRecordRpc(client, servantId, execute);
+    if (error) { setMessage(errorText(error)); return null; }
+    if (execute) {
+      await loadData();
+      setMessage("Inactive servant record deleted. Its linked login account was retained.");
+    }
+    return data ?? null;
+  }
+
   async function savePerson(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!client || !isAdmin) return;
@@ -121,5 +133,5 @@ export function useServantActions({
     return true;
   }
 
-  return { linkServantAccount, mergeServantRecords, savePerson, togglePerson, saveServantLocationRoles };
+  return { linkServantAccount, mergeServantRecords, deleteServantRecord, savePerson, togglePerson, saveServantLocationRoles };
 }

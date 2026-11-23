@@ -40,6 +40,10 @@ export interface ServantManagementClient {
     },
   ): PromiseLike<ServantManagementResponse>;
   rpc(
+    functionName: "admin_delete_servant_record",
+    args: { p_servant_id: string; p_execute: boolean },
+  ): PromiseLike<ServantManagementResponse>;
+  rpc(
     functionName: "admin_set_servant_location_roles",
     args: {
       p_servant_id: string;
@@ -141,6 +145,19 @@ export function mergeServantRecords(
   return client.rpc("admin_merge_servant_records", {
     p_keep_servant_id: keepServantId,
     p_duplicate_servant_id: duplicateServantId,
+    p_execute: execute,
+  });
+}
+
+
+/** Previews or executes an audited hard delete guarded by inactive status and zero protected history. */
+export function deleteServantRecord(
+  client: ServantManagementClient,
+  servantId: string,
+  execute: boolean,
+): PromiseLike<ServantManagementResponse> {
+  return client.rpc("admin_delete_servant_record", {
+    p_servant_id: servantId,
     p_execute: execute,
   });
 }
