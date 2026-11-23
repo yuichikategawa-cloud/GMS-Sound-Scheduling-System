@@ -97,7 +97,7 @@ Deno.test("D-1 confirmation migrations enforce Jakarta D-1 and per-admin idempot
     import.meta.url,
   ));
   const hardeningMigration = await Deno.readTextFile(new URL(
-    "../../supabase/migrations/20261123150000_gms_harden_d1_confirmation_context_and_admin_notifications.sql",
+    "../../supabase/migrations/20261123083654_gms_harden_d1_confirmation_context_and_admin_notifications.sql",
     import.meta.url,
   ));
 
