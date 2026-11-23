@@ -2801,22 +2801,22 @@
 }
 
 
-/* At-a-glance service category colors for the daily schedule. */
-.daily-service-card{border-left:4px solid #718096}
-.daily-service-card.category-vss{border-left-color:#2780b9;background:#f0f7fc}
-.daily-service-card.category-regular{border-left-color:#39866b;background:#f0f8f4}
-.daily-service-card.category-aog{border-left-color:#9566b8;background:#f7f1fb}
+/* At-a-glance service category colors: stronger contrast, consistent across themes. */
+.daily-service-card{border-left:5px solid #718096}
+.daily-service-card.category-vss{border:1px solid #b8d8ed;border-left:5px solid #287fb8;background:#e4f1fa}
+.daily-service-card.category-regular{border:1px solid #b9ddc9;border-left:5px solid #2d805c;background:#e4f2e9}
+.daily-service-card.category-aog{border:1px solid #d5c0e7;border-left:5px solid #8655ad;background:#f0e7f7}
 .service-category-label{
-  display:inline-flex;align-items:center;width:max-content;margin-top:2px;padding:3px 7px;
-  border-radius:999px;font-size:9px;font-style:normal;font-weight:800;letter-spacing:.035em;
+  display:inline-flex;align-items:center;width:max-content;margin-top:2px;padding:4px 8px;
+  border:1px solid currentColor;border-radius:999px;font-size:9px;font-style:normal;font-weight:850;letter-spacing:.035em;
   background:#e5e7eb;color:#475569
 }
-.category-vss .service-category-label{background:#d9edf9;color:#14577f}
-.category-regular .service-category-label{background:#dcefe5;color:#21634b}
-.category-aog .service-category-label{background:#eadff4;color:#68418a}
-:root[data-theme="dark"] .daily-service-card.category-vss{background:#1d3042;border-left-color:#55a6d5}
-:root[data-theme="dark"] .daily-service-card.category-regular{background:#1d352f;border-left-color:#5bb58d}
-:root[data-theme="dark"] .daily-service-card.category-aog{background:#30263e;border-left-color:#b18bd3}
-:root[data-theme="dark"] .category-vss .service-category-label{background:#244d68;color:#c8eaff}
-:root[data-theme="dark"] .category-regular .service-category-label{background:#24513f;color:#c7f3dc}
-:root[data-theme="dark"] .category-aog .service-category-label{background:#4a3560;color:#eedcff}
+.category-vss .service-category-label{background:#cfe6f5;color:#124f78}
+.category-regular .service-category-label{background:#cfe8d9;color:#1d5c40}
+.category-aog .service-category-label{background:#e2d2f0;color:#603b83}
+:root[data-theme="dark"] .daily-service-card.category-vss{background:#203b52;border-color:#416b89;border-left-color:#69b9e8}
+:root[data-theme="dark"] .daily-service-card.category-regular{background:#214536;border-color:#3f785f;border-left-color:#69c99a}
+:root[data-theme="dark"] .daily-service-card.category-aog{background:#3b2d4d;border-color:#70558b;border-left-color:#c19be3}
+:root[data-theme="dark"] .category-vss .service-category-label{background:#285a79;border-color:#5ca8d4;color:#e0f3ff}
+:root[data-theme="dark"] .category-regular .service-category-label{background:#285b43;border-color:#5db68a;color:#e0ffed}
+:root[data-theme="dark"] .category-aog .service-category-label{background:#523b6b;border-color:#a77acb;color:#f3e5ff}
