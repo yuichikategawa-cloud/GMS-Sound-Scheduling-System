@@ -159,7 +159,7 @@ export default function App() {
   const actionDialogResolver = useRef<((accepted:boolean)=>void)|null>(null);
   const actionTextResolver = useRef<((value:string|null)=>void)|null>(null);
 
-  const { loadData: loadDashboardData, invalidateDashboardLoad } = useDashboardLoader({
+  const { loadData: loadCoreDashboard, invalidateDashboardLoad } = useDashboardLoader({
     client: supabase,
     userId: session?.user?.id,
     isAdmin: profile?.role === "admin",
@@ -169,7 +169,7 @@ export default function App() {
   });
 
   const loadData = useCallback(async () => {
-    await loadDashboardData();
+    await loadCoreDashboard();
     // Core hydration intentionally leaves deferred datasets empty. Mark both as stale
     // after every full reload; the corresponding admin tab fetches them only when opened.
     lazyTabDataState.current.auditLoadedUserId = null;
