@@ -33,7 +33,7 @@ export function AssignmentOverview({schedules,requests,servants,availability,pre
    <div><small>Unassigned required roles</small><b>{Math.max(0,required-filled)}</b></div>
    <div><small>Servants assigned</small><b>{people.size}</b></div>
   </div>
-  <div className="assignment-overview-locations">{groups.map(g=>{const services=upcoming.filter(s=>s.location_id===g.id);const count=services.reduce((n,s)=>n+s.assignments.filter(a=>(a.role==="FOH"||a.role==="Monitor")&&!!a.servant_id).length,0);return <div key={g.id}><span>{g.name}</span><b>{count}/{services.length*2} required roles</b></div>;})}</div>
+  <div className="assignment-overview-locations">{groups.map(g=>{const services=upcoming.filter(s=>s.location_id===g.id);const count=services.reduce((n,s)=>n+s.assignments.filter(a=>(a.role==="FOH"||a.role==="Monitor")&&!!a.servant_id).length,0);return <div key={g.id} style={{"--church-band":dailyChurchColor(g.name)} as React.CSSProperties}><span>{g.name}</span><b>{count}/{services.length*2} required roles</b></div>;})}</div>
   <div className="assignment-overview-ops">
    <div><small>Incomplete services</small><b className={incomplete.length?"attention-number":""}>{incomplete.length}</b></div>
    <div><small>Pending requests</small><b>{pending}</b></div>
