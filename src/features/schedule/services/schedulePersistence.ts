@@ -2,7 +2,7 @@ export interface SchedulePersistenceServicePayload {
   service_date: string;
   location_id: string;
   service_name: string;
-  is_special: boolean;
+  is_special?: boolean;
   start_time:
   end_time: string;
 }
