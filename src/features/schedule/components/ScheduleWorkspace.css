@@ -2799,3 +2799,24 @@
  .monthly-church-content{gap:12px}
  .monthly-church-date>h4{padding:9px 10px}
 }
+
+
+/* At-a-glance service category colors for the daily schedule. */
+.daily-service-card{border-left:4px solid #718096}
+.daily-service-card.category-vss{border-left-color:#2780b9;background:#f0f7fc}
+.daily-service-card.category-regular{border-left-color:#39866b;background:#f0f8f4}
+.daily-service-card.category-aog{border-left-color:#9566b8;background:#f7f1fb}
+.service-category-label{
+  display:inline-flex;align-items:center;width:max-content;margin-top:2px;padding:3px 7px;
+  border-radius:999px;font-size:9px;font-style:normal;font-weight:800;letter-spacing:.035em;
+  background:#e5e7eb;color:#475569
+}
+.category-vss .service-category-label{background:#d9edf9;color:#14577f}
+.category-regular .service-category-label{background:#dcefe5;color:#21634b}
+.category-aog .service-category-label{background:#eadff4;color:#68418a}
+:root[data-theme="dark"] .daily-service-card.category-vss{background:#1d3042;border-left-color:#55a6d5}
+:root[data-theme="dark"] .daily-service-card.category-regular{background:#1d352f;border-left-color:#5bb58d}
+:root[data-theme="dark"] .daily-service-card.category-aog{background:#30263e;border-left-color:#b18bd3}
+:root[data-theme="dark"] .category-vss .service-category-label{background:#244d68;color:#c8eaff}
+:root[data-theme="dark"] .category-regular .service-category-label{background:#24513f;color:#c7f3dc}
+:root[data-theme="dark"] .category-aog .service-category-label{background:#4a3560;color:#eedcff}
