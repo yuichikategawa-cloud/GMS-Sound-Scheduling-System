@@ -186,3 +186,23 @@ Deno.test("session identity reset clears every previous account dashboard datase
   assertEqual(cleared.scheduleGenerationErrors, [], "Scheduler readiness errors must be cleared on identity change.");
   assertEqual(cleared.notificationPrefs, defaultNotificationPreferences, "Notification preferences must return to defaults before the new account loads.");
 });
+
+
+Deno.test("lazy admin datasets can be applied independently without replacing core dashboard state", () => {
+  const initial = createInitialDashboardState();
+  const auditUpdated = dashboardStateReducer(initial, {
+    type: "set-audit-logs",
+    value: [{ id: "audit-1" }],
+  });
+  const directoryUpdated = dashboardStateReducer(auditUpdated, {
+    type: "set-servant-directory",
+    memberDirectory: [{ user_id: "user-1", full_name: "Ada" }],
+    accountProfiles: [{ id: "user-1", role: "servant", username: "ada" }],
+  });
+  assertEqual(directoryUpdated.auditLogs, [{ id: "audit-1" }],
+    "Directory hydration must preserve independently loaded audit history.");
+  assertEqual(directoryUpdated.memberDirectory, [{ user_id: "user-1", full_name: "Ada" }],
+    "The reducer should accept deferred member directory rows.");
+  assertEqual(directoryUpdated.schedules, [],
+    "Auxiliary tab hydration must not replace schedule state.");
+});
