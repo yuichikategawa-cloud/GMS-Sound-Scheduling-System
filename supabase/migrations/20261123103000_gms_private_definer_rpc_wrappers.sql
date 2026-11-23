@@ -68,9 +68,9 @@ BEGIN
       p.proisstrict,
       p.proparallel,
       (
-        SELECT pg_catalog.substring(setting FROM 13)
-        FROM pg_catalog.unnest(p.proconfig) AS setting
-        WHERE setting LIKE 'search_path=%'
+        SELECT pg_catalog.split_part(cfg.setting, '=', 2)
+        FROM pg_catalog.unnest(p.proconfig) AS cfg(setting)
+        WHERE cfg.setting LIKE 'search_path=%'
         LIMIT 1
       )
     INTO
