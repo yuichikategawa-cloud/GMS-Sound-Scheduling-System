@@ -68,7 +68,8 @@ jobs:
           group_swap_sql=supabase/tests/same_day_assignment_group_swap.sql
           group_swap_migration=supabase/migrations/20261122160000_gms_atomic_same_day_assignment_group_swap.sql
           d1_sql=supabase/tests/assignment_confirmation_d1_policy.sql
-          d1_migration=supabase/migrations/20261123130000_gms_restore_d1_automatic_assignment_confirmation.sql
+          d1_migration=supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql
+d1_hardening_migration=supabase/migrations/20261123150000_gms_harden_d1_confirmation_context_and_admin_notifications.sql
 
           test -f "$sql_file"
           grep -Eiq '^BEGIN;[[:space:]]*$' "$sql_file"
@@ -86,6 +87,7 @@ jobs:
 
           test -f "$d1_sql"
           test -f "$d1_migration"
+          test -f "$d1_hardening_migration"
           grep -Eiq '^BEGIN;[[:space:]]*$' "$d1_sql"
           grep -Eiq '^ROLLBACK;[[:space:]]*$' "$d1_sql"
           grep -Fq "Assignments are automatically confirmed at D-1; manual servant confirmation is disabled" "$d1_sql"
@@ -93,6 +95,8 @@ jobs:
           grep -Fq "Assignment beyond D-1 was confirmed prematurely" "$d1_sql"
           grep -Fq "s.service_date = v_due_date" "$d1_migration"
           grep -Fq "gms-auto-confirm-d1" "$d1_migration"
+          grep -Fq "CREATE SCHEMA IF NOT EXISTS gms_internal" "$d1_migration"
+          grep -Fq "'d1-admin-summary:' || v_due_date::text || ':' || p.id::text" "$d1_hardening_migration"
 
           test -f "$group_swap_sql"
           test -f "$group_swap_migration"
