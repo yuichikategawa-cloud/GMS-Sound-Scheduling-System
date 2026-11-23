@@ -6,6 +6,7 @@ DECLARE
   v_admin uuid;
   v_servant_profile uuid;
   v_schedule uuid;
+  v_test_schedule uuid;
   v_location uuid;
   v_active uuid := gen_random_uuid();
   v_assignment_blocked uuid := gen_random_uuid();
@@ -31,6 +32,9 @@ BEGIN
   IF v_admin IS NULL OR v_servant_profile IS NULL OR v_schedule IS NULL THEN
     RAISE EXCEPTION 'Test requires existing admin/servant profiles and at least one schedule';
   END IF;
+  INSERT INTO public.schedules(service_date, location_id, service_name, start_time, end_time)
+  VALUES (current_date + 30, v_location, 'Deletion Regression Fixture', '08:00', '10:00')
+  RETURNING id INTO v_test_schedule;
 
   INSERT INTO public.servants(id, full_name, active, auth_user_id)
   VALUES
@@ -64,7 +68,7 @@ BEGIN
   INSERT INTO public.servant_location_roles(servant_id, location_id, role)
   VALUES (v_assignment_blocked, v_location, 'FOH');
   INSERT INTO public.assignments(schedule_id, servant_id, role)
-  VALUES (v_schedule, v_assignment_blocked, 'FOH');
+  VALUES (v_test_schedule, v_assignment_blocked, 'FOH');
   v_result := public.admin_delete_servant_record(v_assignment_blocked, false);
   IF (v_result->>'ready')::boolean IS DISTINCT FROM false
      OR (v_result->>'assignments_found')::integer <> 1 THEN
@@ -73,7 +77,7 @@ BEGIN
 
   -- Any serving-request history (including non-pending) blocks deletion.
   INSERT INTO public.serving_requests(schedule_id, requester_servant_id, request_type, status)
-  VALUES (v_schedule, v_request_blocked, 'replacement', 'rejected');
+  VALUES (v_test_schedule, v_request_blocked, 'replacement', 'rejected');
   v_result := public.admin_delete_servant_record(v_request_blocked, false);
   IF (v_result->>'ready')::boolean IS DISTINCT FROM false
      OR (v_result->>'serving_requests_found')::integer <> 1 THEN
