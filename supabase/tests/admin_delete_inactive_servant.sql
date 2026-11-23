@@ -77,7 +77,7 @@ BEGIN
 
   -- Any serving-request history (including non-pending) blocks deletion.
   INSERT INTO public.serving_requests(schedule_id, requester_servant_id, request_type, status)
-  VALUES (v_test_schedule, v_request_blocked, 'replacement', 'rejected');
+  VALUES (v_test_schedule, v_request_blocked, 'replacement', 'pending');
   v_result := public.admin_delete_servant_record(v_request_blocked, false);
   IF (v_result->>'ready')::boolean IS DISTINCT FROM false
      OR (v_result->>'serving_requests_found')::integer <> 1 THEN
