@@ -95,7 +95,7 @@ BEGIN
     RAISE EXCEPTION 'Assignment history was not detected by deletion preview: %', v_result;
   END IF;
 
-  -- Any serving-request history blocks deletion; create its required original assignment.
+  -- Even a cancelled historical serving request blocks deletion; create its original assignment.
   INSERT INTO public.servant_location_roles(servant_id, location_id, role)
   VALUES (v_request_blocked, v_location, 'Monitor');
   INSERT INTO public.assignments(schedule_id, servant_id, role)
@@ -103,7 +103,7 @@ BEGIN
   RETURNING id INTO v_request_assignment;
   UPDATE public.schedules SET status='published' WHERE id=v_test_schedule;
   INSERT INTO public.serving_requests(schedule_id, assignment_id, requester_servant_id, request_type, status)
-  VALUES (v_test_schedule, v_request_assignment, v_request_blocked, 'replacement', 'pending');
+  VALUES (v_test_schedule, v_request_assignment, v_request_blocked, 'replacement', 'cancelled');
   v_result := public.admin_delete_servant_record(v_request_blocked, false);
   IF (v_result->>'ready')::boolean IS DISTINCT FROM false
      OR (v_result->>'serving_requests_found')::integer <> 1 THEN
