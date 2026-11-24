@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ChevronDown, Clock3, Info, WandSparkles } from "lucide-react";
+import type { Dispatch, SetStateAction } from "react";
 import type { Location, Role, ScheduleView, Servant, ServiceTemplate } from "../../../types";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
 import { buildMonthlyScheduleSlots } from "../services/monthlyScheduleGeneration";
@@ -10,7 +11,7 @@ import {
   type MonthlyGeneratedAssignment,
   type MonthlyUnfilledPosition,
 } from "../services/monthlyAssignmentOptimizer";
-import type { MonthlyScheduleSlot } from "../services/monthlyScheduleGeneration";
+import type { MonthlyScheduleSlot, MonthlySpecialServiceInput } from "../services/monthlyScheduleGeneration";
 import { mapHistoricalRosterProfiles } from "../services/historicalRosterProfiles";
 import type { MonthlyPlanApplyInput, MonthlyPlanAssignment, MonthlyPlanExpectedSlot } from "../services/schedulePersistence";
 import { fmtDate } from "../../../shared/formatters";
@@ -25,6 +26,7 @@ import {
 } from "../services/monthlyServingTeams";
 import { MonthlyAiUsageAllowanceNote } from "./MonthlyAiUsageAllowanceNote";
 import { GeneratedOrExistingRole, reasonLabel } from "./MonthlySchedulerPresentation";
+import MonthlySpecialServiceComposer from "./MonthlySpecialServiceComposer";
 import "./MonthlySmartScheduler.css";
 
 type SuccessfulOptimizerResult = Extract<MonthlyAssignmentOptimizerResult, { ok: true }>;
@@ -132,8 +134,13 @@ export default function MonthlySmartScheduler({
   const [month, setMonth] = useState(nextMonthKey);
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
   const [includeAssistant, setIncludeAssistant] = useState(false);
+  const [specialServices, setSpecialServices] = useState<MonthlySpecialServiceInput[]>([]);
   const [teamPatternOverrides, setTeamPatternOverrides] = useState<Record<string, MonthlyServingTeamPattern>>({});
   const [preview, setPreview] = useState<PreviewData | null>(null);
+  const updateSpecialServices = useCallback<Dispatch<SetStateAction<MonthlySpecialServiceInput[]>>>((next) => {
+    setSpecialServices(next);
+    setPreview(null);
+  }, []);
   const [reviewLocationId, setReviewLocationId] = useState("");
   const [error, setError] = useState("");
   const [acknowledgedPreferNot, setAcknowledgedPreferNot] = useState(false);
@@ -243,6 +250,7 @@ export default function MonthlySmartScheduler({
       locationIds: selectedLocationIds,
       templates,
       existingSchedules: schedules,
+      specialServices,
       pendingRequestScheduleIds,
       dataErrors: inputErrors,
     });
@@ -290,11 +298,38 @@ export default function MonthlySmartScheduler({
     setError("");
 
     const frozenKeys = new Set(preview.result.frozenScheduleKeys);
-    const applicableSlots = preview.baseSlots.filter((slot) => !frozenKeys.has(slot.key));
-    if (!applicableSlots.length) {
+    const candidateSlots = preview.baseSlots.filter((slot) => !frozenKeys.has(slot.key));
+    if (!candidateSlots.length) {
       setError("Every selected service is frozen or skipped. Resolve those services manually before applying a monthly plan.");
       return;
     }
+
+    const candidateKeys = new Set(candidateSlots.map((slot) => slot.key));
+    const hasCandidateAssignments = preview.result.assignments.some((assignment) =>
+      candidateKeys.has(assignment.schedule_key)
+    );
+    const containsNewSpecialService = candidateSlots.some((slot) => slot.status === "new_special");
+    if (!hasCandidateAssignments && !containsNewSpecialService) {
+      setError("No new assignments were generated. Nothing needs to be applied to the database.");
+      return;
+    }
+
+    // When a user adds a one-off service but there are no assignments to apply,
+    // save only the explicit special-service drafts rather than creating every
+    // recurring monthly template slot as an empty draft.
+    const applicableSlots = hasCandidateAssignments
+      ? candidateSlots
+      : candidateSlots.filter((slot) => slot.status === "new_special");
+    const applicableKeys = new Set(applicableSlots.map((slot) => slot.key));
+    const assignments: MonthlyPlanAssignment[] = preview.result.assignments
+      .filter((assignment) => applicableKeys.has(assignment.schedule_key))
+      .map((assignment) => ({
+        service_date: assignment.service_date,
+        location_id: assignment.location_id,
+        service_name: assignment.service_name,
+        role: assignment.role,
+        servant_id: assignment.servant_id,
+      }));
 
     const expectedState: MonthlyPlanExpectedSlot[] = [];
     for (const slot of applicableSlots) {
@@ -324,22 +359,6 @@ export default function MonthlySmartScheduler({
       });
     }
 
-    const applicableKeys = new Set(applicableSlots.map((slot) => slot.key));
-    const assignments: MonthlyPlanAssignment[] = preview.result.assignments
-      .filter((assignment) => applicableKeys.has(assignment.schedule_key))
-      .map((assignment) => ({
-        service_date: assignment.service_date,
-        location_id: assignment.location_id,
-        service_name: assignment.service_name,
-        role: assignment.role,
-        servant_id: assignment.servant_id,
-      }));
-
-    if (!assignments.length) {
-      setError("No new assignments were generated. Nothing needs to be applied to the database.");
-      return;
-    }
-
     const payload: MonthlyPlanApplyInput = {
       monthStart: month + "-01",
       expectedState,
@@ -356,6 +375,7 @@ export default function MonthlySmartScheduler({
       }
       setPreview(null);
       setAcknowledgedPreferNot(false);
+      setSpecialServices([]);
     } finally {
       setApplying(false);
     }
@@ -636,6 +656,17 @@ export default function MonthlySmartScheduler({
         </label>
       </div>
 
+      <MonthlySpecialServiceComposer
+        month={month}
+        locations={locations}
+        selectedLocationIds={selectedLocationIds}
+        templates={templates}
+        existingSchedules={schedules}
+        services={specialServices}
+        setServices={updateSpecialServices}
+        disabled={Boolean(inputErrors.length)}
+      />
+
       {teamPatternWeeks.length > 0 && (
         <section className="monthly-smart-team-rotation" aria-labelledby="monthly-smart-team-heading">
           <div className="monthly-smart-team-heading">
@@ -800,7 +831,7 @@ export default function MonthlySmartScheduler({
               <div className="monthly-smart-table-wrap">
                 <table className="monthly-smart-workload-table">
                   <thead>
-                    <tr><th>Servant</th><th>Existing</th><th>Generated</th><th>Total</th><th>Days</th><th>Eligible service opportunities</th><th>Utilization</th><th>Last 60 days</th><th>History to Sun, Nov 1, 2026</th></tr>
+                    <tr><th>Servant</th><th>Existing</th><th>Generated</th><th>Total</th><th>Days this month</th><th>Monthly soft limit</th><th>Eligible service opportunities</th><th>Utilization</th><th>History to Sun, Nov 1, 2026</th></tr>
                   </thead>
                   <tbody>
                     {preview.result.workloads.map((workload) => (
@@ -809,10 +840,11 @@ export default function MonthlySmartScheduler({
                         <td>{workload.existing_assignments}</td>
                         <td>{workload.generated_assignments}</td>
                         <td><b>{workload.total_assignments}</b></td>
-                        <td>{workload.serving_days}</td>
+                        <td><b>{workload.serving_days}</b></td>
+                        <td>{workload.monthly_serving_day_soft_limit == null ? "Not set" : `${workload.serving_days} / ${workload.monthly_serving_day_soft_limit} days`}</td>
                         <td>{workload.eligible_opportunities}</td>
                         <td>{Math.round(workload.utilization * 100)}%</td>
-                        <td>{workload.recent_60_day_assignments} assignments · {workload.recent_60_day_days} days</td><td>{workload.historical_assignments} assignments · {workload.historical_serving_days} days</td>
+                        <td>{workload.historical_assignments} assignments · {workload.historical_serving_days} days</td>
                       </tr>
                     ))}
                   </tbody>
@@ -893,7 +925,8 @@ export default function MonthlySmartScheduler({
             disabled={
               applying ||
               Boolean(inputErrors.length) ||
-              preview.result.generatedAssignmentCount === 0 ||
+              (preview.result.generatedAssignmentCount === 0 &&
+                !applicableSlotsForApply(preview).some((slot) => slot.status === "new_special")) ||
               !applicableSlotsForApply(preview).length ||
               (preview.result.preferNotWarnings.length > 0 && !acknowledgedPreferNot)
             }
@@ -904,7 +937,12 @@ export default function MonthlySmartScheduler({
                 : "Apply the reviewed additive-only draft plan."
             }
           >
-            {applying ? "Applying monthly draft plan…" : `Apply ${preview.result.generatedAssignmentCount} proposed assignment(s) to drafts`}
+            {applying
+              ? "Applying monthly draft plan…"
+              : preview.result.generatedAssignmentCount === 0 &&
+                  applicableSlotsForApply(preview).some((slot) => slot.status === "new_special")
+                ? "Save special service draft"
+                : `Apply ${preview.result.generatedAssignmentCount} proposed assignment(s) to drafts`}
           </button>
         </div>
       )}

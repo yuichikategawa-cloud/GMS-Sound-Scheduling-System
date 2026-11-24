@@ -101,6 +101,20 @@ export function createServantRecord(
   });
 }
 
+/** Stores an administrator-managed month-wide serving-day warning threshold. Null removes the threshold. */
+export function setServantMonthlyServingDaySoftLimit(
+  client: ServantManagementClient,
+  servantId: string,
+  limit: number | null,
+): PromiseLike<ServantManagementResponse> {
+  if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 10)) {
+    throw new Error("Monthly serving-day soft limit must be between 1 and 10, or null.");
+  }
+  return client.from("servants")
+    .update({ monthly_serving_day_soft_limit: limit })
+    .eq("id", servantId);
+}
+
 /** Changes only the existing servant row's active flag, filtered by its ID. */
 export function setServantActive(
   client: ServantManagementClient,

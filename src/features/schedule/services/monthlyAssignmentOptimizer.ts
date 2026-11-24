@@ -2,6 +2,7 @@ import type { Role, ScheduleView, Servant } from "../../../types.ts";
 import { getAvailabilityStatusForDate, type AssignmentAvailabilityEntry } from "./assignmentValidation.ts";
 import type { ServingPreferenceRule } from "./eligibility.ts";
 import type { MonthlyScheduleSlot } from "./monthlyScheduleGeneration.ts";
+import { countUniqueServingDaysForMonth } from "./servingDayWorkload.ts";
 
 export type MonthlyHistoricalServantProfile = {
   servant_id: string;
@@ -66,6 +67,7 @@ export type MonthlyServantWorkload = {
   serving_days: number;
   eligible_opportunities: number;
   utilization: number;
+  monthly_serving_day_soft_limit?: number | null;
   recent_60_day_assignments: number;
   recent_60_day_days: number;
   historical_assignments: number;
@@ -530,22 +532,17 @@ function scoreCandidate(
   preferences: readonly ServingPreferenceRule[],
   month: string,
 ): number {
-  const workloadCommitments = commitments.filter((item) =>
-    item.confirmation_status !== "declined"
-  );
-  const monthAssignments = workloadCommitments.filter((item) =>
+  const workloadCommitments = commitments.filter((item) => item.confirmation_status !== "declined");
+  const monthCommitments = workloadCommitments.filter((item) =>
     item.servant_id === servant.id && item.service_date.startsWith(month)
-  ).length;
+  );
+  const monthAssignments = monthCommitments.length;
+  const monthServingDays = countUniqueServingDaysForMonth(
+    monthCommitments.map((item) => item.service_date),
+    position.slot.service_date,
+  );
   const opportunityCount = Math.max(1, opportunities.get(servant.id)?.size ?? 0);
   const utilization = monthAssignments / opportunityCount;
-
-  const recentStart = dateMinusDays(position.slot.service_date, 60);
-  const recent = workloadCommitments.filter((item) =>
-    item.servant_id === servant.id &&
-    item.service_date >= recentStart &&
-    item.service_date < position.slot.service_date
-  );
-  const recentDays = new Set(recent.map((item) => item.service_date)).size;
   const sameDayAssignments = workloadCommitments.filter((item) =>
     item.servant_id === servant.id && item.service_date === position.slot.service_date
   ).length;
@@ -555,43 +552,37 @@ function scoreCandidate(
     dateWeekStart(item.service_date) === dateWeekStart(position.slot.service_date)
   ).length;
   const consecutiveWeekends = calculateConsecutiveWeekends(
-    servant.id,
-    position.slot.service_date,
-    workloadCommitments,
+    servant.id, position.slot.service_date, workloadCommitments,
   );
-
   const profile = roleProfileFor(servant.id, profiles, derivedRoleCounts);
   const roleHistoryCount = profile.role_counts?.[position.role] ?? 0;
   const roleExperiencePenalty = roleHistoryCount > 0 ? 0 : 2.5;
-  const primaryRolePenalty = profile.primary_role && profile.primary_role !== position.role
-    ? 2
-    : 0;
-  // Historical spreadsheet workload is a low-weight long-term balancing prior.
-  // The live 60-day schedule history above remains the stronger, current signal.
+  const primaryRolePenalty = profile.primary_role && profile.primary_role !== position.role ? 2 : 0;
   const longTermHistoryPenalty = Math.min(
     3,
     (profile.historical_assignments ?? 0) / 80 +
       (profile.historical_serving_days ?? 0) / 80,
   );
   const preferNotPenalty = availabilityStatus(
-    servant.id,
-    position.slot.service_date,
-    availability,
-    preferences,
-    position.slot.location_id,
-    position.slot.service_name,
+    servant.id, position.slot.service_date, availability, preferences,
+    position.slot.location_id, position.slot.service_name,
   ) === "prefer_not" ? 30 : 0;
-
+  const configuredSoftLimit = servant.monthly_serving_day_soft_limit;
+  const projectedServingDays = monthServingDays +
+    (monthCommitments.some((item) => item.service_date === position.slot.service_date) ? 0 : 1);
+  const softLimitPenalty = typeof configuredSoftLimit === "number" && configuredSoftLimit >= 1
+    ? Math.max(0, projectedServingDays - configuredSoftLimit) * 75
+    : 0;
   return utilization * 100 +
-    recent.length * 0.65 +
-    recentDays * 1.4 +
+    monthServingDays * 1.4 +
     sameDayAssignments * 9 +
     currentWeekendAssignments * 6 +
     consecutiveWeekends * 4 +
     roleExperiencePenalty +
     primaryRolePenalty +
     longTermHistoryPenalty +
-    preferNotPenalty;
+    preferNotPenalty +
+    softLimitPenalty;
 }
 
 function unfilledReason(
@@ -1102,6 +1093,15 @@ export function optimizeMonthlyAssignments(
   const monthCommitments = finalCommitments.filter((item) =>
     item.service_date.startsWith(month) && item.confirmation_status !== "declined"
   );
+  const monthLabel = new Date(month + "-01T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  for (const servant of input.servants) {
+    const limit = servant.monthly_serving_day_soft_limit;
+    if (typeof limit !== "number" || limit < 1) continue;
+    const days = new Set(monthCommitments.filter((item) => item.servant_id === servant.id).map((item) => item.service_date)).size;
+    if (days > limit) {
+      warnings.push(servant.full_name + " is assigned on " + days + " unique days in " + monthLabel + ", exceeding the admin soft limit of " + limit + ". This is a warning only and does not block assignments.");
+    }
+  }
   const workloads: MonthlyServantWorkload[] = activeServants
     .map((servant) => {
       const servantMonth = monthCommitments.filter((item) => item.servant_id === servant.id);
@@ -1130,6 +1130,7 @@ export function optimizeMonthlyAssignments(
         serving_days: days.size,
         eligible_opportunities: opportunityCount,
         utilization: opportunityCount ? totalAssignments / opportunityCount : 0,
+        monthly_serving_day_soft_limit: servant.monthly_serving_day_soft_limit ?? null,
         recent_60_day_assignments: recent.length,
         recent_60_day_days: new Set(recent.map((item) => item.service_date)).size,
         historical_assignments: historicalProfile.historical_assignments ?? 0,
