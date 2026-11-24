@@ -1267,3 +1267,32 @@
   .servant-monthly-serving-limit-current{font-size:10px;padding:5px 7px}
   .servant-role-qualification-heading{flex-direction:row;align-items:center}
 }
+
+
+/* Align summary status pills at the far edge and use the available width
+   efficiently when the monthly workload editor is expanded. */
+.servant-monthly-serving-limit-summary,
+.servant-role-qualification-heading{display:flex;width:100%;min-width:0}
+.servant-monthly-serving-limit-current,
+.servant-role-qualification-count{margin-left:auto;flex:0 0 auto}
+.servant-monthly-serving-limit-summary>svg,
+.servant-role-qualification-heading>svg{margin-left:12px}
+.servant-monthly-serving-limit-content{
+ grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);
+ align-items:start;
+ gap:24px;
+}
+.servant-monthly-serving-limit-content>p{
+ max-width:none;
+ align-self:center;
+}
+.servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls{
+ width:100%;
+ align-self:start;
+}
+.servant-monthly-serving-limit-controls button{min-width:132px}
+@media(max-width:760px){
+ .servant-monthly-serving-limit-content{grid-template-columns:minmax(0,1fr);gap:13px}
+ .servant-monthly-serving-limit-summary>svg,
+ .servant-role-qualification-heading>svg{margin-left:8px}
+}
