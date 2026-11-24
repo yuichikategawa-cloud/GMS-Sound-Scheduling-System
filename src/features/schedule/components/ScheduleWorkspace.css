@@ -2884,7 +2884,7 @@
 
 
 /* Explicit special-service control in the schedule editor. */
-.special-service-toggle{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid #d7b66e;border-radius:12px;background:#fff4d8;color:#60470f}
+.special-service-toggle{display:flex;align-items:center;gap:11px;margin:16px 0 0;padding:12px 14px;border:1px solid #d7b66e;border-radius:12px;background:#fff4d8;color:#60470f}
 .special-service-toggle input{width:18px;height:18px;accent-color:#b7811d;flex:0 0 auto}
 .special-service-toggle span{display:grid;gap:3px}
 .special-service-toggle small{font-size:12px;color:#80652b}
