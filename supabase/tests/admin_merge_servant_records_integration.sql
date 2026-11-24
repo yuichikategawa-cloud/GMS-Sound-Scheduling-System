@@ -74,10 +74,6 @@ BEGIN
   VALUES(current_date + 90,v_location,'Merge Integration Fixture','10:00','12:00','draft')
   RETURNING id INTO v_schedule;
 
-  INSERT INTO public.assignments(schedule_id,servant_id,role,confirmation_status)
-  VALUES(v_schedule,v_duplicate_servant,'Monitor','confirmed')
-  RETURNING id INTO v_assignment;
-
   INSERT INTO public.servant_availability(servant_id,service_date,status,notes)
   VALUES(v_duplicate_servant,current_date + 120,'available','Transfer fixture')
   RETURNING id INTO v_availability;
@@ -91,6 +87,13 @@ BEGIN
   INSERT INTO public.servant_availability(servant_id,service_date,status,notes)
   VALUES(v_duplicate_servant,current_date + 90,'available','Selected dated override for recurring unavailability')
   RETURNING id INTO v_available_override;
+
+  -- Insert the assignment only after the recurring rule and its dated Available
+  -- override exist, so the existing database guard accepts this valid fixture.
+  INSERT INTO public.assignments(schedule_id,servant_id,role,confirmation_status)
+  VALUES(v_schedule,v_duplicate_servant,'Monitor','confirmed')
+  RETURNING id INTO v_assignment;
+
   INSERT INTO public.servant_serving_preferences(
     servant_id,rule_type,days_of_week,start_time,end_time,
     location_id,service_names,specific_service_date,notes,active,created_by
@@ -131,7 +134,7 @@ BEGIN
   ) RETURNING id INTO v_retained_preference;
 
   v_transfer_selection := jsonb_build_object(
-    'availability_ids',jsonb_build_array(v_availability),
+    'availability_ids',jsonb_build_array(v_availability,v_available_override),
     'rule_ids',jsonb_build_array(v_rule),
     'preference_ids',jsonb_build_array(v_preference,v_conflicting_preference)
   );
@@ -157,6 +160,23 @@ BEGIN
     jsonb_build_array(v_preference)
   );
   v_transfer_selection := jsonb_set(v_transfer_selection,'{availability_ids}',jsonb_build_array(v_availability));
+  BEGIN
+    PERFORM public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
+    RAISE EXCEPTION USING ERRCODE='ZX954', MESSAGE='Preview unexpectedly ignored a selected recurring unavailability rule';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
+    IF v_message NOT LIKE 'Merge blocked:%schedule, availability or preference conflict%' THEN
+      RAISE;
+    END IF;
+  END;
+
+  -- With the conflicting preference removed, omit the dated Available override
+  -- and verify the selected recurring Unavailable rule is independently rejected.
+  v_transfer_selection := jsonb_set(
+    v_transfer_selection,
+    '{availability_ids}',
+    jsonb_build_array(v_availability)
+  );
   BEGIN
     PERFORM public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
     RAISE EXCEPTION USING ERRCODE='ZX954', MESSAGE='Preview unexpectedly ignored a selected recurring unavailability rule';
