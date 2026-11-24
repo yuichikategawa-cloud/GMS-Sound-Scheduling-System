@@ -91,7 +91,7 @@ BEGIN
     location_id,service_names,specific_service_date,notes,active,created_by
   ) VALUES (
     v_duplicate_servant,'allowed_specific_service_date',ARRAY[]::smallint[],
-    NULL,NULL,v_location,ARRAY['Merge Integration Fixture']::text[],
+    NULL,NULL,v_location,ARRAY['Other Future Fixture']::text[],
     current_date + 200,'Transfer fixture',true,v_admin
   ) RETURNING id INTO v_preference;
 
