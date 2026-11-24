@@ -407,8 +407,23 @@ export default function MonthlySmartScheduler({
     }
 
     const candidateKeys = new Set(candidateSlots.map((slot) => slot.key));
-    const candidateAssignments: MonthlyPlanAssignment[] = preview.result.assignments
-      .filter((assignment) => candidateKeys.has(assignment.schedule_key))
+    const hasCandidateAssignments = preview.result.assignments.some((assignment) =>
+      candidateKeys.has(assignment.schedule_key)
+    );
+    const containsNewSpecialService = candidateSlots.some((slot) => slot.status === "new_special");
+    if (!hasCandidateAssignments && !containsNewSpecialService) {
+      setError("No new assignments were generated. Nothing needs to be applied to the database.");
+      return;
+    }
+
+    // A deliberately added special-only plan should create only those special
+    // draft rows, not every ordinary template slot in the selected month.
+    const applicableSlots = hasCandidateAssignments
+      ? candidateSlots
+      : candidateSlots.filter((slot) => slot.status === "new_special");
+    const applicableKeys = new Set(applicableSlots.map((slot) => slot.key));
+    const assignments: MonthlyPlanAssignment[] = preview.result.assignments
+      .filter((assignment) => applicableKeys.has(assignment.schedule_key))
       .map((assignment) => ({
         service_date: assignment.service_date,
         location_id: assignment.location_id,
@@ -416,22 +431,6 @@ export default function MonthlySmartScheduler({
         role: assignment.role,
         servant_id: assignment.servant_id,
       }));
-
-    const containsNewSpecialService = candidateSlots.some((slot) => slot.status === "new_special");
-    if (!candidateAssignments.length && !containsNewSpecialService) {
-      setError("No new assignments were generated. Nothing needs to be applied to the database.");
-      return;
-    }
-
-    // A deliberately added special-only plan should create only those special
-    // draft rows, not every ordinary template slot in the selected month.
-    const applicableSlots = candidateAssignments.length
-      ? candidateSlots
-      : candidateSlots.filter((slot) => slot.status === "new_special");
-    const applicableKeys = new Set(applicableSlots.map((slot) => slot.key));
-    const assignments = candidateAssignments.filter((assignment) =>
-      applicableKeys.has(assignment.service_date + "|" + assignment.location_id + "|" + assignment.service_name.trim())
-    );
 
     const expectedState: MonthlyPlanExpectedSlot[] = [];
     for (const slot of applicableSlots) {
