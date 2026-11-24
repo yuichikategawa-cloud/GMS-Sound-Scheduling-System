@@ -63,10 +63,11 @@ export function useServantActions({
       rule_ids: string[];
       preference_ids: string[];
     } = { availability_ids: [], rule_ids: [], preference_ids: [] },
+    identityVerified = false,
   ): Promise<any | null> {
     if (!client || !isAdmin) return null;
     const { data, error } = await mergeServantRecordsRpc(
-      client, keepServantId, duplicateServantId, execute, transferSelection,
+      client, keepServantId, duplicateServantId, execute, transferSelection, identityVerified,
     );
     if (error) {
       setMessage(errorText(error));
