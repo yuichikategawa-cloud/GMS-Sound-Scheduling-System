@@ -48,9 +48,9 @@ BEGIN
   SELECT COALESCE(array_agg(value::uuid), ARRAY[]::uuid[]) INTO v_availability_ids
     FROM jsonb_array_elements_text(COALESCE(p_transfer_selection->'availability_ids', '[]'::jsonb)) AS ids(value);
   SELECT COALESCE(array_agg(value::uuid), ARRAY[]::uuid[]) INTO v_rule_ids
-    FROM jsonb_array_elements_text(COALESCE(p_transfer_selection->'rule_ids', '[]'::jsonb)) AS value;
+    FROM jsonb_array_elements_text(COALESCE(p_transfer_selection->'rule_ids', '[]'::jsonb)) AS ids(value);
   SELECT COALESCE(array_agg(value::uuid), ARRAY[]::uuid[]) INTO v_preference_ids
-    FROM jsonb_array_elements_text(COALESCE(p_transfer_selection->'preference_ids', '[]'::jsonb)) AS value;
+    FROM jsonb_array_elements_text(COALESCE(p_transfer_selection->'preference_ids', '[]'::jsonb)) AS ids(value);
   IF p_keep_servant_id IS NULL OR p_duplicate_servant_id IS NULL
      OR p_keep_servant_id = p_duplicate_servant_id THEN
     RAISE EXCEPTION 'Select two different servant records';
