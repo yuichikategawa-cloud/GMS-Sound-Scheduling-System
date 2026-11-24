@@ -547,21 +547,67 @@ export default function ServantInformationPanel({
             </div>
             <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy || !mergeKeepId || !mergeDuplicateId || mergeKeepId === mergeDuplicateId} onClick={async () => {
               setMergeBusy(true); setMergePreview(null);
-              try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) setMergePreview(result); }
+              try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) { setMergePreview(result); setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeConfirm(""); } }
               finally { setMergeBusy(false); }
             }}>{mergeBusy ? "Checking records…" : "Check merge eligibility"}</button>
             {mergePreview && <div className="servant-merge-preview">
               <b>Pre-check passed</b>
               <p>{mergePreview.assignments_to_move ?? 0} assignments · {mergePreview.church_qualifications_to_copy ?? 0} church qualifications</p>
-              <p>{mergePreview.availability_entries_retained_on_duplicate ?? 0} availability entries and {mergePreview.recurring_rules_retained_on_duplicate ?? 0} recurring rules will stay with the inactive duplicate</p>
-              <p>Primary profile information and both login accounts will be retained. The duplicate servant record will become inactive.</p>
+              <p>Review future self-service information below. Only checked entries will be transferred; unchecked entries remain on the inactive duplicate.</p>
+              <section aria-label="Future dated availability">
+                <b>Future dated availability ({mergePreview.future_availability?.length ?? 0})</b>
+                {(mergePreview.future_availability ?? []).length === 0 ? <p>No future dated availability entries.</p> :
+                  mergePreview.future_availability.map((entry: AvailabilityRecord) => entry.id && (
+                    <label key={entry.id} className="servant-merge-transfer-option">
+                      <input type="checkbox" checked={mergeSelection.availability_ids.includes(entry.id)} onChange={event => {
+                        setMergeConfirm("");
+                        setMergeSelection(current => ({ ...current, availability_ids: event.target.checked ? [...current.availability_ids, entry.id!] : current.availability_ids.filter(id => id !== entry.id) }));
+                      }}/>
+                      <span>{fmtDate(entry.service_date)} · {entry.status}{entry.notes ? " · " + entry.notes : ""}</span>
+                    </label>
+                  ))}
+              </section>
+              <section aria-label="Future recurring availability rules">
+                <b>Recurring availability rules ({mergePreview.future_recurring_rules?.length ?? 0})</b>
+                {(mergePreview.future_recurring_rules ?? []).length === 0 ? <p>No current or future recurring rules.</p> :
+                  mergePreview.future_recurring_rules.map((rule: RecurringAvailabilityRule) => rule.id && (
+                    <label key={rule.id} className="servant-merge-transfer-option">
+                      <input type="checkbox" checked={mergeSelection.rule_ids.includes(rule.id)} onChange={event => {
+                        setMergeConfirm("");
+                        setMergeSelection(current => ({ ...current, rule_ids: event.target.checked ? [...current.rule_ids, rule.id!] : current.rule_ids.filter(id => id !== rule.id) }));
+                      }}/>
+                      <span>{rule.pattern} · {rule.status} · {fmtDate(rule.effective_from)} – {rule.effective_until ? fmtDate(rule.effective_until) : "No end date"}{rule.notes ? " · " + rule.notes : ""}</span>
+                    </label>
+                  ))}
+              </section>
+              <section aria-label="Future serving preferences">
+                <b>Serving preferences ({mergePreview.future_serving_preferences?.length ?? 0})</b>
+                {(mergePreview.future_serving_preferences ?? []).length === 0 ? <p>No active future serving preferences.</p> :
+                  mergePreview.future_serving_preferences.map((preference: ServingPreferenceRecord) => (
+                    <label key={preference.id} className="servant-merge-transfer-option">
+                      <input type="checkbox" checked={mergeSelection.preference_ids.includes(preference.id)} onChange={event => {
+                        setMergeConfirm("");
+                        setMergeSelection(current => ({ ...current, preference_ids: event.target.checked ? [...current.preference_ids, preference.id] : current.preference_ids.filter(id => id !== preference.id) }));
+                      }}/>
+                      <span>{preference.rule_type.replaceAll("_", " ")}{preference.specific_service_date ? " · " + fmtDate(preference.specific_service_date) : ""}{preference.notes ? " · " + preference.notes : ""}</span>
+                    </label>
+                  ))}
+              </section>
+              <p>{mergePreview.availability_entries_retained_on_duplicate ?? 0} dated entries, {mergePreview.recurring_rules_retained_on_duplicate ?? 0} recurring rules, and {mergePreview.serving_preferences_retained_on_duplicate ?? 0} preferences remain on the inactive duplicate unless selected above.</p>
+              <p>Both login accounts remain intact. The duplicate servant record will be deactivated.</p>
+              <p><b>Selected:</b> {mergeSelection.availability_ids.length} dated entries · {mergeSelection.rule_ids.length} recurring rules · {mergeSelection.preference_ids.length} preferences</p>
               <label>Type MERGE to confirm
                 <input value={mergeConfirm} onChange={event => setMergeConfirm(event.target.value)} autoComplete="off" placeholder="MERGE"/>
               </label>
               <button type="button" className="btn danger servant-link-dialog-submit" disabled={mergeBusy || mergeConfirm !== "MERGE"} onClick={async () => {
                 setMergeBusy(true);
-                try { const result = await onMerge(mergeKeepId, mergeDuplicateId, true); if (result) { setMergeOpen(false); setMergeKeepId(""); setMergeDuplicateId(""); setMergePreview(null); setMergeConfirm(""); } }
-                finally { setMergeBusy(false); }
+                try {
+                  const result = await onMerge(mergeKeepId, mergeDuplicateId, true, mergeSelection);
+                  if (result) {
+                    setMergeOpen(false); setMergeKeepId(""); setMergeDuplicateId(""); setMergePreview(null);
+                    setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeConfirm("");
+                  }
+                } finally { setMergeBusy(false); }
               }}>{mergeBusy ? "Merging records…" : "Confirm and merge records"}</button>
             </div>}
             <p className="servant-link-dialog-footnote">The database rechecks authorization, identity, assignment conflicts and availability conflicts inside one transaction. Failed checks make no changes.</p>
