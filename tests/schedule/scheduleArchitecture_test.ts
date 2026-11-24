@@ -295,3 +295,22 @@ Deno.test("Bulk assignment matrix columns and monthly workload editor keep balan
     servantCss.includes("@media(max-width:900px)"),
     "The monthly workload card must use three balanced desktop columns and a compact responsive layout.");
 });
+
+Deno.test("Schedule calendar filters reset when the authenticated account or role changes", async () => {
+  const [workspaceHook, app] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useScheduleWorkspace.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/App.tsx", import.meta.url)),
+  ]);
+
+  assert(workspaceHook.includes("sessionUserId") &&
+    workspaceHook.includes("setPersonFilter(\"\");") &&
+    workspaceHook.includes("setLocationFilter(\"\");") &&
+    workspaceHook.includes("setServiceFilter(\"\");") &&
+    workspaceHook.includes("setFromDate(\"\");") &&
+    workspaceHook.includes("setToDate(\"\");") &&
+    workspaceHook.includes("}, [sessionUserId, isAdmin]);"),
+    "All schedule filters must reset when the authenticated account or role changes.");
+
+  assert(app.includes("sessionUserId: session?.user?.id"),
+    "The schedule workspace must receive the current authenticated user ID to isolate filter state.");
+});
