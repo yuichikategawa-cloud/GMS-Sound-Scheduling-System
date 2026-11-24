@@ -57,8 +57,9 @@ export interface ServantDirectoryData {
 }
 
 /**
- * Builds the same eligible account list used by the servant information panel.
- * Only member profiles with a matching servant-role account are included.
+ * Builds the servant-role account list used by the admin directory.
+ * Includes retained accounts even when their member profile or servant row is absent,
+ * so administrators can identify accounts that are no longer linked to a servant.
  * Database authorization remains enforced by the existing admin-link RPC.
  */
 export function buildServantAccountCandidates(
