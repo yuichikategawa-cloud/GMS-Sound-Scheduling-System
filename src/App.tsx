@@ -575,7 +575,7 @@ export default function App() {
     setLoading, setMessage, setScheduleError, setModal, setEditing
   });
   const scheduleWorkspace = useScheduleWorkspace({
-    schedules, isAdmin, myServantId: myServant?.id
+    schedules, isAdmin, myServantId: myServant?.id, sessionUserId: session?.user?.id
   });
   // Statistics has its own stable scope; Schedule-page search and filters are local to that page.
   const statisticsSchedules = useMemo(
