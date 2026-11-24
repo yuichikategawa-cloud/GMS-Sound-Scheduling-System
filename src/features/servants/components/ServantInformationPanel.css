@@ -1165,3 +1165,259 @@
     margin-bottom:20px;
   }
 }
+
+
+.servant-monthly-serving-limit{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:18px;align-items:center;margin:18px 0;padding:16px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface-muted);min-width:0;}
+.servant-monthly-serving-limit h4{margin:5px 0 6px;color:var(--text-primary);}
+.servant-monthly-serving-limit p,.servant-monthly-serving-limit small{margin:0;color:var(--text-secondary);font-size:12px;line-height:1.55;}
+.servant-monthly-serving-limit-controls{display:grid;gap:8px;min-width:0;}
+.servant-monthly-serving-limit-controls label{display:grid;gap:6px;color:var(--text-primary);font-size:12px;font-weight:700;}
+.servant-monthly-serving-limit-controls input{box-sizing:border-box;width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--border-strong);border-radius:9px;background:var(--surface);color:var(--text-primary);font:inherit;}
+.servant-monthly-serving-limit-controls button{justify-self:start;}
+.servant-monthly-serving-limit-error{color:var(--danger-text,var(--danger))!important;font-weight:700;}
+.servant-monthly-serving-limit-readonly{align-self:center;}
+@media(max-width:640px){.servant-monthly-serving-limit{grid-template-columns:minmax(0,1fr);}}
+
+
+/* Compact, full-width expandable panels keep the servant record readable. */
+.servant-monthly-serving-limit{
+  grid-column:1 / -1 !important;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+  align-items:stretch;
+  margin:8px 0;
+  padding:0;
+  overflow:hidden;
+}
+.servant-monthly-serving-limit-summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  min-width:0;
+  padding:14px 16px;
+  cursor:pointer;
+  list-style:none;
+}
+.servant-monthly-serving-limit-summary::-webkit-details-marker,
+.servant-role-qualification-heading::-webkit-details-marker{display:none}
+.servant-monthly-serving-limit-summary>div{min-width:0}
+.servant-monthly-serving-limit-summary h4{margin:4px 0 0}
+.servant-monthly-serving-limit-current{
+  flex:0 0 auto;
+  padding:6px 10px;
+  border:1px solid var(--border-strong);
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--text-secondary);
+  font-size:11px;
+  font-weight:750;
+}
+.servant-monthly-serving-limit-summary>svg,
+.servant-role-qualification-heading>svg{
+  flex:0 0 auto;
+  color:var(--text-secondary);
+  transition:transform .18s ease;
+}
+.servant-monthly-serving-limit[open]>.servant-monthly-serving-limit-summary,
+.servant-role-qualification[open]>.servant-role-qualification-heading{
+  border-bottom:1px solid var(--border-strong);
+}
+.servant-monthly-serving-limit[open]>.servant-monthly-serving-limit-summary>svg,
+.servant-role-qualification[open]>.servant-role-qualification-heading>svg{
+  transform:rotate(180deg);
+}
+.servant-monthly-serving-limit-content{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(220px,320px);
+  align-items:center;
+  gap:18px;
+  min-width:0;
+  padding:14px 16px 16px;
+}
+.servant-monthly-serving-limit-content>p{
+  max-width:68ch;
+  margin:0;
+}
+.servant-monthly-serving-limit-content .servant-monthly-serving-limit-readonly{
+  align-self:center;
+}
+.servant-role-qualification-heading{
+  cursor:pointer;
+  list-style:none;
+  align-items:center;
+  padding:0 0 13px;
+}
+.servant-role-qualification-heading>div{min-width:0}
+.servant-role-qualification-heading>svg{margin-left:2px}
+.servant-role-qualification-content{
+  display:grid;
+  gap:13px;
+  min-width:0;
+}
+:root[data-theme="dark"] .servant-monthly-serving-limit-current{
+  background:var(--surface);
+  border-color:var(--border-strong);
+  color:var(--text-primary);
+}
+@media(max-width:640px){
+  .servant-monthly-serving-limit-summary{gap:9px;padding:13px}
+  .servant-monthly-serving-limit-content{grid-template-columns:minmax(0,1fr);gap:12px;padding:13px}
+  .servant-monthly-serving-limit-current{font-size:10px;padding:5px 7px}
+  .servant-role-qualification-heading{flex-direction:row;align-items:center}
+}
+
+
+/* Align summary status pills at the far edge and use the available width
+   efficiently when the monthly workload editor is expanded. */
+.servant-monthly-serving-limit-summary,
+.servant-role-qualification-heading{display:flex;width:100%;min-width:0}
+.servant-monthly-serving-limit-current,
+.servant-role-qualification-count{margin-left:auto;flex:0 0 auto}
+.servant-monthly-serving-limit-summary>svg,
+.servant-role-qualification-heading>svg{margin-left:12px}
+.servant-monthly-serving-limit-content{
+ grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);
+ align-items:start;
+ gap:24px;
+}
+.servant-monthly-serving-limit-content>p{
+ max-width:none;
+ align-self:center;
+}
+.servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls{
+ width:100%;
+ align-self:start;
+}
+.servant-monthly-serving-limit-controls button{min-width:132px}
+@media(max-width:760px){
+ .servant-monthly-serving-limit-content{grid-template-columns:minmax(0,1fr);gap:13px}
+ .servant-monthly-serving-limit-summary>svg,
+ .servant-role-qualification-heading>svg{margin-left:8px}
+}
+
+
+/* Screenshot 5: keep the explanatory copy to a short left column and
+   start the editable limit field immediately beside it, not halfway across
+   the full-width servant panel. */
+.servant-monthly-serving-limit-content{
+  grid-template-columns:minmax(300px,440px) minmax(0,1fr)!important;
+  align-items:start;
+  gap:20px;
+}
+.servant-monthly-serving-limit-content>p{
+  width:100%;
+  max-width:430px;
+  justify-self:start;
+  align-self:center;
+}
+.servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls{
+  width:100%;
+  max-width:none;
+  min-width:0;
+  justify-self:start;
+}
+.servant-monthly-serving-limit-controls label,
+.servant-monthly-serving-limit-controls input{
+  width:100%;
+  box-sizing:border-box;
+}
+@media(max-width:760px){
+  .servant-monthly-serving-limit-content{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:13px;
+  }
+  .servant-monthly-serving-limit-content>p{
+    max-width:100%;
+  }
+}
+
+
+/* Three-column monthly workload layout matching the marked regions:
+   explanation (44%), editor (36%), and save action (20%). */
+.servant-monthly-serving-limit-content{
+  grid-template-columns:minmax(0,1.22fr) minmax(320px,1fr) minmax(190px,.55fr)!important;
+  align-items:stretch;
+  gap:18px;
+}
+.servant-monthly-serving-limit-content>p:first-child{
+  grid-column:1;
+  width:100%;
+  max-width:none;
+  justify-self:stretch;
+  align-self:center;
+  line-height:1.55;
+}
+.servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls{
+  grid-column:2;
+  display:grid;
+  align-content:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  max-width:none;
+}
+.servant-monthly-serving-limit-controls label{
+  display:grid;
+  gap:7px;
+  width:100%;
+  min-width:0;
+}
+.servant-monthly-serving-limit-controls label>span{
+  line-height:1.35;
+}
+.servant-monthly-serving-limit-controls input{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  box-sizing:border-box;
+}
+.servant-monthly-serving-limit-controls>small{
+  line-height:1.45;
+}
+.servant-monthly-serving-limit-controls .servant-monthly-serving-limit-error{
+  margin:0;
+}
+.servant-monthly-serving-limit-save{
+  grid-column:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+}
+.servant-monthly-serving-limit-save .btn{
+  width:min(100%,190px);
+  min-height:42px;
+  justify-content:center;
+  white-space:normal;
+}
+.servant-monthly-serving-limit-content.is-readonly{
+  grid-template-columns:minmax(0,1.22fr) minmax(0,1.55fr)!important;
+}
+.servant-monthly-serving-limit-content.is-readonly>p:first-child{grid-column:1}
+.servant-monthly-serving-limit-content.is-readonly .servant-monthly-serving-limit-readonly{
+  grid-column:2;
+  align-self:center;
+  margin:0;
+}
+@media(max-width:900px){
+  .servant-monthly-serving-limit-content{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:13px;
+  }
+  .servant-monthly-serving-limit-content>p:first-child,
+  .servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls,
+  .servant-monthly-serving-limit-save,
+  .servant-monthly-serving-limit-content.is-readonly .servant-monthly-serving-limit-readonly{
+    grid-column:1;
+    max-width:none;
+  }
+  .servant-monthly-serving-limit-save{
+    justify-content:flex-start;
+  }
+  .servant-monthly-serving-limit-save .btn{
+    width:auto;
+    min-width:170px;
+  }
+}
