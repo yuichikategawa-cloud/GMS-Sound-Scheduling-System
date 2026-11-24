@@ -82,3 +82,18 @@ Deno.test("servant directory candidate derivation does not mutate its inputs", (
   assertEqual(JSON.stringify(profiles), profileSnapshot, "Account profile input must remain unchanged.");
   assertEqual(JSON.stringify([linkedServant]), servantSnapshot, "Servant input must remain unchanged.");
 });
+
+Deno.test("servant directory includes retained servant-role accounts without a servant row", () => {
+  const candidates = buildServantAccountCandidates(
+    [],
+    [{ id: "retained-login", role: "servant", display_name: "Former Servant", username: "former" }],
+    [],
+  );
+  assertEqual(candidates, [{
+    user_id: "retained-login",
+    full_name: "Former Servant",
+    email: null,
+    username: "former",
+    linked_servant: null,
+  }], "A retained servant login without a servant row must remain visible as unlinked.");
+});

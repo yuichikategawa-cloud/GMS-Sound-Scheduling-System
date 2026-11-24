@@ -3,6 +3,7 @@
 import {
   createServantRecord,
   deleteServantRecord,
+  mergeServantRecords,
   linkServantAccountRecord,
   loadServantRecords,
   loadServantLocationRoleRecords,
@@ -259,4 +260,46 @@ Deno.test("servant management previews and executes deletion only through the gu
     { functionName: "admin_delete_servant_record", args: { p_servant_id: "inactive-servant-123", p_execute: true } },
   ], "Deletion preview and execution must use the same database-guarded RPC.");
   assertEqual(calls.from, [], "Deletion must never issue a direct table delete from the client.");
+});
+
+Deno.test("servant merge sends only the explicitly selected future-data IDs", async () => {
+  const { client, calls } = createFakeClient();
+  const selection = {
+    availability_ids: ["availability-1"],
+    rule_ids: ["rule-1", "rule-2"],
+    preference_ids: ["preference-1"],
+  };
+  await mergeServantRecords(client, "primary-1", "duplicate-1", true, selection);
+  assertEqual(calls.rpc, [{
+    functionName: "admin_merge_servant_records",
+    args: {
+      p_keep_servant_id: "primary-1",
+      p_duplicate_servant_id: "duplicate-1",
+      p_execute: true,
+      p_transfer_selection: selection,
+      p_identity_verified: false,
+    },
+  }], "Merge must submit only the administrator-selected future data IDs.");
+});
+
+Deno.test("servant merge forwards the administrator's identity confirmation", async () => {
+  const { client, calls } = createFakeClient();
+  await mergeServantRecords(
+    client,
+    "primary-1",
+    "duplicate-1",
+    true,
+    { availability_ids: [], rule_ids: [], preference_ids: [] },
+    true,
+  );
+  assertEqual(calls.rpc, [{
+    functionName: "admin_merge_servant_records",
+    args: {
+      p_keep_servant_id: "primary-1",
+      p_duplicate_servant_id: "duplicate-1",
+      p_execute: true,
+      p_transfer_selection: { availability_ids: [], rule_ids: [], preference_ids: [] },
+      p_identity_verified: true,
+    },
+  }], "Execution must forward the explicit identity verification flag.");
 });

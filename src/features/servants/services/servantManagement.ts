@@ -37,6 +37,12 @@ export interface ServantManagementClient {
       p_keep_servant_id: string;
       p_duplicate_servant_id: string;
       p_execute: boolean;
+      p_transfer_selection: {
+        availability_ids: string[];
+        rule_ids: string[];
+        preference_ids: string[];
+      };
+      p_identity_verified: boolean;
     },
   ): PromiseLike<ServantManagementResponse>;
   rpc(
@@ -141,11 +147,19 @@ export function mergeServantRecords(
   keepServantId: string,
   duplicateServantId: string,
   execute: boolean,
+  transferSelection: {
+    availability_ids: string[];
+    rule_ids: string[];
+    preference_ids: string[];
+  } = { availability_ids: [], rule_ids: [], preference_ids: [] },
+  identityVerified = false,
 ): PromiseLike<ServantManagementResponse> {
   return client.rpc("admin_merge_servant_records", {
     p_keep_servant_id: keepServantId,
     p_duplicate_servant_id: duplicateServantId,
     p_execute: execute,
+    p_transfer_selection: transferSelection,
+    p_identity_verified: identityVerified,
   });
 }
 
