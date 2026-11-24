@@ -190,7 +190,21 @@ export default function App() {
   const refreshScheduleData = useCallback(async () => {
     if (!supabase) return;
     try {
-      const data = await loadScheduleRefreshData(supabase, servants);
+      let nextServants = servants;
+      let data = await loadScheduleRefreshData(supabase, nextServants);
+      const previousLocationIds = locations.map(location => location.id).sort();
+      const nextLocationIds = data.locations.map(location => location.id).sort();
+      if (JSON.stringify(previousLocationIds) !== JSON.stringify(nextLocationIds)) {
+        // A newly added/removed church changes the qualification matrix used by
+        // Smart Scheduling. Rebuild it before applying the new Schedule views.
+        const servantData = await loadServantRefreshData(supabase, data.locations);
+        if (servantData.qualificationError) {
+          throw new Error("Church-specific servant qualifications could not be refreshed.");
+        }
+        nextServants = servantData.servants;
+        data = await loadScheduleRefreshData(supabase, nextServants);
+        dispatchDashboardState({ type: "set-servants", value: nextServants });
+      }
       dispatchDashboardState({
         type: "set-schedule-workspace",
         locations: data.locations,
@@ -201,7 +215,7 @@ export default function App() {
       markSmartSchedulerStale("Schedule data could not be refreshed after a change. Run a full dashboard refresh before using Smart Scheduling.");
       throw error;
     }
-  }, [servants, markSmartSchedulerStale]);
+  }, [servants, locations, markSmartSchedulerStale]);
 
   const refreshAvailabilityData = useCallback(async () => {
     if (!supabase) return;
