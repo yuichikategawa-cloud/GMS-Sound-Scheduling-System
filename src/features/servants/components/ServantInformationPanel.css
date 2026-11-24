@@ -1024,3 +1024,23 @@
     min-width:0;
   }
 }
+
+
+.servant-merge-form-error{
+  display:block;
+  margin:14px 0 4px!important;
+  padding:12px 14px;
+  border:1px solid var(--danger-border,var(--danger,#d9534f));
+  border-left:4px solid var(--danger,#d9534f);
+  border-radius:10px;
+  background:var(--danger-soft,rgba(217,83,79,.12));
+  color:var(--danger-text,var(--text-primary));
+  font-size:14px;
+  font-weight:650;
+  line-height:1.5;
+}
+:root[data-theme="dark"] .servant-merge-form-error{
+  background:rgba(255,105,105,.12);
+  border-color:#b85c66;
+  color:#ffe1e4;
+}

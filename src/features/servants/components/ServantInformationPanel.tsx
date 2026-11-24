@@ -59,6 +59,7 @@ export default function ServantInformationPanel({
   const [mergeOpen, setMergeOpen] = useState(false);
   const [mergeKeepId, setMergeKeepId] = useState("");
   const [mergeDuplicateId, setMergeDuplicateId] = useState("");
+  const [mergeFormError, setMergeFormError] = useState("");
   const [mergePreview, setMergePreview] = useState<any | null>(null);
   const [mergeSelection, setMergeSelection] = useState({ availability_ids: [] as string[], rule_ids: [] as string[], preference_ids: [] as string[] });
   const [mergeSelectionValidated, setMergeSelectionValidated] = useState(false);
@@ -551,19 +552,29 @@ export default function ServantInformationPanel({
             <p className="servant-link-dialog-description">The primary account's personal and CG information will remain unchanged. Assignments and church qualifications will move from the duplicate record. Both login accounts remain intact; the duplicate servant record is deactivated.</p>
             <div className="servant-link-dialog-fields">
               <label>Keep this record
-                <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergePreview(null); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
+                <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergeFormError(""); setMergePreview(null); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
                   <option value="">Choose primary record</option>
                   {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
                 </select>
               </label>
               <label>Merge this duplicate
-                <select value={mergeDuplicateId} onChange={event => { setMergeDuplicateId(event.target.value); setMergePreview(null); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
+                <select value={mergeDuplicateId} onChange={event => { setMergeDuplicateId(event.target.value); setMergeFormError(""); setMergePreview(null); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
                   <option value="">Choose duplicate record</option>
                   {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
                 </select>
               </label>
             </div>
-            <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy || !mergeKeepId || !mergeDuplicateId || mergeKeepId === mergeDuplicateId} onClick={async () => {
+            {mergeFormError && <p className="servant-merge-form-error" role="alert" aria-live="assertive">{mergeFormError}</p>}
+            <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy} onClick={async () => {
+              setMergeFormError("");
+              if (!mergeKeepId || !mergeDuplicateId) {
+                setMergeFormError("Choose both the record to keep and the duplicate record before checking eligibility.");
+                return;
+              }
+              if (mergeKeepId === mergeDuplicateId) {
+                setMergeFormError("You selected the same servant record twice. Choose two different records to continue.");
+                return;
+              }
               setMergeBusy(true); setMergePreview(null); setMergeSelectionValidated(false);
               try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) { setMergePreview(result); setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); } }
               finally { setMergeBusy(false); }
