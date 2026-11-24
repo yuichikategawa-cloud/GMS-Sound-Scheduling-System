@@ -61,6 +61,7 @@ export default function ServantInformationPanel({
   const [mergeDuplicateId, setMergeDuplicateId] = useState("");
   const [mergePreview, setMergePreview] = useState<any | null>(null);
   const [mergeSelection, setMergeSelection] = useState({ availability_ids: [] as string[], rule_ids: [] as string[], preference_ids: [] as string[] });
+  const [mergeSelectionValidated, setMergeSelectionValidated] = useState(false);
   const [mergeConfirm, setMergeConfirm] = useState("");
   const [mergeIdentityConfirmed, setMergeIdentityConfirmed] = useState(false);
   const [mergeBusy, setMergeBusy] = useState(false);
@@ -299,7 +300,7 @@ export default function ServantInformationPanel({
           <p className="subtle">A complete overview of the serving community, CG structure and profile readiness.</p>
         </div>
         <div className="toolbar-actions">
-          {isAdmin && <button className="btn secondary" onClick={() => { setMergeOpen(true); setMergePreview(null); setMergeConfirm(""); }}><GitMerge size={16} /> Merge duplicate</button>}
+          {isAdmin && <button className="btn secondary" onClick={() => { setMergeOpen(true); setMergePreview(null); setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}><GitMerge size={16} /> Merge duplicate</button>}
           <button className="btn primary" onClick={onAdd}><Plus size={16} /> Add servant</button>
         </div>
       </div>
@@ -550,21 +551,21 @@ export default function ServantInformationPanel({
             <p className="servant-link-dialog-description">The primary account's personal and CG information will remain unchanged. Assignments and church qualifications will move from the duplicate record. Both login accounts remain intact; the duplicate servant record is deactivated.</p>
             <div className="servant-link-dialog-fields">
               <label>Keep this record
-                <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergePreview(null); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
+                <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergePreview(null); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
                   <option value="">Choose primary record</option>
                   {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
                 </select>
               </label>
               <label>Merge this duplicate
-                <select value={mergeDuplicateId} onChange={event => { setMergeDuplicateId(event.target.value); setMergePreview(null); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
+                <select value={mergeDuplicateId} onChange={event => { setMergeDuplicateId(event.target.value); setMergePreview(null); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
                   <option value="">Choose duplicate record</option>
                   {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
                 </select>
               </label>
             </div>
             <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy || !mergeKeepId || !mergeDuplicateId || mergeKeepId === mergeDuplicateId} onClick={async () => {
-              setMergeBusy(true); setMergePreview(null);
-              try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) { setMergePreview(result); setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeIdentityConfirmed(false); setMergeConfirm(""); } }
+              setMergeBusy(true); setMergePreview(null); setMergeSelectionValidated(false);
+              try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) { setMergePreview(result); setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); } }
               finally { setMergeBusy(false); }
             }}>{mergeBusy ? "Checking records…" : "Check merge eligibility"}</button>
             {mergePreview && <div className="servant-merge-preview">
@@ -578,6 +579,7 @@ export default function ServantInformationPanel({
                     <label key={entry.id} className="servant-merge-transfer-option">
                       <input type="checkbox" checked={mergeSelection.availability_ids.includes(entry.id)} onChange={event => {
                         setMergeConfirm("");
+                        setMergeSelectionValidated(false);
                         setMergeSelection(current => ({ ...current, availability_ids: event.target.checked ? [...current.availability_ids, entry.id!] : current.availability_ids.filter(id => id !== entry.id) }));
                       }}/>
                       <span>{fmtDate(entry.service_date)} · {entry.status}{entry.notes ? " · " + entry.notes : ""}</span>
@@ -591,6 +593,7 @@ export default function ServantInformationPanel({
                     <label key={rule.id} className="servant-merge-transfer-option">
                       <input type="checkbox" checked={mergeSelection.rule_ids.includes(rule.id)} onChange={event => {
                         setMergeConfirm("");
+                        setMergeSelectionValidated(false);
                         setMergeSelection(current => ({ ...current, rule_ids: event.target.checked ? [...current.rule_ids, rule.id!] : current.rule_ids.filter(id => id !== rule.id) }));
                       }}/>
                       <span>{rule.pattern} · {rule.status} · {fmtDate(rule.effective_from)} – {rule.effective_until ? fmtDate(rule.effective_until) : "No end date"}{rule.pattern === "custom_weekly" ? " · " + (rule.weekdays ?? []).map((day: number) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day % 7]).join(", ") + " · every " + (rule.interval_weeks ?? 1) + " week(s)" : rule.pattern === "nth_weekday" ? " · " + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][rule.weekday % 7] + " · ordinal " + rule.ordinal : ""}{rule.notes ? " · " + rule.notes : ""}</span>
@@ -604,6 +607,7 @@ export default function ServantInformationPanel({
                     <label key={preference.id} className="servant-merge-transfer-option">
                       <input type="checkbox" checked={mergeSelection.preference_ids.includes(preference.id)} onChange={event => {
                         setMergeConfirm("");
+                        setMergeSelectionValidated(false);
                         setMergeSelection(current => ({ ...current, preference_ids: event.target.checked ? [...current.preference_ids, preference.id] : current.preference_ids.filter(id => id !== preference.id) }));
                       }}/>
                       <span>
@@ -620,6 +624,19 @@ export default function ServantInformationPanel({
                     </label>
                   ))}
               </section>
+              <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy} onClick={async () => {
+                setMergeBusy(true);
+                setMergeSelectionValidated(false);
+                setMergeConfirm("");
+                try {
+                  const result = await onMerge(mergeKeepId, mergeDuplicateId, false, mergeSelection, false);
+                  if (result) {
+                    setMergePreview(result);
+                    setMergeSelectionValidated(true);
+                  }
+                } finally { setMergeBusy(false); }
+              }}>{mergeBusy ? "Validating selected data…" : "Validate selected transfers"}</button>
+              <p role="status">{mergeSelectionValidated ? "Selected future data passed the database conflict checks." : "Your selected transfers have not been validated yet. Revalidate after every selection change."}</p>
               <p>{mergePreview.availability_entries_retained_on_duplicate ?? 0} dated entries, {mergePreview.recurring_rules_retained_on_duplicate ?? 0} recurring rules, and {mergePreview.serving_preferences_retained_on_duplicate ?? 0} preferences remain on the inactive duplicate unless selected above.</p>
               <p>Both login accounts remain intact. The duplicate servant record will be deactivated.</p>
               <label className="servant-merge-identity-confirm">
@@ -630,13 +647,13 @@ export default function ServantInformationPanel({
               <label>Type MERGE to confirm
                 <input value={mergeConfirm} onChange={event => setMergeConfirm(event.target.value)} autoComplete="off" placeholder="MERGE"/>
               </label>
-              <button type="button" className="btn danger servant-link-dialog-submit" disabled={mergeBusy || !mergeIdentityConfirmed || mergeConfirm !== "MERGE"} onClick={async () => {
+              <button type="button" className="btn danger servant-link-dialog-submit" disabled={mergeBusy || !mergeSelectionValidated || !mergeIdentityConfirmed || mergeConfirm !== "MERGE"} onClick={async () => {
                 setMergeBusy(true);
                 try {
                   const result = await onMerge(mergeKeepId, mergeDuplicateId, true, mergeSelection, mergeIdentityConfirmed);
                   if (result) {
                     setMergeOpen(false); setMergeKeepId(""); setMergeDuplicateId(""); setMergePreview(null);
-                    setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeIdentityConfirmed(false); setMergeConfirm("");
+                    setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm("");
                   }
                 } finally { setMergeBusy(false); }
               }}>{mergeBusy ? "Merging records…" : "Confirm and merge records"}</button>
