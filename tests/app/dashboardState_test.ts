@@ -206,6 +206,19 @@ Deno.test("feature-scoped dashboard refresh actions preserve unrelated state", (
     "Requests refresh must preserve availability.");
   assertEqual(requestsUpdated.auditLogs, initial.auditLogs,
     "All scoped refreshes must preserve unrelated admin history.");
+
+  const blocked = dashboardStateReducer(requestsUpdated, {
+    type: "add-schedule-generation-error",
+    value: "Availability refresh failed.",
+  });
+  const blockedAgain = dashboardStateReducer(blocked, {
+    type: "add-schedule-generation-error",
+    value: "Availability refresh failed.",
+  });
+  assertEqual(blocked.scheduleGenerationErrors, ["Availability refresh failed."],
+    "A failed targeted refresh must block Smart Scheduling.");
+  assertEqual(blockedAgain.scheduleGenerationErrors, ["Availability refresh failed."],
+    "Repeated failures must not duplicate the same scheduler blocker.");
 });
 
 Deno.test("session identity reset clears every previous account dashboard dataset", () => {
