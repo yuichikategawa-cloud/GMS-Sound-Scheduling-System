@@ -147,11 +147,11 @@ Deno.test("D-1 confirmation migrations enforce Jakarta D-1 and per-admin idempot
 
 Deno.test("recurring service-scope migrations define compatible columns and database guards", async () => {
   const columns = await Deno.readTextFile(new URL(
-    "../../supabase/migrations/20261124173000_recurring_availability_service_scope.sql",
+    "../../supabase/migrations/20261124170906_recurring_availability_service_scope.sql",
     import.meta.url,
   ));
   const guards = await Deno.readTextFile(new URL(
-    "../../supabase/migrations/20261124190000_recurring_availability_service_scope_db_guard.sql",
+    "../../supabase/migrations/20261124174128_recurring_availability_service_scope_db_guard.sql",
     import.meta.url,
   ));
   assert(columns.includes("ADD COLUMN IF NOT EXISTS service_scope_mode text NOT NULL DEFAULT 'all'"));
