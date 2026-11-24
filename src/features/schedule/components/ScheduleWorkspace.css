@@ -3230,3 +3230,43 @@
   .monthly-church-date>h4{font-size:16px!important;line-height:1.4;padding:13px 14px!important}
   .monthly-church-date>h4 span{font-size:13px!important}
 }
+
+/* Calendar date headers should read as distinct day markers, not blend into
+   the schedule canvas or the service-type cards. Shared by weekly/monthly and
+   desktop/mobile calendar layouts. */
+.monthly-church-date>h4,
+.daily-card>.daily-head{
+  background:#eef0ff!important;
+  border:1px solid #c6c8f4!important;
+  border-left:5px solid #7772df!important;
+  border-radius:10px!important;
+  color:#25284f!important;
+  box-shadow:0 3px 10px rgba(42,45,105,.09)!important;
+}
+.monthly-church-date>h4 span{
+  color:#555a91!important;
+}
+:root[data-theme="dark"] .monthly-church-date>h4,
+:root[data-theme="dark"] .daily-card>.daily-head{
+  background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important;
+  border-color:#59658a!important;
+  border-left-color:#b2aaff!important;
+  color:#f7f6ff!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.2)!important;
+}
+:root[data-theme="dark"] .monthly-church-date>h4 span{
+  color:#d7d4ff!important;
+}
+
+/* Service titles in "My next serving schedule" need a stronger hierarchy
+   at every breakpoint, not only on phones. */
+.my-next-service>b{
+  font-size:20px!important;
+  line-height:1.32!important;
+}
+@media(max-width:600px){
+  .my-next-service>b{
+    font-size:21px!important;
+    line-height:1.3!important;
+  }
+}
