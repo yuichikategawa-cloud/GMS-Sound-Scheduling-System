@@ -102,3 +102,28 @@ Deno.test("an explicit date-specific Unavailable record remains a hard block des
   });
   assertEqual(result.unavailableServantIds,["servant-a"],"The specific-date eligibility rule cannot override an explicit dated Unavailable submission.");
 });
+
+
+Deno.test("recurring service scope can block all services except named exceptions",()=>{
+  const serviceDate=base.serviceDate;
+  const availability=[{
+    servant_id:"servant-a",service_date:serviceDate,status:"unavailable",is_recurring:true,
+    service_scope_mode:"except" as const,service_names:["Service 6","Service 7"],
+  }];
+  const late=validateScheduleAssignment({...base,selected:[{role:"FOH",id:"servant-a"}],serviceName:"Service 6",availability});
+  assertEqual(late.unavailableServantIds,[],"Service 6 must be allowed by the recurring exception.");
+  const early=validateScheduleAssignment({...base,selected:[{role:"FOH",id:"servant-a"}],serviceName:"Service 3",availability});
+  assertEqual(early.unavailableServantIds,["servant-a"],"Service 3 must remain blocked by the recurring restriction.");
+});
+
+Deno.test("recurring service scope can restrict only selected services",()=>{
+  const serviceDate=base.serviceDate;
+  const availability=[{
+    servant_id:"servant-a",service_date:serviceDate,status:"unavailable",is_recurring:true,
+    service_scope_mode:"only" as const,service_names:["Service 1","Service 2"],
+  }];
+  const selected=validateScheduleAssignment({...base,selected:[{role:"FOH",id:"servant-a"}],serviceName:"Service 1",availability});
+  assertEqual(selected.unavailableServantIds,["servant-a"],"Selected services must be blocked.");
+  const other=validateScheduleAssignment({...base,selected:[{role:"FOH",id:"servant-a"}],serviceName:"Service 6",availability});
+  assertEqual(other.unavailableServantIds,[],"Services outside the selected scope must remain eligible.");
+});
