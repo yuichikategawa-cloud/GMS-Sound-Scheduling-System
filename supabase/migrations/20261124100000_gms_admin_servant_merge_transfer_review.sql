@@ -16,7 +16,7 @@ CREATE FUNCTION gms_internal.admin_merge_servant_records(
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+SET search_path TO ''
 AS $function$
 DECLARE
   v_keep public.servants%rowtype;
