@@ -115,7 +115,7 @@ export function useScheduleActions({
     }
     const {error}=await updateSchedulePublication(client,{locationId:null,scheduleIds:[s.id],status:nextStatus});
     if(error){setMessage(errorText(error));return;}
-    setMessage(nextStatus==="published"?"Schedule published. Affected servants receive one grouped notification.":"Schedule moved back to draft.");
+    setMessage(nextStatus==="published"?"Schedule published. Affected servants receive one grouped notification.":"Schedule moved back to draft. No servant notification was sent.");
     await loadData();
   }
 
@@ -135,16 +135,21 @@ export function useScheduleActions({
         if(!await askAction("Scheduling validation warning",`There are issues across ${scopeName}:\n${report}\n\nDo you want to publish anyway?`,"Publish anyway",true))return;
       }
     }
+    const notificationDetail=status==="published"
+      ? "Servants with assignments in the changed schedules receive one grouped notification per account."
+      : "No servant notifications will be sent.";
     const confirmationDetail=allChurches
-      ? `${action==="publish"?"Publish":"Unpublish"} all service schedules across ${locations.length} church locations? Servants will receive one grouped notification per account.`
-      : `${action==="publish"?"Publish":"Unpublish"} all schedules for ${scopeName}?`;
+      ? `${action==="publish"?"Publish":"Unpublish"} all service schedules across ${locations.length} church locations? ${notificationDetail}`
+      : `${action==="publish"?"Publish":"Unpublish"} all schedules for ${scopeName}? ${notificationDetail}`;
     if(!await askAction(`${action==="publish"?"Publish":"Unpublish"} all schedules?`,confirmationDetail,action==="publish"?"Publish all":"Unpublish all",action!=="publish"))return;
     setLoading(true);setScheduleError("");setMessage("");
     try{
       const {error}=await updateSchedulePublication(client,{locationId:allChurches?null:locationId,scheduleIds:null,status});
       if(error)throw error;
       await loadData();
-      setMessage(`All schedules across ${scopeName} have been ${status==="published"?"published":"unpublished"}. Each affected servant receives one grouped notification.`);
+      setMessage(status==="published"
+        ? `All schedules across ${scopeName} have been published. Each affected servant receives one grouped notification.`
+        : `All schedules across ${scopeName} have been unpublished. No servant notifications were sent.`);
     }catch(e){setMessage(`Bulk ${action} failed: ${errorText(e)}`);}
     finally{setLoading(false);}
   }

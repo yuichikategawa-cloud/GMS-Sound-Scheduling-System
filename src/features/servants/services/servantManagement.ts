@@ -107,8 +107,8 @@ export function setServantMonthlyServingDaySoftLimit(
   servantId: string,
   limit: number | null,
 ): PromiseLike<ServantManagementResponse> {
-  if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 10)) {
-    throw new Error("Monthly serving-day soft limit must be between 1 and 10, or null.");
+  if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 31)) {
+    throw new Error("Monthly serving-day soft limit must be between 1 and 31, or null.");
   }
   return client.from("servants")
     .update({ monthly_serving_day_soft_limit: limit })

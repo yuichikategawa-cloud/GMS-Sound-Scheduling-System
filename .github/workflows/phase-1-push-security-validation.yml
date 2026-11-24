@@ -243,6 +243,8 @@ jobs:
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/push_registration_security.sql
       - name: Run rollback-only publication integrity regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/publication_integrity.sql
+      - name: Run rollback-only schedule publication notification policy regression
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/schedule_publication_notification_policy.sql
       - name: Run rollback-only weekend-template replacement regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/weekend_replace_atomicity.sql
       - name: Run rollback-only anonymous public privilege and read-scope regression
