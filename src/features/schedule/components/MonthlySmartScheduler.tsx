@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ChevronDown, Clock3, Info, WandSparkles } from "lucide-react";
+import type { Dispatch, SetStateAction } from "react";
 import type { Location, Role, ScheduleView, Servant, ServiceTemplate } from "../../../types";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
 import { buildMonthlyScheduleSlots } from "../services/monthlyScheduleGeneration";
@@ -134,6 +135,10 @@ export default function MonthlySmartScheduler({
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
   const [includeAssistant, setIncludeAssistant] = useState(false);
   const [specialServices, setSpecialServices] = useState<MonthlySpecialServiceInput[]>([]);
+  const updateSpecialServices = useCallback<Dispatch<SetStateAction<MonthlySpecialServiceInput[]>>>((next) => {
+    setSpecialServices(next);
+    setPreview(null);
+  }, []);
   const [teamPatternOverrides, setTeamPatternOverrides] = useState<Record<string, MonthlyServingTeamPattern>>({});
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const [reviewLocationId, setReviewLocationId] = useState("");
@@ -658,10 +663,7 @@ export default function MonthlySmartScheduler({
         templates={templates}
         existingSchedules={schedules}
         services={specialServices}
-        setServices={(next) => {
-          setSpecialServices(next);
-          setPreview(null);
-        }}
+        setServices={updateSpecialServices}
         disabled={Boolean(inputErrors.length)}
       />
 
