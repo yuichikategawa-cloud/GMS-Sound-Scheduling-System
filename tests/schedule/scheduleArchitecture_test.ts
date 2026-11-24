@@ -344,3 +344,15 @@ Deno.test("Calendar date headers stay distinct and next-service titles are promi
     dateStyle.includes("@media(max-width:600px){\n  .my-next-service>b{\n    font-size:21px!important"),
     "Next serving service titles must be larger on desktop and slightly larger again on mobile.");
 });
+
+
+Deno.test("Calendar date headers have clear visual hierarchy in both themes", async () => {
+  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+  assert(styles.includes(".monthly-church-date>h4{\n  font-size:18px!important;") &&
+    styles.includes(".daily-card>.daily-head .daily-date,") &&
+    styles.includes("font-size:18px!important;"),
+    "Calendar dates must be enlarged and visually prioritized.");
+  assert(styles.includes("color:#f4d58a!important;") &&
+    styles.includes("color:#cbd8eb!important;"),
+    "Dark-mode date text must use contrasting champagne gold while service counts stay secondary.");
+});
