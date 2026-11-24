@@ -82,7 +82,7 @@ BEGIN
     weekday,ordinal,weekdays,interval_weeks,notes,created_by
   ) VALUES (
     v_duplicate_servant,'custom_weekly','unavailable',current_date + 90,NULL,
-    NULL,NULL,ARRAY[extract(dow FROM current_date + 90)::smallint],1,'Transfer fixture',v_admin
+    extract(dow FROM current_date + 90)::smallint,1,ARRAY[extract(dow FROM current_date + 90)::smallint],1,'Transfer fixture',v_admin
   ) RETURNING id INTO v_rule;
   INSERT INTO public.servant_availability(servant_id,service_date,status,notes)
   VALUES(v_duplicate_servant,current_date + 90,'available','Selected dated override for recurring unavailability')
