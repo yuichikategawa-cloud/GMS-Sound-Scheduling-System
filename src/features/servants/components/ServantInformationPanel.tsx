@@ -604,7 +604,7 @@ export default function ServantInformationPanel({
                         setMergeConfirm("");
                         setMergeSelection(current => ({ ...current, preference_ids: event.target.checked ? [...current.preference_ids, preference.id] : current.preference_ids.filter(id => id !== preference.id) }));
                       }}/>
-                      <span>{preference.rule_type.replaceAll("_", " ")}{preference.specific_service_date ? " · " + fmtDate(preference.specific_service_date) : ""}{preference.notes ? " · " + preference.notes : ""}</span>
+                      <span>{preference.rule_type.replace(/_/g, " ")}{preference.specific_service_date ? " · " + fmtDate(preference.specific_service_date) : ""}{preference.notes ? " · " + preference.notes : ""}</span>
                     </label>
                   ))}
               </section>
