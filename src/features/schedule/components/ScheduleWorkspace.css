@@ -3110,3 +3110,48 @@
   .daily-service-card-heading>div>b{font-size:15px}
   .daily-service-role>b{font-size:13px}
 }
+
+
+/* Bulk Assignment Center: keep the selector aligned to the compact warning
+   beneath it instead of filling the entire wide matrix column. */
+.bulk-assignment-cell{
+  width:min(100%,356px);
+  max-width:356px;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+}
+.bulk-assignment-cell>.bulk-servant-select-wrap{
+  width:100%;
+  max-width:356px;
+  min-width:0;
+}
+.bulk-assignment-cell>.assignment-field-feedback.warning{
+  width:fit-content!important;
+  max-width:100%;
+  justify-self:start;
+  box-sizing:border-box;
+}
+
+/* Larger service names make the service block identifiable at a glance. */
+.schedule-card .service-title{
+  font-size:19px;
+  line-height:1.3;
+}
+.my-upcoming-info b{
+  font-size:17px;
+  line-height:1.35;
+}
+.my-next-service>b{
+  font-size:17px;
+  line-height:1.3;
+}
+.daily-service-card-heading>div>b{
+  font-size:18px!important;
+  line-height:1.3;
+}
+@media(max-width:520px){
+  .schedule-card .service-title{font-size:17px}
+  .my-upcoming-info b{font-size:16px}
+  .my-next-service>b{font-size:16px}
+  .daily-service-card-heading>div>b{font-size:17px!important}
+}
