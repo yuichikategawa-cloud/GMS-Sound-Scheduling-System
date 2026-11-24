@@ -281,3 +281,25 @@ Deno.test("servant merge sends only the explicitly selected future-data IDs", as
     },
   }], "Merge must submit only the administrator-selected future data IDs.");
 });
+
+Deno.test("servant merge forwards the administrator's identity confirmation", async () => {
+  const { client, calls } = createFakeClient();
+  await mergeServantRecords(
+    client,
+    "primary-1",
+    "duplicate-1",
+    true,
+    { availability_ids: [], rule_ids: [], preference_ids: [] },
+    true,
+  );
+  assertEqual(calls.rpc, [{
+    functionName: "admin_merge_servant_records",
+    args: {
+      p_keep_servant_id: "primary-1",
+      p_duplicate_servant_id: "duplicate-1",
+      p_execute: true,
+      p_transfer_selection: { availability_ids: [], rule_ids: [], preference_ids: [] },
+      p_identity_verified: true,
+    },
+  }], "Execution must forward the explicit identity verification flag.");
+});
