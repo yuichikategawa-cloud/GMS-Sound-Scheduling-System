@@ -248,6 +248,7 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.servant_availability WHERE id=v_availability AND servant_id=v_keep_servant)
+     OR NOT EXISTS (SELECT 1 FROM public.servant_availability WHERE id=v_available_override AND servant_id=v_keep_servant)
      OR NOT EXISTS (SELECT 1 FROM public.servant_availability_rules WHERE id=v_rule AND servant_id=v_keep_servant)
      OR NOT EXISTS (SELECT 1 FROM public.servant_serving_preferences WHERE id=v_preference AND servant_id=v_keep_servant) THEN
     RAISE EXCEPTION 'Selected future availability, recurring rule or serving preference was not transferred';
