@@ -144,7 +144,7 @@ Deno.test("Monthly Smart Scheduler creates special and one-off services inline",
   assert(composer.includes("Add special / one-off service") &&
     composer.includes("Single service") &&
     composer.includes("Generate full church lineup") &&
-    composer.includes("One or more services") &&
+    composer.includes("same name already exists on that date") &&
     composer.includes("setServices"),
     "The inline monthly service editor must support one-off entry, lineup generation, duplicate protection, and removal.");
 
