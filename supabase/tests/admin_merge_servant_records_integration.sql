@@ -211,7 +211,7 @@ BEGIN
     RAISE EXCEPTION 'Merge preview unexpectedly changed source data';
   END IF;
 
-  IF jsonb_array_length(v_preview->'future_availability') <> 2
+  IF jsonb_array_length(v_preview->'future_availability') <> 3
      OR jsonb_array_length(v_preview->'future_recurring_rules') <> 2
      OR jsonb_array_length(v_preview->'future_serving_preferences') <> 3 THEN
     RAISE EXCEPTION 'Merge preview did not expose the three future-data categories: %',v_preview;
