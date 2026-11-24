@@ -666,7 +666,7 @@ export default function ServantInformationPanel({
                   <b>Deletion pre-check passed</b>
                   <p>{deletePreview.availability_entries_to_remove ?? 0} dated availability entries · {deletePreview.recurring_rules_to_remove ?? 0} recurring rules</p>
                   <p>{deletePreview.church_qualifications_to_remove ?? 0} church qualifications · {deletePreview.preferences_to_remove ?? 0} serving preferences</p>
-                  <p>The linked login/profile will be retained. Only the inactive servant record and the listed servant-specific settings will be removed. Assignment and serving-request history must be zero.</p>
+                  <p>The login and profile will be retained with their existing Auth status, but the account will no longer be linked to a servant record and will appear as “Not linked to servant”. Only the inactive servant record and listed servant-specific settings will be removed. Assignment and serving-request history must be zero.</p>
                   <label>Type DELETE to confirm
                     <input value={deleteConfirm} onChange={event => setDeleteConfirm(event.target.value)} autoComplete="off" placeholder="DELETE"/>
                   </label>
