@@ -183,66 +183,92 @@ export default function App() {
     setLazyTabDataRefresh(value => value + 1);
   }, [loadCoreDashboard]);
 
+  const markSmartSchedulerStale = useCallback((reason: string) => {
+    dispatchDashboardState({ type: "add-schedule-generation-error", value: reason });
+  }, []);
+
   const refreshScheduleData = useCallback(async () => {
     if (!supabase) return;
-    const data = await loadScheduleRefreshData(supabase, servants);
-    dispatchDashboardState({
-      type: "set-schedule-workspace",
-      locations: data.locations,
-      templates: data.templates,
-      schedules: data.schedules,
-    });
-  }, [servants]);
+    try {
+      const data = await loadScheduleRefreshData(supabase, servants);
+      dispatchDashboardState({
+        type: "set-schedule-workspace",
+        locations: data.locations,
+        templates: data.templates,
+        schedules: data.schedules,
+      });
+    } catch (error) {
+      markSmartSchedulerStale("Schedule data could not be refreshed after a change. Run a full dashboard refresh before using Smart Scheduling.");
+      throw error;
+    }
+  }, [servants, markSmartSchedulerStale]);
 
   const refreshAvailabilityData = useCallback(async () => {
     if (!supabase) return;
-    const data = await loadAvailabilityRefreshData(supabase);
-    // A failed required Availability read must not silently replace trusted state
-    // with empty arrays or make Smart Scheduling appear ready.
-    if (data.generationErrors.length > 0) {
-      throw new Error(data.generationErrors.join(" "));
+    try {
+      const data = await loadAvailabilityRefreshData(supabase);
+      // Do not replace trusted state with incomplete inputs. Block generation until
+      // a full hydration can verify every scheduling dependency again.
+      if (data.generationErrors.length > 0) {
+        data.generationErrors.forEach(markSmartSchedulerStale);
+        throw new Error(data.generationErrors.join(" "));
+      }
+      dispatchDashboardState({
+        type: "set-availability-workspace",
+        availability: data.availability,
+        availabilityRules: data.rules,
+        servingPreferences: data.preferences,
+        availabilityDeadline: data.deadline,
+      });
+    } catch (error) {
+      markSmartSchedulerStale("Availability data could not be refreshed after a change. Run a full dashboard refresh before using Smart Scheduling.");
+      throw error;
     }
-    dispatchDashboardState({
-      type: "set-availability-workspace",
-      availability: data.availability,
-      availabilityRules: data.rules,
-      servingPreferences: data.preferences,
-      availabilityDeadline: data.deadline,
-    });
-  }, []);
+  }, [markSmartSchedulerStale]);
 
   const refreshServantData = useCallback(async () => {
     if (!supabase) return;
-    const data = await loadServantRefreshData(supabase, locations);
-    if (data.qualificationError) {
-      throw new Error("Church-specific servant qualifications could not be refreshed. Smart Scheduling remains blocked until they can be verified.");
+    try {
+      const data = await loadServantRefreshData(supabase, locations);
+      if (data.qualificationError) {
+        throw new Error("Church-specific servant qualifications could not be refreshed.");
+      }
+      const scheduleData = await loadScheduleRefreshData(supabase, data.servants);
+      // Apply both related datasets only after both reads succeed.
+      dispatchDashboardState({ type: "set-servants", value: data.servants });
+      dispatchDashboardState({
+        type: "set-schedule-workspace",
+        locations: scheduleData.locations,
+        templates: scheduleData.templates,
+        schedules: scheduleData.schedules,
+      });
+      lazyTabDataState.current.directoryLoadedUserId = null;
+      setLazyTabDataRefresh(value => value + 1);
+    } catch (error) {
+      markSmartSchedulerStale("Servant or qualification data could not be refreshed. Run a full dashboard refresh before using Smart Scheduling.");
+      throw error;
     }
-    dispatchDashboardState({ type: "set-servants", value: data.servants });
-    const scheduleData = await loadScheduleRefreshData(supabase, data.servants);
-    dispatchDashboardState({
-      type: "set-schedule-workspace",
-      locations: scheduleData.locations,
-      templates: scheduleData.templates,
-      schedules: scheduleData.schedules,
-    });
-    lazyTabDataState.current.directoryLoadedUserId = null;
-    setLazyTabDataRefresh(value => value + 1);
-  }, [locations]);
+  }, [locations, markSmartSchedulerStale]);
 
   const refreshRequestData = useCallback(async () => {
     if (!supabase) return;
-    const [requests, scheduleData] = await Promise.all([
-      loadRequestRefreshData(supabase),
-      loadScheduleRefreshData(supabase, servants),
-    ]);
-    dispatchDashboardState({ type: "set-requests", ...requests });
-    dispatchDashboardState({
-      type: "set-schedule-workspace",
-      locations: scheduleData.locations,
-      templates: scheduleData.templates,
-      schedules: scheduleData.schedules,
-    });
-  }, [servants]);
+    try {
+      const [requests, scheduleData] = await Promise.all([
+        loadRequestRefreshData(supabase),
+        loadScheduleRefreshData(supabase, servants),
+      ]);
+      dispatchDashboardState({ type: "set-requests", ...requests });
+      dispatchDashboardState({
+        type: "set-schedule-workspace",
+        locations: scheduleData.locations,
+        templates: scheduleData.templates,
+        schedules: scheduleData.schedules,
+      });
+    } catch (error) {
+      markSmartSchedulerStale("Serving request or assignment data could not be refreshed. Run a full dashboard refresh before using Smart Scheduling.");
+      throw error;
+    }
+  }, [servants, markSmartSchedulerStale]);
 
   const { installPrompt, pwaInstalled, isOnline, clearInstallPrompt } = useBrowserLifecycle({
     profileId: profile?.id,
