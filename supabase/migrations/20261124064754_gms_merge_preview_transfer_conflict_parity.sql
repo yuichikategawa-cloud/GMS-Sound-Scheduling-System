@@ -277,14 +277,6 @@ BEGIN
                 AND (((ca.service_date - date_trunc('week', rule.effective_from)::date) / 7)
                      % rule.interval_weeks::integer) = 0)
             )
-            -- Match the assignment guard: a dated Available entry on the merged
-            -- primary record overrides a recurring Unavailable rule for that date.
-            AND NOT EXISTS (
-              SELECT 1 FROM public.servant_availability available_override
-               WHERE available_override.servant_id = p_keep_servant_id
-                 AND available_override.service_date = ca.service_date
-                 AND available_override.status = 'available'
-            )
             AND NOT public.gms_servant_has_specific_date_service_allowance(
               p_keep_servant_id, ca.service_date, ca.location_id, ca.service_name
             )
