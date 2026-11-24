@@ -1,6 +1,7 @@
 import type { Location, Schedule, ScheduleView, Servant } from "../../types";
 import { mapSchedules } from "../../features/schedule/services/mapSchedules";
 import { loadScheduleWorkspaceData } from "../../features/schedule/services/scheduleData";
+import type { ServiceTemplate } from "../../features/schedule/services/scheduleData";
 import { loadAvailabilityWorkspaceData } from "../../features/availability/services/availabilityData";
 import { loadServantLocationRoleRecords, loadServantRecords } from "../../features/servants/services/servantManagement";
 import { loadServingRequestData } from "../../features/requests/services/requestData";
@@ -11,7 +12,7 @@ export async function loadScheduleRefreshData(
   currentServants: Servant[],
 ): Promise<{
   locations: Location[];
-  templates: Awaited<ReturnType<typeof loadScheduleWorkspaceData>>["templates"]["data"];
+  templates: ServiceTemplate[];
   schedules: ScheduleView[];
 }> {
   const result = await loadScheduleWorkspaceData(client);
