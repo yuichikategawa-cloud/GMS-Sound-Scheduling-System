@@ -5,8 +5,6 @@ import type { ReactNode } from "react";
 import { ChevronDown, GitMerge, Plus, Trash2, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
-import type { AvailabilityRecord, RecurringAvailabilityRule } from "../../availability/services/recurringAvailability";
-import type { ServingPreferenceRecord } from "../../availability/services/availabilityData";
 import { dailyChurchColor } from "../../../shared/churchColors";
 
 type ServantInformationPanelProps = {
@@ -17,9 +15,6 @@ type ServantInformationPanelProps = {
   locations: Location[];
   schedules: ScheduleView[];
   requests: any[];
-  availability: AvailabilityRecord[];
-  availabilityRules: RecurringAvailabilityRule[];
-  servingPreferences: ServingPreferenceRecord[];
   onAdd: () => void;
   onToggle: (servant: Servant) => void;
   onSaveLocationRoles: (servant: Servant, rolesByLocation: Record<string, Role[]>) => Promise<boolean>;
@@ -36,9 +31,6 @@ export default function ServantInformationPanel({
   locations,
   schedules,
   requests,
-  availability,
-  availabilityRules,
-  servingPreferences,
   onAdd,
   onToggle,
   onSaveLocationRoles,
