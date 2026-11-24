@@ -4,7 +4,6 @@ BEGIN;
 -- Extend the audited merge with explicit, administrator-selected future self-service data transfer.
 -- Historical assignments/requests remain protected; unchecked availability and preferences
 -- stay on the deactivated duplicate. Both linked Auth accounts are retained.
-BEGIN;
 
 CREATE OR REPLACE FUNCTION gms_internal.admin_merge_servant_records(
   p_keep_servant_id uuid,
