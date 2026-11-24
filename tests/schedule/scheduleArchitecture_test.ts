@@ -123,26 +123,37 @@ Deno.test("Bulk assignment review explains empty selection and church-wide delet
 });
 
 
-Deno.test("Service creation stays in the dedicated Service Setup workspace", async () => {
-  const [workspace, monthlyScheduler] = await Promise.all([
+Deno.test("Monthly Smart Scheduler creates special and one-off services inline", async () => {
+  const [workspace, monthlyScheduler, composer] = await Promise.all([
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySmartScheduler.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/MonthlySpecialServiceComposer.tsx", import.meta.url)),
   ]);
   const setupIndex = workspace.indexOf('adminScheduleView === "setup"');
   const specialServiceIndex = workspace.indexOf("Add special service", setupIndex);
   const recurringServiceIndex = workspace.indexOf("Add recurring service", setupIndex);
   const generatorIndex = workspace.indexOf("<GeneratePanel", setupIndex);
   assert(setupIndex >= 0 && specialServiceIndex > setupIndex && recurringServiceIndex > setupIndex && generatorIndex > setupIndex,
-    "Special services, recurring services and template generation must live in Service Setup.");
-  assert(!monthlyScheduler.includes("monthly-smart-special-service") &&
-    !monthlyScheduler.includes("Add one-off / special service") &&
-    !monthlyScheduler.includes("addSpecialService") &&
-    !monthlyScheduler.includes("MonthlySpecialServiceInput") &&
-    !monthlyScheduler.includes("setSpecialServices") &&
-    !monthlyScheduler.includes("setSpecialServiceDate"),
-    "The Build Schedule monthly generator must not contain service-creation controls or stale service-creation state.");
+    "The standalone Service Setup editor and recurring template tools must remain available.");
+
+  assert(monthlyScheduler.includes('import MonthlySpecialServiceComposer from "./MonthlySpecialServiceComposer";') &&
+    monthlyScheduler.includes("<MonthlySpecialServiceComposer") &&
+    monthlyScheduler.includes("specialServices,") &&
+    monthlyScheduler.includes('expected_status: slot.schedule_id ? "draft" : slot.status === "new_special" ? "new_special" : "new"'),
+    "Build Schedule must compose the one-off service editor and pass those services into monthly generation and draft application.");
+  assert(composer.includes("Add special / one-off service") &&
+    composer.includes("Single service") &&
+    composer.includes("Generate full church lineup") &&
+    composer.includes("same name already exists on that date") &&
+    composer.includes("setServices"),
+    "The inline monthly service editor must support one-off entry, lineup generation, duplicate protection, and removal.");
+
+  assert(monthlyScheduler.includes("const containsNewSpecialService") &&
+    monthlyScheduler.includes("candidateSlots.filter((slot) => slot.status === \"new_special\")") &&
+    monthlyScheduler.includes("Save special service draft"),
+    "A special-only save must create only explicitly added special slots instead of empty recurring weekend drafts.");
   assert(monthlyScheduler.includes("existingSchedules: schedules"),
-    "The monthly generator must use already-saved one-off services supplied as existing schedules.");
+    "The monthly generator must continue to include already-saved one-off services supplied as existing schedules.");
 });
 
 
@@ -257,4 +268,30 @@ Deno.test("Monthly scheduler delegates role rendering to a presentation module",
     presentation.includes("preview_team") &&
     presentation.includes("role_not_qualified"),
     "The presentation module must preserve locked, manual, team, generated, and vacancy-reason display behavior.");
+});
+
+
+Deno.test("Bulk assignment matrix columns and monthly workload editor keep balanced desktop layouts", async () => {
+  const [panels, scheduleCss, servantPanel, servantCss] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/servants/components/ServantInformationPanel.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/servants/components/ServantInformationPanel.css", import.meta.url)),
+  ]);
+
+  assert(panels.includes('<colgroup><col className="bulk-col-select"/>') &&
+    panels.includes('<col className="bulk-col-actions"/>'),
+    "Bulk assignment columns must be explicitly defined instead of relying on content-driven auto sizing.");
+  assert(scheduleCss.includes("table-layout:fixed!important") &&
+    scheduleCss.includes(".bulk-matrix col.bulk-col-service{width:13%}") &&
+    scheduleCss.includes(".bulk-matrix col.bulk-col-role{width:18%"),
+    "The bulk assignment table must retain balanced fixed widths for service, date and role columns.");
+
+  assert(servantPanel.includes('className="servant-monthly-serving-limit-save"') &&
+    servantPanel.includes('className="servant-monthly-serving-limit-controls"'),
+    "The monthly workload editor must keep the limit input and save action in separate layout regions.");
+  assert(servantCss.includes("grid-template-columns:minmax(0,1.22fr) minmax(320px,1fr) minmax(190px,.55fr)!important") &&
+    servantCss.includes(".servant-monthly-serving-limit-save{") &&
+    servantCss.includes("@media(max-width:900px)"),
+    "The monthly workload card must use three balanced desktop columns and a compact responsive layout.");
 });
