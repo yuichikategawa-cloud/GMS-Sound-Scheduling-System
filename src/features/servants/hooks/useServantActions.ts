@@ -58,10 +58,15 @@ export function useServantActions({
     keepServantId: string,
     duplicateServantId: string,
     execute: boolean,
+    transferSelection: {
+      availability_ids: string[];
+      rule_ids: string[];
+      preference_ids: string[];
+    } = { availability_ids: [], rule_ids: [], preference_ids: [] },
   ): Promise<any | null> {
     if (!client || !isAdmin) return null;
     const { data, error } = await mergeServantRecordsRpc(
-      client, keepServantId, duplicateServantId, execute,
+      client, keepServantId, duplicateServantId, execute, transferSelection,
     );
     if (error) {
       setMessage(errorText(error));
