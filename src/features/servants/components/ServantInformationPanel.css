@@ -1298,18 +1298,25 @@
 }
 
 
-/* Use the servant workload card width more evenly: move the controls left and
-   give the input area the larger share, matching the annotated layout. */
+/* Screenshot 5: keep the explanatory copy to a short left column and
+   start the editable limit field immediately beside it, not halfway across
+   the full-width servant panel. */
 .servant-monthly-serving-limit-content{
-  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;
+  grid-template-columns:minmax(300px,440px) minmax(0,1fr)!important;
+  align-items:start;
   gap:20px;
 }
 .servant-monthly-serving-limit-content>p{
-  max-width:none;
+  width:100%;
+  max-width:430px;
+  justify-self:start;
+  align-self:center;
 }
 .servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls{
   width:100%;
   max-width:none;
+  min-width:0;
+  justify-self:start;
 }
 .servant-monthly-serving-limit-controls label,
 .servant-monthly-serving-limit-controls input{
@@ -1319,5 +1326,9 @@
 @media(max-width:760px){
   .servant-monthly-serving-limit-content{
     grid-template-columns:minmax(0,1fr)!important;
+    gap:13px;
+  }
+  .servant-monthly-serving-limit-content>p{
+    max-width:100%;
   }
 }
