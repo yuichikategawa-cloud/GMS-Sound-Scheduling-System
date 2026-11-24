@@ -6,8 +6,6 @@ import { ChevronDown, GitMerge, Plus, Trash2, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
 import { dailyChurchColor } from "../../../shared/churchColors";
-import type { AvailabilityRecord, RecurringAvailabilityRule } from "../../availability/services/recurringAvailability";
-import type { ServingPreferenceRecord } from "../../availability/services/availabilityData";
 
 type ServantInformationPanelProps = {
   isAdmin: boolean;
@@ -572,7 +570,7 @@ export default function ServantInformationPanel({
               <section aria-label="Future dated availability">
                 <b>Future dated availability ({mergePreview.future_availability?.length ?? 0})</b>
                 {(mergePreview.future_availability ?? []).length === 0 ? <p>No future dated availability entries.</p> :
-                  mergePreview.future_availability.map((entry: AvailabilityRecord) => entry.id && (
+                  mergePreview.future_availability.map((entry: any) => entry.id && (
                     <label key={entry.id} className="servant-merge-transfer-option">
                       <input type="checkbox" checked={mergeSelection.availability_ids.includes(entry.id)} onChange={event => {
                         setMergeConfirm("");
@@ -585,7 +583,7 @@ export default function ServantInformationPanel({
               <section aria-label="Future recurring availability rules">
                 <b>Recurring availability rules ({mergePreview.future_recurring_rules?.length ?? 0})</b>
                 {(mergePreview.future_recurring_rules ?? []).length === 0 ? <p>No current or future recurring rules.</p> :
-                  mergePreview.future_recurring_rules.map((rule: RecurringAvailabilityRule) => rule.id && (
+                  mergePreview.future_recurring_rules.map((rule: any) => rule.id && (
                     <label key={rule.id} className="servant-merge-transfer-option">
                       <input type="checkbox" checked={mergeSelection.rule_ids.includes(rule.id)} onChange={event => {
                         setMergeConfirm("");
@@ -598,7 +596,7 @@ export default function ServantInformationPanel({
               <section aria-label="Future serving preferences">
                 <b>Serving preferences ({mergePreview.future_serving_preferences?.length ?? 0})</b>
                 {(mergePreview.future_serving_preferences ?? []).length === 0 ? <p>No active future serving preferences.</p> :
-                  mergePreview.future_serving_preferences.map((preference: ServingPreferenceRecord) => (
+                  mergePreview.future_serving_preferences.map((preference: any) => (
                     <label key={preference.id} className="servant-merge-transfer-option">
                       <input type="checkbox" checked={mergeSelection.preference_ids.includes(preference.id)} onChange={event => {
                         setMergeConfirm("");
