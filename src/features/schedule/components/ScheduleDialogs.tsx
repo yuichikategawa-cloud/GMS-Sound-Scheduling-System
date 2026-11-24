@@ -63,7 +63,7 @@ export function ScheduleModal({locations,servants,availability,preferences,sched
   const days=workloadDays(servantId);
   if(days>=5)warnings.push(`High workload: ${days} projected unique serving days this month`);
   const softLimit=selectedServant?.monthly_serving_day_soft_limit;
-  if(typeof softLimit==="number"&&days>softLimit)warnings.push(`Monthly soft limit exceeded: ${days} projected unique serving days this month (admin limit ${softLimit}). This is a warning only.`);
+  if(typeof softLimit==="number"&&days>softLimit)warnings.push(`Soft limit exceeded: ${days}/${softLimit} days this month. Advisory only.`);
   return {blockers,warnings,status};
  };
 
