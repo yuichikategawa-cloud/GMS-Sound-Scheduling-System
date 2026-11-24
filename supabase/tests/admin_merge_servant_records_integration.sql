@@ -96,6 +96,8 @@ BEGIN
   RETURNING id INTO v_assignment;
 
   -- A pending request tied to the duplicate must block merge before any mutation.
+  -- The serving-request insert guard requires the requester to be the signed-in servant.
+  PERFORM set_config('request.jwt.claim.sub',v_duplicate_auth::text,true);
   UPDATE public.schedules SET status='published' WHERE id=v_schedule;
   INSERT INTO public.serving_requests(
     schedule_id,assignment_id,requester_servant_id,request_type,status
