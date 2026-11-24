@@ -314,3 +314,16 @@ Deno.test("Schedule calendar filters reset when the authenticated account or rol
   assert(app.includes("sessionUserId: session?.user?.id"),
     "The schedule workspace must receive the current authenticated user ID to isolate filter state.");
 });
+
+Deno.test("Servant-facing mobile schedule typography is prominent and readable", async () => {
+  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+
+  assert(styles.includes("@media(max-width:600px)") &&
+    styles.includes(".my-days-card strong{font-size:48px!important") &&
+    styles.includes(".my-days-card small{font-size:14px!important") &&
+    styles.includes(".my-next-service>b{font-size:19px!important") &&
+    styles.includes(".my-upcoming-info b{font-size:18px!important") &&
+    styles.includes(".my-upcoming-info span,.my-upcoming-info small{font-size:14px!important") &&
+    styles.includes(".daily-service-role>b{font-size:15px!important"),
+    "Mobile servant schedule summaries, upcoming assignments, and calendar assignee names must use the larger phone typography.");
+});
