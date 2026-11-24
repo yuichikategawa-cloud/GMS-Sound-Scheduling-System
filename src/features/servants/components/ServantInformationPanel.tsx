@@ -93,6 +93,9 @@ export default function ServantInformationPanel({
     profile: profiles.get(servant.auth_user_id) as any,
   }));
   const unlinkedAccounts = accountCandidates.filter((account: any) => !account.linked_servant);
+  const linkableAccountCandidates = accountCandidates.filter((account: any) =>
+    memberDirectory.some(member => member.user_id === account.user_id)
+  );
   const value = (row: any, key: string) => row.profile?.[key] ?? row.servant?.[key] ?? "";
   const linked = rows.filter(row => !!row.servant.auth_user_id).length;
   const verified = rows.filter(row =>
@@ -721,7 +724,7 @@ export default function ServantInformationPanel({
                   onChange={event => setLinkChoices(current => ({ ...current, [linkingServant.id]: event.target.value }))}
                 >
                   <option value="">Choose a member account</option>
-                  {accountCandidates.map((account: any) => (
+                  {linkableAccountCandidates.map((account: any) => (
                     <option key={account.user_id} value={account.user_id}>
                       {account.full_name} · {account.username || account.email || "No username"}{account.linked_servant ? ` (currently linked to ${account.linked_servant.full_name})` : ""}
                     </option>
@@ -739,7 +742,7 @@ export default function ServantInformationPanel({
                 />
               </label>
             </div>
-            {accountCandidates.length === 0 && (
+            {linkableAccountCandidates.length === 0 && (
               <p className="servant-link-dialog-note">
                 No completed servant member profiles are available for linking. Ask the member to complete their profile first.
               </p>
