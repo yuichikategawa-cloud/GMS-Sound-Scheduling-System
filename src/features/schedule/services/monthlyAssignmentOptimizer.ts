@@ -568,8 +568,10 @@ function scoreCandidate(
     position.slot.location_id, position.slot.service_name,
   ) === "prefer_not" ? 30 : 0;
   const configuredSoftLimit = servant.monthly_serving_day_soft_limit;
+  const projectedServingDays = monthServingDays +
+    (monthCommitments.some((item) => item.service_date === position.slot.service_date) ? 0 : 1);
   const softLimitPenalty = typeof configuredSoftLimit === "number" && configuredSoftLimit >= 1
-    ? Math.max(0, monthServingDays - configuredSoftLimit) * 75
+    ? Math.max(0, projectedServingDays - configuredSoftLimit) * 75
     : 0;
   return utilization * 100 +
     monthServingDays * 1.4 +
