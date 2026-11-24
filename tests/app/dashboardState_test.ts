@@ -153,6 +153,7 @@ Deno.test("feature-scoped dashboard refresh actions preserve unrelated state", (
       notifications: [notificationRow],
       auditLogs: [{ id: "audit-1" }],
       memberProfile: { user_id: "user-1", full_name: "Ada" },
+      optionalErrors: [],
     },
   });
 
