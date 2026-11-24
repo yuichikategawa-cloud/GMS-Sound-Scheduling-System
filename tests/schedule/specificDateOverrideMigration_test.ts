@@ -143,3 +143,19 @@ Deno.test("D-1 confirmation migrations enforce Jakarta D-1 and per-admin idempot
     "The follow-up migration must not replay cron scheduling or H-7 retirement from the base migration.",
   );
 });
+
+
+Deno.test("recurring service-scope migration preserves legacy all-service behavior and validates scoped selections", async () => {
+  const migration = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261124173000_recurring_availability_service_scope.sql",
+    import.meta.url,
+  ));
+  assert(migration.includes("ADD COLUMN IF NOT EXISTS service_scope_mode text NOT NULL DEFAULT 'all'"),
+    "Existing recurring rules must default to applying to all services.");
+  assert(migration.includes("ADD COLUMN IF NOT EXISTS service_names text[] NOT NULL DEFAULT '{}'"),
+    "Existing recurring rules must receive an empty service-name list.");
+  assert(migration.includes("CHECK (service_scope_mode IN ('all', 'only', 'except'))"),
+    "Only supported recurring service-scope modes may be stored.");
+  assert(migration.includes("service_scope_mode IN ('only', 'except') AND cardinality(service_names) > 0"),
+    "Scoped rules must name at least one service.");
+});
