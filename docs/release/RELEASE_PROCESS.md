@@ -9,7 +9,8 @@ Use one traceable release candidate instead of reviewing and promoting a long qu
 - `main` is Production source. Never push directly.
 - `develop` is the integration branch. Feature and maintenance work targets `develop`.
 - Keep only one active `release/YYYY-MM-DD` candidate at a time.
-- Create the release candidate from the exact `develop` commit selected for release. Record that SHA in this document's release checklist or the release PR.
+- Create the release candidate from the exact `develop` tree selected for release. Record the source SHA in the release PR.
+- If `develop` has accumulated a large ancestry gap from `main`, do not import hundreds of historical commits just to promote the tree. Create a one-commit snapshot branch from `main`, apply the exact changed-file tree from the selected `develop` SHA, and verify the snapshot tree matches `develop` before opening the release PR. Keep the PR's file diff reviewable and its commit history compact.
 - Freeze the candidate during final QA. Any fix must be committed to the candidate and rerun the required checks.
 - Do not merge unrelated or stale branches merely to reduce the branch count.
 
@@ -31,6 +32,7 @@ For the exact candidate SHA, require:
 - Staging-only database compatibility and regression checks where applicable.
 - A migration crosswalk against the live Staging and Production migration ledgers. Never replay migrations by filename alone or copy migration ledgers to force parity.
 - Preview smoke test for login, dashboard/schedule loading, servant actions, notifications, and mobile layout.
+- Preview Supabase URL, publishable key, and VAPID public key must be branch-scoped to Staging. Production Supabase variables must target Production only; never share Production database variables with Preview.
 - A documented list of migrations, application changes, known limitations, and recovery steps.
 
 A skipped, cancelled, stale, or failed required check is not a pass. Checks must correspond to the exact candidate SHA.
@@ -42,7 +44,8 @@ A skipped, cancelled, stale, or failed required check is not a pass. Checks must
 3. Apply only the reviewed Production migration package, in documented order, after confirming the live schema and migration provenance. Stop on any mismatch.
 4. Promote the exact tested application commit to `main` and deploy it.
 5. Run post-deployment smoke tests and verify critical database RPCs and scheduled jobs.
-6. If a smoke test fails, stop further changes and execute the approved recovery plan.
+6. Restore temporary deployment-build allowlist changes immediately after the approved Preview/Production build.
+7. If a smoke test fails, stop further changes and execute the approved recovery plan.
 
 Approval for a `develop` merge, Preview deployment, backup, or Staging migration is not Production approval.
 
