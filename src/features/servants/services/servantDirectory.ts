@@ -66,17 +66,19 @@ export function buildServantAccountCandidates(
   accountProfiles: readonly ServantDirectoryAccountProfile[],
   servants: readonly Servant[],
 ): ServantAccountCandidate[] {
-  return memberDirectory
-    .filter(member =>
-      accountProfiles.some(profile => profile.id === member.user_id && profile.role === "servant")
-    )
-    .map(member => ({
-      user_id: member.user_id,
-      full_name: member.full_name,
-      email: member.email,
-      username: accountProfiles.find(profile => profile.id === member.user_id)?.username ?? "",
-      linked_servant: servants.find(servant => servant.auth_user_id === member.user_id) ?? null,
-    }));
+  const membersByUserId = new Map(memberDirectory.map(member => [member.user_id, member]));
+  return accountProfiles
+    .filter(profile => profile.role === "servant")
+    .map(profile => {
+      const member = membersByUserId.get(profile.id);
+      return {
+        user_id: profile.id,
+        full_name: member?.full_name ?? profile.display_name ?? "Unlinked servant account",
+        email: member?.email ?? null,
+        username: profile.username ?? "",
+        linked_servant: servants.find(servant => servant.auth_user_id === profile.id) ?? null,
+      };
+    });
 }
 
 /**
