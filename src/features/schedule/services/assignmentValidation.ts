@@ -11,6 +11,8 @@ export type AssignmentAvailabilityEntry = {
   status: string;
   /** Virtual rows expanded from recurring availability rules. */
   is_recurring?: boolean;
+  service_scope_mode?: "all" | "only" | "except";
+  service_names?: string[] | null;
 };
 
 export type ResolvedAvailabilityStatus = "available" | "unavailable" | "prefer_not" | "unknown";
@@ -33,9 +35,15 @@ export function getAvailabilityStatusForDate(
   availability: readonly AssignmentAvailabilityEntry[],
   serviceScope?: ServiceScopedAvailabilityOverride,
 ): ResolvedAvailabilityStatus {
-  const matching = availability.filter(entry =>
-    entry.servant_id === servantId && entry.service_date === serviceDate
-  );
+  const matching = availability.filter(entry => {
+    if (entry.servant_id !== servantId || entry.service_date !== serviceDate) return false;
+    if (entry.is_recurring !== true) return true;
+    const mode = entry.service_scope_mode ?? "all";
+    const names = entry.service_names ?? [];
+    if (mode === "only") return !!serviceScope && names.includes(serviceScope.serviceName);
+    if (mode === "except") return !serviceScope || !names.includes(serviceScope.serviceName);
+    return true;
+  });
   const dated = matching.filter(entry => entry.is_recurring !== true);
 
   if (dated.some(entry => entry.status === "available")) return "available";
