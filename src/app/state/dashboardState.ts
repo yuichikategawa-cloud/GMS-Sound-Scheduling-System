@@ -66,6 +66,7 @@ export type DashboardStateAction =
     availabilityDeadline: string;
   }
   | { type: "set-servants"; value: DashboardState["servants"] }
+  | { type: "add-schedule-generation-error"; value: string }
   | {
     type: "set-requests";
     requests: DashboardState["requests"];
@@ -153,6 +154,13 @@ export function dashboardStateReducer(
       };
     case "set-servants":
       return { ...state, servants: action.value };
+    case "add-schedule-generation-error":
+      return {
+        ...state,
+        scheduleGenerationErrors: state.scheduleGenerationErrors.includes(action.value)
+          ? state.scheduleGenerationErrors
+          : [...state.scheduleGenerationErrors, action.value],
+      };
     case "set-requests":
       return {
         ...state,
