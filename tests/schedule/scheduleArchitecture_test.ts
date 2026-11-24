@@ -322,6 +322,9 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
     styles.includes(".my-days-card strong{font-size:48px!important") &&
     styles.includes(".my-days-card small{font-size:14px!important") &&
     styles.includes(".my-next-service>b{font-size:19px!important") &&
+    styles.includes(".my-next-service>b{\n    font-size:21px!important") &&
+    styles.includes(".daily-card>.daily-head{\n    background:#f0efff!important") &&
+    styles.includes(":root[data-theme=\"dark\"] .daily-card>.daily-head{\n    background:#34345f!important") &&
     styles.includes(".my-upcoming-info b{font-size:18px!important") &&
     styles.includes(".my-upcoming-info span,.my-upcoming-info small{font-size:14px!important") &&
     styles.includes(".daily-service-role>b{font-size:15px!important"),
