@@ -67,7 +67,7 @@ export type MonthlyServantWorkload = {
   serving_days: number;
   eligible_opportunities: number;
   utilization: number;
-  monthly_serving_day_soft_limit: number | null;
+  monthly_serving_day_soft_limit?: number | null;
   recent_60_day_assignments: number;
   recent_60_day_days: number;
   historical_assignments: number;

@@ -1,3 +1,4 @@
+import "./servingDayWorkload_test.ts";
 /// <reference lib="deno.ns" />
 
 import {
