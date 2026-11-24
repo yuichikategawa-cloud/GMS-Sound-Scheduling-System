@@ -590,7 +590,7 @@ export default function ServantInformationPanel({
                         setMergeConfirm("");
                         setMergeSelection(current => ({ ...current, rule_ids: event.target.checked ? [...current.rule_ids, rule.id!] : current.rule_ids.filter(id => id !== rule.id) }));
                       }}/>
-                      <span>{rule.pattern} · {rule.status} · {fmtDate(rule.effective_from)} – {rule.effective_until ? fmtDate(rule.effective_until) : "No end date"} · {rule.weekdays?.length ? rule.weekdays.map((day: number) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day % 7]).join(", ") : "weekday " + rule.weekday} · every {rule.interval_weeks ?? 1} week(s){rule.notes ? " · " + rule.notes : ""}</span>
+                      <span>{rule.pattern} · {rule.status} · {fmtDate(rule.effective_from)} – {rule.effective_until ? fmtDate(rule.effective_until) : "No end date"}{rule.pattern === "custom_weekly" ? " · " + (rule.weekdays ?? []).map((day: number) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day % 7]).join(", ") + " · every " + (rule.interval_weeks ?? 1) + " week(s)" : rule.pattern === "nth_weekday" ? " · " + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][rule.weekday % 7] + " · ordinal " + rule.ordinal : ""}{rule.notes ? " · " + rule.notes : ""}</span>
                     </label>
                   ))}
               </section>
