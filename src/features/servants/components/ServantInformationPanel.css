@@ -1296,3 +1296,28 @@
  .servant-monthly-serving-limit-summary>svg,
  .servant-role-qualification-heading>svg{margin-left:8px}
 }
+
+
+/* Use the servant workload card width more evenly: move the controls left and
+   give the input area the larger share, matching the annotated layout. */
+.servant-monthly-serving-limit-content{
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;
+  gap:20px;
+}
+.servant-monthly-serving-limit-content>p{
+  max-width:none;
+}
+.servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls{
+  width:100%;
+  max-width:none;
+}
+.servant-monthly-serving-limit-controls label,
+.servant-monthly-serving-limit-controls input{
+  width:100%;
+  box-sizing:border-box;
+}
+@media(max-width:760px){
+  .servant-monthly-serving-limit-content{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
