@@ -25,10 +25,9 @@ export type { NotificationPreferenceState } from "../../features/notifications/s
 import type { AuditLogRecord } from "../../features/audit/services/auditData";
 import { loadAvailabilityWorkspaceData } from "../../features/availability/services/availabilityData";
 import { loadServantLocationRoleRecords, loadServantRecords } from "../../features/servants/services/servantManagement";
-import { loadServantDirectoryData } from "../../features/servants/services/servantDirectory";
+import { loadServantMemberProfile } from "../../features/servants/services/servantDirectory";
 import { loadServingRequestData } from "../../features/requests/services/requestData";
 import { loadServingNotificationData } from "../../features/notifications/services/notificationData";
-import { loadRecentAuditLogs } from "../../features/audit/services/auditData";
 
 export interface DashboardDataLoaders {
   loadScheduleWorkspaceData: typeof loadScheduleWorkspaceData;
@@ -37,8 +36,7 @@ export interface DashboardDataLoaders {
   loadAvailabilityWorkspaceData: typeof loadAvailabilityWorkspaceData;
   loadServingRequestData: typeof loadServingRequestData;
   loadServingNotificationData: typeof loadServingNotificationData;
-  loadRecentAuditLogs: typeof loadRecentAuditLogs;
-  loadServantDirectoryData: typeof loadServantDirectoryData;
+  loadServantMemberProfile: typeof loadServantMemberProfile;
 }
 
 export interface DashboardData {
@@ -69,8 +67,7 @@ const defaultLoaders: DashboardDataLoaders = {
   loadAvailabilityWorkspaceData,
   loadServingRequestData,
   loadServingNotificationData,
-  loadRecentAuditLogs,
-  loadServantDirectoryData,
+  loadServantMemberProfile,
 };
 
 /**
@@ -82,9 +79,9 @@ export async function loadDashboardData(
   userId: string,
   loaders: DashboardDataLoaders = defaultLoaders,
   now: Date = new Date(),
+  isAdmin = false,
 ): Promise<DashboardData> {
   const notificationCutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const auditCutoff = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString();
 
   const [
     scheduleDataRes,
@@ -93,8 +90,7 @@ export async function loadDashboardData(
     availabilityDataRes,
     requestDataRes,
     notificationDataRes,
-    auditRes,
-    servantDirectoryRes,
+    memberProfileRes,
   ] = await Promise.all([
     loaders.loadScheduleWorkspaceData(client),
     loaders.loadServantRecords(client),
@@ -102,8 +98,9 @@ export async function loadDashboardData(
     loaders.loadAvailabilityWorkspaceData(client),
     loaders.loadServingRequestData(client),
     loaders.loadServingNotificationData(client, notificationCutoff, userId),
-    loaders.loadRecentAuditLogs(client, auditCutoff),
-    loaders.loadServantDirectoryData(client),
+    isAdmin
+      ? Promise.resolve({ data: null, error: null })
+      : loaders.loadServantMemberProfile(client, userId),
   ]);
 
   for (const result of [
@@ -144,9 +141,7 @@ export async function loadDashboardData(
       requestDataRes.reads,
       notificationDataRes.notifications,
       notificationDataRes.preferences,
-      auditRes,
-      servantDirectoryRes.memberProfiles,
-      servantDirectoryRes.accountProfiles,
+      memberProfileRes,
     ]
       .filter(result => result.error)
       .map(result => result.error!.message),
@@ -177,10 +172,6 @@ export async function loadDashboardData(
     locations,
     servants,
   );
-  const memberDirectory = servantDirectoryRes.memberProfiles.error
-    ? []
-    : (servantDirectoryRes.memberProfiles.data ?? []);
-
   return {
     locations,
     servants,
@@ -195,12 +186,11 @@ export async function loadDashboardData(
     notifications: notificationDataRes.notifications.error
       ? []
       : (notificationDataRes.notifications.data ?? []),
-    auditLogs: auditRes.error ? [] : (auditRes.data ?? []),
-    memberDirectory,
-    memberProfile: memberDirectory.find(member => member.user_id === userId) ?? null,
-    accountProfiles: servantDirectoryRes.accountProfiles.error
-      ? []
-      : (servantDirectoryRes.accountProfiles.data ?? []),
+    // Admin audit and directory data are loaded only when their screens are opened.
+    auditLogs: [],
+    memberDirectory: [],
+    memberProfile: memberProfileRes.error ? null : memberProfileRes.data,
+    accountProfiles: [],
     notificationPrefs: notificationDataRes.preferences.error || !notificationDataRes.preferences.data
       ? {
         new_assignments: true,

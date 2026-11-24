@@ -94,3 +94,16 @@ export async function loadServantDirectoryData(
 
   return { memberProfiles, accountProfiles };
 }
+
+
+/** Loads only the signed-in servant's own profile row for the app-wide profile reminder. */
+export async function loadServantMemberProfile(
+  client: any,
+  userId: string,
+): Promise<{ data: ServantDirectoryMember | null; error: { message: string } | null }> {
+  return client
+    .from("member_profiles")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+}

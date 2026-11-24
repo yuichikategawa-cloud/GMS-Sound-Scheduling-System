@@ -63,7 +63,7 @@ type ForegroundRefreshInput = {
   throttleMs?: number;
 };
 
-/** Refreshes active dashboard data on foreground events, with the existing 5-second throttle. */
+/** Refreshes active dashboard data on foreground events, with a 60-second freshness throttle. */
 export function registerForegroundRefreshLifecycle({
   documentTarget,
   windowTarget,
@@ -72,7 +72,7 @@ export function registerForegroundRefreshLifecycle({
   refresh,
   lastRefreshAt,
   now = Date.now,
-  throttleMs = 5000,
+  throttleMs = 60_000,
 }: ForegroundRefreshInput): () => void {
   const refreshWhenVisible: EventListener = () => {
     if (!isVisible() || !isOnline()) return;
