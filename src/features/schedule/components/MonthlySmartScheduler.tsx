@@ -400,11 +400,38 @@ export default function MonthlySmartScheduler({
     setError("");
 
     const frozenKeys = new Set(preview.result.frozenScheduleKeys);
-    const applicableSlots = preview.baseSlots.filter((slot) => !frozenKeys.has(slot.key));
-    if (!applicableSlots.length) {
+    const candidateSlots = preview.baseSlots.filter((slot) => !frozenKeys.has(slot.key));
+    if (!candidateSlots.length) {
       setError("Every selected service is frozen or skipped. Resolve those services manually before applying a monthly plan.");
       return;
     }
+
+    const candidateKeys = new Set(candidateSlots.map((slot) => slot.key));
+    const candidateAssignments: MonthlyPlanAssignment[] = preview.result.assignments
+      .filter((assignment) => candidateKeys.has(assignment.schedule_key))
+      .map((assignment) => ({
+        service_date: assignment.service_date,
+        location_id: assignment.location_id,
+        service_name: assignment.service_name,
+        role: assignment.role,
+        servant_id: assignment.servant_id,
+      }));
+
+    const containsNewSpecialService = candidateSlots.some((slot) => slot.status === "new_special");
+    if (!candidateAssignments.length && !containsNewSpecialService) {
+      setError("No new assignments were generated. Nothing needs to be applied to the database.");
+      return;
+    }
+
+    // A deliberately added special-only plan should create only those special
+    // draft rows, not every ordinary template slot in the selected month.
+    const applicableSlots = candidateAssignments.length
+      ? candidateSlots
+      : candidateSlots.filter((slot) => slot.status === "new_special");
+    const applicableKeys = new Set(applicableSlots.map((slot) => slot.key));
+    const assignments = candidateAssignments.filter((assignment) =>
+      applicableKeys.has(assignment.service_date + "|" + assignment.location_id + "|" + assignment.service_name.trim())
+    );
 
     const expectedState: MonthlyPlanExpectedSlot[] = [];
     for (const slot of applicableSlots) {
@@ -432,23 +459,6 @@ export default function MonthlySmartScheduler({
             : "pending",
         })),
       });
-    }
-
-    const applicableKeys = new Set(applicableSlots.map((slot) => slot.key));
-    const assignments: MonthlyPlanAssignment[] = preview.result.assignments
-      .filter((assignment) => applicableKeys.has(assignment.schedule_key))
-      .map((assignment) => ({
-        service_date: assignment.service_date,
-        location_id: assignment.location_id,
-        service_name: assignment.service_name,
-        role: assignment.role,
-        servant_id: assignment.servant_id,
-      }));
-
-    const containsNewSpecialService = applicableSlots.some((slot) => slot.status === "new_special");
-    if (!assignments.length && !containsNewSpecialService) {
-      setError("No new assignments were generated. Nothing needs to be applied to the database.");
-      return;
     }
 
     const payload: MonthlyPlanApplyInput = {
