@@ -181,7 +181,7 @@ export default function MonthlySmartScheduler({
   }, [selectedLocationIds, specialServiceLocation]);
 
   useEffect(() => {
-    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
     const [year, monthNumber] = month.split("-").map(Number);
     const lastDay = new Date(year, monthNumber, 0).getDate();
     const preferredDay = Math.min(25, lastDay);
@@ -199,7 +199,7 @@ export default function MonthlySmartScheduler({
   [templates, specialServiceLocation, specialServiceLineupDay]);
 
   const specialServiceDateMax = useMemo(() => {
-    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)) return undefined;
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return undefined;
     const [year, monthNumber] = month.split("-").map(Number);
     const lastDay = new Date(year, monthNumber, 0).getDate();
     return month + "-" + String(lastDay).padStart(2, "0");
@@ -1114,7 +1114,12 @@ export default function MonthlySmartScheduler({
                 : "Apply the reviewed additive-only draft plan."
             }
           >
-            {applying ? "Applying monthly draft plan…" : `Apply ${preview.result.generatedAssignmentCount} proposed assignment(s) to drafts`}
+            {applying
+              ? "Applying monthly draft plan…"
+              : preview.result.generatedAssignmentCount === 0 &&
+                  applicableSlotsForApply(preview).some((slot) => slot.status === "new_special")
+                ? "Save special service draft"
+                : `Apply ${preview.result.generatedAssignmentCount} proposed assignment(s) to drafts`}
           </button>
         </div>
       )}
