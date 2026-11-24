@@ -103,7 +103,8 @@ BEGIN
   RETURNING id INTO v_request_assignment;
   UPDATE public.schedules SET status='published' WHERE id=v_test_schedule;
   INSERT INTO public.serving_requests(schedule_id, assignment_id, requester_servant_id, request_type, status)
-  VALUES (v_test_schedule, v_request_assignment, v_request_blocked, 'replacement', 'cancelled');
+  VALUES (v_test_schedule, v_request_assignment, v_request_blocked, 'replacement', 'pending');
+  UPDATE public.serving_requests SET status='cancelled' WHERE requester_servant_id=v_request_blocked AND assignment_id=v_request_assignment;
   v_result := public.admin_delete_servant_record(v_request_blocked, false);
   IF (v_result->>'ready')::boolean IS DISTINCT FROM false
      OR (v_result->>'serving_requests_found')::integer <> 1 THEN
