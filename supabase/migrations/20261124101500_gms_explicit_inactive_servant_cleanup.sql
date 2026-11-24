@@ -10,7 +10,7 @@ CREATE OR REPLACE FUNCTION gms_internal.admin_delete_servant_record(
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+SET search_path TO ''
 AS $function$
 DECLARE
   v_servant public.servants%rowtype;
