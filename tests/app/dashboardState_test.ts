@@ -145,6 +145,68 @@ Deno.test("targeted collection updates support functional updates against the la
     "Notification preference updates should preserve unmodified fields.");
 });
 
+Deno.test("feature-scoped dashboard refresh actions preserve unrelated state", () => {
+  const initial = dashboardStateReducer(createInitialDashboardState(), {
+    type: "hydrate",
+    data: {
+      ...createInitialDashboardState(),
+      notifications: [notificationRow],
+      auditLogs: [{ id: "audit-1" }],
+      memberProfile: { user_id: "user-1", full_name: "Ada" },
+    },
+  });
+
+  const scheduleUpdated = dashboardStateReducer(initial, {
+    type: "set-schedule-workspace",
+    locations: [{ id: "loc-1", name: "North Campus" }],
+    templates: [templateRow],
+    schedules: [{
+      id: "schedule-1",
+      service_date: "2026-11-08",
+      location_id: "loc-1",
+      service_name: "Sunday",
+      start_time: "09:00",
+      end_time: "11:00",
+      location_name: "North Campus",
+      assignments: [],
+    }],
+  });
+  assertEqual(scheduleUpdated.notifications, initial.notifications,
+    "Schedule refresh must preserve notifications.");
+  assertEqual(scheduleUpdated.auditLogs, initial.auditLogs,
+    "Schedule refresh must preserve audit history.");
+  assertEqual(scheduleUpdated.memberProfile, initial.memberProfile,
+    "Schedule refresh must preserve the member profile.");
+
+  const availabilityUpdated = dashboardStateReducer(scheduleUpdated, {
+    type: "set-availability-workspace",
+    availability: [availabilityRow],
+    availabilityRules: [availabilityRuleRow],
+    servingPreferences: [servingPreferenceRow],
+    availabilityDeadline: "2026-11-07",
+  });
+  assertEqual(availabilityUpdated.schedules, scheduleUpdated.schedules,
+    "Availability refresh must preserve schedules.");
+  assertEqual(availabilityUpdated.notifications, initial.notifications,
+    "Availability refresh must preserve notifications.");
+
+  const servantsUpdated = dashboardStateReducer(availabilityUpdated, {
+    type: "set-servants",
+    value: [{ id: "servant-1", full_name: "Ada", active: true, auth_user_id: "user-1" }],
+  });
+  const requestsUpdated = dashboardStateReducer(servantsUpdated, {
+    type: "set-requests",
+    requests: [requestRow],
+    requestReads: [{ request_id: "request-1", user_id: "user-1" }],
+  });
+  assertEqual(requestsUpdated.servants, servantsUpdated.servants,
+    "Requests refresh must preserve servant records.");
+  assertEqual(requestsUpdated.availability, availabilityUpdated.availability,
+    "Requests refresh must preserve availability.");
+  assertEqual(requestsUpdated.auditLogs, initial.auditLogs,
+    "All scoped refreshes must preserve unrelated admin history.");
+});
+
 Deno.test("session identity reset clears every previous account dashboard dataset", () => {
   const hydrated = dashboardStateReducer(createInitialDashboardState(), {
     type: "hydrate",
