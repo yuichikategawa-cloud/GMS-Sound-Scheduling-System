@@ -500,36 +500,40 @@ export default function ServantInformationPanel({
                       </span>
                       <ChevronDown size={17} aria-hidden="true" />
                     </summary>
-                    <div className="servant-monthly-serving-limit-content">
+                    <div className={"servant-monthly-serving-limit-content" + (isAdmin ? "" : " is-readonly")}>
                       <p>Warn when this servant exceeds the configured number of unique serving dates in a calendar month. This is advisory only and never blocks an assignment.</p>
                       {isAdmin ? (
-                        <div className="servant-monthly-serving-limit-controls">
-                          <label>
-                            Soft limit (days per month)
-                            <input
-                              type="number"
-                              min="1"
-                              max="10"
-                              step="1"
-                              inputMode="numeric"
-                              placeholder="No limit"
-                              aria-label={"Monthly serving-day soft limit for " + servant.full_name}
-                              value={monthlyLimitValue(servant)}
-                              onChange={(event) => {
-                                setMonthlyLimitDrafts((current) => ({ ...current, [servant.id]: event.target.value }));
-                                setMonthlyLimitErrors((current) => ({ ...current, [servant.id]: "" }));
-                              }}
-                            />
-                          </label>
-                          <small>Leave blank to remove the soft limit. Allowed values: 1–10.</small>
-                          {monthlyLimitErrors[servant.id] && <p className="servant-monthly-serving-limit-error" role="alert">{monthlyLimitErrors[servant.id]}</p>}
-                          <button
-                            type="button"
-                            className="btn tiny primary"
-                            disabled={!!monthlyLimitBusy[servant.id] || monthlyLimitValue(servant).trim() === (servant.monthly_serving_day_soft_limit == null ? "" : String(servant.monthly_serving_day_soft_limit))}
-                            onClick={() => void saveMonthlyLimit(servant)}
-                          >{monthlyLimitBusy[servant.id] ? "Saving…" : "Save soft limit"}</button>
-                        </div>
+                        <>
+                          <div className="servant-monthly-serving-limit-controls">
+                            <label>
+                              <span>Soft limit (days per month)</span>
+                              <input
+                                type="number"
+                                min="1"
+                                max="10"
+                                step="1"
+                                inputMode="numeric"
+                                placeholder="No limit"
+                                aria-label={"Monthly serving-day soft limit for " + servant.full_name}
+                                value={monthlyLimitValue(servant)}
+                                onChange={(event) => {
+                                  setMonthlyLimitDrafts((current) => ({ ...current, [servant.id]: event.target.value }));
+                                  setMonthlyLimitErrors((current) => ({ ...current, [servant.id]: "" }));
+                                }}
+                              />
+                            </label>
+                            <small>Leave blank to remove the limit · Allowed: 1–10.</small>
+                            {monthlyLimitErrors[servant.id] && <p className="servant-monthly-serving-limit-error" role="alert">{monthlyLimitErrors[servant.id]}</p>}
+                          </div>
+                          <div className="servant-monthly-serving-limit-save">
+                            <button
+                              type="button"
+                              className="btn tiny primary"
+                              disabled={!!monthlyLimitBusy[servant.id] || monthlyLimitValue(servant).trim() === (servant.monthly_serving_day_soft_limit == null ? "" : String(servant.monthly_serving_day_soft_limit))}
+                              onClick={() => void saveMonthlyLimit(servant)}
+                            >{monthlyLimitBusy[servant.id] ? "Saving…" : "Save soft limit"}</button>
+                          </div>
+                        </>
                       ) : (
                         <p className="servant-monthly-serving-limit-readonly">
                           {servant.monthly_serving_day_soft_limit == null

@@ -269,3 +269,29 @@ Deno.test("Monthly scheduler delegates role rendering to a presentation module",
     presentation.includes("role_not_qualified"),
     "The presentation module must preserve locked, manual, team, generated, and vacancy-reason display behavior.");
 });
+
+
+Deno.test("Bulk assignment matrix columns and monthly workload editor keep balanced desktop layouts", async () => {
+  const [panels, scheduleCss, servantPanel, servantCss] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/servants/components/ServantInformationPanel.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/servants/components/ServantInformationPanel.css", import.meta.url)),
+  ]);
+
+  assert(panels.includes('<colgroup><col className="bulk-col-select"/>') &&
+    panels.includes('<col className="bulk-col-actions"/>'),
+    "Bulk assignment columns must be explicitly defined instead of relying on content-driven auto sizing.");
+  assert(scheduleCss.includes("table-layout:fixed!important") &&
+    scheduleCss.includes(".bulk-matrix col.bulk-col-service{width:13%}") &&
+    scheduleCss.includes(".bulk-matrix col.bulk-col-role{width:18%"),
+    "The bulk assignment table must retain balanced fixed widths for service, date and role columns.");
+
+  assert(servantPanel.includes('className="servant-monthly-serving-limit-save"') &&
+    servantPanel.includes('className="servant-monthly-serving-limit-controls"'),
+    "The monthly workload editor must keep the limit input and save action in separate layout regions.");
+  assert(servantCss.includes("grid-template-columns:minmax(0,1.22fr) minmax(320px,1fr) minmax(190px,.55fr)!important") &&
+    servantCss.includes(".servant-monthly-serving-limit-save{") &&
+    servantCss.includes("@media(max-width:900px)"),
+    "The monthly workload card must use three balanced desktop columns and a compact responsive layout.");
+});
