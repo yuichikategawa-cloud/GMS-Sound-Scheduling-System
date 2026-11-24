@@ -45,7 +45,7 @@ BEGIN
     (v_active, 'Deletion Test Active', true, NULL),
     (v_assignment_blocked, 'Deletion Test Assignment History', false, NULL),
     (v_request_blocked, 'Deletion Test Request History', false, NULL),
-    (v_clean, 'Deletion Test Clean Record', false, v_servant_profile);
+    (v_clean, 'Deletion Test Clean Record', false, NULL);
 
   -- Give the clean deletion fixture its own retained Auth/profile account.
   INSERT INTO auth.users(
