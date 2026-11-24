@@ -12,6 +12,7 @@ DECLARE
   v_location uuid;
   v_schedule uuid;
   v_assignment uuid;
+  v_pending_request uuid;
   v_availability uuid;
   v_available_override uuid;
   v_retained_availability uuid;
@@ -94,6 +95,13 @@ BEGIN
   VALUES(v_schedule,v_duplicate_servant,'Monitor','confirmed')
   RETURNING id INTO v_assignment;
 
+  -- A pending request tied to the duplicate must block merge before any mutation.
+  UPDATE public.schedules SET status='published' WHERE id=v_schedule;
+  INSERT INTO public.serving_requests(
+    schedule_id,assignment_id,requester_servant_id,request_type,status
+  ) VALUES(v_schedule,v_assignment,v_duplicate_servant,'replacement','pending')
+  RETURNING id INTO v_pending_request;
+
   INSERT INTO public.servant_serving_preferences(
     servant_id,rule_type,days_of_week,start_time,end_time,
     location_id,service_names,specific_service_date,notes,active,created_by
@@ -139,8 +147,31 @@ BEGIN
     'preference_ids',jsonb_build_array(v_preference,v_conflicting_preference)
   );
 
+  -- A servant login cannot call the admin-only merge RPC, even with valid record IDs.
+  PERFORM set_config('request.jwt.claim.sub',v_duplicate_auth::text,true);
+  BEGIN
+    PERFORM public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
+    RAISE EXCEPTION USING ERRCODE='ZX952', MESSAGE='Non-admin identity unexpectedly passed merge authorization';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
+    IF v_message <> 'Only administrators can merge servant records' THEN RAISE; END IF;
+  END;
+
   -- Exercise the same authenticated admin identity used by the application.
   PERFORM set_config('request.jwt.claim.sub',v_admin::text,true);
+
+  BEGIN
+    PERFORM public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
+    RAISE EXCEPTION USING ERRCODE='ZX955', MESSAGE='Merge unexpectedly accepted a pending serving request';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
+    IF v_message <> 'The duplicate record has 1 pending serving request(s). Resolve them before merging' THEN
+      RAISE;
+    END IF;
+  END;
+
+  DELETE FROM public.serving_requests WHERE id=v_pending_request;
+  UPDATE public.schedules SET status='draft' WHERE id=v_schedule;
 
   BEGIN
     PERFORM public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
