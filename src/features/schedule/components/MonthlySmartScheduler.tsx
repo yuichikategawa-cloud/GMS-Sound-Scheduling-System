@@ -800,7 +800,7 @@ export default function MonthlySmartScheduler({
               <div className="monthly-smart-table-wrap">
                 <table className="monthly-smart-workload-table">
                   <thead>
-                    <tr><th>Servant</th><th>Existing</th><th>Generated</th><th>Total</th><th>Days</th><th>Eligible service opportunities</th><th>Utilization</th><th>Last 60 days</th><th>History to Sun, Nov 1, 2026</th></tr>
+                    <tr><th>Servant</th><th>Existing</th><th>Generated</th><th>Total</th><th>Days this month</th><th>Monthly soft limit</th><th>Eligible service opportunities</th><th>Utilization</th><th>History to Sun, Nov 1, 2026</th></tr>
                   </thead>
                   <tbody>
                     {preview.result.workloads.map((workload) => (
@@ -809,10 +809,11 @@ export default function MonthlySmartScheduler({
                         <td>{workload.existing_assignments}</td>
                         <td>{workload.generated_assignments}</td>
                         <td><b>{workload.total_assignments}</b></td>
-                        <td>{workload.serving_days}</td>
+                        <td><b>{workload.serving_days}</b></td>
+                        <td>{workload.monthly_serving_day_soft_limit == null ? "Not set" : `${workload.serving_days} / ${workload.monthly_serving_day_soft_limit} days`}</td>
                         <td>{workload.eligible_opportunities}</td>
                         <td>{Math.round(workload.utilization * 100)}%</td>
-                        <td>{workload.recent_60_day_assignments} assignments · {workload.recent_60_day_days} days</td><td>{workload.historical_assignments} assignments · {workload.historical_serving_days} days</td>
+                        <td>{workload.historical_assignments} assignments · {workload.historical_serving_days} days</td>
                       </tr>
                     ))}
                   </tbody>

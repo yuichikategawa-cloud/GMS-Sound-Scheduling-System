@@ -6,6 +6,8 @@ export type Servant = {
   full_name: string;
   active: boolean;
   auth_user_id: string | null;
+  /** Admin-configured warning threshold for unique serving days in the calendar month. Null means no soft limit. */
+  monthly_serving_day_soft_limit?: number | null;
   /** Compatibility union of roles qualified at one or more church locations. */
   qualified_roles?: Role[];
   /** Authoritative role permissions keyed by church location ID. An empty array means no role is allowed at that church. */

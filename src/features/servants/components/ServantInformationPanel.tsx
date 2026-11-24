@@ -18,6 +18,7 @@ type ServantInformationPanelProps = {
   onAdd: () => void;
   onToggle: (servant: Servant) => void;
   onSaveLocationRoles: (servant: Servant, rolesByLocation: Record<string, Role[]>) => Promise<boolean>;
+  onSaveMonthlyServingDaySoftLimit: (servant: Servant, limit: number | null) => Promise<boolean>;
   onLink: (servant: Servant, userId: string, verifiedNij: string) => Promise<boolean>;
   onMerge: (keepId: string, duplicateId: string, execute: boolean, transferSelection?: { availability_ids: string[]; rule_ids: string[]; preference_ids: string[] }, identityVerified?: boolean) => Promise<any | null>;
   onDelete: (servantId: string, execute: boolean) => Promise<any | null>;
@@ -34,6 +35,7 @@ export default function ServantInformationPanel({
   onAdd,
   onToggle,
   onSaveLocationRoles,
+  onSaveMonthlyServingDaySoftLimit,
   onLink,
   onMerge,
   onDelete,
@@ -72,6 +74,9 @@ export default function ServantInformationPanel({
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [roleMatrixDrafts, setRoleMatrixDrafts] = useState<Record<string, Record<string, Role[]>>>({});
   const [roleBusy, setRoleBusy] = useState<Record<string, boolean>>({});
+  const [monthlyLimitDrafts, setMonthlyLimitDrafts] = useState<Record<string, string>>({});
+  const [monthlyLimitBusy, setMonthlyLimitBusy] = useState<Record<string, boolean>>({});
+  const [monthlyLimitErrors, setMonthlyLimitErrors] = useState<Record<string, string>>({});
   const soundRoles: Role[] = ["FOH", "Monitor", "Assistant"];
 
 
@@ -193,6 +198,36 @@ export default function ServantInformationPanel({
       }
     } finally {
       setRoleBusy((current) => ({ ...current, [servant.id]: false }));
+    }
+  };
+
+  const monthlyLimitValue = (servant: Servant) =>
+    Object.prototype.hasOwnProperty.call(monthlyLimitDrafts, servant.id)
+      ? monthlyLimitDrafts[servant.id]
+      : servant.monthly_serving_day_soft_limit == null
+      ? ""
+      : String(servant.monthly_serving_day_soft_limit);
+
+  const saveMonthlyLimit = async (servant: Servant) => {
+    const raw = monthlyLimitValue(servant).trim();
+    const limit = raw === "" ? null : Number(raw);
+    if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 31)) {
+      setMonthlyLimitErrors((current) => ({ ...current, [servant.id]: "Enter a whole number from 1 to 31, or leave it blank for no soft limit." }));
+      return;
+    }
+    setMonthlyLimitBusy((current) => ({ ...current, [servant.id]: true }));
+    try {
+      const saved = await onSaveMonthlyServingDaySoftLimit(servant, limit);
+      if (saved) {
+        setMonthlyLimitDrafts((current) => {
+          const next = { ...current };
+          delete next[servant.id];
+          return next;
+        });
+        setMonthlyLimitErrors((current) => ({ ...current, [servant.id]: "" }));
+      }
+    } finally {
+      setMonthlyLimitBusy((current) => ({ ...current, [servant.id]: false }));
     }
   };
 
@@ -452,6 +487,48 @@ export default function ServantInformationPanel({
                       )}
                     </div>
                   </div>
+                  <section className="servant-monthly-serving-limit" aria-label="Monthly serving day soft limit">
+                    <div>
+                      <span className="servant-role-qualification-eyebrow">MONTHLY WORKLOAD</span>
+                      <h4>Unique serving-day soft limit</h4>
+                      <p>Warn when this servant exceeds the configured number of unique serving dates in a calendar month. This is advisory only and never blocks an assignment.</p>
+                    </div>
+                    {isAdmin ? (
+                      <div className="servant-monthly-serving-limit-controls">
+                        <label>
+                          Soft limit (days per month)
+                          <input
+                            type="number"
+                            min="1"
+                            max="31"
+                            step="1"
+                            inputMode="numeric"
+                            placeholder="No limit"
+                            aria-label={"Monthly serving-day soft limit for " + servant.full_name}
+                            value={monthlyLimitValue(servant)}
+                            onChange={(event) => {
+                              setMonthlyLimitDrafts((current) => ({ ...current, [servant.id]: event.target.value }));
+                              setMonthlyLimitErrors((current) => ({ ...current, [servant.id]: "" }));
+                            }}
+                          />
+                        </label>
+                        <small>Leave blank to remove the soft limit. Allowed values: 1–31.</small>
+                        {monthlyLimitErrors[servant.id] && <p className="servant-monthly-serving-limit-error" role="alert">{monthlyLimitErrors[servant.id]}</p>}
+                        <button
+                          type="button"
+                          className="btn tiny primary"
+                          disabled={!!monthlyLimitBusy[servant.id] || monthlyLimitValue(servant).trim() === (servant.monthly_serving_day_soft_limit == null ? "" : String(servant.monthly_serving_day_soft_limit))}
+                          onClick={() => void saveMonthlyLimit(servant)}
+                        >{monthlyLimitBusy[servant.id] ? "Saving…" : "Save soft limit"}</button>
+                      </div>
+                    ) : (
+                      <p className="servant-monthly-serving-limit-readonly">
+                        {servant.monthly_serving_day_soft_limit == null
+                          ? "No monthly soft limit set."
+                          : "Administrator soft limit: " + servant.monthly_serving_day_soft_limit + " unique serving days per month."}
+                      </p>
+                    )}
+                  </section>
                   <div className="servant-role-qualification">
                     <div className="servant-role-qualification-heading">
                       <div>

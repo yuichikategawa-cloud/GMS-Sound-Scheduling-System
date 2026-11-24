@@ -8,6 +8,7 @@ import {
   deleteServantRecord as deleteServantRecordRpc,
   setServantActive,
   setServantLocationRoles,
+  setServantMonthlyServingDaySoftLimit,
 } from "../services/servantManagement";
 
 type ServantModalMode = "schedule" | "person" | null;
@@ -118,6 +119,28 @@ export function useServantActions({
     else await loadData();
   }
 
+  async function saveMonthlyServingDaySoftLimit(
+    servant: Servant,
+    limit: number | null,
+  ): Promise<boolean> {
+    if (!client || !isAdmin) return false;
+    try {
+      const { error } = await setServantMonthlyServingDaySoftLimit(client, servant.id, limit);
+      if (error) {
+        setMessage(errorText(error));
+        return false;
+      }
+      await loadData();
+      setMessage(limit === null
+        ? "Monthly serving-day soft limit removed for " + servant.full_name + "."
+        : "Monthly serving-day soft limit set to " + limit + " unique days for " + servant.full_name + ".");
+      return true;
+    } catch (error) {
+      setMessage(errorText(error));
+      return false;
+    }
+  }
+
   async function saveServantLocationRoles(
     servant: Servant,
     rolesByLocation: Record<string, Role[]>,
@@ -139,5 +162,5 @@ export function useServantActions({
     return true;
   }
 
-  return { linkServantAccount, mergeServantRecords, deleteServantRecord, savePerson, togglePerson, saveServantLocationRoles };
+  return { linkServantAccount, mergeServantRecords, deleteServantRecord, savePerson, togglePerson, saveServantLocationRoles, saveMonthlyServingDaySoftLimit };
 }
