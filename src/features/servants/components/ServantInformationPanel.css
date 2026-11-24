@@ -680,3 +680,6 @@
 .servant-merge-preview section{display:flex;flex-direction:column;gap:7px;margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff)}
 .servant-merge-transfer-option{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;border-radius:8px;background:var(--surface-soft,#f7f8fb);font-size:12px;line-height:1.45;cursor:pointer}
 .servant-merge-transfer-option input{flex:0 0 auto;margin-top:2px}
+
+.servant-merge-identity-confirm{display:flex;align-items:flex-start;gap:9px;margin:14px 0;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft,#f7f8fb);font-size:13px;line-height:1.45;cursor:pointer}
+.servant-merge-identity-confirm input{flex:0 0 auto;margin-top:2px}
