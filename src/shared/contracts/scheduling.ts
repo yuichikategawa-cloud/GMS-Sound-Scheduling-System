@@ -14,6 +14,8 @@ export interface AvailabilityRecord {
   notes?: string | null;
   is_recurring?: boolean;
   rule_id?: string;
+  service_scope_mode?: "all" | "only" | "except";
+  service_names?: string[] | null;
 }
 
 export type ServingPreferenceRuleType = "allowed_time_window" | "allowed_service_scope" | "allowed_specific_service_date";
