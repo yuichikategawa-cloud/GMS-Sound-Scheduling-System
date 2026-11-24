@@ -53,21 +53,19 @@ export function createDashboardLoadController(
     // dependencies.load can resolve or throw synchronously.
     const promise = Promise.resolve()
       .then(() => dependencies.load(userId))
-      .then(
-        dashboard => {
-          if (requestId !== requestSequence) return;
+      .then(dashboard => {
+        if (requestId !== requestSequence) return;
 
-          if (dashboard.optionalErrors.length > 0) {
-            dependencies.reportOptionalErrors(dashboard.optionalErrors);
-          }
-          dependencies.hydrate(dashboard);
-        },
-        error => {
-          if (requestId === requestSequence) {
-            dependencies.setError(error);
-          }
-        },
-      )
+        if (dashboard.optionalErrors.length > 0) {
+          dependencies.reportOptionalErrors(dashboard.optionalErrors);
+        }
+        dependencies.hydrate(dashboard);
+      })
+      .catch(error => {
+        if (requestId === requestSequence) {
+          dependencies.setError(error);
+        }
+      })
       .finally(() => {
         if (requestId !== requestSequence) return;
 
