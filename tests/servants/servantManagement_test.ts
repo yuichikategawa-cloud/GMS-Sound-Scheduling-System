@@ -277,6 +277,7 @@ Deno.test("servant merge sends only the explicitly selected future-data IDs", as
       p_duplicate_servant_id: "duplicate-1",
       p_execute: true,
       p_transfer_selection: selection,
+      p_identity_verified: false,
     },
   }], "Merge must submit only the administrator-selected future data IDs.");
 });
