@@ -68,6 +68,8 @@ export type MonthlyServantWorkload = {
   eligible_opportunities: number;
   utilization: number;
   monthly_serving_day_soft_limit: number | null;
+  recent_60_day_assignments: number;
+  recent_60_day_days: number;
   historical_assignments: number;
   historical_serving_days: number;
   role_counts: Record<Role, number>;
@@ -1104,6 +1106,13 @@ export function optimizeMonthlyAssignments(
       const existingAssignments = servantMonth.filter((item) => item.source === "existing").length;
       const generatedCount = generatedByServant.get(servant.id) ?? 0;
       const days = new Set(servantMonth.map((item) => item.service_date));
+      const recentStart = dateMinusDays(month + "-01", 60);
+      const recent = finalCommitments.filter((item) =>
+        item.servant_id === servant.id &&
+        item.confirmation_status !== "declined" &&
+        item.service_date >= recentStart &&
+        item.service_date < month + "-01"
+      );
       const roleCounts: Record<Role, number> = { FOH: 0, Monitor: 0, Assistant: 0 };
       for (const item of servantMonth) roleCounts[item.role] += 1;
       const historicalProfile = roleProfileFor(servant.id, historicalProfiles, derivedRoleCounts);
@@ -1120,6 +1129,8 @@ export function optimizeMonthlyAssignments(
         eligible_opportunities: opportunityCount,
         utilization: opportunityCount ? totalAssignments / opportunityCount : 0,
         monthly_serving_day_soft_limit: servant.monthly_serving_day_soft_limit ?? null,
+        recent_60_day_assignments: recent.length,
+        recent_60_day_days: new Set(recent.map((item) => item.service_date)).size,
         historical_assignments: historicalProfile.historical_assignments ?? 0,
         historical_serving_days: historicalProfile.historical_serving_days ?? 0,
         role_counts: roleCounts,
