@@ -46,7 +46,7 @@ BEGIN
   END IF;
 
   SELECT COALESCE(array_agg(value::uuid), ARRAY[]::uuid[]) INTO v_availability_ids
-    FROM jsonb_array_elements_text(COALESCE(p_transfer_selection->'availability_ids', '[]'::jsonb)) AS value;
+    FROM jsonb_array_elements_text(COALESCE(p_transfer_selection->'availability_ids', '[]'::jsonb)) AS ids(value);
   SELECT COALESCE(array_agg(value::uuid), ARRAY[]::uuid[]) INTO v_rule_ids
     FROM jsonb_array_elements_text(COALESCE(p_transfer_selection->'rule_ids', '[]'::jsonb)) AS value;
   SELECT COALESCE(array_agg(value::uuid), ARRAY[]::uuid[]) INTO v_preference_ids
@@ -255,6 +255,49 @@ BEGIN
   UPDATE public.servant_serving_preferences
      SET servant_id = p_keep_servant_id
    WHERE id = ANY(v_preference_ids);
+
+  -- The selected future restrictions must remain compatible with both the
+  -- primary record's existing assignments and the duplicate's assignments
+  -- that are about to move. Any violation aborts the entire transaction.
+  IF EXISTS (
+    SELECT 1
+      FROM public.assignments a
+      JOIN public.schedules s ON s.id = a.schedule_id
+     WHERE a.servant_id IN (p_keep_servant_id, p_duplicate_servant_id)
+       AND (
+         EXISTS (
+           SELECT 1 FROM public.servant_availability av
+            WHERE av.servant_id = p_keep_servant_id
+              AND av.service_date = s.service_date
+              AND av.status = 'unavailable'
+         )
+         OR (
+           NOT EXISTS (
+             SELECT 1 FROM public.servant_availability av
+              WHERE av.servant_id = p_keep_servant_id
+                AND av.service_date = s.service_date
+                AND av.status = 'available'
+           )
+           AND EXISTS (
+             SELECT 1 FROM public.servant_availability_rules rule
+              WHERE rule.servant_id = p_keep_servant_id
+                AND rule.status = 'unavailable'
+                AND rule.effective_from <= s.service_date
+                AND (rule.effective_until IS NULL OR rule.effective_until >= s.service_date)
+                AND public.gms_availability_rule_matches(rule, s.service_date)
+                AND NOT public.gms_servant_has_specific_date_service_allowance(
+                  p_keep_servant_id, s.service_date, s.location_id, s.service_name
+                )
+           )
+         )
+         OR NOT public.gms_servant_matches_preferences(
+           p_keep_servant_id, s.service_date, s.location_id,
+           s.service_name, s.start_time, s.end_time
+         )
+       )
+  ) THEN
+    RAISE EXCEPTION 'Selected future availability or preferences conflict with an existing assignment. Resolve the conflict or leave those records on the duplicate';
+  END IF;
 
   -- Copy church qualifications first so the assignment eligibility trigger
   -- remains enabled and can validate every moved assignment normally.
