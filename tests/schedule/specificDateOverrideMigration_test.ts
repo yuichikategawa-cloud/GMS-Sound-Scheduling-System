@@ -143,3 +143,23 @@ Deno.test("D-1 confirmation migrations enforce Jakarta D-1 and per-admin idempot
     "The follow-up migration must not replay cron scheduling or H-7 retirement from the base migration.",
   );
 });
+
+
+Deno.test("recurring service-scope migrations define compatible columns and database guards", async () => {
+  const columns = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261124173000_recurring_availability_service_scope.sql",
+    import.meta.url,
+  ));
+  const guards = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261124190000_recurring_availability_service_scope_db_guard.sql",
+    import.meta.url,
+  ));
+  assert(columns.includes("ADD COLUMN IF NOT EXISTS service_scope_mode text NOT NULL DEFAULT 'all'"));
+  assert(columns.includes("ADD COLUMN IF NOT EXISTS service_names text[] NOT NULL DEFAULT '{}'"));
+  assert(columns.includes("CHECK (service_scope_mode IN ('all', 'only', 'except'))"));
+  assert(guards.includes("r.service_scope_mode = 'all'"));
+  assert(guards.includes("r.service_scope_mode = 'only'"));
+  assert(guards.includes("r.service_scope_mode = 'except'"));
+  assert(guards.includes("NEW.service_scope_mode"));
+  assert(guards.includes("service_scope_mode, service_names"));
+});
