@@ -22,6 +22,7 @@ DECLARE
   v_preview jsonb;
   v_result jsonb;
   v_message text;
+  v_conflicting_preference uuid;
   v_assignment_after public.assignments%rowtype;
   v_audit_primary integer;
   v_audit_duplicate integer;
@@ -95,6 +96,17 @@ BEGIN
     current_date + 200,'Transfer fixture',true,v_admin
   ) RETURNING id INTO v_preference;
 
+  -- This selected allow-list preference would invalidate the duplicate's
+  -- existing assignment because it allows the matching service only on a different date.
+  INSERT INTO public.servant_serving_preferences(
+    servant_id,rule_type,days_of_week,start_time,end_time,
+    location_id,service_names,specific_service_date,notes,active,created_by
+  ) VALUES (
+    v_duplicate_servant,'allowed_specific_service_date',ARRAY[]::smallint[],
+    NULL,NULL,v_location,ARRAY['Merge Integration Fixture']::text[],
+    current_date + 200,'Preview conflict fixture',true,v_admin
+  ) RETURNING id INTO v_conflicting_preference;
+
   INSERT INTO public.servant_availability(servant_id,service_date,status,notes)
   VALUES(v_duplicate_servant,current_date + 121,'unavailable','Leave on duplicate fixture')
   RETURNING id INTO v_retained_availability;
@@ -117,13 +129,29 @@ BEGIN
   v_transfer_selection := jsonb_build_object(
     'availability_ids',jsonb_build_array(v_availability),
     'rule_ids',jsonb_build_array(v_rule),
-    'preference_ids',jsonb_build_array(v_preference)
+    'preference_ids',jsonb_build_array(v_preference,v_conflicting_preference)
   );
 
   -- Exercise the same authenticated admin identity used by the application.
   PERFORM set_config('request.jwt.claim.sub',v_admin::text,true);
 
-  v_preview := public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false);
+  BEGIN
+    PERFORM public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
+    RAISE EXCEPTION USING ERRCODE='ZX953', MESSAGE='Preview unexpectedly accepted a selected preference that conflicts with an existing assignment';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
+    IF v_message NOT LIKE 'Merge blocked:%schedule, availability or preference conflict%' THEN
+      RAISE;
+    END IF;
+  END;
+
+  -- Leaving the conflicting preference unchecked must make the preview safe.
+  v_transfer_selection := jsonb_set(
+    v_transfer_selection,
+    '{preference_ids}',
+    jsonb_build_array(v_preference)
+  );
+  v_preview := public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
   IF (v_preview->>'ready')::boolean IS DISTINCT FROM true
      OR (v_preview->>'executed')::boolean IS DISTINCT FROM false
      OR (v_preview->>'assignments_to_move')::integer <> 1
@@ -142,7 +170,7 @@ BEGIN
 
   IF jsonb_array_length(v_preview->'future_availability') <> 2
      OR jsonb_array_length(v_preview->'future_recurring_rules') <> 2
-     OR jsonb_array_length(v_preview->'future_serving_preferences') <> 2 THEN
+     OR jsonb_array_length(v_preview->'future_serving_preferences') <> 3 THEN
     RAISE EXCEPTION 'Merge preview did not expose the three future-data categories: %',v_preview;
   END IF;
 
