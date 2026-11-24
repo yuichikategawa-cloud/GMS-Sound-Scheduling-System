@@ -14,45 +14,69 @@ export interface DashboardLoadController {
   invalidate(): void;
 }
 
+type ActiveDashboardRequest = {
+  requestId: number;
+  userId: string;
+  promise: Promise<void>;
+};
+
 /**
- * Coordinates one dashboard request at a time.
+ * Coordinates dashboard reads and shares an in-flight request for the same user.
  *
- * Every request receives a sequence number. A newer request or explicit
- * invalidation makes all older completions inert, preventing stale sessions
- * from hydrating the shared dashboard state or changing its loading/error UI.
+ * A newer request for another user or explicit invalidation makes older
+ * completions inert, preventing stale sessions from hydrating shared state.
+ * Concurrent refresh triggers for one authenticated user reuse the same
+ * promise so they do not issue duplicate reads against every dashboard table.
  */
 export function createDashboardLoadController(
   dependencies: DashboardLoadControllerDependencies,
 ): DashboardLoadController {
   let requestSequence = 0;
+  let activeRequest: ActiveDashboardRequest | null = null;
 
   function invalidate(): void {
     requestSequence += 1;
+    activeRequest = null;
     dependencies.setLoading(false);
   }
 
-  async function load(userId: string): Promise<void> {
+  function load(userId: string): Promise<void> {
+    if (activeRequest?.userId === userId) {
+      return activeRequest.promise;
+    }
+
     const requestId = ++requestSequence;
     dependencies.setLoading(true);
     dependencies.clearMessage();
 
-    try {
-      const dashboard = await dependencies.load(userId);
-      if (requestId !== requestSequence) return;
+    // Defer the read by one microtask so activeRequest is installed before
+    // dependencies.load can resolve or throw synchronously.
+    const promise = Promise.resolve()
+      .then(() => dependencies.load(userId))
+      .then(dashboard => {
+        if (requestId !== requestSequence) return;
 
-      if (dashboard.optionalErrors.length > 0) {
-        dependencies.reportOptionalErrors(dashboard.optionalErrors);
-      }
-      dependencies.hydrate(dashboard);
-    } catch (error) {
-      if (requestId === requestSequence) {
-        dependencies.setError(error);
-      }
-    } finally {
-      if (requestId === requestSequence) {
+        if (dashboard.optionalErrors.length > 0) {
+          dependencies.reportOptionalErrors(dashboard.optionalErrors);
+        }
+        dependencies.hydrate(dashboard);
+      })
+      .catch(error => {
+        if (requestId === requestSequence) {
+          dependencies.setError(error);
+        }
+      })
+      .finally(() => {
+        if (requestId !== requestSequence) return;
+
+        if (activeRequest?.requestId === requestId) {
+          activeRequest = null;
+        }
         dependencies.setLoading(false);
-      }
-    }
+      });
+
+    activeRequest = { requestId, userId, promise };
+    return promise;
   }
 
   return { load, invalidate };
