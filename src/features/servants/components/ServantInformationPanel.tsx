@@ -19,7 +19,7 @@ type ServantInformationPanelProps = {
   onToggle: (servant: Servant) => void;
   onSaveLocationRoles: (servant: Servant, rolesByLocation: Record<string, Role[]>) => Promise<boolean>;
   onLink: (servant: Servant, userId: string, verifiedNij: string) => Promise<boolean>;
-  onMerge: (keepId: string, duplicateId: string, execute: boolean) => Promise<any | null>;
+  onMerge: (keepId: string, duplicateId: string, execute: boolean, transferSelection?: { availability_ids: string[]; rule_ids: string[]; preference_ids: string[] }, identityVerified?: boolean) => Promise<any | null>;
   onDelete: (servantId: string, execute: boolean) => Promise<any | null>;
 };
 
@@ -60,7 +60,10 @@ export default function ServantInformationPanel({
   const [mergeKeepId, setMergeKeepId] = useState("");
   const [mergeDuplicateId, setMergeDuplicateId] = useState("");
   const [mergePreview, setMergePreview] = useState<any | null>(null);
+  const [mergeSelection, setMergeSelection] = useState({ availability_ids: [] as string[], rule_ids: [] as string[], preference_ids: [] as string[] });
+  const [mergeSelectionValidated, setMergeSelectionValidated] = useState(false);
   const [mergeConfirm, setMergeConfirm] = useState("");
+  const [mergeIdentityConfirmed, setMergeIdentityConfirmed] = useState(false);
   const [mergeBusy, setMergeBusy] = useState(false);
   const [deletingServant, setDeletingServant] = useState<Servant | null>(null);
   const [deletePreview, setDeletePreview] = useState<any | null>(null);
@@ -90,6 +93,10 @@ export default function ServantInformationPanel({
     servant,
     profile: profiles.get(servant.auth_user_id) as any,
   }));
+  const unlinkedAccounts = accountCandidates.filter((account: any) => !account.linked_servant);
+  const linkableAccountCandidates = accountCandidates.filter((account: any) =>
+    memberDirectory.some(member => member.user_id === account.user_id)
+  );
   const value = (row: any, key: string) => row.profile?.[key] ?? row.servant?.[key] ?? "";
   const linked = rows.filter(row => !!row.servant.auth_user_id).length;
   const verified = rows.filter(row =>
@@ -293,7 +300,7 @@ export default function ServantInformationPanel({
           <p className="subtle">A complete overview of the serving community, CG structure and profile readiness.</p>
         </div>
         <div className="toolbar-actions">
-          {isAdmin && <button className="btn secondary" onClick={() => { setMergeOpen(true); setMergePreview(null); setMergeConfirm(""); }}><GitMerge size={16} /> Merge duplicate</button>}
+          {isAdmin && <button className="btn secondary" onClick={() => { setMergeOpen(true); setMergePreview(null); setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}><GitMerge size={16} /> Merge duplicate</button>}
           <button className="btn primary" onClick={onAdd}><Plus size={16} /> Add servant</button>
         </div>
       </div>
@@ -340,6 +347,27 @@ export default function ServantInformationPanel({
           </div>
           <b>{filtered.length} records</b>
         </div>
+        {unlinkedAccounts.length > 0 && <section className="servant-directory-block" aria-label="Unlinked servant login accounts">
+          <div className="servant-directory-heading">
+            <div>
+              <h3>Unlinked servant login accounts</h3>
+              <p className="subtle">These accounts are retained with their existing Auth status, but are not currently linked to a servant record. Accounts retained after servant-record deletion appear here.</p>
+            </div>
+            <b>{unlinkedAccounts.length} accounts</b>
+          </div>
+          <div className="servant-record-list">
+            {unlinkedAccounts.map((account: any) => <article className="servant-record" key={account.user_id}>
+              <div className="servant-record-summary">
+                <span className="servant-avatar">{String(account.full_name || account.username || "U").slice(0, 1).toUpperCase()}</span>
+                <span className="servant-record-name">
+                  <b>{account.full_name || account.username || "Unnamed account"}</b>
+                  <small>{account.email || account.username || account.user_id}</small>
+                </span>
+                <span className="servant-account-chip unlinked">Not linked to servant</span>
+              </div>
+            </article>)}
+          </div>
+        </section>}
         <div className="servant-filters">
           <input aria-label="Search servant" placeholder="Search name, username, email, phone or CG" value={query} onChange={event => { setQuery(event.target.value); setCurrentPage(1); }} />
           <select value={locationFilter} onChange={event => { setLocationFilter(event.target.value); setCurrentPage(1); }}>
@@ -523,35 +551,111 @@ export default function ServantInformationPanel({
             <p className="servant-link-dialog-description">The primary account's personal and CG information will remain unchanged. Assignments and church qualifications will move from the duplicate record. Both login accounts remain intact; the duplicate servant record is deactivated.</p>
             <div className="servant-link-dialog-fields">
               <label>Keep this record
-                <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergePreview(null); }}>
+                <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergePreview(null); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
                   <option value="">Choose primary record</option>
                   {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
                 </select>
               </label>
               <label>Merge this duplicate
-                <select value={mergeDuplicateId} onChange={event => { setMergeDuplicateId(event.target.value); setMergePreview(null); }}>
+                <select value={mergeDuplicateId} onChange={event => { setMergeDuplicateId(event.target.value); setMergePreview(null); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); }}>
                   <option value="">Choose duplicate record</option>
                   {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
                 </select>
               </label>
             </div>
             <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy || !mergeKeepId || !mergeDuplicateId || mergeKeepId === mergeDuplicateId} onClick={async () => {
-              setMergeBusy(true); setMergePreview(null);
-              try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) setMergePreview(result); }
+              setMergeBusy(true); setMergePreview(null); setMergeSelectionValidated(false);
+              try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) { setMergePreview(result); setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm(""); } }
               finally { setMergeBusy(false); }
             }}>{mergeBusy ? "Checking records…" : "Check merge eligibility"}</button>
             {mergePreview && <div className="servant-merge-preview">
               <b>Pre-check passed</b>
               <p>{mergePreview.assignments_to_move ?? 0} assignments · {mergePreview.church_qualifications_to_copy ?? 0} church qualifications</p>
-              <p>{mergePreview.availability_entries_retained_on_duplicate ?? 0} availability entries and {mergePreview.recurring_rules_retained_on_duplicate ?? 0} recurring rules will stay with the inactive duplicate</p>
-              <p>Primary profile information and both login accounts will be retained. The duplicate servant record will become inactive.</p>
+              <p>Review future self-service information below. Only checked entries will be transferred; unchecked entries remain on the inactive duplicate.</p>
+              <section aria-label="Future dated availability">
+                <b>Future dated availability ({mergePreview.future_availability?.length ?? 0})</b>
+                {(mergePreview.future_availability ?? []).length === 0 ? <p>No future dated availability entries.</p> :
+                  mergePreview.future_availability.map((entry: any) => entry.id && (
+                    <label key={entry.id} className="servant-merge-transfer-option">
+                      <input type="checkbox" checked={mergeSelection.availability_ids.includes(entry.id)} onChange={event => {
+                        setMergeConfirm("");
+                        setMergeSelectionValidated(false);
+                        setMergeSelection(current => ({ ...current, availability_ids: event.target.checked ? [...current.availability_ids, entry.id!] : current.availability_ids.filter(id => id !== entry.id) }));
+                      }}/>
+                      <span>{fmtDate(entry.service_date)} · {entry.status}{entry.notes ? " · " + entry.notes : ""}</span>
+                    </label>
+                  ))}
+              </section>
+              <section aria-label="Future recurring availability rules">
+                <b>Recurring availability rules ({mergePreview.future_recurring_rules?.length ?? 0})</b>
+                {(mergePreview.future_recurring_rules ?? []).length === 0 ? <p>No current or future recurring rules.</p> :
+                  mergePreview.future_recurring_rules.map((rule: any) => rule.id && (
+                    <label key={rule.id} className="servant-merge-transfer-option">
+                      <input type="checkbox" checked={mergeSelection.rule_ids.includes(rule.id)} onChange={event => {
+                        setMergeConfirm("");
+                        setMergeSelectionValidated(false);
+                        setMergeSelection(current => ({ ...current, rule_ids: event.target.checked ? [...current.rule_ids, rule.id!] : current.rule_ids.filter(id => id !== rule.id) }));
+                      }}/>
+                      <span>{rule.pattern} · {rule.status} · {fmtDate(rule.effective_from)} – {rule.effective_until ? fmtDate(rule.effective_until) : "No end date"}{rule.pattern === "custom_weekly" ? " · " + (rule.weekdays ?? []).map((day: number) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day % 7]).join(", ") + " · every " + (rule.interval_weeks ?? 1) + " week(s)" : rule.pattern === "nth_weekday" ? " · " + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][rule.weekday % 7] + " · ordinal " + rule.ordinal : ""}{rule.notes ? " · " + rule.notes : ""}</span>
+                    </label>
+                  ))}
+              </section>
+              <section aria-label="Future serving preferences">
+                <b>Serving preferences ({mergePreview.future_serving_preferences?.length ?? 0})</b>
+                {(mergePreview.future_serving_preferences ?? []).length === 0 ? <p>No active future serving preferences.</p> :
+                  mergePreview.future_serving_preferences.map((preference: any) => (
+                    <label key={preference.id} className="servant-merge-transfer-option">
+                      <input type="checkbox" checked={mergeSelection.preference_ids.includes(preference.id)} onChange={event => {
+                        setMergeConfirm("");
+                        setMergeSelectionValidated(false);
+                        setMergeSelection(current => ({ ...current, preference_ids: event.target.checked ? [...current.preference_ids, preference.id] : current.preference_ids.filter(id => id !== preference.id) }));
+                      }}/>
+                      <span>
+                        {preference.rule_type.replace(/_/g, " ")}
+                        {preference.specific_service_date ? " · " + fmtDate(preference.specific_service_date) : ""}
+                        {preference.effective_from ? " · from " + fmtDate(preference.effective_from) : ""}
+                        {preference.effective_until ? " · until " + fmtDate(preference.effective_until) : ""}
+                        {preference.days_of_week?.length ? " · " + preference.days_of_week.map((day: number) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day % 7]).join(", ") : ""}
+                        {preference.start_time && preference.end_time ? " · " + String(preference.start_time).slice(0,5) + "–" + String(preference.end_time).slice(0,5) : ""}
+                        {preference.location_id ? " · " + (locations.find(location => location.id === preference.location_id)?.name ?? "Church-specific") : ""}
+                        {preference.service_names?.length ? " · " + preference.service_names.join(", ") : ""}
+                        {preference.notes ? " · " + preference.notes : ""}
+                      </span>
+                    </label>
+                  ))}
+              </section>
+              <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy} onClick={async () => {
+                setMergeBusy(true);
+                setMergeSelectionValidated(false);
+                setMergeConfirm("");
+                try {
+                  const result = await onMerge(mergeKeepId, mergeDuplicateId, false, mergeSelection, false);
+                  if (result) {
+                    setMergePreview(result);
+                    setMergeSelectionValidated(true);
+                  }
+                } finally { setMergeBusy(false); }
+              }}>{mergeBusy ? "Validating selected data…" : "Validate selected transfers"}</button>
+              <p role="status">{mergeSelectionValidated ? "Selected future data passed the database conflict checks." : "Your selected transfers have not been validated yet. Revalidate after every selection change."}</p>
+              <p>{mergePreview.availability_entries_retained_on_duplicate ?? 0} dated entries, {mergePreview.recurring_rules_retained_on_duplicate ?? 0} recurring rules, and {mergePreview.serving_preferences_retained_on_duplicate ?? 0} preferences remain on the inactive duplicate unless selected above.</p>
+              <p>Both login accounts remain intact. The duplicate servant record will be deactivated.</p>
+              <label className="servant-merge-identity-confirm">
+                <input type="checkbox" checked={mergeIdentityConfirmed} onChange={event => { setMergeIdentityConfirmed(event.target.checked); setMergeConfirm(""); }}/>
+                <span>I have independently verified that both linked accounts belong to the same person.</span>
+              </label>
+              <p><b>Selected:</b> {mergeSelection.availability_ids.length} dated entries · {mergeSelection.rule_ids.length} recurring rules · {mergeSelection.preference_ids.length} preferences</p>
               <label>Type MERGE to confirm
                 <input value={mergeConfirm} onChange={event => setMergeConfirm(event.target.value)} autoComplete="off" placeholder="MERGE"/>
               </label>
-              <button type="button" className="btn danger servant-link-dialog-submit" disabled={mergeBusy || mergeConfirm !== "MERGE"} onClick={async () => {
+              <button type="button" className="btn danger servant-link-dialog-submit" disabled={mergeBusy || !mergeSelectionValidated || !mergeIdentityConfirmed || mergeConfirm !== "MERGE"} onClick={async () => {
                 setMergeBusy(true);
-                try { const result = await onMerge(mergeKeepId, mergeDuplicateId, true); if (result) { setMergeOpen(false); setMergeKeepId(""); setMergeDuplicateId(""); setMergePreview(null); setMergeConfirm(""); } }
-                finally { setMergeBusy(false); }
+                try {
+                  const result = await onMerge(mergeKeepId, mergeDuplicateId, true, mergeSelection, mergeIdentityConfirmed);
+                  if (result) {
+                    setMergeOpen(false); setMergeKeepId(""); setMergeDuplicateId(""); setMergePreview(null);
+                    setMergeSelection({ availability_ids: [], rule_ids: [], preference_ids: [] }); setMergeSelectionValidated(false); setMergeIdentityConfirmed(false); setMergeConfirm("");
+                  }
+                } finally { setMergeBusy(false); }
               }}>{mergeBusy ? "Merging records…" : "Confirm and merge records"}</button>
             </div>}
             <p className="servant-link-dialog-footnote">The database rechecks authorization, identity, assignment conflicts and availability conflicts inside one transaction. Failed checks make no changes.</p>
@@ -579,7 +683,7 @@ export default function ServantInformationPanel({
                   <b>Deletion pre-check passed</b>
                   <p>{deletePreview.availability_entries_to_remove ?? 0} dated availability entries · {deletePreview.recurring_rules_to_remove ?? 0} recurring rules</p>
                   <p>{deletePreview.church_qualifications_to_remove ?? 0} church qualifications · {deletePreview.preferences_to_remove ?? 0} serving preferences</p>
-                  <p>The linked login/profile will be retained. Only the inactive servant record and the listed servant-specific settings will be removed. Assignment and serving-request history must be zero.</p>
+                  <p>The login and profile will be retained with their existing Auth status, but the account will no longer be linked to a servant record and will appear as “Not linked to servant”. Only the inactive servant record and listed servant-specific settings will be removed. Assignment and serving-request history must be zero.</p>
                   <label>Type DELETE to confirm
                     <input value={deleteConfirm} onChange={event => setDeleteConfirm(event.target.value)} autoComplete="off" placeholder="DELETE"/>
                   </label>
@@ -637,9 +741,9 @@ export default function ServantInformationPanel({
                   onChange={event => setLinkChoices(current => ({ ...current, [linkingServant.id]: event.target.value }))}
                 >
                   <option value="">Choose a member account</option>
-                  {accountCandidates.map((account: any) => (
+                  {linkableAccountCandidates.map((account: any) => (
                     <option key={account.user_id} value={account.user_id}>
-                      {account.full_name} · {account.username || account.email || "No username"}{account.linked_servant ? ` (currently linked to ${account.linked_servant.full_name})` : ""}
+                      {account.full_name} · {account.username || account.email || "No username"}{account.linked_servant ? ` (currently linked to ${account.linked_servant.full_name})` : " (not linked to a servant)"}
                     </option>
                   ))}
                 </select>
@@ -655,7 +759,7 @@ export default function ServantInformationPanel({
                 />
               </label>
             </div>
-            {accountCandidates.length === 0 && (
+            {linkableAccountCandidates.length === 0 && (
               <p className="servant-link-dialog-note">
                 No completed servant member profiles are available for linking. Ask the member to complete their profile first.
               </p>

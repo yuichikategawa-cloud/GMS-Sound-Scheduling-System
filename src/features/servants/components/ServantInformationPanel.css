@@ -675,3 +675,55 @@
 .servant-location-role-card{border-top:3px solid var(--church-band,#64748b)}
 .servant-location-role-heading{border-left:3px solid var(--church-band,#64748b);padding-left:9px}
 :root[data-theme="dark"] .servant-location-role-card{border-top-color:var(--church-band,#64748b)}
+
+/* Explicit future-data choices in the servant merge review. */
+.servant-merge-preview section{display:flex;flex-direction:column;gap:7px;margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff)}
+.servant-merge-transfer-option{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;border-radius:8px;background:var(--surface-soft,#f7f8fb);font-size:12px;line-height:1.45;cursor:pointer}
+.servant-merge-transfer-option input{flex:0 0 auto;margin-top:2px}
+
+.servant-merge-identity-confirm{display:flex;align-items:flex-start;gap:9px;margin:14px 0;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft,#f7f8fb);font-size:13px;line-height:1.45;cursor:pointer}
+.servant-merge-identity-confirm input{flex:0 0 auto;margin-top:2px}
+
+
+/* Mobile and dark-mode corrections from the develop Preview QA. */
+/* Unlinked-account rows use the same dark surface as their containing card;
+   the previous white summary background caused light text to disappear. */
+:root[data-theme="dark"] .servant-directory-block .servant-record-summary{
+  background:var(--surface-muted)!important;
+  color:var(--text-primary)!important;
+}
+:root[data-theme="dark"] .servant-directory-block .servant-record-summary .servant-record-name b{
+  color:var(--text-primary)!important;
+}
+:root[data-theme="dark"] .servant-directory-block .servant-record-summary .servant-record-name small{
+  color:var(--text-secondary)!important;
+}
+
+/* Keep the destructive action visually secondary, but match the activate /
+   deactivate control's full width, height and touch target on mobile. */
+.servant-status-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+}
+.servant-status-actions>.btn{
+  box-sizing:border-box;
+  width:100%;
+  min-width:190px;
+  min-height:36px;
+  margin:0;
+  justify-content:center;
+  padding:10px 13px;
+  font-size:12px;
+}
+
+
+/* Keep the collapsed header and expanded body of servant records on one
+   consistent dark surface. Avoid a lighter band behind the servant identity. */
+:root[data-theme="dark"] .servant-directory-block .servant-record,
+:root[data-theme="dark"] .servant-directory-block .servant-record-heading,
+:root[data-theme="dark"] .servant-directory-block .servant-record-heading .servant-record-summary,
+:root[data-theme="dark"] .servant-directory-block .servant-record-detail{
+  background:var(--surface-muted)!important;
+}

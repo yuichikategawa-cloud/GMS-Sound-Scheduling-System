@@ -58,10 +58,16 @@ export function useServantActions({
     keepServantId: string,
     duplicateServantId: string,
     execute: boolean,
+    transferSelection: {
+      availability_ids: string[];
+      rule_ids: string[];
+      preference_ids: string[];
+    } = { availability_ids: [], rule_ids: [], preference_ids: [] },
+    identityVerified = false,
   ): Promise<any | null> {
     if (!client || !isAdmin) return null;
     const { data, error } = await mergeServantRecordsRpc(
-      client, keepServantId, duplicateServantId, execute,
+      client, keepServantId, duplicateServantId, execute, transferSelection, identityVerified,
     );
     if (error) {
       setMessage(errorText(error));
@@ -80,7 +86,7 @@ export function useServantActions({
     if (error) { setMessage(errorText(error)); return null; }
     if (execute) {
       await loadData();
-      setMessage("Inactive servant record deleted. Its linked login account was retained.");
+      setMessage("Inactive servant record deleted. The login was retained and is now unlinked from a servant record.");
     }
     return data ?? null;
   }
