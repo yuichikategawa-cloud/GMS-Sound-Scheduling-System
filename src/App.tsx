@@ -10,6 +10,12 @@ import {
 import { X, WifiOff } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { useDashboardLoader } from "./app/hooks/useDashboardLoader";
+import {
+  loadAvailabilityRefreshData,
+  loadRequestRefreshData,
+  loadScheduleRefreshData,
+  loadServantRefreshData,
+} from "./app/services/dashboardRefresh";
 import { createProfileLoadGuard } from "./app/services/profileLoadGuard";
 import type { Profile, ScheduleView } from "./types";
 import { errorText, today } from "./shared/formatters";
@@ -176,6 +182,107 @@ export default function App() {
     lazyTabDataState.current.directoryLoadedUserId = null;
     setLazyTabDataRefresh(value => value + 1);
   }, [loadCoreDashboard]);
+
+  const markSmartSchedulerStale = useCallback((reason: string) => {
+    dispatchDashboardState({ type: "add-schedule-generation-error", value: reason });
+  }, []);
+
+  const refreshScheduleData = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      let nextServants = servants;
+      let data = await loadScheduleRefreshData(supabase, nextServants);
+      const previousLocationIds = locations.map(location => location.id).sort();
+      const nextLocationIds = data.locations.map(location => location.id).sort();
+      if (JSON.stringify(previousLocationIds) !== JSON.stringify(nextLocationIds)) {
+        // A newly added/removed church changes the qualification matrix used by
+        // Smart Scheduling. Rebuild it before applying the new Schedule views.
+        const servantData = await loadServantRefreshData(supabase, data.locations);
+        if (servantData.qualificationError) {
+          throw new Error("Church-specific servant qualifications could not be refreshed.");
+        }
+        nextServants = servantData.servants;
+        data = await loadScheduleRefreshData(supabase, nextServants);
+        dispatchDashboardState({ type: "set-servants", value: nextServants });
+      }
+      dispatchDashboardState({
+        type: "set-schedule-workspace",
+        locations: data.locations,
+        templates: data.templates,
+        schedules: data.schedules,
+      });
+    } catch (error) {
+      markSmartSchedulerStale("Schedule data could not be refreshed after a change. Run a full dashboard refresh before using Smart Scheduling.");
+      throw error;
+    }
+  }, [servants, locations, markSmartSchedulerStale]);
+
+  const refreshAvailabilityData = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      const data = await loadAvailabilityRefreshData(supabase);
+      // Do not replace trusted state with incomplete inputs. Block generation until
+      // a full hydration can verify every scheduling dependency again.
+      if (data.generationErrors.length > 0) {
+        data.generationErrors.forEach(markSmartSchedulerStale);
+        throw new Error(data.generationErrors.join(" "));
+      }
+      dispatchDashboardState({
+        type: "set-availability-workspace",
+        availability: data.availability,
+        availabilityRules: data.rules,
+        servingPreferences: data.preferences,
+        availabilityDeadline: data.deadline,
+      });
+    } catch (error) {
+      markSmartSchedulerStale("Availability data could not be refreshed after a change. Run a full dashboard refresh before using Smart Scheduling.");
+      throw error;
+    }
+  }, [markSmartSchedulerStale]);
+
+  const refreshServantData = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      const data = await loadServantRefreshData(supabase, locations);
+      if (data.qualificationError) {
+        throw new Error("Church-specific servant qualifications could not be refreshed.");
+      }
+      const scheduleData = await loadScheduleRefreshData(supabase, data.servants);
+      // Apply both related datasets only after both reads succeed.
+      dispatchDashboardState({ type: "set-servants", value: data.servants });
+      dispatchDashboardState({
+        type: "set-schedule-workspace",
+        locations: scheduleData.locations,
+        templates: scheduleData.templates,
+        schedules: scheduleData.schedules,
+      });
+      lazyTabDataState.current.directoryLoadedUserId = null;
+      setLazyTabDataRefresh(value => value + 1);
+    } catch (error) {
+      markSmartSchedulerStale("Servant or qualification data could not be refreshed. Run a full dashboard refresh before using Smart Scheduling.");
+      throw error;
+    }
+  }, [locations, markSmartSchedulerStale]);
+
+  const refreshRequestData = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      const [requests, scheduleData] = await Promise.all([
+        loadRequestRefreshData(supabase),
+        loadScheduleRefreshData(supabase, servants),
+      ]);
+      dispatchDashboardState({ type: "set-requests", ...requests });
+      dispatchDashboardState({
+        type: "set-schedule-workspace",
+        locations: scheduleData.locations,
+        templates: scheduleData.templates,
+        schedules: scheduleData.schedules,
+      });
+    } catch (error) {
+      markSmartSchedulerStale("Serving request or assignment data could not be refreshed. Run a full dashboard refresh before using Smart Scheduling.");
+      throw error;
+    }
+  }, [servants, markSmartSchedulerStale]);
 
   const { installPrompt, pwaInstalled, isOnline, clearInstallPrompt } = useBrowserLifecycle({
     profileId: profile?.id,
@@ -464,7 +571,7 @@ export default function App() {
   const myServant=servants.find(p=>p.auth_user_id===session?.user?.id);
   const scheduleActions = useScheduleActions({
     client: supabase, isAdmin, schedules, locations, servants, availability,
-    servingPreferences, templates, editing, askAction, askText, loadData,
+    servingPreferences, templates, editing, askAction, askText, loadData: refreshScheduleData,
     setLoading, setMessage, setScheduleError, setModal, setEditing
   });
   const scheduleWorkspace = useScheduleWorkspace({
@@ -493,7 +600,7 @@ export default function App() {
     setSwapDraft,
     setRequestReads,
     askText,
-    loadData,
+    loadData: refreshRequestData,
     setMessage
   });
   const notificationActions = useNotificationActions({
@@ -512,12 +619,12 @@ export default function App() {
   const availabilityActions = useAvailabilityActions({
     client: supabase, isAdmin, servants, sessionUserId: session?.user?.id,
     availability, availabilityRules, servingPreferences, schedules, deadline: availabilityDeadline,
-    loadData, setLoading, setMessage, setScheduleError, setAvailabilityDeadline
+    loadData: refreshAvailabilityData, setLoading, setMessage, setScheduleError, setAvailabilityDeadline
   });
   const servantActions = useServantActions({
     client: supabase,
     isAdmin,
-    loadData,
+    loadData: refreshServantData,
     setLoading,
     setMessage,
     setScheduleError,
