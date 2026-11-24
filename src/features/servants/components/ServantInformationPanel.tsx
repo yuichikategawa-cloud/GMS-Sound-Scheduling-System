@@ -677,26 +677,26 @@ export default function ServantInformationPanel({
         <div className="servant-link-backdrop" onMouseDown={event => {
           if (event.target === event.currentTarget && !deleteBusy) setDeletingServant(null);
         }}>
-          <section className="servant-link-dialog" role="dialog" aria-modal="true" aria-labelledby="servant-delete-title">
+          <section className="servant-link-dialog servant-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="servant-delete-title">
             <div className="servant-link-dialog-heading">
               <div><h3 id="servant-delete-title">Delete inactive servant</h3><p>Review the record and its dependencies before deletion.</p></div>
               <button type="button" className="icon-btn servant-link-dialog-close" aria-label="Close delete dialog" disabled={deleteBusy} onClick={() => setDeletingServant(null)}><X size={20}/></button>
             </div>
             <p className="servant-link-dialog-description"><b>{deletingServant.full_name}</b> is inactive. The database will recheck this requirement and all dependencies before deletion.</p>
-            <button type="button" className="btn secondary servant-link-dialog-submit" disabled={deleteBusy} onClick={async () => {
+            <button type="button" className="btn secondary servant-link-dialog-submit servant-delete-check-button" disabled={deleteBusy} onClick={async () => {
               setDeleteBusy(true); setDeletePreview(null);
               try { const result = await onDelete(deletingServant.id, false); if (result) setDeletePreview(result); }
               finally { setDeleteBusy(false); }
             }}>{deleteBusy ? "Checking record…" : "Check deletion eligibility"}</button>
             {deletePreview && (
-              <div className="servant-merge-preview">
+              <div className="servant-merge-preview servant-delete-preview">
                 {deletePreview.ready ? <>
                   <b>Deletion pre-check passed</b>
                   <p>{deletePreview.availability_entries_to_remove ?? 0} dated availability entries · {deletePreview.recurring_rules_to_remove ?? 0} recurring rules</p>
                   <p>{deletePreview.church_qualifications_to_remove ?? 0} church qualifications · {deletePreview.preferences_to_remove ?? 0} serving preferences</p>
                   <p>The login and profile will be retained with their existing Auth status, but the account will no longer be linked to a servant record and will appear as “Not linked to servant”. Only the inactive servant record and listed servant-specific settings will be removed. Assignment and serving-request history must be zero.</p>
-                  <label>Type DELETE to confirm
-                    <input value={deleteConfirm} onChange={event => setDeleteConfirm(event.target.value)} autoComplete="off" placeholder="DELETE"/>
+                  <label className="servant-delete-confirm-field">Type DELETE to confirm
+                    <input className="servant-delete-confirm-input" value={deleteConfirm} onChange={event => setDeleteConfirm(event.target.value)} autoComplete="off" placeholder="DELETE"/>
                   </label>
                   <button type="button" className="btn danger servant-link-dialog-submit" disabled={deleteBusy || deleteConfirm !== "DELETE"} onClick={async () => {
                     setDeleteBusy(true);
