@@ -10,7 +10,7 @@ import {
   type MonthlyGeneratedAssignment,
   type MonthlyUnfilledPosition,
 } from "../services/monthlyAssignmentOptimizer";
-import type { MonthlyScheduleSlot, MonthlySpecialServiceInput } from "../services/monthlyScheduleGeneration";
+import type { MonthlyScheduleSlot } from "../services/monthlyScheduleGeneration";
 import { mapHistoricalRosterProfiles } from "../services/historicalRosterProfiles";
 import type { MonthlyPlanApplyInput, MonthlyPlanAssignment, MonthlyPlanExpectedSlot } from "../services/schedulePersistence";
 import { fmtDate } from "../../../shared/formatters";
@@ -132,14 +132,6 @@ export default function MonthlySmartScheduler({
   const [month, setMonth] = useState(nextMonthKey);
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
   const [includeAssistant, setIncludeAssistant] = useState(false);
-  const [specialServices, setSpecialServices] = useState<MonthlySpecialServiceInput[]>([]);
-  const [specialServiceMode, setSpecialServiceMode] = useState<"single" | "lineup">("single");
-  const [specialServiceLineupDay, setSpecialServiceLineupDay] = useState(0);
-  const [specialServiceDate, setSpecialServiceDate] = useState(nextMonthKey() + "-25");
-  const [specialServiceLocation, setSpecialServiceLocation] = useState("");
-  const [specialServiceName, setSpecialServiceName] = useState("");
-  const [specialServiceStart, setSpecialServiceStart] = useState("10:00");
-  const [specialServiceEnd, setSpecialServiceEnd] = useState("12:00");
   const [teamPatternOverrides, setTeamPatternOverrides] = useState<Record<string, MonthlyServingTeamPattern>>({});
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const [reviewLocationId, setReviewLocationId] = useState("");
@@ -165,45 +157,6 @@ export default function MonthlySmartScheduler({
       current.filter((id) => locations.some((location) => location.id === id))
     );
   }, [locations]);
-
-  useEffect(() => {
-    if (!selectedLocationIds.length) {
-      setSpecialServiceLocation("");
-      setSpecialServices([]);
-      return;
-    }
-    if (!selectedLocationIds.includes(specialServiceLocation)) {
-      setSpecialServiceLocation(selectedLocationIds[0]);
-    }
-    setSpecialServices((current) =>
-      current.filter((service) => selectedLocationIds.includes(service.location_id))
-    );
-  }, [selectedLocationIds, specialServiceLocation]);
-
-  useEffect(() => {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
-    const [year, monthNumber] = month.split("-").map(Number);
-    const lastDay = new Date(year, monthNumber, 0).getDate();
-    const preferredDay = Math.min(25, lastDay);
-    setSpecialServiceDate(month + "-" + String(preferredDay).padStart(2, "0"));
-    setSpecialServices([]);
-    setPreview(null);
-  }, [month]);
-
-  const specialServiceLineupTemplates = useMemo(() => templates
-    .filter((template) => template.location_id === specialServiceLocation &&
-      template.active !== false &&
-      Number(template.day_of_week) === specialServiceLineupDay)
-    .slice()
-    .sort((a, b) => a.start_time.localeCompare(b.start_time) || a.service_name.localeCompare(b.service_name)),
-  [templates, specialServiceLocation, specialServiceLineupDay]);
-
-  const specialServiceDateMax = useMemo(() => {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return undefined;
-    const [year, monthNumber] = month.split("-").map(Number);
-    const lastDay = new Date(year, monthNumber, 0).getDate();
-    return month + "-" + String(lastDay).padStart(2, "0");
-  }, [month]);
 
   const teamPatternWeeks = useMemo(() => buildMonthlyServingTeamWeeks({
     month,
@@ -290,7 +243,6 @@ export default function MonthlySmartScheduler({
       locationIds: selectedLocationIds,
       templates,
       existingSchedules: schedules,
-      specialServices,
       pendingRequestScheduleIds,
       dataErrors: inputErrors,
     });
@@ -333,104 +285,16 @@ export default function MonthlySmartScheduler({
     });
   };
 
-  const addSpecialService = () => {
-    const normalizedName = specialServiceName.trim();
-    if (!normalizedName || !specialServiceLocation || !specialServiceDate ||
-        !specialServiceDate.startsWith(month + "-")) {
-      setError("Enter a service name, selected church and valid date in the planning month.");
-      return;
-    }
-
-    let additions: MonthlySpecialServiceInput[];
-    if (specialServiceMode === "lineup") {
-      if (!specialServiceLineupTemplates.length) {
-        setError("The selected church has no active templates for that service day.");
-        return;
-      }
-      additions = specialServiceLineupTemplates.map((template) => ({
-        service_date: specialServiceDate,
-        location_id: specialServiceLocation,
-        service_name: normalizedName + " - " + template.service_name,
-        start_time: template.start_time.slice(0, 5),
-        end_time: template.end_time.slice(0, 5),
-      }));
-    } else {
-      if (specialServiceStart >= specialServiceEnd) {
-        setError("The service end time must be later than its start time.");
-        return;
-      }
-      additions = [{
-        service_date: specialServiceDate,
-        location_id: specialServiceLocation,
-        service_name: normalizedName,
-        start_time: specialServiceStart,
-        end_time: specialServiceEnd,
-      }];
-    }
-
-    const existingKeys = new Set([
-      ...specialServices.map((service) =>
-        [service.service_date, service.location_id, service.service_name.trim()].join("|")
-      ),
-      ...schedules.map((schedule) =>
-        [schedule.service_date, schedule.location_id, schedule.service_name.trim()].join("|")
-      ),
-    ]);
-    const additionKeys = additions.map((service) =>
-      [service.service_date, service.location_id, service.service_name.trim()].join("|")
-    );
-    if (new Set(additionKeys).size !== additionKeys.length ||
-        additionKeys.some((key) => existingKeys.has(key))) {
-      setError("One or more services in this lineup already exist for that date and church. No services were added.");
-      return;
-    }
-
-    setSpecialServices((current) => [...current, ...additions].sort((first, second) =>
-      first.service_date.localeCompare(second.service_date) ||
-      first.location_id.localeCompare(second.location_id) ||
-      first.start_time.localeCompare(second.start_time)
-    ));
-    setSpecialServiceName("");
-    setError("");
-    setPreview(null);
-  };
-
   const applyReviewedPlan = async () => {
     if (!preview || applying || inputErrors.length) return;
     setError("");
 
     const frozenKeys = new Set(preview.result.frozenScheduleKeys);
-    const candidateSlots = preview.baseSlots.filter((slot) => !frozenKeys.has(slot.key));
-    if (!candidateSlots.length) {
+    const applicableSlots = preview.baseSlots.filter((slot) => !frozenKeys.has(slot.key));
+    if (!applicableSlots.length) {
       setError("Every selected service is frozen or skipped. Resolve those services manually before applying a monthly plan.");
       return;
     }
-
-    const candidateKeys = new Set(candidateSlots.map((slot) => slot.key));
-    const hasCandidateAssignments = preview.result.assignments.some((assignment) =>
-      candidateKeys.has(assignment.schedule_key)
-    );
-    const containsNewSpecialService = candidateSlots.some((slot) => slot.status === "new_special");
-    if (!hasCandidateAssignments && !containsNewSpecialService) {
-      setError("No new assignments were generated. Nothing needs to be applied to the database.");
-      return;
-    }
-
-    // A deliberately added special-only plan should create only those special
-    // draft rows, not every ordinary template slot in the selected month.
-    const applicableSlots = hasCandidateAssignments
-      ? candidateSlots
-      : candidateSlots.filter((slot) => slot.status === "new_special");
-    const applicableKeys = new Set(applicableSlots.map((slot) => slot.key));
-    const assignments: MonthlyPlanAssignment[] = preview.result.assignments
-      .filter((assignment) => applicableKeys.has(assignment.schedule_key))
-      .map((assignment) => ({
-        service_date: assignment.service_date,
-        location_id: assignment.location_id,
-        service_name: assignment.service_name,
-        role: assignment.role,
-        servant_id: assignment.servant_id,
-      }));
 
     const expectedState: MonthlyPlanExpectedSlot[] = [];
     for (const slot of applicableSlots) {
@@ -458,6 +322,22 @@ export default function MonthlySmartScheduler({
             : "pending",
         })),
       });
+    }
+
+    const applicableKeys = new Set(applicableSlots.map((slot) => slot.key));
+    const assignments: MonthlyPlanAssignment[] = preview.result.assignments
+      .filter((assignment) => applicableKeys.has(assignment.schedule_key))
+      .map((assignment) => ({
+        service_date: assignment.service_date,
+        location_id: assignment.location_id,
+        service_name: assignment.service_name,
+        role: assignment.role,
+        servant_id: assignment.servant_id,
+      }));
+
+    if (!assignments.length) {
+      setError("No new assignments were generated. Nothing needs to be applied to the database.");
+      return;
     }
 
     const payload: MonthlyPlanApplyInput = {
@@ -788,103 +668,6 @@ export default function MonthlySmartScheduler({
         </section>
       )}
 
-      <section className="monthly-smart-special-service" aria-labelledby="monthly-smart-special-heading">
-        <div className="monthly-smart-special-heading">
-          <div>
-            <b id="monthly-smart-special-heading">Add one-off / special service</b>
-            <p>For Christmas, Good Friday, Easter, conferences or other weekday services. These slots join this preview and are saved as drafts only when you apply the reviewed plan.</p>
-          </div>
-          <span>Special service</span>
-        </div>
-        <div className="monthly-smart-special-mode" role="group" aria-label="Special service creation mode">
-          <button
-            type="button"
-            className={specialServiceMode === "single" ? "selected" : ""}
-            aria-pressed={specialServiceMode === "single"}
-            onClick={() => setSpecialServiceMode("single")}
-          >Single service</button>
-          <button
-            type="button"
-            className={specialServiceMode === "lineup" ? "selected" : ""}
-            aria-pressed={specialServiceMode === "lineup"}
-            onClick={() => setSpecialServiceMode("lineup")}
-          >Generate full church lineup</button>
-        </div>
-        <div className={"monthly-smart-special-fields" + (specialServiceMode === "lineup" ? " is-lineup" : "")}>
-          <label>
-            <span>Service date</span>
-            <input
-              type="date"
-              value={specialServiceDate}
-              min={month + "-01"}
-              max={specialServiceDateMax}
-              onChange={(event) => setSpecialServiceDate(event.target.value)}
-            />
-          </label>
-          <label>
-            <span>Church</span>
-            <select value={specialServiceLocation} onChange={(event) => setSpecialServiceLocation(event.target.value)}>
-              <option value="">Choose church</option>
-              {locations.filter((location) => selectedLocationIds.includes(location.id)).map((location) =>
-                <option key={location.id} value={location.id}>{location.name}</option>
-              )}
-            </select>
-          </label>
-          {specialServiceMode === "lineup" ? (
-            <>
-              <label>
-                <span>Copy service lineup</span>
-                <select value={specialServiceLineupDay} onChange={(event) => setSpecialServiceLineupDay(Number(event.target.value))}>
-                  <option value={0}>Sunday lineup</option>
-                  <option value={6}>Saturday lineup</option>
-                </select>
-              </label>
-              <label className="monthly-smart-special-name">
-                <span>Special service name prefix</span>
-                <input value={specialServiceName} onChange={(event) => setSpecialServiceName(event.target.value)} placeholder="e.g. Christmas Special Service"/>
-              </label>
-              <div className="monthly-smart-special-lineup-summary">
-                <b>{specialServiceLineupTemplates.length} services will be generated</b>
-                <small>{specialServiceLineupTemplates.map((template) => template.service_name).join(" · ") || "No active lineup for this church"}</small>
-              </div>
-              <button type="button" className="btn secondary" disabled={!specialServiceLineupTemplates.length} onClick={addSpecialService}>
-                Add {specialServiceLineupTemplates.length} services
-              </button>
-            </>
-          ) : (
-            <>
-              <label className="monthly-smart-special-name">
-                <span>Service name</span>
-                <input value={specialServiceName} onChange={(event) => setSpecialServiceName(event.target.value)} placeholder="e.g. Christmas Service"/>
-              </label>
-              <label>
-                <span>Starts</span>
-                <input type="time" value={specialServiceStart} onChange={(event) => setSpecialServiceStart(event.target.value)}/>
-              </label>
-              <label>
-                <span>Ends</span>
-                <input type="time" value={specialServiceEnd} onChange={(event) => setSpecialServiceEnd(event.target.value)}/>
-              </label>
-              <button type="button" className="btn secondary" onClick={addSpecialService}>Add service</button>
-            </>
-          )}
-        </div>
-        {specialServices.length > 0 && (
-          <div className="monthly-smart-special-list">
-            {specialServices.map((service, index) => (
-              <div className="monthly-smart-special-chip" key={service.service_date + "|" + service.location_id + "|" + service.service_name}>
-                <span><b>{fmtDate(service.service_date)}</b> · {locationNames.get(service.location_id)} · {service.service_name} · {service.start_time}–{service.end_time}</span>
-                <button
-                  type="button"
-                  aria-label={"Remove " + service.service_name}
-                  onClick={() => { setSpecialServices((current) => current.filter((_, i) => i !== index)); setPreview(null); }}
-                >Remove</button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
       <div className="monthly-smart-rule-summary">
         <div><b>Missing availability</b><span>Eligible</span></div>
         <div><b>Workload</b><span>Opportunity-adjusted balance</span></div>
@@ -1111,8 +894,7 @@ export default function MonthlySmartScheduler({
             disabled={
               applying ||
               Boolean(inputErrors.length) ||
-              (preview.result.generatedAssignmentCount === 0 &&
-                !applicableSlotsForApply(preview).some((slot) => slot.status === "new_special")) ||
+              preview.result.generatedAssignmentCount === 0 ||
               !applicableSlotsForApply(preview).length ||
               (preview.result.preferNotWarnings.length > 0 && !acknowledgedPreferNot)
             }
@@ -1123,12 +905,7 @@ export default function MonthlySmartScheduler({
                 : "Apply the reviewed additive-only draft plan."
             }
           >
-            {applying
-              ? "Applying monthly draft plan…"
-              : preview.result.generatedAssignmentCount === 0 &&
-                  applicableSlotsForApply(preview).some((slot) => slot.status === "new_special")
-                ? "Save special service draft"
-                : `Apply ${preview.result.generatedAssignmentCount} proposed assignment(s) to drafts`}
+            {applying ? "Applying monthly draft plan…" : `Apply ${preview.result.generatedAssignmentCount} proposed assignment(s) to drafts`}
           </button>
         </div>
       )}
