@@ -108,6 +108,9 @@ export default function ScheduleWorkspace({
           {adminScheduleView === "assignments" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Assignment management">
             <div className="toolbar assignment-workspace-heading">
               <div><h2>Build schedule</h2><p className="subtle">Generate a balanced monthly proposal, review service assignments and manage manual coverage. Use Service setup to create recurring templates or one-off services.</p></div>
+              <div className="toolbar-actions assignment-management-actions">
+                <button type="button" className="btn secondary" onClick={() => setAdminScheduleView("setup")}><Plus size={16}/> Add special service</button>
+              </div>
             </div>
             <MonthlySmartScheduler locations={locations} templates={templates} schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} inputErrors={scheduleGenerationErrors} aiWorkerUrl={aiWorkerUrl} aiAccessToken={aiAccessToken} onApplyPlan={onApplyMonthlyPlan}/>
             <details className="assignment-tools-section assignment-tools-manual">
