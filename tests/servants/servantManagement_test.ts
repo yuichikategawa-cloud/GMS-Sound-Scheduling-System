@@ -9,6 +9,7 @@ import {
   loadServantLocationRoleRecords,
   setServantLocationRoles,
   setServantActive,
+  setServantMonthlyServingDaySoftLimit,
   setServantQualifiedRoles,
   type ServantManagementClient,
   type ServantManagementResponse,
@@ -73,7 +74,7 @@ function createFakeClient(
           calls.insert.push(values);
           return response;
         },
-        update: (values: { active: boolean } | { qualified_roles: import("../../src/types.ts").Role[] }) => {
+        update: (values: { active: boolean } | { qualified_roles: import("../../src/types.ts").Role[] } | { monthly_serving_day_soft_limit: number | null }) => {
           calls.update.push(values);
           return {
             eq: async (column: "id", value: string) => {
@@ -302,4 +303,35 @@ Deno.test("servant merge forwards the administrator's identity confirmation", as
       p_identity_verified: true,
     },
   }], "Execution must forward the explicit identity verification flag.");
+});
+
+
+Deno.test("servant monthly soft limit accepts null or an integer from one to ten", async () => {
+  for (const limit of [1, 10, null] as const) {
+    const { client, calls } = createFakeClient();
+    await setServantMonthlyServingDaySoftLimit(client, "servant-123", limit);
+    assertEqual(calls.from, ["servants"], "Soft-limit updates must target the servants table.");
+    assertEqual(calls.update, [{ monthly_serving_day_soft_limit: limit }],
+      "The admin setting must update only the monthly soft-limit column.");
+    assertEqual(calls.eq, [{ column: "id", value: "servant-123" }],
+      "The soft-limit update must be restricted to the selected servant.");
+  }
+});
+
+Deno.test("servant monthly soft limit rejects values outside one to ten before writing", () => {
+  for (const limit of [0, 11, 1.5, Number.NaN]) {
+    const { client, calls } = createFakeClient();
+    let error: unknown;
+    try {
+      setServantMonthlyServingDaySoftLimit(client, "servant-123", limit);
+    } catch (caught) {
+      error = caught;
+    }
+    assertSame(
+      error instanceof Error ? error.message : null,
+      "Monthly serving-day soft limit must be between 1 and 10, or null.",
+      "Invalid limits must be rejected in the service layer before any database write.",
+    );
+    assertEqual(calls.from, [], "Invalid limits must not start a database request.");
+  }
 });
