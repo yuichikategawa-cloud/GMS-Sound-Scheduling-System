@@ -589,7 +589,7 @@ export default function ServantInformationPanel({
                         setMergeConfirm("");
                         setMergeSelection(current => ({ ...current, rule_ids: event.target.checked ? [...current.rule_ids, rule.id!] : current.rule_ids.filter(id => id !== rule.id) }));
                       }}/>
-                      <span>{rule.pattern} · {rule.status} · {fmtDate(rule.effective_from)} – {rule.effective_until ? fmtDate(rule.effective_until) : "No end date"}{rule.notes ? " · " + rule.notes : ""}</span>
+                      <span>{rule.pattern} · {rule.status} · {fmtDate(rule.effective_from)} – {rule.effective_until ? fmtDate(rule.effective_until) : "No end date"} · {rule.weekdays?.length ? rule.weekdays.map((day: number) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day % 7]).join(", ") : "weekday " + rule.weekday} · every {rule.interval_weeks ?? 1} week(s){rule.notes ? " · " + rule.notes : ""}</span>
                     </label>
                   ))}
               </section>
@@ -602,7 +602,17 @@ export default function ServantInformationPanel({
                         setMergeConfirm("");
                         setMergeSelection(current => ({ ...current, preference_ids: event.target.checked ? [...current.preference_ids, preference.id] : current.preference_ids.filter(id => id !== preference.id) }));
                       }}/>
-                      <span>{preference.rule_type.replace(/_/g, " ")}{preference.specific_service_date ? " · " + fmtDate(preference.specific_service_date) : ""}{preference.notes ? " · " + preference.notes : ""}</span>
+                      <span>
+                        {preference.rule_type.replace(/_/g, " ")}
+                        {preference.specific_service_date ? " · " + fmtDate(preference.specific_service_date) : ""}
+                        {preference.effective_from ? " · from " + fmtDate(preference.effective_from) : ""}
+                        {preference.effective_until ? " · until " + fmtDate(preference.effective_until) : ""}
+                        {preference.days_of_week?.length ? " · " + preference.days_of_week.map((day: number) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day % 7]).join(", ") : ""}
+                        {preference.start_time && preference.end_time ? " · " + String(preference.start_time).slice(0,5) + "–" + String(preference.end_time).slice(0,5) : ""}
+                        {preference.location_id ? " · " + (locations.find(location => location.id === preference.location_id)?.name ?? "Church-specific") : ""}
+                        {preference.service_names?.length ? " · " + preference.service_names.join(", ") : ""}
+                        {preference.notes ? " · " + preference.notes : ""}
+                      </span>
                     </label>
                   ))}
               </section>
