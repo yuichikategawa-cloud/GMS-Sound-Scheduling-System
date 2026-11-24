@@ -1,4 +1,5 @@
 -- Production release: optimize the 22 verified public RLS policies flagged by auth_rls_initplan.
+-- This is the exact policy rewrite successfully rehearsed on Staging.
 -- Only wraps auth.uid() in a scalar subquery; policy logic and permissions are unchanged.
 -- The baseline guard aborts rather than applying to an unexpected schema.
 BEGIN;
