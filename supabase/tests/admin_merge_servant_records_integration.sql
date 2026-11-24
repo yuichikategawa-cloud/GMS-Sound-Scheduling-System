@@ -23,8 +23,8 @@ DECLARE
   v_audit_primary integer;
   v_audit_duplicate integer;
 BEGIN
-  IF to_regprocedure('public.admin_merge_servant_records(uuid,uuid,boolean)') IS NULL
-     OR to_regprocedure('gms_internal.admin_merge_servant_records(uuid,uuid,boolean)') IS NULL THEN
+  IF to_regprocedure('public.admin_merge_servant_records(uuid,uuid,boolean,jsonb)') IS NULL
+     OR to_regprocedure('gms_internal.admin_merge_servant_records(uuid,uuid,boolean,jsonb)') IS NULL THEN
     RAISE EXCEPTION 'Dedicated servant merge RPC is missing';
   END IF;
 
