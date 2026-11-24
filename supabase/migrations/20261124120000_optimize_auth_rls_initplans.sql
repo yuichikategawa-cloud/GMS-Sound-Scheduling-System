@@ -1,6 +1,5 @@
 -- Optimize request-scoped auth.uid() evaluation in the 22 Staging-verified RLS policies.
--- This migration changes expression evaluation only. It preserves policy names,
--- commands, roles, USING predicates, and WITH CHECK predicates.
+-- This changes evaluation strategy only; policy names, commands, roles, and predicates remain intact.
 BEGIN;
 
 DO $migration$
@@ -19,10 +18,6 @@ BEGIN
     AND (
       coalesce(p.qual, '') ~ 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
       OR coalesce(p.with_check, '') ~ 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
-    )
-    AND (
-      coalesce(p.qual, '') !~ '[)][[:space:]]*=[[:space:]]*user_id'
-      OR true
     );
 
   IF v_before <> 22 THEN
@@ -85,7 +80,7 @@ BEGIN
 END;
 $migration$;
 
--- Postcondition: no direct auth.uid() calls remain in the targeted public policies.
+-- Remove the approved scalar-subquery form before checking for any remaining direct calls.
 DO $verify$
 DECLARE
   v_remaining integer;
@@ -95,12 +90,10 @@ BEGIN
   FROM pg_catalog.pg_policies p
   WHERE p.schemaname = 'public'
     AND (
-      coalesce(p.qual, '') ~ 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
-      OR coalesce(p.with_check, '') ~ 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
-    )
-    AND (
-      coalesce(p.qual, '') !~ '[)][[:space:]]*=[[:space:]]*user_id'
-      OR true
+      regexp_replace(coalesce(p.qual, ''), '[（(]select auth[.]uid[[:space:]]*[(][[:space:]]*[)][）)]', '', 'g')
+        ~ 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
+      OR regexp_replace(coalesce(p.with_check, ''), '[（(]select auth[.]uid[[:space:]]*[(][[:space:]]*[)][）)]', '', 'g')
+        ~ 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
     );
 
   IF v_remaining <> 0 THEN
