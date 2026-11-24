@@ -13,8 +13,11 @@ DECLARE
   v_schedule uuid;
   v_assignment uuid;
   v_availability uuid;
+  v_retained_availability uuid;
   v_rule uuid;
+  v_retained_rule uuid;
   v_preference uuid;
+  v_retained_preference uuid;
   v_transfer_selection jsonb;
   v_preview jsonb;
   v_result jsonb;
@@ -92,6 +95,25 @@ BEGIN
     current_date + 200,'Transfer fixture',true,v_admin
   ) RETURNING id INTO v_preference;
 
+  INSERT INTO public.servant_availability(servant_id,service_date,status,notes)
+  VALUES(v_duplicate_servant,current_date + 121,'unavailable','Leave on duplicate fixture')
+  RETURNING id INTO v_retained_availability;
+  INSERT INTO public.servant_availability_rules(
+    servant_id,pattern,status,effective_from,effective_until,
+    weekday,ordinal,weekdays,interval_weeks,notes,created_by
+  ) VALUES (
+    v_duplicate_servant,'sunday','unavailable',current_date + 181,NULL,
+    0,2,ARRAY[0]::smallint[],1,'Leave on duplicate fixture',v_admin
+  ) RETURNING id INTO v_retained_rule;
+  INSERT INTO public.servant_serving_preferences(
+    servant_id,rule_type,days_of_week,start_time,end_time,
+    location_id,service_names,specific_service_date,notes,active,created_by
+  ) VALUES (
+    v_duplicate_servant,'allowed_specific_service_date',ARRAY[]::smallint[],
+    NULL,NULL,v_location,ARRAY['Retained Fixture']::text[],
+    current_date + 201,'Leave on duplicate fixture',true,v_admin
+  ) RETURNING id INTO v_retained_preference;
+
   v_transfer_selection := jsonb_build_object(
     'availability_ids',jsonb_build_array(v_availability),
     'rule_ids',jsonb_build_array(v_rule),
@@ -142,6 +164,12 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM public.servant_availability_rules WHERE id=v_rule AND servant_id=v_keep_servant)
      OR NOT EXISTS (SELECT 1 FROM public.servant_serving_preferences WHERE id=v_preference AND servant_id=v_keep_servant) THEN
     RAISE EXCEPTION 'Selected future availability, recurring rule or serving preference was not transferred';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.servant_availability WHERE id=v_retained_availability AND servant_id=v_duplicate_servant)
+     OR NOT EXISTS (SELECT 1 FROM public.servant_availability_rules WHERE id=v_retained_rule AND servant_id=v_duplicate_servant)
+     OR NOT EXISTS (SELECT 1 FROM public.servant_serving_preferences WHERE id=v_retained_preference AND servant_id=v_duplicate_servant) THEN
+    RAISE EXCEPTION 'Unchecked future availability, recurring rule or preference was not retained on the duplicate';
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.servant_location_roles
