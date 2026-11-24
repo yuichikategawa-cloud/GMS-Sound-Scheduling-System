@@ -343,14 +343,20 @@ BEGIN
                         'qualifications_copied', v_roles,
                         'dated_availability_transferred', cardinality(v_availability_ids),
                         'recurring_rules_transferred', cardinality(v_rule_ids),
-                        'serving_preferences_transferred', cardinality(v_preference_ids))),
+                        'serving_preferences_transferred', cardinality(v_preference_ids),
+                        'availability_ids_transferred', to_jsonb(v_availability_ids),
+                        'rule_ids_transferred', to_jsonb(v_rule_ids),
+                        'preference_ids_transferred', to_jsonb(v_preference_ids))),
     (auth.uid(), 'servants', p_duplicate_servant_id::text, 'MERGE_SERVANT_DUPLICATE',
      to_jsonb(v_duplicate),
      jsonb_build_object('merged_into_servant_id', p_keep_servant_id,
                         'deactivated', true,
                         'dated_availability_transferred', cardinality(v_availability_ids),
                         'recurring_rules_transferred', cardinality(v_rule_ids),
-                        'serving_preferences_transferred', cardinality(v_preference_ids)));
+                        'serving_preferences_transferred', cardinality(v_preference_ids),
+                        'availability_ids_transferred', to_jsonb(v_availability_ids),
+                        'rule_ids_transferred', to_jsonb(v_rule_ids),
+                        'preference_ids_transferred', to_jsonb(v_preference_ids)));
 
   RETURN jsonb_build_object(
     'ready', true,
