@@ -8,6 +8,8 @@ DECLARE
   v_schedule uuid;
   v_test_schedule uuid;
   v_request_assignment uuid;
+  v_rule uuid;
+  v_preference uuid;
   v_location uuid;
   v_active uuid := gen_random_uuid();
   v_assignment_blocked uuid := gen_random_uuid();
@@ -96,11 +98,28 @@ BEGIN
   VALUES (v_clean, current_date + 14, 'available');
   INSERT INTO public.servant_location_roles(servant_id, location_id, role)
   VALUES (v_clean, v_location, 'FOH');
+  INSERT INTO public.servant_availability_rules(
+    servant_id, pattern, status, effective_from, effective_until,
+    weekday, ordinal, weekdays, interval_weeks, notes, created_by
+  ) VALUES (
+    v_clean, 'saturday', 'unavailable', current_date + 30, NULL,
+    6, 2, ARRAY[6]::smallint[], 1, 'Deletion cleanup regression', v_admin
+  ) RETURNING id INTO v_rule;
+  INSERT INTO public.servant_serving_preferences(
+    servant_id, rule_type, days_of_week, start_time, end_time,
+    location_id, service_names, specific_service_date, notes, active, created_by
+  ) VALUES (
+    v_clean, 'allowed_specific_service_date', ARRAY[]::smallint[],
+    NULL, NULL, v_location, ARRAY[]::text[], current_date + 45,
+    'Deletion cleanup regression', true, v_admin
+  ) RETURNING id INTO v_preference;
 
   v_result := public.admin_delete_servant_record(v_clean, false);
   IF (v_result->>'ready')::boolean IS DISTINCT FROM true
      OR (v_result->>'linked_account_preserved')::boolean IS DISTINCT FROM true
      OR (v_result->>'availability_entries_to_remove')::integer <> 1
+     OR (v_result->>'recurring_rules_to_remove')::integer <> 1
+     OR (v_result->>'preferences_to_remove')::integer <> 1
      OR (v_result->>'church_qualifications_to_remove')::integer <> 1 THEN
     RAISE EXCEPTION 'Eligible inactive servant preview is incorrect: %', v_result;
   END IF;
@@ -116,8 +135,14 @@ BEGIN
     RAISE EXCEPTION 'Linked login/profile was deleted unexpectedly';
   END IF;
   IF EXISTS (SELECT 1 FROM public.servant_availability WHERE servant_id=v_clean)
+     OR EXISTS (SELECT 1 FROM public.servant_availability_rules WHERE servant_id=v_clean)
+     OR EXISTS (SELECT 1 FROM public.servant_serving_preferences WHERE servant_id=v_clean)
      OR EXISTS (SELECT 1 FROM public.servant_location_roles WHERE servant_id=v_clean) THEN
-    RAISE EXCEPTION 'Servant-specific availability or qualifications were not cleaned up';
+    RAISE EXCEPTION 'Servant-specific availability, rules, preferences or qualifications were not cleaned up';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.servant_availability_rules WHERE id=v_rule)
+     OR EXISTS (SELECT 1 FROM public.servant_serving_preferences WHERE id=v_preference) THEN
+    RAISE EXCEPTION 'Explicit cleanup did not remove the fixture rule and preference rows';
   END IF;
   SELECT count(*) INTO v_audit_count
     FROM public.audit_logs
