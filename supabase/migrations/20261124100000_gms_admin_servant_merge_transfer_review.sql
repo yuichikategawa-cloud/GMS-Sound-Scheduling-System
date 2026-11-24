@@ -397,9 +397,9 @@ AS $wrapper$
 $wrapper$;
 
 REVOKE ALL ON FUNCTION public.admin_merge_servant_records(uuid, uuid, boolean, jsonb, boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.admin_merge_servant_records(uuid, uuid, boolean, jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_merge_servant_records(uuid, uuid, boolean, jsonb, boolean) TO authenticated;
 REVOKE ALL ON FUNCTION gms_internal.admin_merge_servant_records(uuid, uuid, boolean, jsonb, boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION gms_internal.admin_merge_servant_records(uuid, uuid, boolean, jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION gms_internal.admin_merge_servant_records(uuid, uuid, boolean, jsonb, boolean) TO authenticated;
 
 NOTIFY pgrst, 'reload schema';
 COMMIT;
