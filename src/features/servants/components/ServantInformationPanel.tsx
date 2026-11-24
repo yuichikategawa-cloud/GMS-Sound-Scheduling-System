@@ -726,7 +726,7 @@ export default function ServantInformationPanel({
                   <option value="">Choose a member account</option>
                   {linkableAccountCandidates.map((account: any) => (
                     <option key={account.user_id} value={account.user_id}>
-                      {account.full_name} · {account.username || account.email || "No username"}{account.linked_servant ? ` (currently linked to ${account.linked_servant.full_name})` : ""}
+                      {account.full_name} · {account.username || account.email || "No username"}{account.linked_servant ? ` (currently linked to ${account.linked_servant.full_name})` : " (not linked to a servant)"}
                     </option>
                   ))}
                 </select>
