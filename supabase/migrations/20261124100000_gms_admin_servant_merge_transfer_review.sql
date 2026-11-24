@@ -10,7 +10,8 @@ CREATE FUNCTION gms_internal.admin_merge_servant_records(
   p_keep_servant_id uuid,
   p_duplicate_servant_id uuid,
   p_execute boolean DEFAULT false,
-  p_transfer_selection jsonb DEFAULT '{}'::jsonb
+  p_transfer_selection jsonb DEFAULT '{}'::jsonb,
+  p_identity_verified boolean DEFAULT false
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -223,6 +224,10 @@ BEGIN
     RAISE EXCEPTION 'Merge blocked: % schedule, availability or preference conflict(s) must be resolved first', v_conflicts;
   END IF;
 
+  IF p_execute AND p_identity_verified IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Confirm that both linked accounts belong to the same person before executing this merge';
+  END IF;
+
   IF NOT p_execute THEN
     RETURN jsonb_build_object(
       'ready', true,
@@ -380,19 +385,20 @@ CREATE FUNCTION public.admin_merge_servant_records(
   p_keep_servant_id uuid,
   p_duplicate_servant_id uuid,
   p_execute boolean DEFAULT false,
-  p_transfer_selection jsonb DEFAULT '{}'::jsonb
+  p_transfer_selection jsonb DEFAULT '{}'::jsonb,
+  p_identity_verified boolean DEFAULT false
 )
 RETURNS jsonb
 LANGUAGE sql
 SECURITY INVOKER
 SET search_path TO 'pg_catalog'
 AS $wrapper$
-  SELECT gms_internal.admin_merge_servant_records($1, $2, $3, $4)
+  SELECT gms_internal.admin_merge_servant_records($1, $2, $3, $4, $5)
 $wrapper$;
 
-REVOKE ALL ON FUNCTION public.admin_merge_servant_records(uuid, uuid, boolean, jsonb) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.admin_merge_servant_records(uuid, uuid, boolean, jsonb, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_merge_servant_records(uuid, uuid, boolean, jsonb) TO authenticated;
-REVOKE ALL ON FUNCTION gms_internal.admin_merge_servant_records(uuid, uuid, boolean, jsonb) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION gms_internal.admin_merge_servant_records(uuid, uuid, boolean, jsonb, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION gms_internal.admin_merge_servant_records(uuid, uuid, boolean, jsonb) TO authenticated;
 
 NOTIFY pgrst, 'reload schema';
