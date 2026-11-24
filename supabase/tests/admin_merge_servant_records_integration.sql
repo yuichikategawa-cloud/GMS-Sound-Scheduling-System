@@ -12,6 +12,10 @@ DECLARE
   v_location uuid;
   v_schedule uuid;
   v_assignment uuid;
+  v_availability uuid;
+  v_rule uuid;
+  v_preference uuid;
+  v_transfer_selection jsonb;
   v_preview jsonb;
   v_result jsonb;
   v_message text;
@@ -69,6 +73,31 @@ BEGIN
   VALUES(v_schedule,v_duplicate_servant,'Monitor','confirmed')
   RETURNING id INTO v_assignment;
 
+  INSERT INTO public.servant_availability(servant_id,service_date,status,notes)
+  VALUES(v_duplicate_servant,current_date + 120,'available','Transfer fixture')
+  RETURNING id INTO v_availability;
+  INSERT INTO public.servant_availability_rules(
+    servant_id,pattern,status,effective_from,effective_until,
+    weekday,ordinal,weekdays,interval_weeks,notes,created_by
+  ) VALUES (
+    v_duplicate_servant,'saturday','unavailable',current_date + 180,NULL,
+    6,2,ARRAY[6]::smallint[],1,'Transfer fixture',v_admin
+  ) RETURNING id INTO v_rule;
+  INSERT INTO public.servant_serving_preferences(
+    servant_id,rule_type,days_of_week,start_time,end_time,
+    location_id,service_names,specific_service_date,notes,active,created_by
+  ) VALUES (
+    v_duplicate_servant,'allowed_specific_service_date',ARRAY[]::smallint[],
+    NULL,NULL,v_location,ARRAY['Merge Integration Fixture']::text[],
+    current_date + 200,'Transfer fixture',true,v_admin
+  ) RETURNING id INTO v_preference;
+
+  v_transfer_selection := jsonb_build_object(
+    'availability_ids',jsonb_build_array(v_availability),
+    'rule_ids',jsonb_build_array(v_rule),
+    'preference_ids',jsonb_build_array(v_preference)
+  );
+
   -- Exercise the same authenticated admin identity used by the application.
   PERFORM set_config('request.jwt.claim.sub',v_admin::text,true);
 
@@ -89,7 +118,13 @@ BEGIN
     RAISE EXCEPTION 'Merge preview unexpectedly changed source data';
   END IF;
 
-  v_result := public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,true);
+  IF jsonb_array_length(v_preview->'future_availability') <> 1
+     OR jsonb_array_length(v_preview->'future_recurring_rules') <> 1
+     OR jsonb_array_length(v_preview->'future_serving_preferences') <> 1 THEN
+    RAISE EXCEPTION 'Merge preview did not expose the three future-data categories: %',v_preview;
+  END IF;
+
+  v_result := public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,true,v_transfer_selection);
   IF (v_result->>'executed')::boolean IS DISTINCT FROM true
      OR (v_result->>'duplicate_deactivated')::boolean IS DISTINCT FROM true
      OR (v_result->>'assignments_moved')::integer <> 1 THEN
@@ -101,6 +136,12 @@ BEGIN
      OR v_assignment_after.servant_id IS DISTINCT FROM v_keep_servant
      OR v_assignment_after.confirmation_status IS DISTINCT FROM 'confirmed' THEN
     RAISE EXCEPTION 'Assignment ID or confirmation status was not preserved after merge';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.servant_availability WHERE id=v_availability AND servant_id=v_keep_servant)
+     OR NOT EXISTS (SELECT 1 FROM public.servant_availability_rules WHERE id=v_rule AND servant_id=v_keep_servant)
+     OR NOT EXISTS (SELECT 1 FROM public.servant_serving_preferences WHERE id=v_preference AND servant_id=v_keep_servant) THEN
+    RAISE EXCEPTION 'Selected future availability, recurring rule or serving preference was not transferred';
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.servant_location_roles
