@@ -175,7 +175,7 @@ export function validateRecurringAvailabilityRule(
   }
 
   if (
-    (candidate.service_scope_mode ?? "all") !== "all' &&
+    (candidate.service_scope_mode ?? "all") !== "all" &&
     (!Array.isArray(candidate.service_names) || candidate.service_names.length === 0 ||
       new Set(candidate.service_names).size !== candidate.service_names.length)
   ) {
