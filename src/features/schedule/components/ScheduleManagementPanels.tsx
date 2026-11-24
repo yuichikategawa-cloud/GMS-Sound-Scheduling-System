@@ -171,7 +171,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   if(days>=5)warnings.push(`High workload: ${days} serving days in the previous 30 days`);
   const monthlyWorkload=monthlyWorkloadCounts(servantId,schedule);
   const softLimit=person?.monthly_serving_day_soft_limit;
-  if(typeof softLimit==="number"&&monthlyWorkload.projected>softLimit)warnings.push(`Monthly soft limit exceeded: ${monthlyWorkload.projected} projected unique serving days this month (admin limit ${softLimit}). This is a warning only.`);
+  if(typeof softLimit==="number"&&monthlyWorkload.projected>softLimit)warnings.push(`Soft limit exceeded: ${monthlyWorkload.projected}/${softLimit} days this month. Advisory only.`);
   return {personName:person?.full_name??"Servant",blockers,warnings,status,monthlyWorkload};
  };
  const copyPrevious=()=>{
@@ -231,7 +231,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
    if(days>=5)warnings.push(`${personName} already served ${days} days in the previous 30 days`);
    const monthlyWorkload=monthlyWorkloadCounts(servantId,schedule);
    const softLimit=servants.find(person=>person.id===servantId)?.monthly_serving_day_soft_limit;
-   if(typeof softLimit==="number"&&monthlyWorkload.projected>softLimit)warnings.push(`${personName}: ${monthlyWorkload.projected} projected unique serving days this month exceeds the admin soft limit of ${softLimit} (warning only)`);
+   if(typeof softLimit==="number"&&monthlyWorkload.projected>softLimit)warnings.push(`${personName}: ${monthlyWorkload.projected}/${softLimit} monthly days. Soft limit exceeded (advisory).`);
    if(availability.some(a=>a.servant_id===servantId&&a.service_date===schedule.service_date&&a.status==="prefer_not"))warnings.push(`${personName} prefers not to serve on ${fmtDate(schedule.service_date)}`);
    return warnings;
   });
