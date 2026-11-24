@@ -717,3 +717,13 @@
   padding:10px 13px;
   font-size:12px;
 }
+
+
+/* Keep the collapsed header and expanded body of servant records on one
+   consistent dark surface. Avoid a lighter band behind the servant identity. */
+:root[data-theme="dark"] .servant-directory-block .servant-record,
+:root[data-theme="dark"] .servant-directory-block .servant-record-heading,
+:root[data-theme="dark"] .servant-directory-block .servant-record-heading .servant-record-summary,
+:root[data-theme="dark"] .servant-directory-block .servant-record-detail{
+  background:var(--surface-muted)!important;
+}
