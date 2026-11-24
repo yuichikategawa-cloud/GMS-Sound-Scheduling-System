@@ -135,12 +135,12 @@ export default function MonthlySmartScheduler({
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
   const [includeAssistant, setIncludeAssistant] = useState(false);
   const [specialServices, setSpecialServices] = useState<MonthlySpecialServiceInput[]>([]);
+  const [teamPatternOverrides, setTeamPatternOverrides] = useState<Record<string, MonthlyServingTeamPattern>>({});
+  const [preview, setPreview] = useState<PreviewData | null>(null);
   const updateSpecialServices = useCallback<Dispatch<SetStateAction<MonthlySpecialServiceInput[]>>>((next) => {
     setSpecialServices(next);
     setPreview(null);
   }, []);
-  const [teamPatternOverrides, setTeamPatternOverrides] = useState<Record<string, MonthlyServingTeamPattern>>({});
-  const [preview, setPreview] = useState<PreviewData | null>(null);
   const [reviewLocationId, setReviewLocationId] = useState("");
   const [error, setError] = useState("");
   const [acknowledgedPreferNot, setAcknowledgedPreferNot] = useState(false);
