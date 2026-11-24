@@ -6,6 +6,8 @@ import { ChevronDown, GitMerge, Plus, Trash2, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
 import { dailyChurchColor } from "../../../shared/churchColors";
+import type { AvailabilityRecord, RecurringAvailabilityRule } from "../../availability/services/recurringAvailability";
+import type { ServingPreferenceRecord } from "../../availability/services/availabilityData";
 
 type ServantInformationPanelProps = {
   isAdmin: boolean;
