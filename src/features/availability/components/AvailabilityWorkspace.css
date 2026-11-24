@@ -1645,3 +1645,11 @@
     white-space:nowrap;
   }
 }
+
+
+/* Recurring restriction service scope controls */
+.rule-service-scope{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-muted)}
+.rule-service-scope>label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:750;color:var(--text-subtle)}
+.rule-service-scope select{box-sizing:border-box;width:100%;min-height:42px;border:1px solid var(--border-strong);border-radius:9px;padding:10px 12px;background:#fff;color:#293448;font-size:13px}
+.rule-service-scope .preference-service-picker{margin-top:2px}
+.rule-service-scope>small{font-size:10px;line-height:1.45;color:var(--muted)}
