@@ -1,0 +1,84 @@
+import type { Location, Schedule, ScheduleView, Servant } from "../../types";
+import { mapSchedules } from "../../features/schedule/services/mapSchedules";
+import { loadScheduleWorkspaceData } from "../../features/schedule/services/scheduleData";
+import { loadAvailabilityWorkspaceData } from "../../features/availability/services/availabilityData";
+import { loadServantLocationRoleRecords, loadServantRecords } from "../../features/servants/services/servantManagement";
+import { loadServingRequestData } from "../../features/requests/services/requestData";
+
+/** Reloads only Schedule-owned data after a Schedule mutation. */
+export async function loadScheduleRefreshData(
+  client: any,
+  currentServants: Servant[],
+): Promise<{
+  locations: Location[];
+  templates: Awaited<ReturnType<typeof loadScheduleWorkspaceData>>["templates"]["data"];
+  schedules: ScheduleView[];
+}> {
+  const result = await loadScheduleWorkspaceData(client);
+  for (const required of [result.locations, result.schedules, result.assignments]) {
+    if (required.error) throw required.error;
+  }
+  const locations = (result.locations.data ?? []) as Location[];
+  return {
+    locations,
+    templates: result.templates.error ? [] : result.templates.data ?? [],
+    schedules: mapSchedules(
+      (result.schedules.data ?? []) as Schedule[],
+      result.assignments.data ?? [],
+      locations,
+      currentServants,
+    ),
+  };
+}
+
+/** Reloads only Availability-owned data after an Availability mutation. */
+export function loadAvailabilityRefreshData(client: any) {
+  return loadAvailabilityWorkspaceData(client);
+}
+
+/** Reloads servant rows and church-specific qualifications after a Servants mutation. */
+export async function loadServantRefreshData(
+  client: any,
+  locations: Location[],
+): Promise<{ servants: Servant[]; qualificationError: unknown | null }> {
+  const [servantResult, roleResult] = await Promise.all([
+    loadServantRecords(client),
+    loadServantLocationRoleRecords(client),
+  ]);
+  if (servantResult.error) throw servantResult.error;
+
+  const rolesByServant = new Map<string, Record<string, import("../../types").Role[]>>();
+  for (const servant of servantResult.data ?? []) {
+    rolesByServant.set(
+      servant.id,
+      Object.fromEntries(locations.map(location => [location.id, []])),
+    );
+  }
+  for (const permission of roleResult.data ?? []) {
+    const byLocation = rolesByServant.get(permission.servant_id);
+    if (!byLocation || !locations.some(location => location.id === permission.location_id)) continue;
+    byLocation[permission.location_id] = [
+      ...(byLocation[permission.location_id] ?? []),
+      permission.role,
+    ];
+  }
+  return {
+    servants: (servantResult.data ?? []).map(servant => ({
+      ...servant,
+      qualified_roles_by_location: rolesByServant.get(servant.id) ?? {},
+    })),
+    qualificationError: roleResult.error,
+  };
+}
+
+/** Reloads only Requests-owned data after a request or swap mutation. */
+export async function loadRequestRefreshData(client: any): Promise<{
+  requests: NonNullable<Awaited<ReturnType<typeof loadServingRequestData>>["requests"]["data"]>;
+  requestReads: NonNullable<Awaited<ReturnType<typeof loadServingRequestData>>["reads"]["data"]>;
+}> {
+  const result = await loadServingRequestData(client);
+  return {
+    requests: result.requests.error ? [] : result.requests.data ?? [],
+    requestReads: result.reads.error ? [] : result.reads.data ?? [],
+  };
+}
