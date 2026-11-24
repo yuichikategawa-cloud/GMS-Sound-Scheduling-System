@@ -346,7 +346,7 @@ export default function ServantInformationPanel({
           <div className="servant-directory-heading">
             <div>
               <h3>Unlinked servant login accounts</h3>
-              <p className="subtle">These accounts are retained and remain active, but are not currently linked to a servant record. Accounts retained after servant-record deletion appear here.</p>
+              <p className="subtle">These accounts are retained with their existing Auth status, but are not currently linked to a servant record. Accounts retained after servant-record deletion appear here.</p>
             </div>
             <b>{unlinkedAccounts.length} accounts</b>
           </div>
