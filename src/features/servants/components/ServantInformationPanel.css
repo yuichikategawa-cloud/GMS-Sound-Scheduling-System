@@ -1332,3 +1332,92 @@
     max-width:100%;
   }
 }
+
+
+/* Three-column monthly workload layout matching the marked regions:
+   explanation (44%), editor (36%), and save action (20%). */
+.servant-monthly-serving-limit-content{
+  grid-template-columns:minmax(0,1.22fr) minmax(320px,1fr) minmax(190px,.55fr)!important;
+  align-items:stretch;
+  gap:18px;
+}
+.servant-monthly-serving-limit-content>p:first-child{
+  grid-column:1;
+  width:100%;
+  max-width:430px;
+  justify-self:start;
+  align-self:center;
+  line-height:1.55;
+}
+.servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls{
+  grid-column:2;
+  display:grid;
+  align-content:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  max-width:none;
+}
+.servant-monthly-serving-limit-controls label{
+  display:grid;
+  gap:7px;
+  width:100%;
+  min-width:0;
+}
+.servant-monthly-serving-limit-controls label>span{
+  line-height:1.35;
+}
+.servant-monthly-serving-limit-controls input{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  box-sizing:border-box;
+}
+.servant-monthly-serving-limit-controls>small{
+  line-height:1.45;
+}
+.servant-monthly-serving-limit-controls .servant-monthly-serving-limit-error{
+  margin:0;
+}
+.servant-monthly-serving-limit-save{
+  grid-column:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+}
+.servant-monthly-serving-limit-save .btn{
+  width:min(100%,190px);
+  min-height:42px;
+  justify-content:center;
+  white-space:normal;
+}
+.servant-monthly-serving-limit-content.is-readonly{
+  grid-template-columns:minmax(0,1.22fr) minmax(0,1.55fr)!important;
+}
+.servant-monthly-serving-limit-content.is-readonly>p:first-child{grid-column:1}
+.servant-monthly-serving-limit-content.is-readonly .servant-monthly-serving-limit-readonly{
+  grid-column:2;
+  align-self:center;
+  margin:0;
+}
+@media(max-width:900px){
+  .servant-monthly-serving-limit-content{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:13px;
+  }
+  .servant-monthly-serving-limit-content>p:first-child,
+  .servant-monthly-serving-limit-content .servant-monthly-serving-limit-controls,
+  .servant-monthly-serving-limit-save,
+  .servant-monthly-serving-limit-content.is-readonly .servant-monthly-serving-limit-readonly{
+    grid-column:1;
+    max-width:none;
+  }
+  .servant-monthly-serving-limit-save{
+    justify-content:flex-start;
+  }
+  .servant-monthly-serving-limit-save .btn{
+    width:auto;
+    min-width:170px;
+  }
+}
