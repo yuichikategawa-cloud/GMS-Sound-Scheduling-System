@@ -52,6 +52,25 @@ export type DashboardStateAction =
     update: DashboardStateUpdater<DashboardState["requestReads"]>;
   }
   | { type: "set-availability-deadline"; value: string }
+  | {
+    type: "set-schedule-workspace";
+    locations: DashboardState["locations"];
+    templates: DashboardState["templates"];
+    schedules: DashboardState["schedules"];
+  }
+  | {
+    type: "set-availability-workspace";
+    availability: DashboardState["availability"];
+    availabilityRules: DashboardState["availabilityRules"];
+    servingPreferences: DashboardState["servingPreferences"];
+    availabilityDeadline: string;
+  }
+  | { type: "set-servants"; value: DashboardState["servants"] }
+  | {
+    type: "set-requests";
+    requests: DashboardState["requests"];
+    requestReads: DashboardState["requestReads"];
+  }
   | { type: "set-audit-logs"; value: DashboardState["auditLogs"] }
   | {
     type: "set-servant-directory";
@@ -117,6 +136,29 @@ export function dashboardStateReducer(
       };
     case "set-availability-deadline":
       return { ...state, availabilityDeadline: action.value };
+    case "set-schedule-workspace":
+      return {
+        ...state,
+        locations: action.locations,
+        templates: action.templates,
+        schedules: action.schedules,
+      };
+    case "set-availability-workspace":
+      return {
+        ...state,
+        availability: action.availability,
+        availabilityRules: action.availabilityRules,
+        servingPreferences: action.servingPreferences,
+        availabilityDeadline: action.availabilityDeadline,
+      };
+    case "set-servants":
+      return { ...state, servants: action.value };
+    case "set-requests":
+      return {
+        ...state,
+        requests: action.requests,
+        requestReads: action.requestReads,
+      };
     case "set-audit-logs":
       return { ...state, auditLogs: action.value };
     case "set-servant-directory":
