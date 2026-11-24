@@ -128,7 +128,7 @@ BEGIN
     location_id, service_names, specific_service_date, notes, active, created_by
   ) VALUES (
     v_clean, 'allowed_specific_service_date', ARRAY[]::smallint[],
-    NULL, NULL, v_location, ARRAY[]::text[], current_date + 45,
+    NULL, NULL, v_location, ARRAY['Deletion Cleanup Fixture']::text[], current_date + 45,
     'Deletion cleanup regression', true, v_admin
   ) RETURNING id INTO v_preference;
 
