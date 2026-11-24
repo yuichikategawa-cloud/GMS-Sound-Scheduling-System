@@ -26,8 +26,8 @@ DECLARE
   v_audit_primary integer;
   v_audit_duplicate integer;
 BEGIN
-  IF to_regprocedure('public.admin_merge_servant_records(uuid,uuid,boolean,jsonb)') IS NULL
-     OR to_regprocedure('gms_internal.admin_merge_servant_records(uuid,uuid,boolean,jsonb)') IS NULL THEN
+  IF to_regprocedure('public.admin_merge_servant_records(uuid,uuid,boolean,jsonb,boolean)') IS NULL
+     OR to_regprocedure('gms_internal.admin_merge_servant_records(uuid,uuid,boolean,jsonb,boolean)') IS NULL THEN
     RAISE EXCEPTION 'Dedicated servant merge RPC is missing';
   END IF;
 
@@ -146,7 +146,7 @@ BEGIN
     RAISE EXCEPTION 'Merge preview did not expose the three future-data categories: %',v_preview;
   END IF;
 
-  v_result := public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,true,v_transfer_selection);
+  v_result := public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,true,v_transfer_selection,true);
   IF (v_result->>'executed')::boolean IS DISTINCT FROM true
      OR (v_result->>'duplicate_deactivated')::boolean IS DISTINCT FROM true
      OR (v_result->>'assignments_moved')::integer <> 1 THEN
