@@ -10,6 +10,12 @@ import {
 import { X, WifiOff } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { useDashboardLoader } from "./app/hooks/useDashboardLoader";
+import {
+  loadAvailabilityRefreshData,
+  loadRequestRefreshData,
+  loadScheduleRefreshData,
+  loadServantRefreshData,
+} from "./app/services/dashboardRefresh";
 import { createProfileLoadGuard } from "./app/services/profileLoadGuard";
 import type { Profile, ScheduleView } from "./types";
 import { errorText, today } from "./shared/formatters";
@@ -176,6 +182,67 @@ export default function App() {
     lazyTabDataState.current.directoryLoadedUserId = null;
     setLazyTabDataRefresh(value => value + 1);
   }, [loadCoreDashboard]);
+
+  const refreshScheduleData = useCallback(async () => {
+    if (!supabase) return;
+    const data = await loadScheduleRefreshData(supabase, servants);
+    dispatchDashboardState({
+      type: "set-schedule-workspace",
+      locations: data.locations,
+      templates: data.templates,
+      schedules: data.schedules,
+    });
+  }, [servants]);
+
+  const refreshAvailabilityData = useCallback(async () => {
+    if (!supabase) return;
+    const data = await loadAvailabilityRefreshData(supabase);
+    // A failed required Availability read must not silently replace trusted state
+    // with empty arrays or make Smart Scheduling appear ready.
+    if (data.generationErrors.length > 0) {
+      throw new Error(data.generationErrors.join(" "));
+    }
+    dispatchDashboardState({
+      type: "set-availability-workspace",
+      availability: data.availability,
+      availabilityRules: data.rules,
+      servingPreferences: data.preferences,
+      availabilityDeadline: data.deadline,
+    });
+  }, []);
+
+  const refreshServantData = useCallback(async () => {
+    if (!supabase) return;
+    const data = await loadServantRefreshData(supabase, locations);
+    if (data.qualificationError) {
+      throw new Error("Church-specific servant qualifications could not be refreshed. Smart Scheduling remains blocked until they can be verified.");
+    }
+    dispatchDashboardState({ type: "set-servants", value: data.servants });
+    const scheduleData = await loadScheduleRefreshData(supabase, data.servants);
+    dispatchDashboardState({
+      type: "set-schedule-workspace",
+      locations: scheduleData.locations,
+      templates: scheduleData.templates,
+      schedules: scheduleData.schedules,
+    });
+    lazyTabDataState.current.directoryLoadedUserId = null;
+    setLazyTabDataRefresh(value => value + 1);
+  }, [locations]);
+
+  const refreshRequestData = useCallback(async () => {
+    if (!supabase) return;
+    const [requests, scheduleData] = await Promise.all([
+      loadRequestRefreshData(supabase),
+      loadScheduleRefreshData(supabase, servants),
+    ]);
+    dispatchDashboardState({ type: "set-requests", ...requests });
+    dispatchDashboardState({
+      type: "set-schedule-workspace",
+      locations: scheduleData.locations,
+      templates: scheduleData.templates,
+      schedules: scheduleData.schedules,
+    });
+  }, [servants]);
 
   const { installPrompt, pwaInstalled, isOnline, clearInstallPrompt } = useBrowserLifecycle({
     profileId: profile?.id,
