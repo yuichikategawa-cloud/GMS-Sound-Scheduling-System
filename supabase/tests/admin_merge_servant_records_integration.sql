@@ -146,6 +146,22 @@ BEGIN
     RAISE EXCEPTION 'Merge preview did not expose the three future-data categories: %',v_preview;
   END IF;
 
+  BEGIN
+    PERFORM public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,true,v_transfer_selection,false);
+    RAISE EXCEPTION 'Merge unexpectedly executed without explicit identity confirmation';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
+    IF v_message <> 'Confirm that both linked accounts belong to the same person before executing this merge' THEN
+      RAISE;
+    END IF;
+  END;
+
+  IF NOT EXISTS (SELECT 1 FROM public.assignments
+                  WHERE id=v_assignment AND servant_id=v_duplicate_servant
+                    AND confirmation_status='confirmed') THEN
+    RAISE EXCEPTION 'Rejected merge changed the duplicate assignment';
+  END IF;
+
   v_result := public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,true,v_transfer_selection,true);
   IF (v_result->>'executed')::boolean IS DISTINCT FROM true
      OR (v_result->>'duplicate_deactivated')::boolean IS DISTINCT FROM true
