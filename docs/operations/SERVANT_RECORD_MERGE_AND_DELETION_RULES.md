@@ -5,7 +5,7 @@ These rules govern the administrator-only servant merge and inactive-servant del
 ## Merge duplicate servant records
 
 1. **Identity and authority**
-   - An administrator must verify that both records represent the same person.
+   - An administrator must independently verify that both records represent the same person and explicitly confirm this in the merge dialog. The database refuses execution unless this confirmation is passed.
    - Both records must exist, be active, and have separate linked login accounts.
    - The administrator explicitly chooses the primary record. Its personal and CG profile information remains authoritative.
 
