@@ -164,6 +164,8 @@ Deno.test("open-ended rules use the supplied horizon and virtual rows preserve t
         notes: "Recurring restriction",
         is_recurring: true,
         rule_id: "rule-1",
+        service_scope_mode: "all",
+        service_names: [],
       },
       {
         id: "rule-rule-1-2026-11-03",
@@ -173,6 +175,8 @@ Deno.test("open-ended rules use the supplied horizon and virtual rows preserve t
         notes: "Recurring restriction",
         is_recurring: true,
         rule_id: "rule-1",
+        service_scope_mode: "all",
+        service_names: [],
       },
       {
         id: "rule-rule-1-2026-11-04",
@@ -182,6 +186,8 @@ Deno.test("open-ended rules use the supplied horizon and virtual rows preserve t
         notes: "Recurring restriction",
         is_recurring: true,
         rule_id: "rule-1",
+        service_scope_mode: "all",
+        service_names: [],
       },
     ],
     "Open-ended rules should use the two-year horizon supplied by the caller and keep the UI row shape.",
