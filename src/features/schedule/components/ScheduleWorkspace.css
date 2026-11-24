@@ -3230,3 +3230,30 @@
   .monthly-church-date>h4{font-size:16px!important;line-height:1.4;padding:13px 14px!important}
   .monthly-church-date>h4 span{font-size:13px!important}
 }
+
+/* Mobile calendar day headers use a distinct date surface so they are easy
+   to distinguish from the coloured service cards underneath. */
+@media(max-width:600px){
+  .daily-card>.daily-head{
+    background:#f0efff!important;
+    border:1px solid #d6d0ff!important;
+    border-left:5px solid #7166dc!important;
+    border-radius:10px!important;
+    padding:13px 14px!important;
+  }
+  .daily-card[open]>.daily-head{
+    border-bottom-color:#d6d0ff!important;
+  }
+  :root[data-theme="dark"] .daily-card>.daily-head{
+    background:#34345f!important;
+    border-color:#625f98!important;
+    border-left-color:#a49bff!important;
+  }
+  :root[data-theme="dark"] .daily-card[open]>.daily-head{
+    border-bottom-color:#625f98!important;
+  }
+  .my-next-service>b{
+    font-size:21px!important;
+    line-height:1.3;
+  }
+}
