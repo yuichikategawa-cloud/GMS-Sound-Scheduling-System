@@ -211,8 +211,8 @@ export default function ServantInformationPanel({
   const saveMonthlyLimit = async (servant: Servant) => {
     const raw = monthlyLimitValue(servant).trim();
     const limit = raw === "" ? null : Number(raw);
-    if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 31)) {
-      setMonthlyLimitErrors((current) => ({ ...current, [servant.id]: "Enter a whole number from 1 to 31, or leave it blank for no soft limit." }));
+    if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 10)) {
+      setMonthlyLimitErrors((current) => ({ ...current, [servant.id]: "Enter a whole number from 1 to 10, or leave it blank for no soft limit." }));
       return;
     }
     setMonthlyLimitBusy((current) => ({ ...current, [servant.id]: true }));
@@ -500,7 +500,7 @@ export default function ServantInformationPanel({
                           <input
                             type="number"
                             min="1"
-                            max="31"
+                            max="10"
                             step="1"
                             inputMode="numeric"
                             placeholder="No limit"
@@ -512,7 +512,7 @@ export default function ServantInformationPanel({
                             }}
                           />
                         </label>
-                        <small>Leave blank to remove the soft limit. Allowed values: 1–31.</small>
+                        <small>Leave blank to remove the soft limit. Allowed values: 1–10.</small>
                         {monthlyLimitErrors[servant.id] && <p className="servant-monthly-serving-limit-error" role="alert">{monthlyLimitErrors[servant.id]}</p>}
                         <button
                           type="button"
