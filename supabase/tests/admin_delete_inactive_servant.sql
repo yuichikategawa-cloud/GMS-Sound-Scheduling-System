@@ -5,6 +5,7 @@ DO $delete_servant_tests$
 DECLARE
   v_admin uuid;
   v_servant_profile uuid;
+  v_clean_auth uuid := gen_random_uuid();
   v_schedule uuid;
   v_test_schedule uuid;
   v_request_assignment uuid;
@@ -45,6 +46,22 @@ BEGIN
     (v_assignment_blocked, 'Deletion Test Assignment History', false, NULL),
     (v_request_blocked, 'Deletion Test Request History', false, NULL),
     (v_clean, 'Deletion Test Clean Record', false, v_servant_profile);
+
+  -- Give the clean deletion fixture its own retained Auth/profile account.
+  INSERT INTO auth.users(
+    id,aud,role,email,encrypted_password,email_confirmed_at,
+    raw_app_meta_data,raw_user_meta_data,created_at,updated_at,is_sso_user,is_anonymous
+  ) VALUES (
+    v_clean_auth,'authenticated','authenticated',
+    'delete-clean-'||v_clean_auth||'@example.invalid','',now(),
+    '{"provider":"email","providers":["email"]}'::jsonb,
+    '{"username":"deleteclean","display_name":"Deletion Test Clean Record"}'::jsonb,
+    now(),now(),false,false
+  );
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=v_clean_auth) THEN
+    RAISE EXCEPTION 'Auth profile creation trigger did not create the clean fixture profile';
+  END IF;
+  UPDATE public.servants SET auth_user_id=v_clean_auth WHERE id=v_clean;
 
   -- Non-admin callers must be rejected before record lookup.
   PERFORM set_config('request.jwt.claim.sub', v_servant_profile::text, true);
@@ -131,7 +148,8 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.servants WHERE id=v_clean) THEN
     RAISE EXCEPTION 'Servant row remains after successful deletion';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=v_servant_profile) THEN
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=v_clean_auth)
+     OR NOT EXISTS (SELECT 1 FROM auth.users WHERE id=v_clean_auth) THEN
     RAISE EXCEPTION 'Linked login/profile was deleted unexpectedly';
   END IF;
   IF EXISTS (SELECT 1 FROM public.servant_availability WHERE servant_id=v_clean)
