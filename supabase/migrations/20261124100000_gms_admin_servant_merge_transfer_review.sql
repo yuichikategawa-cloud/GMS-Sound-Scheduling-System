@@ -220,6 +220,131 @@ BEGIN
        )
      ); 
 
+  -- Simulate the post-merge state during preview as well as execution.
+  -- The selected rows are still owned by the duplicate at this point, so combine
+  -- them with the primary's rows explicitly instead of relying on the current
+  -- primary-only helper evaluation.
+  WITH candidate_assignments AS (
+    SELECT a.id, s.service_date, s.location_id, s.service_name, s.start_time, s.end_time
+      FROM public.assignments a
+      JOIN public.schedules s ON s.id = a.schedule_id
+     WHERE a.servant_id IN (p_keep_servant_id, p_duplicate_servant_id)
+  ),
+  merged_preferences AS (
+    SELECT pref.* FROM public.servant_serving_preferences pref
+     WHERE pref.servant_id = p_keep_servant_id
+    UNION ALL
+    SELECT pref.* FROM public.servant_serving_preferences pref
+     WHERE pref.id = ANY(v_preference_ids)
+  )
+  SELECT v_conflicts + count(*) INTO v_conflicts
+    FROM candidate_assignments ca
+   WHERE
+     EXISTS (
+       SELECT 1 FROM public.servant_availability av
+        WHERE av.service_date = ca.service_date
+          AND av.status = 'unavailable'
+          AND (av.servant_id = p_keep_servant_id OR av.id = ANY(v_availability_ids))
+     )
+     OR (
+       NOT EXISTS (
+         SELECT 1 FROM public.servant_availability av
+          WHERE av.service_date = ca.service_date
+            AND av.status = 'available'
+            AND (av.servant_id = p_keep_servant_id OR av.id = ANY(v_availability_ids))
+       )
+       AND EXISTS (
+         SELECT 1
+           FROM (
+             SELECT r.* FROM public.servant_availability_rules r
+              WHERE r.servant_id = p_keep_servant_id
+             UNION ALL
+             SELECT r.* FROM public.servant_availability_rules r
+              WHERE r.id = ANY(v_rule_ids)
+           ) rule
+          WHERE rule.status = 'unavailable'
+            AND rule.effective_from <= ca.service_date
+            AND (rule.effective_until IS NULL OR rule.effective_until >= ca.service_date)
+            AND (
+              (rule.pattern <> 'custom_weekly'
+                AND public.gms_availability_rule_matches(
+                  rule.pattern, ca.service_date, rule.weekday, rule.ordinal
+                ))
+              OR (rule.pattern = 'custom_weekly'
+                AND rule.effective_from IS NOT NULL
+                AND ca.service_date >= rule.effective_from
+                AND COALESCE(rule.interval_weeks, 0) BETWEEN 1 AND 52
+                AND extract(dow FROM ca.service_date)::smallint = ANY(rule.weekdays)
+                AND (((ca.service_date - date_trunc('week', rule.effective_from)::date) / 7)
+                     % rule.interval_weeks::integer) = 0)
+            )
+            AND NOT public.gms_servant_has_specific_date_service_allowance(
+              p_keep_servant_id, ca.service_date, ca.location_id, ca.service_name
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM merged_preferences allowance
+               WHERE allowance.active
+                 AND allowance.rule_type = 'allowed_specific_service_date'
+                 AND allowance.location_id = ca.location_id
+                 AND ca.service_name = ANY(allowance.service_names)
+                 AND allowance.specific_service_date = ca.service_date
+            )
+       )
+     )
+     OR (
+       EXISTS (
+         SELECT 1 FROM merged_preferences r
+          WHERE r.active AND r.rule_type = 'allowed_time_window'
+            AND (r.effective_from IS NULL OR r.effective_from <= ca.service_date)
+            AND (r.effective_until IS NULL OR r.effective_until >= ca.service_date)
+       )
+       AND NOT EXISTS (
+         SELECT 1 FROM merged_preferences r
+          WHERE r.active AND r.rule_type = 'allowed_time_window'
+            AND (r.effective_from IS NULL OR r.effective_from <= ca.service_date)
+            AND (r.effective_until IS NULL OR r.effective_until >= ca.service_date)
+            AND (cardinality(r.days_of_week) = 0 OR extract(dow FROM ca.service_date)::integer = ANY(r.days_of_week))
+            AND ca.start_time >= r.start_time AND ca.end_time <= r.end_time
+       )
+     )
+     OR (
+       EXISTS (
+         SELECT 1 FROM merged_preferences r
+          WHERE r.active AND r.rule_type = 'allowed_specific_service_date'
+            AND r.location_id = ca.location_id
+            AND ca.service_name = ANY(r.service_names)
+       )
+       AND NOT EXISTS (
+         SELECT 1 FROM merged_preferences r
+          WHERE r.active AND r.rule_type = 'allowed_specific_service_date'
+            AND r.location_id = ca.location_id
+            AND ca.service_name = ANY(r.service_names)
+            AND r.specific_service_date = ca.service_date
+       )
+     )
+     OR (
+       NOT EXISTS (
+         SELECT 1 FROM merged_preferences r
+          WHERE r.active AND r.rule_type = 'allowed_specific_service_date'
+            AND r.location_id = ca.location_id
+            AND ca.service_name = ANY(r.service_names)
+       )
+       AND EXISTS (
+         SELECT 1 FROM merged_preferences r
+          WHERE r.active AND r.rule_type = 'allowed_service_scope'
+            AND (r.effective_from IS NULL OR r.effective_from <= ca.service_date)
+            AND (r.effective_until IS NULL OR r.effective_until >= ca.service_date)
+       )
+       AND NOT EXISTS (
+         SELECT 1 FROM merged_preferences r
+          WHERE r.active AND r.rule_type = 'allowed_service_scope'
+            AND (r.effective_from IS NULL OR r.effective_from <= ca.service_date)
+            AND (r.effective_until IS NULL OR r.effective_until >= ca.service_date)
+            AND r.location_id = ca.location_id
+            AND ca.service_name = ANY(r.service_names)
+       )
+     );
+
   IF v_conflicts > 0 THEN
     RAISE EXCEPTION 'Merge blocked: % schedule, availability or preference conflict(s) must be resolved first', v_conflicts;
   END IF;
