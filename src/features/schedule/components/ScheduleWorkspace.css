@@ -2983,3 +2983,18 @@
 :root[data-theme="dark"] .my-next-service{background:color-mix(in srgb,var(--assignment-accent) 23%,#17243a);border-color:color-mix(in srgb,var(--assignment-accent) 65%,#40516d)}
 :root[data-theme="dark"] .my-next-service>b,:root[data-theme="dark"] .my-next-service>span strong{color:#f2f6fc}
 :root[data-theme="dark"] .my-next-service>span{color:#c0cbe0}
+
+
+/* Keep bulk assignment selectors concise while preserving detailed option
+   labels in the native expanded menu. */
+.bulk-servant-select-wrap{position:relative;min-width:0;width:100%}
+.bulk-servant-select-wrap select{position:relative;z-index:1;width:100%;color:transparent!important;text-shadow:none!important}
+.bulk-servant-select-wrap select option{color:var(--text-primary,#172033);text-shadow:none}
+.bulk-servant-select-display{
+ position:absolute;z-index:2;inset:0;display:flex;align-items:center;
+ overflow:hidden;padding:0 34px 0 12px;white-space:nowrap;text-overflow:ellipsis;
+ color:var(--text-primary);pointer-events:none;font:inherit;
+}
+.bulk-servant-select-wrap select:focus{color:var(--text-primary)!important}
+.bulk-servant-select-wrap select:focus+.bulk-servant-select-display{display:none}
+:root[data-theme="dark"] .bulk-servant-select-wrap select option{background:#17243a;color:#f2f5fb}
