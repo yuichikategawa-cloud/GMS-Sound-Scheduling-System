@@ -1,3 +1,4 @@
+import "./servingDayWorkload_test.ts";
 /// <reference lib="deno.ns" />
 
 import {
@@ -1080,4 +1081,29 @@ Deno.test("monthly scheduler honors a service-specific date exception to recurri
     [],
     "The exact-date exception must not clear recurring unavailability for other services.",
   );
+});
+
+
+Deno.test("monthly soft limit warns on the fourth unique day including later dates in the month", () => {
+  const alvino = { ...createServant("alvino"), monthly_serving_day_soft_limit: 2 };
+  const lockedMonitor = createServant("locked-monitor");
+  const slot = createSlot("2026-12-06", "Sunday Service", "09:00", "11:00", [
+    { role: "Monitor", servant_id: lockedMonitor.id },
+  ]);
+  const schedules = ["20", "25", "27"].map((day, index) =>
+    createSchedule("december-existing-" + index, "2026-12-" + day, "loc-as",
+      "Existing service " + index, "09:00", "11:00",
+      [{ role: "FOH", servant_id: alvino.id }])
+  );
+  const result = optimizeMonthlyAssignments({
+    ...baseInput([slot], [alvino, lockedMonitor]),
+    schedules,
+  });
+
+  if (!result.ok) throw new Error("Expected generation to succeed.");
+  assertEqual(result.assignments.map((assignment) => assignment.servant_id), [alvino.id],
+    "The only qualified candidate should still be assigned; a soft limit must not block it.");
+  if (!result.warnings.some((warning) => warning.includes("4 unique days") && warning.includes("soft limit of 2"))) {
+    throw new Error("Expected a warning showing four unique December serving days against a limit of two.");
+  }
 });
