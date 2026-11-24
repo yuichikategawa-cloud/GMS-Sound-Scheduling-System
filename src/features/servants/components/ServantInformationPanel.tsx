@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { ChevronDown, GitMerge, Plus, Trash2, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
+import type { AvailabilityRecord, RecurringAvailabilityRule } from "../../availability/services/recurringAvailability";
+import type { ServingPreferenceRecord } from "../../availability/services/availabilityData";
 import { dailyChurchColor } from "../../../shared/churchColors";
 
 type ServantInformationPanelProps = {
@@ -15,11 +17,14 @@ type ServantInformationPanelProps = {
   locations: Location[];
   schedules: ScheduleView[];
   requests: any[];
+  availability: AvailabilityRecord[];
+  availabilityRules: RecurringAvailabilityRule[];
+  servingPreferences: ServingPreferenceRecord[];
   onAdd: () => void;
   onToggle: (servant: Servant) => void;
   onSaveLocationRoles: (servant: Servant, rolesByLocation: Record<string, Role[]>) => Promise<boolean>;
   onLink: (servant: Servant, userId: string, verifiedNij: string) => Promise<boolean>;
-  onMerge: (keepId: string, duplicateId: string, execute: boolean) => Promise<any | null>;
+  onMerge: (keepId: string, duplicateId: string, execute: boolean, transferSelection?: { availability_ids: string[]; rule_ids: string[]; preference_ids: string[] }) => Promise<any | null>;
   onDelete: (servantId: string, execute: boolean) => Promise<any | null>;
 };
 
@@ -31,6 +36,9 @@ export default function ServantInformationPanel({
   locations,
   schedules,
   requests,
+  availability,
+  availabilityRules,
+  servingPreferences,
   onAdd,
   onToggle,
   onSaveLocationRoles,
@@ -60,6 +68,7 @@ export default function ServantInformationPanel({
   const [mergeKeepId, setMergeKeepId] = useState("");
   const [mergeDuplicateId, setMergeDuplicateId] = useState("");
   const [mergePreview, setMergePreview] = useState<any | null>(null);
+  const [mergeSelection, setMergeSelection] = useState({ availability_ids: [] as string[], rule_ids: [] as string[], preference_ids: [] as string[] });
   const [mergeConfirm, setMergeConfirm] = useState("");
   const [mergeBusy, setMergeBusy] = useState(false);
   const [deletingServant, setDeletingServant] = useState<Servant | null>(null);
@@ -90,6 +99,7 @@ export default function ServantInformationPanel({
     servant,
     profile: profiles.get(servant.auth_user_id) as any,
   }));
+  const unlinkedAccounts = accountCandidates.filter((account: any) => !account.linked_servant);
   const value = (row: any, key: string) => row.profile?.[key] ?? row.servant?.[key] ?? "";
   const linked = rows.filter(row => !!row.servant.auth_user_id).length;
   const verified = rows.filter(row =>
