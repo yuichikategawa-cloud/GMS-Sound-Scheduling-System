@@ -350,6 +350,27 @@ export default function ServantInformationPanel({
           </div>
           <b>{filtered.length} records</b>
         </div>
+        {unlinkedAccounts.length > 0 && <section className="servant-directory-block" aria-label="Unlinked servant login accounts">
+          <div className="servant-directory-heading">
+            <div>
+              <h3>Unlinked servant login accounts</h3>
+              <p className="subtle">These accounts are retained and remain active, but are not currently linked to a servant record. Accounts retained after servant-record deletion appear here.</p>
+            </div>
+            <b>{unlinkedAccounts.length} accounts</b>
+          </div>
+          <div className="servant-record-list">
+            {unlinkedAccounts.map((account: any) => <article className="servant-record" key={account.user_id}>
+              <div className="servant-record-summary">
+                <span className="servant-avatar">{String(account.full_name || account.username || "U").slice(0, 1).toUpperCase()}</span>
+                <span className="servant-record-name">
+                  <b>{account.full_name || account.username || "Unnamed account"}</b>
+                  <small>{account.email || account.username || account.user_id}</small>
+                </span>
+                <span className="servant-account-chip unlinked">Not linked to servant</span>
+              </div>
+            </article>)}
+          </div>
+        </section>}
         <div className="servant-filters">
           <input aria-label="Search servant" placeholder="Search name, username, email, phone or CG" value={query} onChange={event => { setQuery(event.target.value); setCurrentPage(1); }} />
           <select value={locationFilter} onChange={event => { setLocationFilter(event.target.value); setCurrentPage(1); }}>
