@@ -1177,3 +1177,93 @@
 .servant-monthly-serving-limit-error{color:var(--danger-text,var(--danger))!important;font-weight:700;}
 .servant-monthly-serving-limit-readonly{align-self:center;}
 @media(max-width:640px){.servant-monthly-serving-limit{grid-template-columns:minmax(0,1fr);}}
+
+
+/* Compact, full-width expandable panels keep the servant record readable. */
+.servant-monthly-serving-limit{
+  grid-column:1 / -1 !important;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+  align-items:stretch;
+  margin:8px 0;
+  padding:0;
+  overflow:hidden;
+}
+.servant-monthly-serving-limit-summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  min-width:0;
+  padding:14px 16px;
+  cursor:pointer;
+  list-style:none;
+}
+.servant-monthly-serving-limit-summary::-webkit-details-marker,
+.servant-role-qualification-heading::-webkit-details-marker{display:none}
+.servant-monthly-serving-limit-summary>div{min-width:0}
+.servant-monthly-serving-limit-summary h4{margin:4px 0 0}
+.servant-monthly-serving-limit-current{
+  flex:0 0 auto;
+  padding:6px 10px;
+  border:1px solid var(--border-strong);
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--text-secondary);
+  font-size:11px;
+  font-weight:750;
+}
+.servant-monthly-serving-limit-summary>svg,
+.servant-role-qualification-heading>svg{
+  flex:0 0 auto;
+  color:var(--text-secondary);
+  transition:transform .18s ease;
+}
+.servant-monthly-serving-limit[open]>.servant-monthly-serving-limit-summary,
+.servant-role-qualification[open]>.servant-role-qualification-heading{
+  border-bottom:1px solid var(--border-strong);
+}
+.servant-monthly-serving-limit[open]>.servant-monthly-serving-limit-summary>svg,
+.servant-role-qualification[open]>.servant-role-qualification-heading>svg{
+  transform:rotate(180deg);
+}
+.servant-monthly-serving-limit-content{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(220px,320px);
+  align-items:center;
+  gap:18px;
+  min-width:0;
+  padding:14px 16px 16px;
+}
+.servant-monthly-serving-limit-content>p{
+  max-width:68ch;
+  margin:0;
+}
+.servant-monthly-serving-limit-content .servant-monthly-serving-limit-readonly{
+  align-self:center;
+}
+.servant-role-qualification-heading{
+  cursor:pointer;
+  list-style:none;
+  align-items:center;
+  padding:0 0 13px;
+}
+.servant-role-qualification-heading>div{min-width:0}
+.servant-role-qualification-heading>svg{margin-left:2px}
+.servant-role-qualification-content{
+  display:grid;
+  gap:13px;
+  min-width:0;
+}
+:root[data-theme="dark"] .servant-monthly-serving-limit-current{
+  background:var(--surface);
+  border-color:var(--border-strong);
+  color:var(--text-primary);
+}
+@media(max-width:640px){
+  .servant-monthly-serving-limit-summary{gap:9px;padding:13px}
+  .servant-monthly-serving-limit-content{grid-template-columns:minmax(0,1fr);gap:12px;padding:13px}
+  .servant-monthly-serving-limit-current{font-size:10px;padding:5px 7px}
+  .servant-role-qualification-heading{flex-direction:row;align-items:center}
+}
