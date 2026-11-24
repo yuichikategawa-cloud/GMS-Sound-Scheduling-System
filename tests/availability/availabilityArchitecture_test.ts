@@ -182,3 +182,16 @@ Deno.test("All Availability delete actions use the consistent red danger treatme
     styles.includes("background:#982d3d!important;"),
     "Delete actions must be red and maintain sufficient contrast in both themes.");
 });
+
+
+Deno.test("Availability entry mode switch stays content-sized on mobile", async () => {
+  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  assert(styles.includes(".availability-form-panel .availability-mode-switch{") &&
+    styles.includes("width:max-content!important;") &&
+    styles.includes("display:inline-flex!important;"),
+    "Availability mode choices must remain grouped instead of stretching across the mobile form.");
+  assert(styles.includes("@media(max-width:760px)") &&
+    styles.includes(".availability-form-panel .availability-mode-switch button{") &&
+    styles.includes("white-space:nowrap;"),
+    "Mobile mode labels must remain on one line with touch-sized controls.");
+});

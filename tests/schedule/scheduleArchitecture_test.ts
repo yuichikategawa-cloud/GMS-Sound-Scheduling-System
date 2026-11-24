@@ -295,3 +295,64 @@ Deno.test("Bulk assignment matrix columns and monthly workload editor keep balan
     servantCss.includes("@media(max-width:900px)"),
     "The monthly workload card must use three balanced desktop columns and a compact responsive layout.");
 });
+
+Deno.test("Schedule calendar filters reset when the authenticated account or role changes", async () => {
+  const [workspaceHook, app] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useScheduleWorkspace.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/App.tsx", import.meta.url)),
+  ]);
+
+  assert(workspaceHook.includes("sessionUserId") &&
+    workspaceHook.includes("setPersonFilter(\"\");") &&
+    workspaceHook.includes("setLocationFilter(\"\");") &&
+    workspaceHook.includes("setServiceFilter(\"\");") &&
+    workspaceHook.includes("setFromDate(\"\");") &&
+    workspaceHook.includes("setToDate(\"\");") &&
+    workspaceHook.includes("}, [sessionUserId, isAdmin]);"),
+    "All schedule filters must reset when the authenticated account or role changes.");
+
+  assert(app.includes("sessionUserId: session?.user?.id"),
+    "The schedule workspace must receive the current authenticated user ID to isolate filter state.");
+});
+
+Deno.test("Servant-facing mobile schedule typography is prominent and readable", async () => {
+  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+
+  assert(styles.includes("@media(max-width:600px)") &&
+    styles.includes(".my-days-card strong{font-size:48px!important") &&
+    styles.includes(".my-days-card small{font-size:14px!important") &&
+    styles.includes(".my-next-service>b{font-size:19px!important") &&
+    styles.includes(".my-upcoming-info b{font-size:18px!important") &&
+    styles.includes(".my-upcoming-info span,.my-upcoming-info small{font-size:14px!important") &&
+    styles.includes(".daily-service-role>b{font-size:15px!important"),
+    "Mobile servant schedule summaries, upcoming assignments, and calendar assignee names must use the larger phone typography.");
+});
+
+Deno.test("Calendar date headers stay distinct and next-service titles are prominent at every breakpoint", async () => {
+  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+
+  const dateStyle = styles.slice(styles.lastIndexOf("/* Calendar date headers should read as distinct day markers"));
+  assert(dateStyle.includes(".monthly-church-date>h4,") &&
+    dateStyle.includes(".daily-card>.daily-head{") &&
+    dateStyle.includes("background:#eef0ff!important") &&
+    dateStyle.includes("border-left:5px solid #7772df!important") &&
+    dateStyle.includes(":root[data-theme=\"dark\"] .monthly-church-date>h4") &&
+    dateStyle.includes("background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important"),
+    "Calendar date headers must have a clearly contrasting treatment in both light and dark themes.");
+
+  assert(dateStyle.includes(".my-next-service>b{\n  font-size:20px!important") &&
+    dateStyle.includes("@media(max-width:600px){\n  .my-next-service>b{\n    font-size:21px!important"),
+    "Next serving service titles must be larger on desktop and slightly larger again on mobile.");
+});
+
+
+Deno.test("Calendar date headers have clear visual hierarchy in both themes", async () => {
+  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+  assert(styles.includes(".monthly-church-date>h4{\n  font-size:18px!important;") &&
+    styles.includes(".daily-card>.daily-head .daily-date,") &&
+    styles.includes("font-size:18px!important;"),
+    "Calendar dates must be enlarged and visually prioritized.");
+  assert(styles.includes("color:#f4d58a!important;") &&
+    styles.includes("color:#cbd8eb!important;"),
+    "Dark-mode date text must use contrasting champagne gold while service counts stay secondary.");
+});

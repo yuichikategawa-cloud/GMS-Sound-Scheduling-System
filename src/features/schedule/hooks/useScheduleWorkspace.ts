@@ -7,11 +7,14 @@ export type AdminScheduleView = "overview" | "assignments" | "setup" | "calendar
 
 export function useScheduleWorkspace({
   schedules,
-  myServantId
+  isAdmin,
+  myServantId,
+  sessionUserId
 }: {
   schedules: ScheduleView[];
   isAdmin: boolean;
   myServantId?: string;
+  sessionUserId?: string;
 }) {
   const [calendarView, setCalendarView] = useState<CalendarView>("week");
   const [adminScheduleView, setAdminScheduleView] = useState<AdminScheduleView>("overview");
@@ -21,6 +24,18 @@ export function useScheduleWorkspace({
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [nowTimestamp, setNowTimestamp] = useState(() => Date.now());
+
+  // This hook is owned by the app shell and survives sign-out/sign-in. Clear
+  // every schedule filter when the authenticated account or role changes so
+  // one person's search cannot carry into another person's published calendar.
+  useEffect(() => {
+    setPersonFilter("");
+    setLocationFilter("");
+    setServiceFilter("");
+    setFromDate("");
+    setToDate("");
+  }, [sessionUserId, isAdmin]);
+
   useEffect(() => {
     const interval = window.setInterval(() => setNowTimestamp(Date.now()), 30_000);
     return () => window.clearInterval(interval);
