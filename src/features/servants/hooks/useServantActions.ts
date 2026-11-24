@@ -4,6 +4,8 @@ import { errorText } from "../../../shared/formatters";
 import {
   createServantRecord,
   linkServantAccountRecord,
+  mergeServantRecords as mergeServantRecordsRpc,
+  deleteServantRecord as deleteServantRecordRpc,
   setServantActive,
   setServantLocationRoles,
 } from "../services/servantManagement";
@@ -50,6 +52,37 @@ export function useServantActions({
       `Account successfully linked to ${servant.full_name}. Identity verification was recorded in the audit trail.`,
     );
     return true;
+  }
+
+  async function mergeServantRecords(
+    keepServantId: string,
+    duplicateServantId: string,
+    execute: boolean,
+  ): Promise<any | null> {
+    if (!client || !isAdmin) return null;
+    const { data, error } = await mergeServantRecordsRpc(
+      client, keepServantId, duplicateServantId, execute,
+    );
+    if (error) {
+      setMessage(errorText(error));
+      return null;
+    }
+    if (execute) {
+      await loadData();
+      setMessage("Servant records merged. The primary profile and login were retained; the duplicate servant record was deactivated.");
+    }
+    return data ?? null;
+  }
+
+  async function deleteServantRecord(servantId: string, execute: boolean): Promise<any | null> {
+    if (!client || !isAdmin) return null;
+    const { data, error } = await deleteServantRecordRpc(client, servantId, execute);
+    if (error) { setMessage(errorText(error)); return null; }
+    if (execute) {
+      await loadData();
+      setMessage("Inactive servant record deleted. Its linked login account was retained.");
+    }
+    return data ?? null;
   }
 
   async function savePerson(event: FormEvent<HTMLFormElement>) {
@@ -100,5 +133,5 @@ export function useServantActions({
     return true;
   }
 
-  return { linkServantAccount, savePerson, togglePerson, saveServantLocationRoles };
+  return { linkServantAccount, mergeServantRecords, deleteServantRecord, savePerson, togglePerson, saveServantLocationRoles };
 }

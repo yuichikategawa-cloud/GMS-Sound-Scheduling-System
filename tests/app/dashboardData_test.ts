@@ -40,10 +40,6 @@ const scheduleData = {
     confirmation_status: "pending",
   }], error: null },
 };
-const servantDirectory = {
-  memberProfiles: { data: [{ user_id: "user-1", full_name: "Ada" }], error: null },
-  accountProfiles: { data: [{ id: "user-1", role: "servant", username: "ada" }], error: null },
-};
 
 function createLoaders(overrides: Record<string, unknown> = {}) {
   const calls: Array<{ loader: string; args: unknown[] }> = [];
@@ -91,13 +87,9 @@ function createLoaders(overrides: Record<string, unknown> = {}) {
         preferences: { data: { new_assignments: false }, error: null },
       };
     },
-    loadRecentAuditLogs: async (...args: unknown[]) => {
-      calls.push({ loader: "audit", args });
-      return { data: [{ id: "audit-1" }], error: null };
-    },
-    loadServantDirectoryData: async (...args: unknown[]) => {
-      calls.push({ loader: "directory", args });
-      return servantDirectory;
+    loadServantMemberProfile: async (...args: unknown[]) => {
+      calls.push({ loader: "member-profile", args });
+      return { data: { user_id: "user-1", full_name: "Ada" }, error: null };
     },
   };
   return {
@@ -111,9 +103,8 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
   const result = await loadDashboardData({ client: "test" }, "user-1", loaders, now);
 
   assertEqual(calls.map(call => call.loader).sort(), [
-    "audit",
     "availability",
-    "directory",
+    "member-profile",
     "notifications",
     "requests",
     "schedule",
@@ -124,9 +115,6 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
     "2026-10-07T12:00:00.000Z",
     "user-1",
   ], "Notification data must retain its 30-day cutoff and active user ID.");
-  assertEqual(calls.find(call => call.loader === "audit")?.args[1],
-    "2026-10-23T12:00:00.000Z",
-    "Audit data must retain its 14-day cutoff.");
   assertEqual(result.locations, locations, "Dashboard must return required location data.");
   assertEqual(result.servants[0].qualified_roles_by_location, {
     "location-1": ["FOH"],
@@ -173,11 +161,7 @@ Deno.test("dashboard loading keeps optional-data warnings and empty fallbacks in
       notifications: { data: null, error: optionalError },
       preferences: { data: null, error: optionalError },
     }),
-    loadRecentAuditLogs: async () => ({ data: null, error: optionalError }),
-    loadServantDirectoryData: async () => ({
-      memberProfiles: { data: null, error: optionalError },
-      accountProfiles: { data: null, error: optionalError },
-    }),
+    loadServantMemberProfile: async () => ({ data: null, error: optionalError }),
   });
 
   const result = await loadDashboardData({}, "user-1", loaders, now);
@@ -195,8 +179,8 @@ Deno.test("dashboard loading keeps optional-data warnings and empty fallbacks in
     availability_deadlines: true,
     request_updates: true,
   }, "Missing or failed preferences must retain all-enabled defaults.");
-  assertEqual(result.optionalErrors.length, 8,
-    "Dashboard must report every optional data failure, including Availability summaries.");
+  assertEqual(result.optionalErrors.length, 6,
+    "Dashboard must report optional profile failure while deferring admin-only datasets.");
   assertEqual(result.scheduleGenerationErrors, ["Recurring availability unavailable.", optionalError.message, optionalError.message],
     "Monthly generation readiness must fail closed on critical Availability, template and pending-request reads.");
 });
@@ -239,4 +223,15 @@ Deno.test("dashboard blocks Smart Scheduling when church-specific qualification 
     { "location-1": [], "location-2": [] },
     "A failed permission lookup must never grant default roles to a church.",
   );
+});
+
+
+Deno.test("admin dashboard skips the servant member-profile query and defers admin-only collections", async () => {
+  const { loaders, calls } = createLoaders();
+  const result = await loadDashboardData({ client: "test" }, "admin-1", loaders, now, true);
+  assertEqual(calls.some(call => call.loader === "member-profile"), false,
+    "Admin initial loads should skip the servant member-profile query.");
+  assertSame(result.memberProfile, null, "Admin initial loads should not hydrate servant member-profile data.");
+  assertEqual(result.auditLogs, [], "Audit history must stay deferred until the Audit tab is opened.");
+  assertEqual(result.memberDirectory, [], "Directory data must stay deferred until Servant Information is opened.");
 });

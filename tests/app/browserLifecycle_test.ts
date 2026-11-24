@@ -57,12 +57,12 @@ Deno.test("connection lifecycle reflects online and offline browser events and c
   }
 });
 
-Deno.test("foreground refresh requires visible online state and preserves the 5-second throttle", () => {
+Deno.test("foreground refresh requires visible online state and uses a 60-second freshness throttle", () => {
   const documentTarget = new EventTarget();
   const windowTarget = new EventTarget();
   let visible = true;
   let online = true;
-  let currentTime = 6000;
+  let currentTime = 60000;
   let refreshCount = 0;
   const lastRefreshAt = { current: 0 };
 
@@ -77,24 +77,24 @@ Deno.test("foreground refresh requires visible online state and preserves the 5-
   });
 
   documentTarget.dispatchEvent(new Event("visibilitychange"));
-  currentTime = 9000;
+  currentTime = 90000;
   windowTarget.dispatchEvent(new Event("pageshow"));
-  assertCount(refreshCount, 1, "Refreshes within 5 seconds should be throttled.");
+  assertCount(refreshCount, 1, "Refreshes within 60 seconds should be throttled.");
 
-  currentTime = 11000;
+  currentTime = 121000;
   windowTarget.dispatchEvent(new Event("pageshow"));
   visible = false;
-  currentTime = 17000;
+  currentTime = 137000;
   documentTarget.dispatchEvent(new Event("visibilitychange"));
   visible = true;
   online = false;
-  currentTime = 23000;
+  currentTime = 143000;
   windowTarget.dispatchEvent(new Event("pageshow"));
 
   assertCount(refreshCount, 2, "Hidden or offline pages must not refresh dashboard data.");
   cleanup();
   online = true;
-  currentTime = 30000;
+  currentTime = 151000;
   windowTarget.dispatchEvent(new Event("pageshow"));
   assertCount(refreshCount, 2, "Foreground listeners should be removed during cleanup.");
 });

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import "./ServantInformationPanel.css";
 import type { ReactNode } from "react";
-import { ChevronDown, Plus, X } from "lucide-react";
+import { ChevronDown, GitMerge, Plus, Trash2, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
 import { dailyChurchColor } from "../../../shared/churchColors";
@@ -19,6 +19,8 @@ type ServantInformationPanelProps = {
   onToggle: (servant: Servant) => void;
   onSaveLocationRoles: (servant: Servant, rolesByLocation: Record<string, Role[]>) => Promise<boolean>;
   onLink: (servant: Servant, userId: string, verifiedNij: string) => Promise<boolean>;
+  onMerge: (keepId: string, duplicateId: string, execute: boolean) => Promise<any | null>;
+  onDelete: (servantId: string, execute: boolean) => Promise<any | null>;
 };
 
 export default function ServantInformationPanel({
@@ -33,6 +35,8 @@ export default function ServantInformationPanel({
   onToggle,
   onSaveLocationRoles,
   onLink,
+  onMerge,
+  onDelete,
 }: ServantInformationPanelProps) {
   const [query, setQuery] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
@@ -52,6 +56,16 @@ export default function ServantInformationPanel({
   const [linkBusy, setLinkBusy] = useState<Record<string, boolean>>({});
   const [linkErrors, setLinkErrors] = useState<Record<string, string>>({});
   const [linkingServant, setLinkingServant] = useState<Servant | null>(null);
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const [mergeKeepId, setMergeKeepId] = useState("");
+  const [mergeDuplicateId, setMergeDuplicateId] = useState("");
+  const [mergePreview, setMergePreview] = useState<any | null>(null);
+  const [mergeConfirm, setMergeConfirm] = useState("");
+  const [mergeBusy, setMergeBusy] = useState(false);
+  const [deletingServant, setDeletingServant] = useState<Servant | null>(null);
+  const [deletePreview, setDeletePreview] = useState<any | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [roleMatrixDrafts, setRoleMatrixDrafts] = useState<Record<string, Record<string, Role[]>>>({});
   const [roleBusy, setRoleBusy] = useState<Record<string, boolean>>({});
   const soundRoles: Role[] = ["FOH", "Monitor", "Assistant"];
@@ -278,7 +292,10 @@ export default function ServantInformationPanel({
           <h2>Servant Information</h2>
           <p className="subtle">A complete overview of the serving community, CG structure and profile readiness.</p>
         </div>
-        <button className="btn primary" onClick={onAdd}><Plus size={16} /> Add servant</button>
+        <div className="toolbar-actions">
+          {isAdmin && <button className="btn secondary" onClick={() => { setMergeOpen(true); setMergePreview(null); setMergeConfirm(""); }}><GitMerge size={16} /> Merge duplicate</button>}
+          <button className="btn primary" onClick={onAdd}><Plus size={16} /> Add servant</button>
+        </div>
       </div>
 
       <div className="servant-kpi-grid">
@@ -417,9 +434,16 @@ export default function ServantInformationPanel({
                     <p><b>Profile verified:</b> {profile?.last_verified_at ? fmtDate(new Date(profile.last_verified_at).toLocaleDateString("en-CA")) : "Not yet verified"}</p>
                     <p><b>Serving status:</b> {servant.active ? "Active" : "Inactive"}</p>
 
-                    <button className={`btn tiny servant-status-toggle ${servant.active ? "danger" : "primary"}`} onClick={() => onToggle(servant)}>
-                      {servant.active ? "Deactivate servant" : "Activate servant"}
-                    </button>
+                    <div className="servant-status-actions">
+                      <button className={`btn tiny servant-status-toggle ${servant.active ? "danger" : "primary"}`} onClick={() => onToggle(servant)}>
+                        {servant.active ? "Deactivate servant" : "Activate servant"}
+                      </button>
+                      {isAdmin && !servant.active && (
+                        <button type="button" className="btn tiny danger" onClick={() => { setDeletingServant(servant); setDeletePreview(null); setDeleteConfirm(""); }}>
+                          <Trash2 size={14}/> Delete servant
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <div className="servant-role-qualification">
                     <div className="servant-role-qualification-heading">
@@ -486,6 +510,95 @@ export default function ServantInformationPanel({
           ))}
         </div>
       </div>
+
+      {mergeOpen && typeof document !== "undefined" && createPortal(
+        <div className="servant-link-backdrop" onMouseDown={event => {
+          if (event.target === event.currentTarget && !mergeBusy) setMergeOpen(false);
+        }}>
+          <section className="servant-link-dialog" role="dialog" aria-modal="true" aria-labelledby="servant-merge-title">
+            <div className="servant-link-dialog-heading">
+              <div><h3 id="servant-merge-title">Merge duplicate servant records</h3><p>Choose which record to keep and which record to deactivate.</p></div>
+              <button type="button" className="icon-btn servant-link-dialog-close" aria-label="Close merge dialog" disabled={mergeBusy} onClick={() => setMergeOpen(false)}><X size={20}/></button>
+            </div>
+            <p className="servant-link-dialog-description">The primary account's personal and CG information will remain unchanged. Assignments and church qualifications will move from the duplicate record. Both login accounts remain intact; the duplicate servant record is deactivated.</p>
+            <div className="servant-link-dialog-fields">
+              <label>Keep this record
+                <select value={mergeKeepId} onChange={event => { setMergeKeepId(event.target.value); setMergePreview(null); }}>
+                  <option value="">Choose primary record</option>
+                  {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
+                </select>
+              </label>
+              <label>Merge this duplicate
+                <select value={mergeDuplicateId} onChange={event => { setMergeDuplicateId(event.target.value); setMergePreview(null); }}>
+                  <option value="">Choose duplicate record</option>
+                  {servants.filter(s => s.active && s.auth_user_id).map(s => <option key={s.id} value={s.id}>{s.full_name} · {profiles.get(s.auth_user_id ?? "")?.email || (s.auth_user_id ?? "").slice(0,8)}</option>)}
+                </select>
+              </label>
+            </div>
+            <button type="button" className="btn secondary servant-link-dialog-submit" disabled={mergeBusy || !mergeKeepId || !mergeDuplicateId || mergeKeepId === mergeDuplicateId} onClick={async () => {
+              setMergeBusy(true); setMergePreview(null);
+              try { const result = await onMerge(mergeKeepId, mergeDuplicateId, false); if (result) setMergePreview(result); }
+              finally { setMergeBusy(false); }
+            }}>{mergeBusy ? "Checking records…" : "Check merge eligibility"}</button>
+            {mergePreview && <div className="servant-merge-preview">
+              <b>Pre-check passed</b>
+              <p>{mergePreview.assignments_to_move ?? 0} assignments · {mergePreview.church_qualifications_to_copy ?? 0} church qualifications</p>
+              <p>{mergePreview.availability_entries_retained_on_duplicate ?? 0} availability entries and {mergePreview.recurring_rules_retained_on_duplicate ?? 0} recurring rules will stay with the inactive duplicate</p>
+              <p>Primary profile information and both login accounts will be retained. The duplicate servant record will become inactive.</p>
+              <label>Type MERGE to confirm
+                <input value={mergeConfirm} onChange={event => setMergeConfirm(event.target.value)} autoComplete="off" placeholder="MERGE"/>
+              </label>
+              <button type="button" className="btn danger servant-link-dialog-submit" disabled={mergeBusy || mergeConfirm !== "MERGE"} onClick={async () => {
+                setMergeBusy(true);
+                try { const result = await onMerge(mergeKeepId, mergeDuplicateId, true); if (result) { setMergeOpen(false); setMergeKeepId(""); setMergeDuplicateId(""); setMergePreview(null); setMergeConfirm(""); } }
+                finally { setMergeBusy(false); }
+              }}>{mergeBusy ? "Merging records…" : "Confirm and merge records"}</button>
+            </div>}
+            <p className="servant-link-dialog-footnote">The database rechecks authorization, identity, assignment conflicts and availability conflicts inside one transaction. Failed checks make no changes.</p>
+          </section>
+        </div>, document.body
+      )}
+      {deletingServant && typeof document !== "undefined" && createPortal(
+        <div className="servant-link-backdrop" onMouseDown={event => {
+          if (event.target === event.currentTarget && !deleteBusy) setDeletingServant(null);
+        }}>
+          <section className="servant-link-dialog" role="dialog" aria-modal="true" aria-labelledby="servant-delete-title">
+            <div className="servant-link-dialog-heading">
+              <div><h3 id="servant-delete-title">Delete inactive servant</h3><p>Review the record and its dependencies before deletion.</p></div>
+              <button type="button" className="icon-btn servant-link-dialog-close" aria-label="Close delete dialog" disabled={deleteBusy} onClick={() => setDeletingServant(null)}><X size={20}/></button>
+            </div>
+            <p className="servant-link-dialog-description"><b>{deletingServant.full_name}</b> is inactive. The database will recheck this requirement and all dependencies before deletion.</p>
+            <button type="button" className="btn secondary servant-link-dialog-submit" disabled={deleteBusy} onClick={async () => {
+              setDeleteBusy(true); setDeletePreview(null);
+              try { const result = await onDelete(deletingServant.id, false); if (result) setDeletePreview(result); }
+              finally { setDeleteBusy(false); }
+            }}>{deleteBusy ? "Checking record…" : "Check deletion eligibility"}</button>
+            {deletePreview && (
+              <div className="servant-merge-preview">
+                {deletePreview.ready ? <>
+                  <b>Deletion pre-check passed</b>
+                  <p>{deletePreview.availability_entries_to_remove ?? 0} dated availability entries · {deletePreview.recurring_rules_to_remove ?? 0} recurring rules</p>
+                  <p>{deletePreview.church_qualifications_to_remove ?? 0} church qualifications · {deletePreview.preferences_to_remove ?? 0} serving preferences</p>
+                  <p>The linked login/profile will be retained. Only the inactive servant record and the listed servant-specific settings will be removed. Assignment and serving-request history must be zero.</p>
+                  <label>Type DELETE to confirm
+                    <input value={deleteConfirm} onChange={event => setDeleteConfirm(event.target.value)} autoComplete="off" placeholder="DELETE"/>
+                  </label>
+                  <button type="button" className="btn danger servant-link-dialog-submit" disabled={deleteBusy || deleteConfirm !== "DELETE"} onClick={async () => {
+                    setDeleteBusy(true);
+                    try { const result = await onDelete(deletingServant.id, true); if (result) { setDeletingServant(null); setDeletePreview(null); setDeleteConfirm(""); } }
+                    finally { setDeleteBusy(false); }
+                  }}>{deleteBusy ? "Deleting…" : "Permanently delete servant record"}</button>
+                </> : <>
+                  <b>Deletion blocked</b>
+                  <p>{deletePreview.block_reason || "This servant still has protected history or dependencies."}</p>
+                  <p>{deletePreview.assignments_found ?? 0} assignments · {deletePreview.serving_requests_found ?? 0} serving requests</p>
+                </>}
+              </div>
+            )}
+            <p className="servant-link-dialog-footnote">Deletion is administrator-only and revalidated in a database transaction. Active servants, records with assignments, and records with any serving-request history cannot be deleted. The login account is never deleted by this action.</p>
+          </section>
+        </div>, document.body
+      )}
       {linkingServant && typeof document !== "undefined" && createPortal(
         <div
           className="servant-link-backdrop"

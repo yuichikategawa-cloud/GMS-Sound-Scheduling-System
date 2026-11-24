@@ -121,3 +121,64 @@ The rollback intentionally retains additive columns, constraints and the private
 - No Vercel deployment, Cloudflare Worker deployment, PR merge or branch protection change has been performed.
 - `admin_replace_weekend_schedules_atomic(jsonb)` remains Staging-only and excluded because the active frontend path uses `admin_replace_generated_weekend_schedules(jsonb)`; do not promote it without confirming a product call site.
 - This is not a blanket reconciliation of all 27 differing public function hashes or all migration-ledger drift.
+
+
+## Current release audit addendum — 2026-11-23 (post-promotion verification)
+
+This addendum supersedes the earlier pre-promotion "Expected current Production facts at audit time" list for present-day readiness checks. The earlier list records the state before the four parity migrations were applied; it must not be interpreted as the current Production state.
+
+### Live Production/Staging object crosswalk
+
+Read-only queries were run against both project IDs listed above. The following scoped objects currently match between Production and Staging by `md5(pg_get_functiondef(...))`, security mode, search path, and ACL:
+
+- `schedules.is_special`: boolean, NOT NULL, default false.
+- `servant_serving_preferences.specific_service_date`: nullable date.
+- `gms_internal.assignment_operation_context`: present in both.
+- D-1 confirmation routine and assignment-update guard.
+- Availability rule matcher and exact-date allowance helper.
+- Assignment preference guard and serving-preference matcher.
+- Public invoker wrappers and private implementations for schedule save, monthly plan, grouped publish, generated weekend replacement, and same-day assignment swap.
+
+Both environments report the active `gms-auto-confirm-d1` cron at `0 17 * * *`; no active `gms-auto-confirm-h7` job was returned. The inspected public wrappers are `SECURITY INVOKER`; the corresponding private implementations are in `gms_internal`. This is a scoped object crosswalk, not a claim that every schema object or function in the two projects is identical.
+
+### Current migration-ledger inventory
+
+The current connector inventory returned 55 Staging ledger entries and 37 Production entries. Do not replay by filename or raw count. Match by migration name and inspect the live objects before any action.
+
+The following migration names are present in Production with runtime ledger versions:
+- `gms_production_parity_release_bundle_20261123`: `20261123095415`
+- `gms_production_parity_promotion_bundle_20261123`: `20261123095454`
+- `gms_harden_exact_date_preference_matcher`: `20261123095613`
+- `gms_private_definer_rpc_wrappers`: `20261123100748`
+- `gms_merge_servant_qualifications_safely`: `20261123112154`
+
+Staging records the same migration names with different runtime versions for some entries. The two newer servant-management migrations remain Staging-only:
+- `gms_admin_merge_servant_records`: Staging version `20261123165915`; not present in Production.
+- `admin_delete_inactive_servant`: Staging version `20261123171005`; not present in Production.
+
+The corresponding public invoker RPCs and private implementations for merge and inactive-servant deletion exist in Staging but were not found in Production. The related frontend work is present in the current develop tree. Therefore, do not deploy the current develop frontend to Production until the two RPC migrations have been separately reviewed, tested against Production-compatible schema, and approved, or the UI is explicitly gated so it cannot call missing RPCs.
+
+### Branch history reconciliation
+
+At the start of this audit:
+- `main`: `e1432933b4d30af1f2b9fc9761fb63c4f3a2c250`
+- `develop`: `0ce2be099209d02dfb1aabbbea0f3e47b384e2cb`
+- GitHub reported nine main-only commits and 517 develop-only commits relative to the old common ancestor.
+
+A recursive Git tree comparison was performed for both tips (neither tree response was truncated):
+- No file exists only in main.
+- Four files exist only in develop: the two servant-management migrations and their two SQL regression files.
+- Five files differ in content: `src/App.tsx`, the servant information panel, servant actions hook, servant management service, and its test. These are the newer develop-side servant-management changes.
+- The historical main-only commits' file content is therefore represented in the current develop tree; main has no unique file content that needs to overwrite develop.
+
+A two-parent merge commit was created with the unchanged develop tree and main as its second parent. Directly updating protected `develop` was rejected because branch changes must go through a pull request. The merge commit is held on `chore/reconcile-main-history-production-audit`; the accompanying pull request is intended to bring the ancestry reconciliation and this audit addendum into develop without changing the application source tree. Do not bypass branch protection.
+
+### Remaining release gates
+
+- Run and inspect all required checks on the reconciliation pull request and confirm its resulting tree is unchanged except for this documentation addendum.
+- Complete full integration coverage for servant merge and inactive-servant deletion, including realistic rollback-only fixtures and preserved assignment IDs/confirmation state, qualifications, audit records, linked accounts, and blocker cases.
+- Prepare and review a Production-compatible ordered migration plan for those two RPCs; do not apply either migration as part of this documentation/history reconciliation.
+- Build a Preview for the exact final release commit and complete browser/functional QA.
+- Re-run the read-only Production preflight immediately before any separately approved migration or deployment.
+- Backup/PITR timestamp and recovery window still require dashboard confirmation; the connector cannot independently verify them.
+- No Production database, secrets, cron, Vercel deployment, or Cloudflare Worker was changed during this audit.

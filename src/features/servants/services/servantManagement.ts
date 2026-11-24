@@ -1,6 +1,7 @@
 import type { Role, Servant } from "../../../types";
 
 export interface ServantManagementResponse {
+  data?: unknown | null;
   error: unknown | null;
 }
 
@@ -29,6 +30,18 @@ export interface ServantManagementClient {
       p_user_id: string;
       p_verified_nij: string;
     },
+  ): PromiseLike<ServantManagementResponse>;
+  rpc(
+    functionName: "admin_merge_servant_records",
+    args: {
+      p_keep_servant_id: string;
+      p_duplicate_servant_id: string;
+      p_execute: boolean;
+    },
+  ): PromiseLike<ServantManagementResponse>;
+  rpc(
+    functionName: "admin_delete_servant_record",
+    args: { p_servant_id: string; p_execute: boolean },
   ): PromiseLike<ServantManagementResponse>;
   rpc(
     functionName: "admin_set_servant_location_roles",
@@ -118,5 +131,33 @@ export function linkServantAccountRecord(
     p_servant_id: input.servantId,
     p_user_id: input.userId,
     p_verified_nij: input.verifiedNij.trim(),
+  });
+}
+
+
+/** Runs a guarded preview or transactional execution of an administrator servant merge. */
+export function mergeServantRecords(
+  client: ServantManagementClient,
+  keepServantId: string,
+  duplicateServantId: string,
+  execute: boolean,
+): PromiseLike<ServantManagementResponse> {
+  return client.rpc("admin_merge_servant_records", {
+    p_keep_servant_id: keepServantId,
+    p_duplicate_servant_id: duplicateServantId,
+    p_execute: execute,
+  });
+}
+
+
+/** Previews or executes an audited hard delete guarded by inactive status and zero protected history. */
+export function deleteServantRecord(
+  client: ServantManagementClient,
+  servantId: string,
+  execute: boolean,
+): PromiseLike<ServantManagementResponse> {
+  return client.rpc("admin_delete_servant_record", {
+    p_servant_id: servantId,
+    p_execute: execute,
   });
 }

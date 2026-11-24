@@ -84,8 +84,10 @@ Deno.test("App retains shared Servants and cross-feature data loading", async ()
   assert(app.includes('from "./app/hooks/useDashboardLoader"') &&
     dashboardLoader.includes('from "../services/dashboardData"'),
     "App must compose servant records through the shared dashboard loading boundary.");
-  assert(dashboard.includes("loadServantRecords") && dashboard.includes("loadServantDirectoryData"),
-    "Required servant rows and optional account directory reads must remain composed in app dashboard loading.");
+  assert(dashboard.includes("loadServantRecords"),
+    "Required servant rows must remain composed in shared dashboard loading.");
+  assert(app.includes("loadServantDirectoryData(supabase)"),
+    "The optional full account directory must be loaded on demand by the Servants screen.");
   assert(!app.includes("useAssignmentConfirmationActions") &&
     !app.includes("onConfirmAssignment"),
     "Manual servant assignment confirmation must no longer be composed into the application; confirmation is handled by the scheduled H-7 workflow.");

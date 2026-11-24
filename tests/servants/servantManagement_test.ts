@@ -2,6 +2,7 @@
 
 import {
   createServantRecord,
+  deleteServantRecord,
   linkServantAccountRecord,
   loadServantRecords,
   loadServantLocationRoleRecords,
@@ -246,4 +247,16 @@ Deno.test("servant management passes mutation database errors through unchanged"
   assertSame(createResult.error, databaseError, "Creation errors must remain unchanged.");
   assertSame(statusResult.error, databaseError, "Status update errors must remain unchanged.");
   assertSame(linkResult.error, databaseError, "RPC errors must remain unchanged.");
+});
+
+Deno.test("servant management previews and executes deletion only through the guarded admin RPC", async () => {
+  const { client, calls } = createFakeClient();
+  await deleteServantRecord(client, "inactive-servant-123", false);
+  await deleteServantRecord(client, "inactive-servant-123", true);
+
+  assertEqual(calls.rpc, [
+    { functionName: "admin_delete_servant_record", args: { p_servant_id: "inactive-servant-123", p_execute: false } },
+    { functionName: "admin_delete_servant_record", args: { p_servant_id: "inactive-servant-123", p_execute: true } },
+  ], "Deletion preview and execution must use the same database-guarded RPC.");
+  assertEqual(calls.from, [], "Deletion must never issue a direct table delete from the client.");
 });
