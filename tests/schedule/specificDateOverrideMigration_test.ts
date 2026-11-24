@@ -159,3 +159,35 @@ Deno.test("recurring service-scope migration preserves legacy all-service behavi
   assert(migration.includes("service_scope_mode IN ('only', 'except') AND cardinality(service_names) > 0"),
     "Scoped rules must name at least one service.");
 });
+
+
+Deno.test("database recurring availability guards enforce the selected service scope", async () => {
+  const migration = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261124190000_recurring_availability_service_scope_db_guard.sql",
+    import.meta.url,
+  ));
+
+  const assignmentGuardStart = migration.indexOf("CREATE OR REPLACE FUNCTION public.gms_guard_assignment_preferences()");
+  const recurringGuardStart = migration.indexOf("CREATE OR REPLACE FUNCTION public.gms_guard_recurring_availability_write()");
+  const triggerStart = migration.indexOf("CREATE TRIGGER gms_guard_recurring_availability_write_trigger");
+  assert(assignmentGuardStart >= 0 && recurringGuardStart > assignmentGuardStart && triggerStart > recurringGuardStart,
+    "Both database guards and the refreshed trigger must be present.");
+
+  const assignmentGuard = migration.slice(assignmentGuardStart, recurringGuardStart);
+  const recurringGuard = migration.slice(recurringGuardStart, triggerStart);
+  for (const mode of ["all", "only", "except"]) {
+    assert(assignmentGuard.includes(`service_scope_mode = '${mode}'`),
+      `Assignment guard must explicitly support the ${mode} service-scope mode.`);
+    assert(recurringGuard.includes(`service_scope_mode = '${mode}'`),
+      `Recurring-rule conflict guard must explicitly support the ${mode} service-scope mode.`);
+  }
+  assert(assignmentGuard.includes("sc.service_name = ANY(r.service_names)") &&
+    assignmentGuard.includes("NOT (sc.service_name = ANY(r.service_names))"),
+    "Assignment guard must match and exclude the selected service names.");
+  assert(recurringGuard.includes("s.service_name = ANY(NEW.service_names)") &&
+    recurringGuard.includes("NOT (s.service_name = ANY(NEW.service_names))"),
+    "Recurring-rule write guard must scope existing-assignment conflict checks.");
+  assert(triggerStart > 0 &&
+    migration.slice(triggerStart).includes("service_scope_mode, service_names"),
+    "Changing either service-scope field must re-run the recurring-rule write guard.");
+});
