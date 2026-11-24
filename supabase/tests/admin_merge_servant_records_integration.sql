@@ -13,6 +13,7 @@ DECLARE
   v_schedule uuid;
   v_assignment uuid;
   v_availability uuid;
+  v_available_override uuid;
   v_retained_availability uuid;
   v_rule uuid;
   v_retained_rule uuid;
@@ -84,9 +85,12 @@ BEGIN
     servant_id,pattern,status,effective_from,effective_until,
     weekday,ordinal,weekdays,interval_weeks,notes,created_by
   ) VALUES (
-    v_duplicate_servant,'saturday','unavailable',current_date + 180,NULL,
-    6,2,ARRAY[6]::smallint[],1,'Transfer fixture',v_admin
+    v_duplicate_servant,'custom_weekly','unavailable',current_date + 90,NULL,
+    NULL,NULL,ARRAY[extract(dow FROM current_date + 90)::smallint],1,'Transfer fixture',v_admin
   ) RETURNING id INTO v_rule;
+  INSERT INTO public.servant_availability(servant_id,service_date,status,notes)
+  VALUES(v_duplicate_servant,current_date + 90,'available','Selected dated override for recurring unavailability')
+  RETURNING id INTO v_available_override;
   INSERT INTO public.servant_serving_preferences(
     servant_id,rule_type,days_of_week,start_time,end_time,
     location_id,service_names,specific_service_date,notes,active,created_by
@@ -145,11 +149,30 @@ BEGIN
     END IF;
   END;
 
-  -- Leaving the conflicting preference unchecked must make the preview safe.
+  -- Removing the conflicting preference still leaves a recurring-unavailability
+  -- conflict because its selected dated Available override has not been selected.
   v_transfer_selection := jsonb_set(
     v_transfer_selection,
     '{preference_ids}',
     jsonb_build_array(v_preference)
+  );
+  v_transfer_selection := jsonb_set(v_transfer_selection,'{availability_ids}',jsonb_build_array(v_availability));
+  BEGIN
+    PERFORM public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
+    RAISE EXCEPTION USING ERRCODE='ZX954', MESSAGE='Preview unexpectedly ignored a selected recurring unavailability rule';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
+    IF v_message NOT LIKE 'Merge blocked:%schedule, availability or preference conflict%' THEN
+      RAISE;
+    END IF;
+  END;
+
+  -- Selecting the matching dated Available override makes that recurring rule
+  -- non-conflicting, exactly as the assignment guard does after merge.
+  v_transfer_selection := jsonb_set(
+    v_transfer_selection,
+    '{availability_ids}',
+    jsonb_build_array(v_availability,v_available_override)
   );
   v_preview := public.admin_merge_servant_records(v_keep_servant,v_duplicate_servant,false,v_transfer_selection,false);
   IF (v_preview->>'ready')::boolean IS DISTINCT FROM true
