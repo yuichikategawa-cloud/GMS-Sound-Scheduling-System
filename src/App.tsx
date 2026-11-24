@@ -531,7 +531,7 @@ export default function App() {
   const myServant=servants.find(p=>p.auth_user_id===session?.user?.id);
   const scheduleActions = useScheduleActions({
     client: supabase, isAdmin, schedules, locations, servants, availability,
-    servingPreferences, templates, editing, askAction, askText, loadData,
+    servingPreferences, templates, editing, askAction, askText, loadData: refreshScheduleData,
     setLoading, setMessage, setScheduleError, setModal, setEditing
   });
   const scheduleWorkspace = useScheduleWorkspace({
@@ -560,7 +560,7 @@ export default function App() {
     setSwapDraft,
     setRequestReads,
     askText,
-    loadData,
+    loadData: refreshRequestData,
     setMessage
   });
   const notificationActions = useNotificationActions({
@@ -579,12 +579,12 @@ export default function App() {
   const availabilityActions = useAvailabilityActions({
     client: supabase, isAdmin, servants, sessionUserId: session?.user?.id,
     availability, availabilityRules, servingPreferences, schedules, deadline: availabilityDeadline,
-    loadData, setLoading, setMessage, setScheduleError, setAvailabilityDeadline
+    loadData: refreshAvailabilityData, setLoading, setMessage, setScheduleError, setAvailabilityDeadline
   });
   const servantActions = useServantActions({
     client: supabase,
     isAdmin,
-    loadData,
+    loadData: refreshServantData,
     setLoading,
     setMessage,
     setScheduleError,
