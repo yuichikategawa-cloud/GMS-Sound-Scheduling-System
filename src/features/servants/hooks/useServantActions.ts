@@ -86,7 +86,7 @@ export function useServantActions({
     if (error) { setMessage(errorText(error)); return null; }
     if (execute) {
       await loadData();
-      setMessage("Inactive servant record deleted. Its linked login account was retained.");
+      setMessage("Inactive servant record deleted. The login was retained and is now unlinked from a servant record.");
     }
     return data ?? null;
   }
