@@ -90,9 +90,9 @@ BEGIN
   FROM pg_catalog.pg_policies p
   WHERE p.schemaname = 'public'
     AND (
-      regexp_replace(coalesce(p.qual, ''), '[（(]select auth[.]uid[[:space:]]*[(][[:space:]]*[)][）)]', '', 'g')
+      replace(coalesce(p.qual, ''), '(select auth.uid())', '')
         ~ 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
-      OR regexp_replace(coalesce(p.with_check, ''), '[（(]select auth[.]uid[[:space:]]*[(][[:space:]]*[)][）)]', '', 'g')
+      OR replace(coalesce(p.with_check, ''), '(select auth.uid())', '')
         ~ 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
     );
 
