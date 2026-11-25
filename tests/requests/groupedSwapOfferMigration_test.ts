@@ -160,6 +160,7 @@ Deno.test("grouped swap migrations are ordered after their prerequisite schema a
     "20261127111000_gms_grouped_swap_immutable_history.sql",
     "20261127112000_gms_grouped_swap_notifications_and_history_backfill.sql",
     "20261127113000_gms_grouped_swap_multi_service_invoker_wrapper.sql",
+    "20261127114000_gms_grouped_swap_offer_creation_guard_and_notification.sql",
   ];
   const versions = orderedVersions.map((name) => Number(name.slice(0, 14)));
   for (let i = 1; i < versions.length; i++) {
@@ -203,5 +204,29 @@ Deno.test("multi-service grouped swap migrations apply conflict guards before no
   const returnAt = finalDestinationValidation.indexOf("RETURN v_offer_id;", notifyAt);
   if (notifyAt < 0 || returnAt < notifyAt) {
     throw new Error("Recipient notification must execute before the offer function returns.");
+  }
+});
+
+
+const finalGroupedSwapCreation = await Deno.readTextFile("supabase/migrations/20261127114000_gms_grouped_swap_offer_creation_guard_and_notification.sql");
+
+Deno.test("final grouped swap offer creation retains every cross-church guard and recipient notification", () => {
+  for (const fragment of [
+    "already has an assignment at another church on the source date",
+    "already has an assignment at another church on the target date",
+    "date you would receive this swap",
+    "date they would receive your service",
+    "PERFORM public.gms_emit_serving_notification(",
+    "'Grouped swap offer received'",
+    "'grouped-swap-offer:'||v_offer_id::text",
+  ]) {
+    if (!finalGroupedSwapCreation.includes(fragment)) {
+      throw new Error(`Final grouped swap creation migration is missing ${fragment}`);
+    }
+  }
+  const notifyAt = finalGroupedSwapCreation.indexOf("PERFORM public.gms_emit_serving_notification(");
+  const returnAt = finalGroupedSwapCreation.indexOf("RETURN v_offer_id;", notifyAt);
+  if (notifyAt < 0 || returnAt < notifyAt) {
+    throw new Error("The final grouped swap creation function must notify the recipient before returning.");
   }
 });
