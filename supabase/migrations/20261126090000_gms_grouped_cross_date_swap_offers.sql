@@ -250,6 +250,54 @@ BEGIN
   SELECT count(*) INTO v_selected_count FROM unnest(v_offer.selected_assignment_ids);
   IF v_selected_count < 1 OR v_selected_count > 4 THEN RAISE EXCEPTION 'Invalid selected service count'; END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a
+    JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=v_req.requester_servant_id
+      AND s.service_date IN (v_offer.target_service_date - 1, v_offer.target_service_date + 1)
+  ) OR EXISTS (
+    SELECT 1 FROM public.assignments a
+    JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=v_offer.target_servant_id
+      AND s.service_date IN (v_source_schedule.service_date - 1, v_source_schedule.service_date + 1)
+  ) THEN
+    RAISE EXCEPTION 'The grouped swap would violate the no-consecutive-days serving rule';
+  END IF;
+
+  IF (
+    SELECT count(*) FROM public.assignments a
+    JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=v_req.requester_servant_id
+      AND s.service_date=v_offer.target_service_date
+      AND a.id <> ALL(v_offer.selected_assignment_ids)
+  ) + v_selected_count > 4 THEN
+    RAISE EXCEPTION 'The grouped swap would exceed four services for the requester on the target date';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a
+    JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.id=v_source.id
+      AND NOT EXISTS (
+        SELECT 1 FROM public.servant_location_roles lr
+        WHERE lr.servant_id=v_offer.target_servant_id
+          AND lr.location_id=s.location_id
+          AND lr.role=a.role
+      )
+  ) OR EXISTS (
+    SELECT 1 FROM public.assignments a
+    JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.id=ANY(v_offer.selected_assignment_ids)
+      AND NOT EXISTS (
+        SELECT 1 FROM public.servant_location_roles lr
+        WHERE lr.servant_id=v_req.requester_servant_id
+          AND lr.location_id=s.location_id
+          AND lr.role=a.role
+      )
+  ) THEN
+    RAISE EXCEPTION 'A servant is not qualified for one or more incoming roles at the destination church';
+  END IF;
+
   -- Lock every selected schedule and assignment in stable order before mutation.
   PERFORM s.id FROM public.schedules s
   JOIN public.assignments a ON a.schedule_id=s.id
