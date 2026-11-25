@@ -1,4 +1,3 @@
-import { supabase } from "../../../supabase";
 
 export type GroupedSwapOffer = {
   id: string;
@@ -16,9 +15,9 @@ export type GroupedSwapOffer = {
   } | null;
 };
 
-export async function loadRecipientGroupedSwapOffers(servantId: string) {
-  if (!supabase || !servantId) return { data: [] as GroupedSwapOffer[], error: null };
-  const result = await supabase
+export async function loadRecipientGroupedSwapOffers(client: NonNullable<typeof import("../../../supabase").supabase>, servantId: string) {
+  if (!servantId) return { data: [] as GroupedSwapOffer[], error: null };
+  const result = await client
     .from("grouped_swap_offers")
     .select("id,request_id,response_status,target_service_date,target_location_id,selected_assignment_ids,grouped_swap_offer_items(target_assignment_id),serving_requests!inner(details,requester_servant_id,schedule_id,assignment_id)")
     .eq("target_servant_id", servantId)
@@ -26,32 +25,28 @@ export async function loadRecipientGroupedSwapOffers(servantId: string) {
   return { data: (result.data ?? []) as unknown as GroupedSwapOffer[], error: result.error };
 }
 
-export async function loadAdminGroupedSwapOffers() {
-  if (!supabase) return { data: [] as GroupedSwapOffer[], error: null };
-  const result = await supabase
+export async function loadAdminGroupedSwapOffers(client: NonNullable<typeof import("../../../supabase").supabase>) {
+  const result = await client
     .from("grouped_swap_offers")
     .select("id,request_id,response_status,selected_assignment_ids,grouped_swap_offer_items(target_assignment_id)");
   return { data: (result.data ?? []) as unknown as GroupedSwapOffer[], error: result.error };
 }
 
-export async function respondToGroupedSwapOffer(offerId: string, accept: boolean, assignmentIds: string[]) {
-  if (!supabase) return { error: { message: "Database connection is unavailable." } };
-  return supabase.rpc("respond_grouped_swap_offer", {
+export async function respondToGroupedSwapOffer(client: NonNullable<typeof import("../../../supabase").supabase>, offerId: string, accept: boolean, assignmentIds: string[]) {
+  return client.rpc("respond_grouped_swap_offer", {
     p_offer_id: offerId,
     p_accept: accept,
     p_selected_assignment_ids: assignmentIds,
   });
 }
 
-export async function loadGroupedSwapOfferForRequest(requestId: string) {
-  if (!supabase) return { data: null, error: { message: "Database connection is unavailable." } };
-  return supabase.from("grouped_swap_offers")
+export async function loadGroupedSwapOfferForRequest(client: NonNullable<typeof import("../../../supabase").supabase>, requestId: string) {
+  return client.from("grouped_swap_offers")
     .select("id,response_status,selected_assignment_ids")
     .eq("request_id", requestId)
     .maybeSingle();
 }
 
-export async function executeGroupedSwapOffer(offerId: string) {
-  if (!supabase) return { error: { message: "Database connection is unavailable." } };
-  return supabase.rpc("admin_execute_grouped_swap_offer", { p_offer_id: offerId });
+export async function executeGroupedSwapOffer(client: NonNullable<typeof import("../../../supabase").supabase>, offerId: string) {
+  return client.rpc("admin_execute_grouped_swap_offer", { p_offer_id: offerId });
 }
