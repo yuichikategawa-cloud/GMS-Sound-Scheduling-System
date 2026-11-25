@@ -52,6 +52,6 @@ Deno.test("weekend month-boundary migration prevents a Saturday from crossing in
   for (const fragment of ["WHEN 'weekend_occurrence' THEN", "extract(month FROM p_service_date)", "extract(year FROM p_service_date)", "p_ordinal=5"]) {
     if (!source.includes(fragment)) throw new Error(`Missing weekend month-boundary SQL fragment: ${fragment}`);
   }
-  const definitions = source.match(/CREATE OR REPLACE FUNCTION public\\.gms_availability_rule_matches\\(/g) ?? [];
+  const definitions = source.match(/CREATE OR REPLACE FUNCTION public\.gms_availability_rule_matches\(/g) ?? [];
   if (definitions.length !== 2) throw new Error("Both database matcher overloads must enforce the month boundary.");
 });
