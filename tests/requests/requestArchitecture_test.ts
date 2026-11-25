@@ -36,9 +36,10 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
   assert(swapValidation.includes("isCrossDateSwap") && actions.includes("Swap cannot be approved because its target details are incomplete"),
     "Swap approval must reject incomplete targets instead of falling through to a generic request review update.");
 
-  const [inbox, inboxStyles] = await Promise.all([
+  const [inbox, inboxStyles, groupedSwapOffers] = await Promise.all([
     readRepoFile("src/features/requests/components/ServantInbox.tsx"),
     readRepoFile("src/features/requests/components/RequestsInbox.css"),
+    readRepoFile("src/features/requests/components/GroupedSwapOffers.tsx"),
   ]);
   assert(panel.includes('role="button"') && panel.includes("tabIndex={0}") &&
     panel.includes('event.key === "Enter"') && panel.includes('event.key === " "'),
@@ -48,12 +49,17 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     "Servant notification and request history cards must support keyboard activation.");
   assert(inboxStyles.includes('.inbox-item[role="button"]:focus-visible'),
     "Interactive inbox cards must have a visible keyboard focus indicator.");
+  assert(groupedSwapOffers.includes('type="checkbox"') &&
+    groupedSwapOffers.includes("selectedAssignments") &&
+    groupedSwapOffers.includes("respond(offer, true, selectedIds)") &&
+    groupedSwapOffers.includes("selectedIds.length === 0"),
+    "Recipients must be able to select one or more offered services, and the Inbox must submit only that selection.");
 
   assert(panel.includes("onReview(request, true)") && panel.includes("Approve swap"),
     "Administrators must be able to approve valid swap requests from the Requests panel.");
   assert(panel.includes("target_schedule_id") && panel.includes("target_assignment_id") &&
-    panel.includes("target_servant_id") && panel.includes("Proposed swap target"),
-    "The Requests panel must show the proposed target service and assignment before approval.");
+    panel.includes("target_servant_id") && panel.includes("Recipient gives") && panel.includes("admin-swap-service"),
+    "The Requests panel must show the recipient's proposed services and assignments in the exchange card before approval.");
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
   assert(persistence.includes('from("serving_requests")') && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),

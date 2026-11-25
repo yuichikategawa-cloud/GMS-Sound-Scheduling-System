@@ -180,3 +180,13 @@ export function upsertAvailabilityDeadline(
     onConflict: "key",
   });
 }
+
+export interface AvailabilityRemovalClient {
+  rpc(functionName: "request_availability_removal" | "admin_review_availability_removal", args: Record<string, unknown>): PromiseLike<{ error: unknown | null }>;
+}
+export function requestAvailabilityRemoval(client: AvailabilityRemovalClient, availabilityId: string) {
+  return client.rpc("request_availability_removal", { p_availability_id: availabilityId });
+}
+export function reviewAvailabilityRemoval(client: AvailabilityRemovalClient, requestId: string, approve: boolean) {
+  return client.rpc("admin_review_availability_removal", { p_request_id: requestId, p_approve: approve });
+}

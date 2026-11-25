@@ -12,6 +12,7 @@ export interface AvailabilityRecord {
   service_date: string;
   status: AvailabilityStatus;
   notes?: string | null;
+  created_by?: string | null;
   is_recurring?: boolean;
   rule_id?: string;
   service_scope_mode?: "all" | "only" | "except";

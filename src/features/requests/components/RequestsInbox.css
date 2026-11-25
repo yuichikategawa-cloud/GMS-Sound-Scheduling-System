@@ -544,3 +544,136 @@ gap:13px
 :root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:#d6e1f0!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:#b9c9dd!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-status.pending,:root[data-theme="dark"] .servant-inbox .inbox-status.pending{background:#514024!important;color:#ffe0a2!important;border:1px solid #8d6b35;}
+
+.grouped-swap-offers{display:grid;gap:1rem}
+.grouped-swap-offer{border:1px solid var(--border-color);border-radius:14px;padding:1rem;display:grid;gap:.85rem}
+.grouped-swap-offer-heading{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.grouped-swap-service-list{display:grid;gap:.5rem}
+.grouped-swap-service-item{display:flex;align-items:center;gap:.7rem;padding:.75rem;border:1px solid var(--border-color);border-radius:10px;min-width:0}
+.grouped-swap-service-item input{width:18px;height:18px;flex:0 0 18px;margin:0}
+.grouped-swap-service-item span{display:grid;gap:.2rem;min-width:0}
+.grouped-swap-service-item small{color:var(--text-muted)}
+.grouped-swap-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+.grouped-swap-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+@media(max-width:640px){.grouped-swap-actions{display:grid;grid-template-columns:1fr}.grouped-swap-actions button{width:100%}}
+
+
+/* Clear grouped-swap exchange choices and outcome summary. */
+.grouped-swap-exchange-summary{padding:12px 14px;margin:12px 0;border:1px solid var(--border-color,rgba(148,163,184,.28));border-radius:12px;background:rgba(148,163,184,.07)}
+.grouped-swap-exchange-summary p{margin:6px 0 0;line-height:1.45}
+.grouped-swap-selection-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:14px 0 8px}
+.grouped-swap-selection-heading span{font-size:.85em;opacity:.8}
+.grouped-swap-actions{display:flex;flex-wrap:wrap;gap:8px}
+.grouped-swap-actions button{min-height:40px}
+.swap-offer-summary small{display:block;margin-top:8px;line-height:1.45}
+
+
+
+/* Swap offers and admin review use the same concise exchange-card language. */
+.grouped-swap-offer{gap:12px;padding:16px;border-color:var(--line,#dfe4ee);border-radius:14px;background:var(--surface,#fff);font-family:inherit}
+.grouped-swap-offer,.grouped-swap-offer *{font-family:inherit}
+.grouped-swap-offer-heading b{font-size:14px;font-weight:800}
+.grouped-swap-exchange,.admin-swap-exchange{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:stretch;gap:9px}
+.grouped-swap-side,.admin-swap-side{display:grid;align-content:start;gap:8px;min-width:0;padding:12px;border:1px solid var(--line,#dfe4ee);border-radius:11px;background:var(--surface-muted,#f7f8fb)}
+.grouped-swap-side>b,.admin-swap-side-label{font-size:12px;font-weight:850}
+.grouped-swap-service,.admin-swap-service{display:grid;gap:3px;min-width:0;padding-top:7px;border-top:1px solid var(--line,#dfe4ee)}
+.grouped-swap-service strong,.admin-swap-service strong{font-size:12px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.grouped-swap-service small,.admin-swap-service small{font-size:10px;color:var(--muted,#64748b);line-height:1.4;overflow-wrap:anywhere}
+.grouped-swap-direction,.admin-swap-direction{display:grid;place-items:center;color:var(--focus-border,#625bd5)}
+.grouped-swap-selection-heading{margin:4px 0 0}
+.grouped-swap-selection-heading b{font-size:13px}
+.grouped-swap-service-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grouped-swap-service-item{font-family:inherit;min-width:0}
+.grouped-swap-service-item span>b{font-size:12px;line-height:1.3}
+.grouped-swap-service-item span>small{font-size:10px}
+.admin-swap-exchange{margin:8px 0}
+.admin-swap-side{background:#f7f8fc}
+.admin-swap-service.selected{border-top-color:#8bc6a1}
+.admin-swap-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-swap-footer>small{font-size:11px;color:var(--muted)}
+.servant-requests-section .request-row{align-items:center;padding:16px;border:1px solid var(--line,#e2e8f0);border-radius:13px;margin:10px 0;background:var(--surface,#fff)}
+.servant-requests-section .request-main{width:100%;gap:8px}
+.servant-requests-section .request-main>b{font-size:14px;font-weight:800}
+.servant-requests-section .request-actions{align-self:center}
+:root[data-theme="dark"] .grouped-swap-offer,:root[data-theme="dark"] .servant-requests-section .request-row{background:#202f46!important;border-color:#40516d!important;color:#f1f5fb}
+:root[data-theme="dark"] .grouped-swap-side,:root[data-theme="dark"] .admin-swap-side{background:#263953;border-color:#405675;color:#f1f5fb}
+:root[data-theme="dark"] .grouped-swap-service small,:root[data-theme="dark"] .admin-swap-service small,:root[data-theme="dark"] .admin-swap-footer>small{color:#c4d1e3}
+:root[data-theme="dark"] .grouped-swap-service,:root[data-theme="dark"] .admin-swap-service{border-color:#405675}
+@media(max-width:760px){.grouped-swap-exchange,.admin-swap-exchange{grid-template-columns:minmax(0,1fr)}.grouped-swap-direction,.admin-swap-direction{transform:rotate(90deg);min-height:22px}.grouped-swap-service-list{grid-template-columns:minmax(0,1fr)}.servant-requests-section .request-row{align-items:stretch}.servant-requests-section .request-actions{width:100%}}
+
+.admin-swap-validation{display:flex;align-items:flex-start;gap:8px;margin-top:8px;padding:9px 11px;border:1px solid #e4a0a0;border-radius:9px;background:#fff0f0;color:#a12626;font-size:11px;font-weight:700;line-height:1.4}.admin-swap-validation svg{flex:0 0 15px;margin-top:1px}:root[data-theme="dark"] .admin-swap-validation{background:#45242c;border-color:#a55362;color:#ffdce1}
+
+/* Compact grouped swap cards and a collapsed, space-saving history. */
+.grouped-swap-offer{padding:12px;gap:9px}
+.grouped-swap-exchange{gap:7px}
+.grouped-swap-side{padding:9px;gap:6px}
+.grouped-swap-service{padding-top:6px;gap:2px}
+.grouped-swap-exchange-hint{margin:0;font-size:11px;line-height:1.4;color:var(--text-muted)}
+.grouped-swap-service-item{padding:9px 11px;background:var(--surface-muted,#f7f8fb);border:1px solid var(--border-color);border-radius:9px;gap:9px}
+.grouped-swap-service-item input{width:16px;height:16px;flex:0 0 16px;margin:0}
+.grouped-swap-history{border:1px solid var(--border-color);border-radius:11px;background:var(--surface-muted,rgba(148,163,184,.06));overflow:hidden}
+.grouped-swap-history>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;cursor:pointer;font-size:12px;font-weight:750;list-style:none}
+.grouped-swap-history>summary::-webkit-details-marker{display:none}
+.grouped-swap-history>summary:after{content:"Show history";font-size:10px;font-weight:600;color:var(--text-muted)}
+.grouped-swap-history[open]>summary:after{content:"Hide history"}
+.grouped-swap-history>summary span{margin-left:auto;padding:2px 8px;border-radius:99px;background:var(--surface,#fff);font-size:11px}
+.grouped-swap-history-list{display:grid;gap:7px;padding:0 9px 9px}
+.grouped-swap-history-item{display:grid;gap:4px;padding:9px 10px;border:1px solid var(--border-color);border-radius:9px;background:var(--surface,#fff);font-size:11px}
+.grouped-swap-history-item>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grouped-swap-history-item>div b{font-size:11px}
+.grouped-swap-history-item>div span,.grouped-swap-history-item>small{font-size:10px;color:var(--text-muted);line-height:1.35}
+:root[data-theme="dark"] .grouped-swap-service-item,:root[data-theme="dark"] .grouped-swap-history-item{background:#263953;border-color:#405675;color:#f1f5fb}
+:root[data-theme="dark"] .grouped-swap-history>summary span{background:#263953;color:#f1f5fb}
+
+/* Swap modal source services follow the approved green included-state colour. */
+.swap-modal .swap-source-primary{border-left:3px solid #279b62;background:#edf8f1}
+.swap-modal .swap-source-primary strong{color:#176b43}
+.swap-modal .swap-source-option span{display:grid;gap:4px;min-width:0}
+.swap-modal .swap-source-option strong{line-height:1.3}
+.swap-modal .swap-source-option small{display:block;line-height:1.35}
+.swap-modal .swap-source-option input[type=checkbox]{align-self:center}
+:root[data-theme="dark"] .swap-modal .swap-source-primary{background:#183d31;border-color:#42a878}
+:root[data-theme="dark"] .swap-modal .swap-source-primary strong{color:#b9f2d2}
+.servant-requests-section .people-list{max-height:620px;overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 4px 0}
+.servant-requests-section .request-row{align-items:stretch;display:block}
+.servant-requests-section .request-main{display:grid;gap:9px}
+.servant-requests-section .admin-swap-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.servant-requests-section .request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-self:center}
+.servant-requests-section .request-actions .btn{white-space:nowrap}
+@media(max-width:760px){.servant-requests-section .people-list{max-height:70vh}.servant-requests-section .request-actions{width:100%;margin-left:0;padding-top:7px;border-top:1px solid var(--border-color)}}
+
+/* Keep admin swap history visually secondary to active approvals. */
+.servant-requests-section .people-list{max-height:68vh;overflow:auto;overscroll-behavior:contain}
+.swap-history-completed{color:#16834c!important;font-weight:750}
+:root[data-theme="dark"] .swap-history-completed{color:#8ee0ae!important}
+
+.grouped-swap-decline{background:#a92f3b!important;border-color:#8f2631!important;color:#fff!important}
+.grouped-swap-decline:hover:not(:disabled){background:#8f2631!important}
+:root[data-theme="dark"] .grouped-swap-decline{background:#a92f3b!important;border-color:#c45b65!important;color:#fff!important}
+.admin-grouped-swap-history{margin-top:12px}
+.admin-swap-history-record{margin:8px 10px;background:var(--surface,#fff)}
+:root[data-theme="dark"] .admin-swap-history-record{background:#263953!important;border-color:#405675!important}
+
+
+/* Admin notification history filters. Compact segmented controls keep categories easy to scan. */
+.notification-kind-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 12px}
+.notification-kind-filters button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid #d4ddeb;border-radius:9px;background:#f5f7fb;color:#40516b;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.notification-kind-filters button span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(100,116,139,.15);font-size:10px}
+.notification-kind-filters button.selected{background:#243b5b;border-color:#243b5b;color:#fff}
+.notification-kind-filters button:focus-visible{outline:3px solid #91b9ff;outline-offset:2px}
+:root[data-theme="dark"] .notification-kind-filters button{background:#263953;border-color:#405675;color:#e5edf8}
+:root[data-theme="dark"] .notification-kind-filters button.selected{background:#55448c;border-color:#8174c2;color:#fff}
+:root[data-theme="dark"] .notification-kind-filters button span{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:560px){.notification-kind-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notification-kind-filters button{justify-content:space-between}.notification-kind-filters button:first-child{grid-column:1/-1}}
+
+
+/* Compact category filters for the servant Inbox, matching existing segmented controls. */
+.servant-inbox-filters{display:flex;flex-wrap:wrap;gap:7px;margin:-5px 0 2px}
+.servant-inbox-filters button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid #d4ddeb;border-radius:9px;background:#f5f7fb;color:#40516b;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.servant-inbox-filters button span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(100,116,139,.15);font-size:10px}
+.servant-inbox-filters button.selected{background:#243b5b;border-color:#243b5b;color:#fff}
+.servant-inbox-filters button:focus-visible{outline:3px solid #91b9ff;outline-offset:2px}
+:root[data-theme="dark"] .servant-inbox-filters button{background:#263953;border-color:#405675;color:#e5edf8}
+:root[data-theme="dark"] .servant-inbox-filters button.selected{background:#55448c;border-color:#8174c2;color:#fff}
+:root[data-theme="dark"] .servant-inbox-filters button span{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:560px){.servant-inbox-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.servant-inbox-filters button{justify-content:space-between}.servant-inbox-filters button:first-child{grid-column:1/-1}}
