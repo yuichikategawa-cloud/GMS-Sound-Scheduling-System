@@ -157,6 +157,8 @@ jobs:
         run: deno test --no-lock tests/requests/requestPersistence_test.ts
       - name: Test grouped swap migration security and ordering
         run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
+      - name: Test approved grouped-swap recipient selection UI
+        run: deno test --no-lock --allow-read=src tests/requests/groupedSwapRecipientSelection_test.ts
       - name: Test serving request swap conflict validation
         run: deno test --no-lock tests/requests/swapValidation_test.ts
       - name: Test Requests workflow architecture boundaries
