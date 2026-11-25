@@ -157,6 +157,31 @@ export function useRequestActions({
   async function reviewRequest(request: ServingRequestRecord, approve: boolean) {
     if (!client || !isAdmin || !sessionUserId) return;
     if (approve && request.request_type === "swap") {
+      const { data: groupedOffer, error: groupedLookupError } = await client
+        .from("grouped_swap_offers")
+        .select("id,response_status,selected_assignment_ids")
+        .eq("request_id", request.id)
+        .maybeSingle();
+      if (groupedLookupError) {
+        setMessage(groupedLookupError.message);
+        return;
+      }
+      if (groupedOffer) {
+        if (groupedOffer.response_status !== "accepted") {
+          setMessage("This grouped swap is waiting for the recipient to accept or decline before administrator review.");
+          return;
+        }
+        const { error: groupedSwapError } = await client.rpc("admin_execute_grouped_swap_offer", {
+          p_offer_id: groupedOffer.id,
+        });
+        if (groupedSwapError) {
+          setMessage(groupedSwapError.message);
+          return;
+        }
+        setMessage(`Grouped swap approved. ${groupedOffer.selected_assignment_ids.length} selected service(s) were exchanged atomically.`);
+        await loadData();
+        return;
+      }
       if (!request.target_schedule_id || !request.target_assignment_id || !request.target_servant_id) {
         setMessage("Swap cannot be approved because its target details are incomplete. Decline or review the request.");
         return;
