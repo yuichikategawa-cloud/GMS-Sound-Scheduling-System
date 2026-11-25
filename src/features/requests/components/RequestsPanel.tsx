@@ -33,7 +33,7 @@ export default function RequestsPanel({
   onNotificationRead,
   notificationSettings,
 }: {
-  requests: ServingRequestRecord[];
+  requests: ServingRequestRecord[];\n  client: NonNullable<typeof import("../../../supabase").supabase>;
   schedules: ScheduleView[];
   servants: Servant[];
   focusedRequestId: string | null;
@@ -60,13 +60,13 @@ export default function RequestsPanel({
 
   useEffect(() => {
     let active = true;
-    void loadAdminGroupedSwapOffers().then(({ data, error }) => {
+    void loadAdminGroupedSwapOffers(client).then(({ data, error }) => {
       if (!active) return;
       if (error) { console.warn("Could not load grouped swap offer details:", error.message); return; }
       setGroupedOffers(data);
     });
     return () => { active = false; };
-  }, [requests]);
+  }, [client, requests]);
 
   return (
     <section className="requests-panel">
