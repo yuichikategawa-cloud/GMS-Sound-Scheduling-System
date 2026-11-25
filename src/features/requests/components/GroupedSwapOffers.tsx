@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle, Layers, ArrowLeftRight } from "lucide-react";
 import { loadRecipientGroupedSwapOffers, respondToGroupedSwapOffer, type GroupedSwapOffer, type GroupedSwapClient } from "../services/groupedSwapOffers";
-import { fmtDate, shortTime } from "../../../shared/formatters";
+import { fmtDate } from "../../../shared/formatters";
 import type { ScheduleView } from "../../../types";
 
 
