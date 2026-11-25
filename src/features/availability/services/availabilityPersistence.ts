@@ -22,6 +22,8 @@ export interface AvailabilityRulePayload {
   ordinal: number;
   weekdays: number[];
   interval_weeks: number;
+  service_scope_mode: "all" | "only" | "except";
+  service_names: string[];
   notes: string;
 }
 

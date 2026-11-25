@@ -22,6 +22,8 @@ export interface RecurringAvailabilityRule {
   ordinal?: string | number | null;
   weekdays?: number[] | null;
   interval_weeks?: string | number | null;
+  service_scope_mode?: "all" | "only" | "except" | null;
+  service_names?: string[] | null;
 }
 
 export interface VirtualAvailabilityRecord extends AvailabilityRecord {
@@ -110,6 +112,8 @@ export function expandRecurringAvailabilityRule(
       notes: rule.notes || "Recurring restriction",
       is_recurring: true,
       rule_id: rule.id,
+      service_scope_mode: rule.service_scope_mode ?? "all",
+      service_names: rule.service_names ?? [],
     });
   }
 
@@ -168,6 +172,14 @@ export function validateRecurringAvailabilityRule(
     (hasEndDate && candidate.effective_until! < candidate.effective_from)
   ) {
     return { ok: false, reason: "invalid_date_range" };
+  }
+
+  if (
+    (candidate.service_scope_mode ?? "all") !== "all" &&
+    (!Array.isArray(candidate.service_names) || candidate.service_names.length === 0 ||
+      new Set(candidate.service_names).size !== candidate.service_names.length)
+  ) {
+    return { ok: false, reason: "invalid_pattern" };
   }
 
   if (

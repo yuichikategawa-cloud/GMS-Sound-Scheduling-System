@@ -102,6 +102,8 @@ const recurringRule: AvailabilityRulePayload = {
   ordinal: 2,
   weekdays: [1, 3],
   interval_weeks: 2,
+  service_scope_mode: "except",
+  service_names: ["Service 6", "Service 7"],
   notes: "Custom weekly restriction",
 };
 
