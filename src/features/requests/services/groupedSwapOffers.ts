@@ -1,4 +1,20 @@
 
+export interface GroupedSwapQueryResult {
+  data: unknown;
+  error: { message: string } | null;
+}
+export interface GroupedSwapQuery extends PromiseLike<GroupedSwapQueryResult> {
+  eq(column: string, value: string): GroupedSwapQuery;
+  order(column: string, options: { ascending: boolean }): GroupedSwapQuery;
+  maybeSingle(): PromiseLike<GroupedSwapQueryResult>;
+}
+export interface GroupedSwapClient {
+  from(tableName: "grouped_swap_offers"): {
+    select(columns: string): GroupedSwapQuery;
+  };
+  rpc(functionName: string, args: Record<string, unknown>): PromiseLike<GroupedSwapQueryResult>;
+}
+
 export type GroupedSwapOffer = {
   id: string;
   request_id: string;
@@ -15,7 +31,7 @@ export type GroupedSwapOffer = {
   } | null;
 };
 
-export async function loadRecipientGroupedSwapOffers(client: NonNullable<typeof import("../../../supabase").supabase>, servantId: string) {
+export async function loadRecipientGroupedSwapOffers(client: GroupedSwapClient, servantId: string) {
   if (!servantId) return { data: [] as GroupedSwapOffer[], error: null };
   const result = await client
     .from("grouped_swap_offers")
