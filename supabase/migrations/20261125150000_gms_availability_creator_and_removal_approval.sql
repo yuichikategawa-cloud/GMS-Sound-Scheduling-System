@@ -14,6 +14,10 @@ BEGIN
   IF TG_OP = 'INSERT' AND NEW.created_by IS NULL THEN
     NEW.created_by := auth.uid();
   ELSIF TG_OP = 'UPDATE' THEN
+    IF OLD.created_by IS DISTINCT FROM auth.uid()
+       AND NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'admin') THEN
+      RAISE EXCEPTION 'This availability record was set by an administrator and cannot be edited by a servant.';
+    END IF;
     NEW.created_by := OLD.created_by;
   END IF;
   RETURN NEW;
@@ -39,6 +43,14 @@ CREATE TABLE IF NOT EXISTS public.availability_removal_requests (
 );
 CREATE INDEX IF NOT EXISTS availability_removal_requests_status_idx
   ON public.availability_removal_requests(status, created_at DESC);
+
+DROP POLICY IF EXISTS "servants delete own availability records" ON public.servant_availability;
+CREATE POLICY "servants delete own availability records"
+  ON public.servant_availability FOR DELETE TO authenticated
+  USING (
+    created_by = auth.uid()
+    AND EXISTS (SELECT 1 FROM public.servants s WHERE s.id = servant_availability.servant_id AND s.auth_user_id = auth.uid())
+  );
 
 ALTER TABLE public.availability_removal_requests ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "admins read availability removal requests" ON public.availability_removal_requests;
