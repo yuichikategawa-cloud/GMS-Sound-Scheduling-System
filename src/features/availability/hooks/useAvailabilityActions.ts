@@ -12,6 +12,8 @@ import {
   upsertAvailabilityDeadline,
   upsertAvailabilityRecord,
   upsertAvailabilityRecords,
+  requestAvailabilityRemoval as requestAvailabilityRemovalRecord,
+  reviewAvailabilityRemoval as reviewAvailabilityRemovalRecord,
 } from "../services/availabilityPersistence";
 import {
   validateRecurringAvailabilityRule,
@@ -217,10 +219,31 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
     }
 
     async function deleteAvailability(id: string) {
-      if (!client || !isAdmin) return;
+      if (!client) return;
+      const record = availability.find(item => item.id === id);
+      const linkedServant = servants.find(servant => servant.auth_user_id === sessionUserId);
+      if (!isAdmin && (!record || record.servant_id !== linkedServant?.id || (record.created_by && record.created_by !== sessionUserId))) {
+        setMessage("This record was set by an administrator. You must request its removal instead.");
+        return;
+      }
       const { error } = await deleteAvailabilityRecordById(client, id);
-      if (error) setMessage(errorText(error));
-      else await loadData();
+      if (error) setMessage(errorText(error)); else await loadData();
+    }
+
+    async function requestAvailabilityRemoval(id: string) {
+      if (!client || isAdmin) return false;
+      const { error } = await requestAvailabilityRemovalRecord(client, id);
+      if (error) { setMessage(errorText(error)); return false; }
+      setMessage("Removal request sent to the administrator for approval.");
+      await loadData(); return true;
+    }
+
+    async function reviewAvailabilityRemoval(id: string, approve: boolean) {
+      if (!client || !isAdmin) return false;
+      const { error } = await reviewAvailabilityRemovalRecord(client, id, approve);
+      if (error) { setMessage(errorText(error)); return false; }
+      setMessage(approve ? "Availability record removed after approval." : "Availability removal request declined.");
+      await loadData(); return true;
     }
 
     async function saveDeadline(event: FormEvent<HTMLFormElement>) {
@@ -242,7 +265,7 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
       }
     }
 
-    return { saveAvailability, saveBulkAvailability, saveAvailabilityRule, deleteAvailabilityRule, saveServingPreference, deleteServingPreference, deleteAvailability, saveDeadline };
+    return { saveAvailability, saveBulkAvailability, saveAvailabilityRule, deleteAvailabilityRule, saveServingPreference, deleteServingPreference, deleteAvailability, requestAvailabilityRemoval, reviewAvailabilityRemoval, saveDeadline };
   }, [
     dependencies.client, dependencies.isAdmin, dependencies.servants, dependencies.sessionUserId,
     dependencies.availability, dependencies.availabilityRules, dependencies.servingPreferences, dependencies.schedules, dependencies.deadline,
