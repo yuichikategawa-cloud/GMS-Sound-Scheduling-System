@@ -140,7 +140,7 @@ jobs:
       - name: Test availability removal requests and Inbox filters
         run: deno test --no-lock --allow-read=src,supabase/migrations tests/availability/removalApprovalAndInboxFilters_test.ts
       - name: Test admin notification history filters
-        run: deno test --no-lock --allow-read=src tests/notifications/adminAvailabilityNotification_test.ts
+        run: deno test --no-lock --allow-read=src,supabase/migrations tests/notifications/adminAvailabilityNotification_test.ts
       - name: Test servant management persistence operations
         run: deno test --no-lock tests/servants/servantManagement_test.ts
       - name: Test monthly serving-day soft limit
