@@ -5,7 +5,7 @@ import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestRecord } from "../services/requestData";
-import { supabase } from "../../../supabase";
+import { loadAdminGroupedSwapOffers, type GroupedSwapOffer } from "../services/groupedSwapOffers";
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
 
@@ -44,7 +44,7 @@ export default function RequestsPanel({
   notificationSettings:ReactNode;
 }) {
   const [section, setSection] = useState<RequestsSection>("coverage");
-  const [groupedOffers, setGroupedOffers] = useState<Array<{id:string;request_id:string;response_status:string;selected_assignment_ids:string[];grouped_swap_offer_items:Array<{target_assignment_id:string}>}>>([]);
+  const [groupedOffers, setGroupedOffers] = useState<GroupedSwapOffer[]>([]);
   const [notificationPage,setNotificationPage]=useState(1);
   const notificationPageSize=5;
   const notificationPageCount=Math.max(1,Math.ceil(notifications.length/notificationPageSize));
@@ -60,14 +60,11 @@ export default function RequestsPanel({
 
   useEffect(() => {
     let active = true;
-    if (!supabase) return;
-    void supabase.from("grouped_swap_offers")
-      .select("id,request_id,response_status,selected_assignment_ids,grouped_swap_offer_items(target_assignment_id)")
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) { console.warn("Could not load grouped swap offer details:", error.message); return; }
-        setGroupedOffers((data ?? []) as typeof groupedOffers);
-      });
+    void loadAdminGroupedSwapOffers().then(({ data, error }) => {
+      if (!active) return;
+      if (error) { console.warn("Could not load grouped swap offer details:", error.message); return; }
+      setGroupedOffers(data);
+    });
     return () => { active = false; };
   }, [requests]);
 
