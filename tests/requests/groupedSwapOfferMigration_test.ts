@@ -60,3 +60,18 @@ Deno.test("grouped swap privileged implementations remain private behind invoker
     }
   }
 });
+
+const executorRewrap = await Deno.readTextFile("supabase/migrations/20261126096000_gms_grouped_swap_executor_private_rewrap.sql");
+
+Deno.test("final grouped swap executor hardening preserves private implementation and invoker wrapper", () => {
+  for (const fragment of [
+    "ALTER FUNCTION public.admin_execute_grouped_swap_offer(uuid) SET SCHEMA gms_internal",
+    "SECURITY INVOKER",
+    "gms_internal.admin_execute_grouped_swap_offer($1)",
+    "GRANT EXECUTE ON FUNCTION public.admin_execute_grouped_swap_offer(uuid)",
+  ]) {
+    if (!executorRewrap.includes(fragment)) {
+      throw new Error(`Final executor rewrap is missing: ${fragment}`);
+    }
+  }
+});
