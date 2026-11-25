@@ -646,3 +646,10 @@ gap:13px
 .servant-requests-section .people-list{max-height:68vh;overflow:auto;overscroll-behavior:contain}
 .swap-history-completed{color:#16834c!important;font-weight:750}
 :root[data-theme="dark"] .swap-history-completed{color:#8ee0ae!important}
+
+.grouped-swap-decline{background:#a92f3b!important;border-color:#8f2631!important;color:#fff!important}
+.grouped-swap-decline:hover:not(:disabled){background:#8f2631!important}
+:root[data-theme="dark"] .grouped-swap-decline{background:#a92f3b!important;border-color:#c45b65!important;color:#fff!important}
+.admin-grouped-swap-history{margin-top:12px}
+.admin-swap-history-record{margin:8px 10px;background:var(--surface,#fff)}
+:root[data-theme="dark"] .admin-swap-history-record{background:#263953!important;border-color:#405675!important}

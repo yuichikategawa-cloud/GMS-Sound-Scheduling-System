@@ -10,7 +10,19 @@ import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth 
 export function DirectSwapModal({source,schedules,locations,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];locations:Location[];servantId:string;onClose:()=>void;onSubmit:(sourceAssignmentIds:string[],targetServantId:string,targetDate:string,targetLocationId:string,details:string)=>void}){
   const dayServiceRows=schedules.filter(schedule=>schedule.service_date===source.service_date&&schedule.location_id===source.location_id&&schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)).sort((a,b)=>a.start_time.localeCompare(b.start_time));
   const sourceIndex=dayServiceRows.findIndex(schedule=>schedule.id===source.id);
-  const sourceBundle=sourceIndex>=0?dayServiceRows.slice(sourceIndex).map(schedule=>({schedule,assignment:schedule.assignments.find(a=>a.servant_id===servantId&&a.id)})).filter((_,index,array)=>index===0||array.slice(0,index).every(previous=>Boolean(previous.assignment))).filter(row=>Boolean(row.assignment)) as {schedule:ScheduleView;assignment:ScheduleView["assignments"][number]}[]:[];
+  // A swap is a complete consecutive service block, regardless of which
+  // service the servant clicked. Expand left and right while their assignments
+  // remain consecutive in the day's published schedule.
+  const sourceBundle=(()=>{
+    if(sourceIndex<0)return [] as {schedule:ScheduleView;assignment:ScheduleView["assignments"][number]}[];
+    const assigned=dayServiceRows.map(schedule=>({schedule,assignment:schedule.assignments.find(a=>a.servant_id===servantId&&a.id)}));
+    if(!assigned[sourceIndex]?.assignment)return [];
+    let first=sourceIndex;
+    let last=sourceIndex;
+    while(first>0&&assigned[first-1]?.assignment)first-=1;
+    while(last<assigned.length-1&&assigned[last+1]?.assignment)last+=1;
+    return assigned.slice(first,last+1).filter((row):row is {schedule:ScheduleView;assignment:ScheduleView["assignments"][number]}=>Boolean(row.assignment));
+  })();
 
   const selectedSourceIds=sourceBundle.map(row=>row.assignment.id).filter((id):id is string=>Boolean(id));
   const [locationId,setLocationId]=useState("");

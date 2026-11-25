@@ -23,6 +23,7 @@ export type GroupedSwapOffer = {
   target_location_id: string;
   selected_assignment_ids: string[];
   source_assignment_ids: string[];
+  transaction_snapshot?: Record<string, unknown> | null;
   grouped_swap_offer_items: Array<{ target_assignment_id: string }>;
   serving_requests?: {
     details: string | null;
@@ -38,7 +39,7 @@ export async function loadRecipientGroupedSwapOffers(client: GroupedSwapClient, 
   if (!servantId) return { data: [] as GroupedSwapOffer[], error: null };
   const result = await client
     .from("grouped_swap_offers")
-    .select("id,request_id,response_status,target_service_date,target_location_id,selected_assignment_ids,source_assignment_ids,grouped_swap_offer_items(target_assignment_id),serving_requests!inner(details,requester_servant_id,schedule_id,assignment_id,status,reviewed_at)")
+    .select("id,request_id,response_status,target_service_date,target_location_id,selected_assignment_ids,source_assignment_ids,transaction_snapshot,grouped_swap_offer_items(target_assignment_id),serving_requests!inner(details,requester_servant_id,schedule_id,assignment_id,status,reviewed_at)")
     .eq("target_servant_id", servantId)
     .order("created_at", { ascending: false });
   return { data: (result.data ?? []) as unknown as GroupedSwapOffer[], error: result.error };
@@ -47,7 +48,7 @@ export async function loadRecipientGroupedSwapOffers(client: GroupedSwapClient, 
 export async function loadAdminGroupedSwapOffers(client: GroupedSwapClient) {
   const result = await client
     .from("grouped_swap_offers")
-    .select("id,request_id,response_status,selected_assignment_ids,source_assignment_ids,grouped_swap_offer_items(target_assignment_id)");
+    .select("id,request_id,response_status,selected_assignment_ids,source_assignment_ids,transaction_snapshot,grouped_swap_offer_items(target_assignment_id)");
   return { data: (result.data ?? []) as unknown as GroupedSwapOffer[], error: result.error };
 }
 

@@ -56,6 +56,8 @@ export default function RequestsPanel({
   const pendingSwaps = requests.filter(request => request.request_type === "swap" && request.status === "pending").length;
   const unreadNotifications = notifications.filter(notification => !notification.is_read).length;
   const swaps = requests.filter(request => request.request_type === "swap");
+  const activeSwaps = swaps.filter(request => request.status === "pending");
+  const pastSwaps = swaps.filter(request => request.status !== "pending");
 
   useEffect(() => {
     if (focusedRequestId) setSection("coverage");
@@ -103,8 +105,9 @@ export default function RequestsPanel({
           {swaps.length === 0 ? (
             <div className="requests-empty-note">No swap requests yet.</div>
           ) : (
+            <>
             <div className="people-list">
-              {[...swaps].sort((a,b)=>Number(b.status==="pending")-Number(a.status==="pending") || String(b.created_at??"").localeCompare(String(a.created_at??""))).map(request => {
+              {[...activeSwaps].sort((a,b)=>String(b.created_at??"").localeCompare(String(a.created_at??""))).map(request => {
                 const sourceSchedule = schedules.find(schedule => schedule.id === request.schedule_id);
                 const groupedOffer = groupedOffers.find(offer => offer.request_id === request.id);
                 const sourceIds = groupedOffer?.source_assignment_ids?.length ? groupedOffer.source_assignment_ids : [request.assignment_id ?? ""];
@@ -136,9 +139,9 @@ export default function RequestsPanel({
                     <div className="request-main">
                       <b>{requester?.full_name ?? "Servant"} · swap request</b>
                       <div className="admin-swap-exchange">
-                        <div className="admin-swap-side"><span className="admin-swap-side-label">Requester gives</span>{sourceRows.map(row=><div className="admin-swap-service" key={row.assignment!.id}><strong>{row.schedule!.service_name}</strong><small>{fmtDate(row.schedule!.service_date)} · {row.schedule!.location_name} · {row.assignment!.role}</small></div>)}</div>
+                        <div className="admin-swap-side"><span className="admin-swap-side-label">Requester gives · {requester?.full_name ?? "Unknown servant"}</span>{sourceRows.map(row=><div className="admin-swap-service" key={row.assignment!.id}><strong>{row.schedule!.service_name}</strong><small>{fmtDate(row.schedule!.service_date)} · {row.schedule!.location_name} · {row.assignment!.role}</small></div>)}</div>
                         <div className="admin-swap-direction" aria-hidden="true"><ArrowLeftRight size={18}/></div>
-                        <div className="admin-swap-side"><span className="admin-swap-side-label">Recipient gives</span>{groupedOffer ? groupedItems.map(item=><div className={`admin-swap-service ${groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? "selected" : ""}`} key={item.id}><strong>{item.schedule?.service_name ?? "Service unavailable"}{groupedOffer.response_status === "accepted" ? groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : " · Not selected" : ""}</strong><small>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name}` : "Unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}</small></div>) : targetSchedule && targetAssignment ? <div className="admin-swap-service"><strong>{targetSchedule.service_name}</strong><small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetAssignment.servant_name} · {targetAssignment.role}</small></div> : <small role="status">Target assignment unavailable</small>}</div>
+                        <div className="admin-swap-side"><span className="admin-swap-side-label">Recipient gives · {servants.find(person => person.id === request.target_servant_id)?.full_name ?? "Unknown servant"}</span>{groupedOffer ? groupedItems.map(item=><div className={`admin-swap-service ${groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? "selected" : ""}`} key={item.id}><strong>{item.schedule?.service_name ?? "Service unavailable"}{groupedOffer.response_status === "accepted" ? groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : " · Not selected" : ""}</strong><small>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name}` : "Unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}</small></div>) : targetSchedule && targetAssignment ? <div className="admin-swap-service"><strong>{targetSchedule.service_name}</strong><small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetAssignment.servant_name} · {targetAssignment.role}</small></div> : <small role="status">Target assignment unavailable</small>}</div>
                       </div>
                       {groupedCrossChurchConflict&&<div className="admin-swap-validation" role="alert"><AlertTriangle size={15}/><span>Invalid swap: a servant already has a same-day assignment at {groupedCrossChurchConflict.location_name}. This offer cannot be approved.</span></div>}
                       <div className="admin-swap-footer"><span className={`status-chip ${request.status}`}>{request.status}</span>{groupedOffer&&<small>Recipient: {groupedOffer.response_status}</small>}{request.details&&<small>Note: {request.details}</small>}{request.status === "pending" && <div className="request-actions"><button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button><button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button></div>}</div>
@@ -148,6 +151,26 @@ export default function RequestsPanel({
                 );
               })}
             </div>
+            {pastSwaps.length > 0 && <details className="grouped-swap-history admin-grouped-swap-history">
+              <summary>Past swap requests <span>{pastSwaps.length}</span></summary>
+              <div className="people-list">
+                {[...pastSwaps].sort((a,b)=>String(b.created_at??"").localeCompare(String(a.created_at??""))).map(request => {
+                  const requester = servants.find(servant => servant.id === request.requester_servant_id);
+                  const offer = groupedOffers.find(item => item.request_id === request.id);
+                  const snapshot = offer?.transaction_snapshot as any;
+                  const source = snapshot?.source_services ?? [];
+                  const target = snapshot?.recipient_services ?? [];
+                  return <article className="grouped-swap-history-item admin-swap-history-record" key={request.id}>
+                    <b>{requester?.full_name ?? snapshot?.requester_name ?? "Servant"} · {request.status === "approved" ? "Completed" : request.status === "declined" ? "Declined" : request.status}</b>
+                    <small>Requester: {snapshot?.requester_name ?? requester?.full_name ?? "Unknown"} · Recipient: {snapshot?.recipient_name ?? "Unknown"}</small>
+                    <small>Requester originally gave: {source.map((item:any)=>item.service_name).join(", ") || "Original details unavailable"}</small>
+                    <small>Recipient originally gave: {target.map((item:any)=>item.service_name).join(", ") || "Original details unavailable"}</small>
+                    {request.status === "approved" && <small className="swap-history-completed">Exchange completed · Original request preserved</small>}
+                  </article>;
+                })}
+              </div>
+            </details>}
+            </>
           )}
         </section>
       )}
