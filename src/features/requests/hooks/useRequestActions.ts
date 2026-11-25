@@ -11,7 +11,7 @@ import {
   updateServingRequestReview,
 } from "../services/requestPersistence";
 import { findCrossLocationAssignmentConflict, isCrossDateSwap } from "../services/swapValidation";
-import { executeGroupedSwapOffer, loadGroupedSwapOfferForRequest } from "../services/groupedSwapOffers";
+import { executeGroupedSwapOffer, loadGroupedSwapOfferForRequest, type GroupedSwapClient } from "../services/groupedSwapOffers";
 
 type AskText = (
   title: string,
@@ -159,7 +159,7 @@ export function useRequestActions({
   async function reviewRequest(request: ServingRequestRecord, approve: boolean) {
     if (!client || !isAdmin || !sessionUserId) return;
     if (approve && request.request_type === "swap") {
-      const { data: groupedOffer, error: groupedLookupError } = await loadGroupedSwapOfferForRequest(client, request.id);
+      const { data: groupedOffer, error: groupedLookupError } = await loadGroupedSwapOfferForRequest(client as unknown as GroupedSwapClient, request.id);
       if (groupedLookupError) {
         setMessage(groupedLookupError.message);
         return;
@@ -169,7 +169,7 @@ export function useRequestActions({
           setMessage("This grouped swap is waiting for the recipient to accept or decline before administrator review.");
           return;
         }
-        const { error: groupedSwapError } = await executeGroupedSwapOffer(client, groupedOffer.id);
+        const { error: groupedSwapError } = await executeGroupedSwapOffer(client as unknown as GroupedSwapClient, groupedOffer.id);
         if (groupedSwapError) {
           setMessage(groupedSwapError.message);
           return;
