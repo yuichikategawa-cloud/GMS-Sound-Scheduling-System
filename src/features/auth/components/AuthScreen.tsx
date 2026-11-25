@@ -122,9 +122,15 @@ export default function AuthScreen({
                 <label className={["Team Leader", "Coach", "CG Leader"].includes(signupCgStatus) ? "field-disabled" : ""}>
                   CG Leader name<input name="cg_leader_name" disabled={["Team Leader", "Coach", "CG Leader"].includes(signupCgStatus)} placeholder="Not required for your CG leadership level" />
                 </label>
-                <label>
+                <label className={signupCgStatus === "Team Leader" ? "field-disabled" : ""}>
                   Leader phone number(s)
-                  <textarea name="leader_phone_numbers" required placeholder="At least one number; separate multiple numbers with commas" rows={2} />
+                  <textarea
+                    name="leader_phone_numbers"
+                    required={signupCgStatus !== "Team Leader"}
+                    disabled={signupCgStatus === "Team Leader"}
+                    placeholder={signupCgStatus === "Team Leader" ? "Not required if you are Team Leader" : "At least one number; separate multiple numbers with commas"}
+                    rows={2}
+                  />
                 </label>
               </>
             )}
