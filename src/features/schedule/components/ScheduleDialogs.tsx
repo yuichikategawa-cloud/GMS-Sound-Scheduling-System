@@ -7,7 +7,7 @@ import { ROLES } from "../constants";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../services/servingDayWorkload";
 
-export function DirectSwapModal({source,schedules,locations,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];locations:Location[];servantId:string;onClose:()=>void;onSubmit:(sourceAssignmentIds:string[],targetServantId:string,targetDate:string,targetLocationId:string,details:string)=>void}){
+export function DirectSwapModal({source,schedules,locations,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];locations:Location[];servantId:string;onClose:()=>void;onSubmit:(sourceAssignmentIds:string[],targetServantId:string,targetDate:string,targetLocationId:string,details:string)=>Promise<string|null>}){
   const dayServiceRows=schedules.filter(schedule=>schedule.service_date===source.service_date&&schedule.location_id===source.location_id&&schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)).sort((a,b)=>a.start_time.localeCompare(b.start_time));
   const sourceIndex=dayServiceRows.findIndex(schedule=>schedule.id===source.id);
   // A swap is a complete consecutive service block, regardless of which
@@ -43,7 +43,7 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
   const requesterDestinationConflict=targetServantId&&serviceDate?schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&item.assignments.some(a=>a.servant_id===servantId)):null;
   const recipientSourceConflict=targetServantId?schedules.find(item=>item.service_date===source.service_date&&item.location_id!==source.location_id&&item.assignments.some(a=>a.servant_id===targetServantId)):null;
   const offerBlocked=Boolean(sourceConflict||targetConflict||requesterDestinationConflict||recipientSourceConflict);
-  const handleSubmit=()=>{
+  const handleSubmit=async()=>{
     if(sourceConflict){setValidationError(`You already have a service at ${sourceConflict.location_name} on this date. You cannot offer a swap for another church on the same day.`);return;}
     if(targetConflict){setValidationError(`${targetConflict.location_name} already has this servant scheduled on that date. Please choose another date or servant.`);return;}
     if(requesterDestinationConflict){setValidationError(`You still have a service at ${requesterDestinationConflict.location_name} on the date you would receive this swap. Choose a different date or church.`);return;}
@@ -52,7 +52,8 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
     if(!serviceDate){setValidationError("Choose a date.");return;}
     if(!targetServantId||selectedServices.length===0){setValidationError("Choose a servant with published assignments on this date.");return;}
     if(selectedServices.length>4){setValidationError("This servant has more than four services on this date. Ask an administrator to review the schedule.");return;}
-    onSubmit(selectedSourceIds,targetServantId,serviceDate,locationId,details);
+    const submissionError=await onSubmit(selectedSourceIds,targetServantId,serviceDate,locationId,details);
+    if(submissionError)setValidationError(submissionError);
   };
   return <div className="modal-backdrop"><section className="modal-card swap-modal">
     <div className="modal-head"><div><h2>Request a grouped schedule swap</h2><p className="subtle">Choose who you want to exchange services with.</p></div><button type="button" className="icon-btn" onClick={onClose} aria-label="Close swap request"><X/></button></div>
