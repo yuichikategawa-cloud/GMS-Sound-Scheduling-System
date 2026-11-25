@@ -548,7 +548,6 @@ gap:13px
 .grouped-swap-offers{display:grid;gap:1rem}
 .grouped-swap-offer{border:1px solid var(--border-color);border-radius:14px;padding:1rem;display:grid;gap:.85rem}
 .grouped-swap-offer-heading{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
-.grouped-swap-offer-heading .status-chip{margin-left:auto}
 .grouped-swap-service-list{display:grid;gap:.5rem}
 .grouped-swap-service-item{display:flex;align-items:center;gap:.7rem;padding:.75rem;border:1px solid var(--border-color);border-radius:10px;min-width:0}
 .grouped-swap-service-item input{width:18px;height:18px;flex:0 0 18px;margin:0}
