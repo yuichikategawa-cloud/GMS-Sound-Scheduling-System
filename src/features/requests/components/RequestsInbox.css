@@ -624,3 +624,20 @@ gap:13px
 .grouped-swap-history-item>div span,.grouped-swap-history-item>small{font-size:10px;color:var(--text-muted);line-height:1.35}
 :root[data-theme="dark"] .grouped-swap-service-item,:root[data-theme="dark"] .grouped-swap-history-item{background:#263953;border-color:#405675;color:#f1f5fb}
 :root[data-theme="dark"] .grouped-swap-history>summary span{background:#263953;color:#f1f5fb}
+
+/* Swap modal source services follow the approved green included-state colour. */
+.swap-modal .swap-source-primary{border-left:3px solid #279b62;background:#edf8f1}
+.swap-modal .swap-source-primary strong{color:#176b43}
+.swap-modal .swap-source-option span{display:grid;gap:4px;min-width:0}
+.swap-modal .swap-source-option strong{line-height:1.3}
+.swap-modal .swap-source-option small{display:block;line-height:1.35}
+.swap-modal .swap-source-option input[type=checkbox]{align-self:center}
+:root[data-theme="dark"] .swap-modal .swap-source-primary{background:#183d31;border-color:#42a878}
+:root[data-theme="dark"] .swap-modal .swap-source-primary strong{color:#b9f2d2}
+.servant-requests-section .people-list{max-height:620px;overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 4px 0}
+.servant-requests-section .request-row{align-items:stretch;display:block}
+.servant-requests-section .request-main{display:grid;gap:9px}
+.servant-requests-section .admin-swap-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.servant-requests-section .request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-self:center}
+.servant-requests-section .request-actions .btn{white-space:nowrap}
+@media(max-width:760px){.servant-requests-section .people-list{max-height:70vh}.servant-requests-section .request-actions{width:100%;margin-left:0;padding-top:7px;border-top:1px solid var(--border-color)}}
