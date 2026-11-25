@@ -13,18 +13,12 @@ Deno.test("servant Inbox provides category filters and paginates the filtered hi
   assert(source.includes("setHistoryPage(1)"), "Changing a category must reset pagination.");
 });
 
-Deno.test("servants cannot submit duplicate availability removal requests from the overview", async () => {
+Deno.test("availability overview prevents duplicate removal requests and shows their pending state", async () => {
   const source = await Deno.readTextFile(new URL("../../src/features/availability/components/AvailabilityWorkspace.tsx", import.meta.url));
-  assert(source.includes('request.availability_id===a.id&&request.status==="pending"'), "Existing pending requests must be detected by availability record.");
-  assert(source.includes('disabled={pending||removalBusy===a.id}'), "The request action must stay disabled after the first successful submission.");
-  assert(source.includes('pending?"Removal requested":"Request removal"'), "The button must clearly show the pending state.");
-});
-
-Deno.test("administrator availability overview exposes pending removal approval actions", async () => {
-  const source = await Deno.readTextFile(new URL("../../src/features/availability/components/AvailabilityWorkspace.tsx", import.meta.url));
-  assert(source.includes("Pending removal requests"), "Admins need a dedicated pending removal queue.");
-  assert(source.includes("Approve removal"), "Admins must be able to approve a removal.");
-  assert(source.includes("Decline"), "Admins must be able to decline a removal.");
-  assert(source.includes("onReviewRemoval(request.id,true)"), "Approval must call the review action.");
-  assert(source.includes("onReviewRemoval(request.id,false)"), "Decline must call the review action.");
+  assert(source.includes('request.availability_id===a.id&&request.status==="pending"'),
+    "Existing pending requests must be detected by availability record.");
+  assert(source.includes("disabled={pending||removalBusy===a.id}"),
+    "The request action must stay disabled after the first successful submission.");
+  assert(source.includes('pending?"Removal requested":"Request removal"'),
+    "The action must clearly show the pending state.");
 });

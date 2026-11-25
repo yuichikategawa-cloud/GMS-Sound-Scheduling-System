@@ -57,6 +57,14 @@ jobs:
       - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/privateDefinerRpcMigration_test.ts
       - run: deno test --no-lock tests/requests/swapValidation_test.ts
+      - run: deno test --no-lock tests/auth/registration_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/availability/recurringWeekPatternsMigration_test.ts
+      - run: deno test --no-lock --allow-read=src,supabase/migrations tests/availability/removalApprovalAndInboxFilters_test.ts
+      - run: deno test --no-lock --allow-read=src,supabase/migrations tests/notifications/adminAvailabilityNotification_test.ts
+      - run: deno test --no-lock --allow-read=src,supabase/migrations tests/servants/monthlyServingDaySoftLimit_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
+      - run: deno test --no-lock --allow-read=src tests/requests/groupedSwapRecipientSelection_test.ts
+      - run: deno test --no-lock --allow-read=src tests/schedule/swapModalResponsive_test.ts
       - run: deno test --no-lock --allow-read=src,tests tests/styles/styleOwnership_test.ts
   sql-regression-source:
     runs-on: ubuntu-latest

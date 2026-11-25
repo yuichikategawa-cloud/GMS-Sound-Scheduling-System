@@ -25,10 +25,13 @@ export function buildSignupMetadata(formData: FormData): SignupMetadata {
     throw new Error("Please select at least one CG day.");
   }
 
-  const leaderPhones = String(formData.get("leader_phone_numbers") || "")
-    .split(/[;,\n]/)
-    .map(value => value.trim())
-    .filter(Boolean);
+  const cgStatus = String(formData.get("cg_status"));
+  const leaderPhones = cgStatus === "Team Leader"
+    ? []
+    : String(formData.get("leader_phone_numbers") || "")
+        .split(/[;,\n]/)
+        .map(value => value.trim())
+        .filter(Boolean);
 
   const metadata: SignupMetadata = {
     username: String(formData.get("username")).trim().toLowerCase(),
@@ -41,7 +44,7 @@ export function buildSignupMetadata(formData: FormData): SignupMetadata {
     domicile_area: String(formData.get("domicile_area")),
     domicile_other: String(formData.get("domicile_other") || ""),
     cg_category: String(formData.get("cg_category")),
-    cg_status: String(formData.get("cg_status")),
+    cg_status: cgStatus,
     cg_number: String(formData.get("cg_number")).trim(),
     cg_days: days,
     cg_time: String(formData.get("cg_time")),
@@ -54,13 +57,20 @@ export function buildSignupMetadata(formData: FormData): SignupMetadata {
   if (metadata.domicile_area === "Others" && !metadata.domicile_other.trim()) {
     throw new Error("Please specify your domicile area.");
   }
-  if (!leaderPhones.length) {
+  if (metadata.cg_status !== "Team Leader" && !leaderPhones.length) {
     throw new Error("Enter at least one leader phone number.");
   }
 
-  if (metadata.cg_status === "Team Leader") metadata.team_leader_name = "";
-  if (metadata.cg_status === "Coach") metadata.coach_name = "";
-  if (metadata.cg_status === "CG Leader") metadata.cg_leader_name = "";
+  if (metadata.cg_status === "Team Leader") {
+    metadata.team_leader_name = "";
+    metadata.coach_name = "";
+    metadata.cg_leader_name = "";
+  } else if (metadata.cg_status === "Coach") {
+    metadata.coach_name = "";
+    metadata.cg_leader_name = "";
+  } else if (metadata.cg_status === "CG Leader") {
+    metadata.cg_leader_name = "";
+  }
 
   return metadata;
 }

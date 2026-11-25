@@ -140,9 +140,11 @@ jobs:
       - name: Test availability removal requests and Inbox filters
         run: deno test --no-lock --allow-read=src,supabase/migrations tests/availability/removalApprovalAndInboxFilters_test.ts
       - name: Test admin notification history filters
-        run: deno test --no-lock --allow-read=src tests/notifications/adminAvailabilityNotification_test.ts
+        run: deno test --no-lock --allow-read=src,supabase/migrations tests/notifications/adminAvailabilityNotification_test.ts
       - name: Test servant management persistence operations
         run: deno test --no-lock tests/servants/servantManagement_test.ts
+      - name: Test monthly serving-day soft limit
+        run: deno test --no-lock --allow-read=src,supabase/migrations tests/servants/monthlyServingDaySoftLimit_test.ts
       - name: Test Servants workflow architecture boundaries
         run: deno test --no-lock --allow-read=src,tests tests/servants/servantArchitecture_test.ts
       - name: Test servant account candidate mapping
@@ -155,6 +157,8 @@ jobs:
         run: deno test --no-lock tests/requests/requestPersistence_test.ts
       - name: Test grouped swap migration security and ordering
         run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
+      - name: Test approved grouped-swap recipient selection UI
+        run: deno test --no-lock --allow-read=src tests/requests/groupedSwapRecipientSelection_test.ts
       - name: Test serving request swap conflict validation
         run: deno test --no-lock tests/requests/swapValidation_test.ts
       - name: Test Requests workflow architecture boundaries
