@@ -38,4 +38,5 @@ export type ServingNotificationRecord = {
   body: string;
   created_at: string;
   is_read: boolean;
+  notification_type?: string;
 };
