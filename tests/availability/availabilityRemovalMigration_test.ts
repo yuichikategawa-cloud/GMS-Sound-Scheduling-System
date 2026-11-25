@@ -24,3 +24,17 @@ Deno.test("availability removal migrations preserve creator ownership and admin 
   assert(decision.includes("NEW.requested_by"), "Decision notification must go to the requesting servant.");
   assert(decision.includes("OLD.status = 'pending'"), "Only pending-to-decision transitions should notify.");
 });
+
+
+Deno.test("authenticated availability inserts cannot spoof created_by", async () => {
+  const migration = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261125180000_gms_enforce_availability_creator_identity.sql",
+    import.meta.url,
+  ));
+  assert(migration.includes("IF TG_OP = 'INSERT'"), "Creator enforcement must run on inserts.");
+  assert(migration.includes("IF auth.uid() IS NOT NULL THEN"), "System inserts without a JWT subject must remain supported.");
+  assert(migration.includes("NEW.created_by := auth.uid()"), "Authenticated inserts must override a client-supplied creator UUID.");
+  assert(migration.includes("OLD.created_by IS DISTINCT FROM auth.uid()"), "Servants must remain blocked from editing administrator-created records.");
+  assert(migration.includes("NEW.created_by := OLD.created_by"), "Creator identity must remain immutable on updates.");
+  assert(migration.includes("p.role = 'admin'"), "Administrator update permission must remain intact.");
+});
