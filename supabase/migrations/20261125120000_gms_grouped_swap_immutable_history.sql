@@ -98,7 +98,8 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = pg_catalog, public, gms_internal
-AS $
+AS $gms$
+
 BEGIN
   UPDATE public.grouped_swap_offers o
   SET transaction_snapshot = jsonb_set(
@@ -123,7 +124,7 @@ BEGIN
   WHERE o.id = NEW.offer_id;
   RETURN NEW;
 END;
-$;
+$gms$;
 
 DROP TRIGGER IF EXISTS grouped_swap_refresh_snapshot_items ON public.grouped_swap_offer_items;
 CREATE TRIGGER grouped_swap_refresh_snapshot_items
