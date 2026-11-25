@@ -231,7 +231,7 @@ WHEN 'weekend_occurrence' THEN CASE WHEN extract(dow FROM p_service_date) IN (0,
   ELSE false END
 ELSE false END
 ELSE false END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.gms_availability_rule_matches(p_rule servant_availability_rules, p_service_date date)
@@ -263,7 +263,7 @@ WHEN 'weekend_occurrence' THEN CASE WHEN extract(dow FROM p_service_date) IN (0,
 ELSE false END
 WHEN 'custom_weekly' THEN (p_rule).effective_from IS NOT NULL AND p_service_date >= (p_rule).effective_from AND COALESCE((p_rule).interval_weeks,0) BETWEEN 1 AND 52 AND extract(dow FROM p_service_date)::smallint=ANY(COALESCE((p_rule).weekdays,'{}'::smallint[])) AND (((p_service_date-date_trunc('week',(p_rule).effective_from)::date)/7)%(p_rule).interval_weeks::integer)=0
 ELSE false END END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.gms_notify_availability_submission()
@@ -328,7 +328,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.gms_notify_admin_availability_removal_request()
@@ -356,7 +356,7 @@ BEGIN
   END LOOP;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.gms_notify_availability_removal_decision()
@@ -397,7 +397,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.request_availability_removal(p_availability_id uuid)
@@ -442,7 +442,7 @@ BEGIN
   END IF;
   RETURN v_request_id;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.admin_review_availability_removal(p_request_id uuid, p_approve boolean)
@@ -472,7 +472,7 @@ BEGIN
     WHERE id = v_request.availability_id AND servant_id = v_request.servant_id;
   END IF;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION gms_internal.capture_grouped_swap_offer_snapshot()
@@ -521,7 +521,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION gms_internal.notify_grouped_swap_offer_created()
@@ -556,7 +556,7 @@ BEGIN
   );
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION gms_internal.refresh_grouped_swap_snapshot_recipient_services()
@@ -587,7 +587,7 @@ AS $function$
       AND s.auth_user_id=(SELECT auth.uid())
       AND coalesce(s.active,false)
   );
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION gms_internal.create_grouped_swap_offer(p_source_assignment_ids uuid[], p_target_servant_id uuid, p_target_service_date date, p_target_location_id uuid, p_details text DEFAULT ''::text)
@@ -741,7 +741,7 @@ BEGIN
   );
   RETURN v_offer_id;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION gms_internal.respond_grouped_swap_offer(p_offer_id uuid, p_accept boolean, p_selected_assignment_ids uuid[] DEFAULT '{}'::uuid[])
@@ -786,7 +786,7 @@ BEGIN
       responded_at=now()
   WHERE id=p_offer_id;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION gms_internal.admin_execute_grouped_swap_offer(p_offer_id uuid)
@@ -952,7 +952,7 @@ BEGIN
   UPDATE public.serving_requests SET status='approved',reviewed_by=auth.uid(),reviewed_at=now()
   WHERE id=v_req.id;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.create_grouped_swap_offer(p_source_assignment_ids uuid[], p_target_servant_id uuid, p_target_service_date date, p_target_location_id uuid, p_details text DEFAULT ''::text)
@@ -961,7 +961,7 @@ CREATE OR REPLACE FUNCTION public.create_grouped_swap_offer(p_source_assignment_
  SET search_path TO 'pg_catalog'
 AS $function$
   SELECT gms_internal.create_grouped_swap_offer($1,$2,$3,$4,$5)
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.respond_grouped_swap_offer(p_offer_id uuid, p_accept boolean, p_selected_assignment_ids uuid[] DEFAULT '{}'::uuid[])
@@ -977,7 +977,7 @@ CREATE OR REPLACE FUNCTION public.admin_execute_grouped_swap_offer(p_offer_id uu
  SET search_path TO 'pg_catalog'
 AS $function$
   SELECT gms_internal.admin_execute_grouped_swap_offer($1)
-$function$
+$function$;
 
 
 
