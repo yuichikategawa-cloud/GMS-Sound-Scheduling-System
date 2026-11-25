@@ -32,7 +32,8 @@ export default function ServantInbox({ requests, schedules, reads, onRead, notif
   notifications: ServingNotificationRecord[];
   onNotificationRead: (id: string) => void;
   notificationSettings: ReactNode;
-  client: NonNullable<typeof import("../../../supabase").supabase>;\n  servantId: string;
+  client: NonNullable<typeof import("../../../supabase").supabase>;
+  servantId: string;
   locationNames: Record<string, string>;
   onMessage: (message: string) => void;
 }) {
