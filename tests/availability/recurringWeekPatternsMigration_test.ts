@@ -18,7 +18,7 @@ Deno.test("Production drift-only migration preserves legacy recurrence patterns 
 });
 
 Deno.test("Production drift-only migration updates both recurrence matcher overloads", () => {
-  const definitions = migration.match(/CREATE OR REPLACE FUNCTION public\\.gms_availability_rule_matches\\(/g) ?? [];
+  const definitions = migration.match(/CREATE OR REPLACE FUNCTION public\.gms_availability_rule_matches\(/g) ?? [];
   assert(definitions.length === 2, "Both composite-row and legacy scalar matcher overloads must be replaced.");
   for (const pattern of ["first_week", "third_week", "last_week", "weekend_occurrence"]) {
     assert(migration.includes(`WHEN '${pattern}' THEN`), `Database matcher is missing ${pattern}.`);
