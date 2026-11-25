@@ -430,3 +430,11 @@ Deno.test("recurring availability expands first, third and last weeks using clea
     "The last week should cover calendar dates 22 through the final day of the month.",
   );
 });
+
+
+Deno.test("weekend occurrence recurrence matches both days of the selected weekend and handles a five-weekend month", () => {
+  const first = expandRecurringAvailabilityRule(rule({ pattern: "weekend_occurrence", ordinal: 1, effective_from: "2026-11-01", effective_until: "2026-11-30" }), horizon);
+  const last = expandRecurringAvailabilityRule(rule({ pattern: "weekend_occurrence", ordinal: 5, effective_from: "2026-11-01", effective_until: "2026-11-30" }), horizon);
+  assertEqual(first.map(record => record.service_date), ["2026-11-01"], "The first weekend includes its Sunday when the Saturday falls in the previous month.");
+  assertEqual(last.map(record => record.service_date), ["2026-11-28", "2026-11-29"], "The last weekend is the final Saturday-Sunday pair in the month.");
+});
