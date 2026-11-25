@@ -116,6 +116,7 @@ Deno.test("grouped swap legacy request target is selected only from the valid pu
 });
 
 
+
 const multiServiceWrapper = await Deno.readTextFile("supabase/migrations/20261127100000_gms_grouped_swap_multi_service_invoker_wrapper.sql");
 
 Deno.test("multi-service grouped swap RPC remains an invoker wrapper over the private implementation", () => {
@@ -129,6 +130,20 @@ Deno.test("multi-service grouped swap RPC remains an invoker wrapper over the pr
   ]) {
     if (!multiServiceWrapper.includes(fragment)) {
       throw new Error(`Multi-service invoker wrapper is missing ${fragment}`);
+    }
+  }
+});
+
+Deno.test("grouped swap administrator executor exposes only an invoker wrapper", () => {
+  for (const fragment of [
+    "CREATE OR REPLACE FUNCTION public.admin_execute_grouped_swap_offer(p_offer_id uuid)",
+    "SECURITY INVOKER",
+    "gms_internal.admin_execute_grouped_swap_offer($1)",
+    "REVOKE ALL ON FUNCTION public.admin_execute_grouped_swap_offer(uuid)",
+    "GRANT EXECUTE ON FUNCTION gms_internal.admin_execute_grouped_swap_offer(uuid)",
+  ]) {
+    if (!multiServiceWrapper.includes(fragment)) {
+      throw new Error(`Grouped swap executor wrapper is missing ${fragment}`);
     }
   }
 });
