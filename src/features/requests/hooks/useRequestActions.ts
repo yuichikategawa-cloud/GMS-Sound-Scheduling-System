@@ -159,7 +159,7 @@ export function useRequestActions({
   async function reviewRequest(request: ServingRequestRecord, approve: boolean) {
     if (!client || !isAdmin || !sessionUserId) return;
     if (approve && request.request_type === "swap") {
-      const { data: groupedOffer, error: groupedLookupError } = await loadGroupedSwapOfferForRequest(request.id);
+      const { data: groupedOffer, error: groupedLookupError } = await loadGroupedSwapOfferForRequest(client, request.id);
       if (groupedLookupError) {
         setMessage(groupedLookupError.message);
         return;
@@ -169,7 +169,7 @@ export function useRequestActions({
           setMessage("This grouped swap is waiting for the recipient to accept or decline before administrator review.");
           return;
         }
-        const { error: groupedSwapError } = await executeGroupedSwapOffer(groupedOffer.id);
+        const { error: groupedSwapError } = await executeGroupedSwapOffer(client, groupedOffer.id);
         if (groupedSwapError) {
           setMessage(groupedSwapError.message);
           return;
