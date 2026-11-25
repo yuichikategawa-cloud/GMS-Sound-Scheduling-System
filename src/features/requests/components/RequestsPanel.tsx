@@ -58,6 +58,19 @@ export default function RequestsPanel({
     if (focusedRequestId) setSection("coverage");
   }, [focusedRequestId]);
 
+  useEffect(() => {
+    let active = true;
+    if (!supabase) return;
+    void supabase.from("grouped_swap_offers")
+      .select("id,request_id,response_status,selected_assignment_ids,grouped_swap_offer_items(target_assignment_id)")
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) { console.warn("Could not load grouped swap offer details:", error.message); return; }
+        setGroupedOffers((data ?? []) as typeof groupedOffers);
+      });
+    return () => { active = false; };
+  }, [requests]);
+
   return (
     <section className="requests-panel">
       <header className="requests-center-heading">
@@ -101,6 +114,18 @@ export default function RequestsPanel({
                   sourceSchedule?.status === "published" && targetSchedule?.status === "published" && targetAssignment &&
                   targetAssignment.servant_id === request.target_servant_id && targetAssignment.servant_id !== request.requester_servant_id,
                 );
+                const groupedOffer = groupedOffers.find(offer => offer.request_id === request.id);
+                const groupedItems = groupedOffer?.grouped_swap_offer_items.map(item => {
+                  const schedule = schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === item.target_assignment_id));
+                  const assignment = schedule?.assignments.find(candidate => candidate.id === item.target_assignment_id);
+                  return { schedule, assignment, id: item.target_assignment_id };
+                }) ?? [];
+                const groupedItemsValid = groupedItems.length > 0 && groupedItems.every(item =>
+                  item.schedule?.status === "published" && item.assignment?.servant_id === request.target_servant_id
+                );
+                const canApprove = groupedOffer
+                  ? groupedOffer.response_status === "accepted" && groupedItemsValid
+                  : targetIsReviewable;
 
                 return (
                   <div className="request-row" key={request.id}>
