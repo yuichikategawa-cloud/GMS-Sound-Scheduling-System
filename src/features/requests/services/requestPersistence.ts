@@ -94,7 +94,7 @@ export function resolveServingRequestReplacement(
 
 /** Creates one grouped offer; the database captures the recipient's full published service group. */
 export function createGroupedSwapOffer(
-  client: typeof import("../../../supabase").supabase,
+  client: NonNullable<typeof import("../../../supabase").supabase>,
   payload: { sourceAssignmentId: string; targetServantId: string; targetDate: string; targetLocationId: string; details: string },
 ): PromiseLike<{ data: string | null; error: { message: string } | null }> {
   return client.rpc("create_grouped_swap_offer", {
