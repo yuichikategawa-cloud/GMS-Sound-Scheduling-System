@@ -6,6 +6,7 @@ import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestReadMarker, ServingRequestRecord } from "../services/requestData";
 import GroupedSwapOffers from "./GroupedSwapOffers";
+import type { GroupedSwapClient } from "../services/groupedSwapOffers";
 
 type NotificationKind = "replacement" | "swap" | "availability" | "assignment";
 function getNotificationKind(title: string, body: string): NotificationKind {
