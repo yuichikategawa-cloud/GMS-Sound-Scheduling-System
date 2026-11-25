@@ -40,3 +40,8 @@ Deno.test("recurring week migration updates both database matcher overloads", ()
     throw new Error("Legacy matcher privileges must remain restricted.");
   }
 });
+
+Deno.test("weekend occurrence migration includes both matcher overloads and last-weekend handling", async () => {
+ const source = await Deno.readTextFile("supabase/migrations/20261127090000_gms_recurring_availability_weekend_occurrence.sql");
+ for (const fragment of ["'weekend_occurrence'::text", "WHEN 'weekend_occurrence' THEN", "p_ordinal=5"]) if (!source.includes(fragment)) throw new Error(`Missing weekend recurrence SQL fragment: ${fragment}`);
+});

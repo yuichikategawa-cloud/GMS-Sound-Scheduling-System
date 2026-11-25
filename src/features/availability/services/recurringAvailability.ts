@@ -11,7 +11,8 @@ export type RecurringAvailabilityPattern =
   | "last_week"
   | "nth_weekday"
   | "month_edges"
-  | "custom_weekly";
+  | "custom_weekly"
+  | "weekend_occurrence";
 
 export interface RecurringAvailabilityRule {
   id?: string;
@@ -68,6 +69,18 @@ function matchesPattern(rule: RecurringAvailabilityRule, date: Date): boolean {
   if (rule.pattern === "third_week") return dayOfMonth >= 15 && dayOfMonth <= 21;
   if (rule.pattern === "last_week") return dayOfMonth >= 22 && dayOfMonth <= lastDay;
   if (rule.pattern === "month_edges") return dayOfMonth <= 3 || dayOfMonth > lastDay - 3;
+  if (rule.pattern === "weekend_occurrence") {
+    if (day !== 6 && day !== 0) return false;
+    const sunday = new Date(date);
+    if (day === 6) sunday.setDate(date.getDate() + 1);
+    // A Saturday belongs to this month's weekend only when its Sunday is
+    // also in the same month; never pull the prior month's Saturday forward.
+    if (sunday.getMonth() !== date.getMonth() || sunday.getFullYear() !== date.getFullYear()) return false;
+    const lastSunday = new Date(sunday.getFullYear(), sunday.getMonth() + 1, 0);
+    lastSunday.setDate(lastSunday.getDate() - lastSunday.getDay());
+    const ordinal = Math.ceil(sunday.getDate() / 7);
+    return Number(rule.ordinal) === 5 ? sunday.getDate() === lastSunday.getDate() : ordinal === Number(rule.ordinal);
+  }
   if (rule.pattern === "custom_weekly") {
     const selectedDays = (rule.weekdays ?? []).map(Number);
     const intervalWeeks = Number(rule.interval_weeks ?? 1);

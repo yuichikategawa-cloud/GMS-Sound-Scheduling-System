@@ -556,3 +556,13 @@ gap:13px
 .grouped-swap-actions{display:flex;gap:.65rem;flex-wrap:wrap}
 .grouped-swap-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
 @media(max-width:640px){.grouped-swap-actions{display:grid;grid-template-columns:1fr}.grouped-swap-actions button{width:100%}}
+
+
+/* Clear grouped-swap exchange choices and outcome summary. */
+.grouped-swap-exchange-summary{padding:12px 14px;margin:12px 0;border:1px solid var(--border-color,rgba(148,163,184,.28));border-radius:12px;background:rgba(148,163,184,.07)}
+.grouped-swap-exchange-summary p{margin:6px 0 0;line-height:1.45}
+.grouped-swap-selection-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:14px 0 8px}
+.grouped-swap-selection-heading span{font-size:.85em;opacity:.8}
+.grouped-swap-actions{display:flex;flex-wrap:wrap;gap:8px}
+.grouped-swap-actions button{min-height:40px}
+.swap-offer-summary small{display:block;margin-top:8px;line-height:1.45}

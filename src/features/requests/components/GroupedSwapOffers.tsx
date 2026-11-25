@@ -28,8 +28,8 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
 
   useEffect(() => { void load(); }, [load]);
 
-  async function respond(offer: GroupedSwapOffer, accept: boolean) {
-    const assignmentIds = accept ? selected[offer.id] ?? [] : [];
+  async function respond(offer: GroupedSwapOffer, accept: boolean, selectedOverride?: string[]) {
+    const assignmentIds = accept ? selectedOverride ?? selected[offer.id] ?? [] : [];
     if (accept && !assignmentIds.length) {
       onMessage("Select at least one service, or decline the offer.");
       return;
@@ -59,7 +59,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
       return <article className="grouped-swap-offer" key={offer.id}>
         <div className="grouped-swap-offer-heading"><Layers size={18}/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status}</span></div>
         <p>{sourceAssignment?.servant_name ?? "A servant"} offers their {sourceSchedule ? `${fmtDate(sourceSchedule.service_date)} · ${sourceSchedule.location_name} · ${sourceSchedule.service_name}` : "original assignment"} in exchange for your selected services at {locationNames[offer.target_location_id] ?? "the selected church"} on {fmtDate(offer.target_service_date)}.</p>
-        <p className="subtle">All services are selected by default. Untick any service you want to keep instead of swapping. If approved, you receive the requester’s original service.</p>
+        <div className="grouped-swap-exchange-summary"><b>What changes if this swap is approved?</b><p>You give the requester the service(s) you select below. In return, you receive the requester’s original assignment shown above. Any service you leave unticked stays assigned to you.</p><p><b>No schedule changes happen now.</b> Your response goes to the administrator for final review.</p></div><div className="grouped-swap-selection-heading"><b>Choose which of your services to exchange</b><span>{(selected[offer.id] ?? []).length} of {itemRows.length} selected</span></div>
         <div className="grouped-swap-service-list">
           {itemRows.map(({id,schedule,assignment}) => <label key={id} className="grouped-swap-service-item">
             {pending && <input type="checkbox" checked={(selected[offer.id] ?? []).includes(id)} onChange={event => setSelected(current => ({
@@ -73,8 +73,9 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
         </div>
         {offer.serving_requests?.details && <p className="subtle">Note: {offer.serving_requests.details}</p>}
         {pending && <div className="grouped-swap-actions">
-          <button type="button" className="btn primary" disabled={busy === offer.id || !(selected[offer.id] ?? []).length} onClick={() => void respond(offer, true)}><CheckCircle2 size={16}/> Accept selected ({(selected[offer.id] ?? []).length})</button>
-          <button type="button" className="btn secondary" disabled={busy === offer.id} onClick={() => void respond(offer, false)}><XCircle size={16}/> Decline</button>
+          <button type="button" className="btn primary" disabled={busy === offer.id} onClick={() => void respond(offer, true, itemRows.map(row => row.id))}><CheckCircle2 size={16}/> Accept all ({itemRows.length})</button>
+          <button type="button" className="btn secondary" disabled={busy === offer.id || !(selected[offer.id] ?? []).length} onClick={() => void respond(offer, true)}><CheckCircle2 size={16}/> Accept selected ({(selected[offer.id] ?? []).length})</button>
+          <button type="button" className="btn secondary" disabled={busy === offer.id} onClick={() => void respond(offer, false)}><XCircle size={16}/> Decline offer</button>
         </div>}
         {offer.response_status === "accepted" && <p className="subtle">You accepted {(selected[offer.id] ?? []).length || itemRows.length} service(s). Waiting for administrator review.</p>}
       </article>;
