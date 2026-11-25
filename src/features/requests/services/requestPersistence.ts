@@ -98,7 +98,7 @@ export function resolveServingRequestReplacement(
 export function createGroupedSwapOffer(
   client: Pick<GroupedSwapClient, "rpc">,
   payload: { sourceAssignmentId: string; targetServantId: string; targetDate: string; targetLocationId: string; details: string },
-): PromiseLike<{ data: string | null; error: { message: string } | null }> {
+): PromiseLike<{ data: unknown; error: { message: string } | null }> {
   return client.rpc("create_grouped_swap_offer", {
     p_source_assignment_id: payload.sourceAssignmentId,
     p_target_servant_id: payload.targetServantId,
