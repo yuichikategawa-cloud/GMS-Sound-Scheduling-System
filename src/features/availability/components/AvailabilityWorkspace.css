@@ -1653,3 +1653,81 @@
 .rule-service-scope select{box-sizing:border-box;width:100%;min-height:42px;border:1px solid var(--border-strong);border-radius:9px;padding:10px 12px;background:#fff;color:#293448;font-size:13px}
 .rule-service-scope .preference-service-picker{margin-top:2px}
 .rule-service-scope>small{font-size:10px;line-height:1.45;color:var(--muted)}
+
+
+/* Service-scope checkboxes: fixed-size controls and a consistent left edge. */
+.availability-form-panel .preference-service-picker{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+}
+.availability-form-panel .preference-service-picker label{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  box-sizing:border-box;
+  text-align:left;
+  line-height:1.35;
+}
+.availability-form-panel .preference-service-picker label input[type="checkbox"]{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center;
+  flex:0 0 18px!important;
+  width:18px!important;
+  min-width:18px!important;
+  max-width:18px!important;
+  height:18px!important;
+  min-height:18px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1.5px solid #8290a7;
+  border-radius:5px;
+  background:#fff;
+  accent-color:var(--brand);
+  cursor:pointer;
+}
+.availability-form-panel .preference-service-picker label input[type="checkbox"]:checked{
+  border-color:var(--brand);
+  background:var(--brand);
+}
+.availability-form-panel .preference-service-picker label input[type="checkbox"]:checked::after{
+  content:"";
+  width:8px;
+  height:4px;
+  border-left:2px solid #fff;
+  border-bottom:2px solid #fff;
+  transform:translateY(-1px) rotate(-45deg);
+}
+.availability-form-panel .preference-service-picker label:has(input[type="checkbox"]:focus-visible){
+  outline:3px solid var(--focus-ring);
+  outline-offset:2px;
+}
+:root[data-theme="dark"] .availability-form-panel .preference-service-picker label{
+  background:#1c2b41!important;
+  border-color:#40516d!important;
+  color:#eef3fc!important;
+}
+:root[data-theme="dark"] .availability-form-panel .preference-service-picker label input[type="checkbox"]{
+  background:#111c2e;
+  border-color:#8090aa;
+}
+:root[data-theme="dark"] .availability-form-panel .preference-service-picker label input[type="checkbox"]:checked{
+  background:var(--brand);
+  border-color:var(--brand);
+}
+@media(max-width:640px){
+  .availability-form-panel .preference-service-picker{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .availability-form-panel .preference-service-picker label{
+    min-height:50px;
+    padding:12px 14px;
+  }
+}
