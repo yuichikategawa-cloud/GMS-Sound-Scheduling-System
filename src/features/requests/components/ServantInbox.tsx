@@ -32,7 +32,7 @@ export default function ServantInbox({ requests, schedules, reads, onRead, notif
   notifications: ServingNotificationRecord[];
   onNotificationRead: (id: string) => void;
   notificationSettings: ReactNode;
-  servantId: string;
+  client: NonNullable<typeof import("../../../supabase").supabase>;\n  servantId: string;
   locationNames: Record<string, string>;
   onMessage: (message: string) => void;
 }) {
@@ -61,7 +61,7 @@ export default function ServantInbox({ requests, schedules, reads, onRead, notif
   return <section className="servant-inbox">
     <div className="inbox-intro"><div><h2>Inbox</h2><p className="subtle">Assignment confirmations and replacement updates.</p></div><span className="inbox-unread-count">{unread} unread</span></div>
     {notificationSettings}
-    <GroupedSwapOffers servantId={servantId} schedules={schedules} locationNames={locationNames} onMessage={onMessage}/>
+    <GroupedSwapOffers client={client} servantId={servantId} schedules={schedules} locationNames={locationNames} onMessage={onMessage}/>
     <div className="list-heading"><h3>Notification history</h3><span>{historyItems.length} recent</span></div>
     {historyItems.length > pageSize && <nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
       <span>{`Showing ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, historyItems.length)} of ${historyItems.length} records`}</span>
