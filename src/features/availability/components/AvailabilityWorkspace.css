@@ -1731,3 +1731,23 @@
     padding:12px 14px;
   }
 }
+
+
+/* Keep the agreed recurring-pattern selector visibly native and readable in both themes. */
+.recurring-rule-form .rule-field-pattern select,
+.recurring-rule-form .rule-field-occurrence select,
+.recurring-rule-form .rule-field-status select{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  min-height:42px!important;
+  cursor:pointer;
+}
+.recurring-rule-form select option{
+  background:#fff;
+  color:#293448;
+}
+:root[data-theme="dark"] .recurring-rule-form select option{
+  background:#1b263a;
+  color:#edf3fb;
+}
