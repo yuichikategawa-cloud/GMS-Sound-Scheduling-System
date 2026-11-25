@@ -117,7 +117,7 @@ Deno.test("grouped swap legacy request target is selected only from the valid pu
 
 
 
-const multiServiceWrapper = await Deno.readTextFile("supabase/migrations/20261127100000_gms_grouped_swap_multi_service_invoker_wrapper.sql");
+const multiServiceWrapper = await Deno.readTextFile("supabase/migrations/20261127113000_gms_grouped_swap_multi_service_invoker_wrapper.sql");
 
 Deno.test("multi-service grouped swap RPC remains an invoker wrapper over the private implementation", () => {
   for (const fragment of [
