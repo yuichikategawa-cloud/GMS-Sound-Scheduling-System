@@ -106,6 +106,11 @@ export function useRequestActions({
       return;
     }
     const own = source.assignments.find(assignment => assignment.servant_id === myServant.id);
+    const requesterConflict = findCrossLocationAssignmentConflict(schedules, myServant.id, source.service_date, source.location_id, [source.id]);
+    if (requesterConflict) {
+      setMessage(`Swap blocked: you already have an assignment at ${schedules.find(item => item.id === requesterConflict.id)?.location_name ?? "another church"} on the same day.`);
+      return;
+    }
     if (!own?.id || !sourceAssignmentIds.length || sourceAssignmentIds[0] !== own.id || sourceAssignmentIds.length > 4) {
       setMessage("Your original assignment could not be found. Refresh the schedule and try again.");
       return;
@@ -122,6 +127,11 @@ export function useRequestActions({
         ? schedule.assignments.filter(assignment => assignment.servant_id === targetServantId).map(assignment => ({ schedule, assignment }))
         : [],
     );
+    const recipientConflict = findCrossLocationAssignmentConflict(schedules, targetServantId, targetDate, targetLocationId);
+    if (recipientConflict) {
+      setMessage(`Swap blocked: the selected servant already has an assignment at ${recipientConflict.location_name} on the target date.`);
+      return;
+    }
     if (!targetAssignments.length || targetAssignments.length > 4) {
       setMessage("The selected servant's service group is no longer valid. Refresh the schedule and try again.");
       return;
