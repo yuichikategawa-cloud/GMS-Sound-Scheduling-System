@@ -1,3 +1,5 @@
+import type { GroupedSwapClient } from "./groupedSwapOffers";
+
 export interface RequestPersistenceResponse {
   error: { message: string } | null;
 }
@@ -94,7 +96,7 @@ export function resolveServingRequestReplacement(
 
 /** Creates one grouped offer; the database captures the recipient's full published service group. */
 export function createGroupedSwapOffer(
-  client: NonNullable<typeof import("../../../supabase").supabase>,
+  client: Pick<GroupedSwapClient, "rpc">,
   payload: { sourceAssignmentId: string; targetServantId: string; targetDate: string; targetLocationId: string; details: string },
 ): PromiseLike<{ data: string | null; error: { message: string } | null }> {
   return client.rpc("create_grouped_swap_offer", {
