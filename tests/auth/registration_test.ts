@@ -91,3 +91,24 @@ Deno.test("buildSignupMetadata clears the current servant's own leadership name"
     assertEqual(metadata[field], "", status + " should not be required to name themselves as their own leader.");
   }
 });
+
+Deno.test("Team Leader signup clears all leadership name fields", () => {
+  const data = createValidFormData();
+  data.set("cg_status", "Team Leader");
+  const metadata = buildSignupMetadata(data);
+  assertEqual([metadata.team_leader_name, metadata.coach_name, metadata.cg_leader_name], ["", "", ""], "Team Leader does not enter any leadership name.");
+});
+
+Deno.test("Coach signup clears Coach and CG Leader name fields", () => {
+  const data = createValidFormData();
+  data.set("cg_status", "Coach");
+  const metadata = buildSignupMetadata(data);
+  assertEqual([metadata.team_leader_name, metadata.coach_name, metadata.cg_leader_name], ["Leader One", "", ""], "Coach only enters the Team Leader name.");
+});
+
+Deno.test("CG Leader signup clears only the CG Leader name field", () => {
+  const data = createValidFormData();
+  data.set("cg_status", "CG Leader");
+  const metadata = buildSignupMetadata(data);
+  assertEqual([metadata.team_leader_name, metadata.coach_name, metadata.cg_leader_name], ["Leader One", "Coach One", ""], "CG Leader enters the Team Leader and Coach names.");
+});

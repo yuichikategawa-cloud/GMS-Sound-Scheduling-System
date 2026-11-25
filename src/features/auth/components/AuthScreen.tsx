@@ -116,11 +116,11 @@ export default function AuthScreen({
                 <label className={signupCgStatus === "Team Leader" ? "field-disabled" : ""}>
                   Team Leader name<input name="team_leader_name" disabled={signupCgStatus === "Team Leader"} placeholder="Not required if you are Team Leader" />
                 </label>
-                <label className={signupCgStatus === "Coach" ? "field-disabled" : ""}>
-                  Coach name<input name="coach_name" disabled={signupCgStatus === "Coach"} placeholder="Not required if you are Coach" />
+                <label className={signupCgStatus === "Team Leader" || signupCgStatus === "Coach" ? "field-disabled" : ""}>
+                  Coach name<input name="coach_name" disabled={signupCgStatus === "Team Leader" || signupCgStatus === "Coach"} placeholder="Not required if you are Team Leader or Coach" />
                 </label>
-                <label className={signupCgStatus === "CG Leader" ? "field-disabled" : ""}>
-                  CG Leader name<input name="cg_leader_name" disabled={signupCgStatus === "CG Leader"} placeholder="Not required if you are CG Leader" />
+                <label className={["Team Leader", "Coach", "CG Leader"].includes(signupCgStatus) ? "field-disabled" : ""}>
+                  CG Leader name<input name="cg_leader_name" disabled={["Team Leader", "Coach", "CG Leader"].includes(signupCgStatus)} placeholder="Not required for your CG leadership level" />
                 </label>
                 <label>
                   Leader phone number(s)
