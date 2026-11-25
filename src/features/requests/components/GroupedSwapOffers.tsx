@@ -50,8 +50,8 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
     await load();
   }
 
-  const activeOffers = offers.filter(offer => offer.response_status === "pending");
-  const pastOffers = offers.filter(offer => offer.response_status !== "pending" || offer.serving_requests?.status !== "pending");
+  const activeOffers = offers.filter(offer => offer.serving_requests?.status === "pending" && offer.response_status !== "declined");
+  const pastOffers = offers.filter(offer => offer.serving_requests?.status !== "pending" || offer.response_status === "declined");
   if (!offers.length) return <section className="requests-content-card"><h3>Grouped swap offers</h3><p className="subtle">No grouped swap offers yet.</p></section>;
   return <section className="requests-content-card grouped-swap-offers">
     <div className="list-heading"><h3>Grouped swap offers</h3><span>{offers.filter(o => o.response_status === "pending").length} awaiting response</span></div>
@@ -62,7 +62,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
         const schedule = schedules.find(s => s.assignments.some(a => a.id === item.target_assignment_id));
         const assignment = schedule?.assignments.find(a => a.id === item.target_assignment_id);
         return { id: item.target_assignment_id, schedule, assignment };
-      }).filter(row => row.schedule && row.assignment);
+      }).filter(row => row.schedule && row.assignment).sort((a,b) => a.schedule!.start_time.localeCompare(b.schedule!.start_time));
       const pending = offer.response_status === "pending";
       return <article className="grouped-swap-offer" key={offer.id}>
         <div className="grouped-swap-offer-heading"><Layers size={18}/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status}</span></div>
@@ -95,7 +95,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
     {pastOffers.length > 0 && <details className="grouped-swap-history"><summary>Past offers <span>{pastOffers.length}</span></summary><div className="grouped-swap-history-list">{pastOffers.map(offer => {
       const sourceIds = offer.source_assignment_ids?.length ? offer.source_assignment_ids : [offer.serving_requests?.assignment_id ?? ""];
       const sourceRows = sourceIds.map(id => { const schedule = schedules.find(s => s.assignments.some(a => a.id === id)); const assignment = schedule?.assignments.find(a => a.id === id); return { schedule, assignment }; }).filter(row => row.schedule && row.assignment);
-      const itemRows = offer.grouped_swap_offer_items.map(item => { const schedule = schedules.find(s => s.assignments.some(a => a.id === item.target_assignment_id)); const assignment = schedule?.assignments.find(a => a.id === item.target_assignment_id); return { id: item.target_assignment_id, schedule, assignment }; }).filter(row => row.schedule && row.assignment);
+      const itemRows = offer.grouped_swap_offer_items.map(item => { const schedule = schedules.find(s => s.assignments.some(a => a.id === item.target_assignment_id)); const assignment = schedule?.assignments.find(a => a.id === item.target_assignment_id); return { id: item.target_assignment_id, schedule, assignment }; }).filter(row => row.schedule && row.assignment).sort((a,b) => a.schedule!.start_time.localeCompare(b.schedule!.start_time));
       return <article className="grouped-swap-history-item" key={offer.id}><div><b>{offer.serving_requests?.status === "approved" ? "Completed" : offer.serving_requests?.status === "declined" ? "Declined by admin" : offer.response_status === "accepted" ? "Accepted" : "Declined"} · {itemRows.length} service(s)</b><span>{fmtDate(offer.target_service_date)} · {locationNames[offer.target_location_id] ?? "Church"}</span></div><small>You receive: {sourceRows.map(row => row.schedule!.service_name).join(", ") || "Service details unavailable"}</small><small>You give: {itemRows.map(row => row.schedule!.service_name).join(", ") || "Service details unavailable"}</small>{offer.serving_requests?.status === "approved" ? <small className="swap-history-completed">Swap completed · Approved by administrator</small> : offer.serving_requests?.status === "declined" ? <small>Declined by administrator</small> : offer.response_status === "declined" ? <small>Declined by you</small> : offer.response_status === "accepted" ? <small>Accepted · Waiting for administrator review</small> : null}</article>;
     })}</div></details>}
   </section>;
