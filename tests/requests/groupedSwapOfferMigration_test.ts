@@ -75,3 +75,19 @@ Deno.test("final grouped swap executor hardening preserves private implementatio
     }
   }
 });
+
+const recipientNotification = await Deno.readTextFile("supabase/migrations/20261126097000_gms_grouped_swap_recipient_notification.sql");
+
+Deno.test("grouped swap offer creation notifies the recipient with the service count and Inbox action", () => {
+  for (const fragment of [
+    "GET DIAGNOSTICS v_target_count = ROW_COUNT",
+    "Grouped swap offer received",
+    "gms_emit_serving_notification",
+    "grouped-swap-offer:",
+    "accept all services, choose individual services, or decline",
+  ]) {
+    if (!recipientNotification.includes(fragment)) {
+      throw new Error(`Recipient offer notification is missing: ${fragment}`);
+    }
+  }
+});
