@@ -8,9 +8,10 @@ import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../services/servingDayWorkload";
 
 export function DirectSwapModal({source,schedules,locations,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];locations:Location[];servantId:string;onClose:()=>void;onSubmit:(sourceAssignmentIds:string[],targetServantId:string,targetDate:string,targetLocationId:string,details:string)=>void}){
-  const ownServiceRows=schedules.flatMap(schedule=>schedule.service_date===source.service_date&&schedule.location_id===source.location_id&&schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)?schedule.assignments.filter(a=>a.servant_id===servantId&&a.id).map(a=>({schedule,assignment:a})):[]).sort((a,b)=>a.schedule.start_time.localeCompare(b.schedule.start_time));
-  const sourceIndex=ownServiceRows.findIndex(row=>row.assignment.id===source.assignments.find(a=>a.servant_id===servantId)?.id);
-  const sourceBundle=sourceIndex>=0?ownServiceRows.slice(sourceIndex):[];
+  const dayServiceRows=schedules.filter(schedule=>schedule.service_date===source.service_date&&schedule.location_id===source.location_id&&schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)).sort((a,b)=>a.start_time.localeCompare(b.start_time));
+  const sourceIndex=dayServiceRows.findIndex(schedule=>schedule.id===source.id);
+  const sourceBundle=sourceIndex>=0?dayServiceRows.slice(sourceIndex).map(schedule=>({schedule,assignment:schedule.assignments.find(a=>a.servant_id===servantId&&a.id)})).filter((row,index,array)=>index===0||array.slice(0,index).every(previous=>Boolean(previous.assignment))).filter(row=>Boolean(row.assignment)) as {schedule:ScheduleView;assignment:ScheduleView["assignments"][number]}[]:[];
+
   const [includedSourceIds,setIncludedSourceIds]=useState<string[]>([]);
   const selectedSourceIds=[sourceBundle[0]?.assignment.id,...includedSourceIds].filter((id):id is string=>Boolean(id));
   const [locationId,setLocationId]=useState("");
