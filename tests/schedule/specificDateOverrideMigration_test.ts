@@ -154,12 +154,12 @@ Deno.test("recurring service-scope migrations define compatible columns and data
     "../../supabase/migrations/20261124174128_recurring_availability_service_scope_db_guard.sql",
     import.meta.url,
   ));
-  assert(columns.includes("ADD COLUMN IF NOT EXISTS service_scope_mode text NOT NULL DEFAULT 'all'"));
-  assert(columns.includes("ADD COLUMN IF NOT EXISTS service_names text[] NOT NULL DEFAULT '{}'"));
-  assert(columns.includes("CHECK (service_scope_mode IN ('all', 'only', 'except'))"));
-  assert(guards.includes("r.service_scope_mode = 'all'"));
-  assert(guards.includes("r.service_scope_mode = 'only'"));
-  assert(guards.includes("r.service_scope_mode = 'except'"));
-  assert(guards.includes("NEW.service_scope_mode"));
-  assert(guards.includes("service_scope_mode, service_names"));
+  assert(columns.includes("ADD COLUMN IF NOT EXISTS service_scope_mode text NOT NULL DEFAULT 'all'"), "Service-scope mode column must default to legacy all-services behavior.");
+  assert(columns.includes("ADD COLUMN IF NOT EXISTS service_names text[] NOT NULL DEFAULT '{}'"), "Service names must default to an empty array.");
+  assert(columns.includes("CHECK (service_scope_mode IN ('all', 'only', 'except'))"), "Only supported service-scope modes may be stored.");
+  assert(guards.includes("r.service_scope_mode = 'all'"), "Database assignment guard must preserve all-services rules.");
+  assert(guards.includes("r.service_scope_mode = 'only'"), "Database assignment guard must support selected-service rules.");
+  assert(guards.includes("r.service_scope_mode = 'except'"), "Database assignment guard must support service exceptions.");
+  assert(guards.includes("NEW.service_scope_mode"), "Recurring rule write guard must evaluate the new scope.");
+  assert(guards.includes("service_scope_mode, service_names"), "Scope updates must fire the recurring-rule write trigger.");
 });
