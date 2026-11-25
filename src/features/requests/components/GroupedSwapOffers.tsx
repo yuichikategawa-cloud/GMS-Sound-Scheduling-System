@@ -1,19 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle, Layers } from "lucide-react";
-import { supabase } from "../../../supabase";
+import { loadRecipientGroupedSwapOffers, respondToGroupedSwapOffer, type GroupedSwapOffer } from "../services/groupedSwapOffers";
 import { fmtDate, shortTime } from "../../../shared/formatters";
 import type { ScheduleView } from "../../../types";
 
-type OfferItem = { target_assignment_id: string };
-type GroupedOffer = {
-  id: string;
-  request_id: string;
-  response_status: "pending" | "accepted" | "declined";
-  target_service_date: string;
-  target_location_id: string;
-  grouped_swap_offer_items: OfferItem[];
-  serving_requests: { details: string | null; requester_servant_id: string; schedule_id: string; assignment_id: string } | null;
-};
 
 export default function GroupedSwapOffers({ servantId, schedules, locationNames, onMessage }: {
   servantId: string;
@@ -21,18 +11,13 @@ export default function GroupedSwapOffers({ servantId, schedules, locationNames,
   locationNames: Record<string, string>;
   onMessage: (message: string) => void;
 }) {
-  const [offers, setOffers] = useState<GroupedOffer[]>([]);
+  const [offers, setOffers] = useState<GroupedSwapOffer[]>([]);
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const load = useCallback(async () => {
-    if (!supabase || !servantId) return;
-    const { data, error } = await supabase
-      .from("grouped_swap_offers")
-      .select("id,request_id,response_status,target_service_date,target_location_id,grouped_swap_offer_items(target_assignment_id),serving_requests!inner(details,requester_servant_id,schedule_id,assignment_id)")
-      .eq("target_servant_id", servantId)
-      .order("created_at", { ascending: false });
+    if (!servantId) return;
+    const { data: next, error } = await loadRecipientGroupedSwapOffers(servantId);
     if (error) { onMessage(error.message); return; }
-    const next = (data ?? []) as unknown as GroupedOffer[];
     setOffers(next);
     setSelected(current => Object.fromEntries(next.map(offer => [
       offer.id,
@@ -50,11 +35,7 @@ export default function GroupedSwapOffers({ servantId, schedules, locationNames,
       return;
     }
     setBusy(offer.id);
-    const { error } = await supabase.rpc("respond_grouped_swap_offer", {
-      p_offer_id: offer.id,
-      p_accept: accept,
-      p_selected_assignment_ids: assignmentIds,
-    });
+    const { error } = await respondToGroupedSwapOffer(offer.id, accept, assignmentIds);
     setBusy(null);
     if (error) { onMessage(error.message); return; }
     onMessage(accept
