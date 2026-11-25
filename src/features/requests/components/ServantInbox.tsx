@@ -8,7 +8,8 @@ import type { ServingRequestReadMarker, ServingRequestRecord } from "../services
 import GroupedSwapOffers from "./GroupedSwapOffers";
 import type { GroupedSwapClient } from "../services/groupedSwapOffers";
 
-type NotificationKind = "replacement" | "swap" | "availability" | "assignment";
+type NotificationKind = "assignment" | "swap" | "replacement" | "request" | "other";
+type HistoryFilter = "all" | NotificationKind;
 function getNotificationKind(title: string, body: string): NotificationKind {
   const value = `${title} ${body}`.toLowerCase();
   if (value.includes("replacement")) return "replacement";
@@ -64,9 +65,14 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
     <div className="inbox-intro"><div><h2>Inbox</h2><p className="subtle">Assignment confirmations and replacement updates.</p></div><span className="inbox-unread-count">{unread} unread</span></div>
     {notificationSettings}
     <GroupedSwapOffers client={client} servantId={servantId} schedules={schedules} locationNames={locationNames} onMessage={onMessage}/>
-    <div className="list-heading"><h3>Notification history</h3><span>{historyItems.length} recent</span></div>
-    {historyItems.length > pageSize && <nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
-      <span>{`Showing ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, historyItems.length)} of ${historyItems.length} records`}</span>
+    <div className="list-heading"><h3>Notification history</h3><span>{filteredItems.length} of {historyItems.length} recent</span></div>
+    <nav className="servant-inbox-filters" aria-label="Filter Inbox history">
+      {(["all","assignment","swap","replacement","request","other"] as HistoryFilter[]).map(filter=><button key={filter} type="button" className={historyFilter===filter?"selected":""} aria-pressed={historyFilter===filter} onClick={()=>selectFilter(filter)}>
+        {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{counts[filter]}</span>
+      </button>)}
+    </nav>
+    {filteredItems.length > pageSize && <nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
+      <span>{`Showing ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, filteredItems.length)} of ${filteredItems.length} records`}</span>
       <div>
         <button type="button" disabled={safePage === 1} onClick={() => setHistoryPage(current => Math.max(1, current - 1))}><ChevronLeft size={14}/> Previous</button>
         <button type="button" className="notification-page-indicator" disabled aria-live="polite">Page {safePage} of {pageCount}</button>
@@ -106,6 +112,6 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         </div>
       </article>;
     })}
-    {historyItems.length === 0 && <div className="empty-state"><ClipboardCheck size={28}/><b>No notifications yet</b><p>You'll be notified when assignments or requests change.</p></div>}
+    {filteredItems.length === 0 && <div className="empty-state"><ClipboardCheck size={28}/><b>No notifications yet</b><p>You'll be notified when assignments or requests change.</p></div>}
   </section>;
 }
