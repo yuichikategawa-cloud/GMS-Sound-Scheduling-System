@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ScheduleView, Servant } from "../../../types";
-import { fmtDate, isScheduleUpcoming } from "../../../shared/formatters";
+import { isScheduleUpcoming } from "../../../shared/formatters";
 import type { ServingRequestRecord, ServingRequestReadMarker } from "../services/requestData";
 import {
   createServingRequest,
