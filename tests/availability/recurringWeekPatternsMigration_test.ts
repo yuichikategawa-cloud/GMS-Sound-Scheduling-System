@@ -16,6 +16,7 @@ Deno.test("recurring week migration expands the database pattern constraint with
     "nth_weekday",
     "month_edges",
     "custom_weekly",
+    "weekend_occurrence",
   ]) {
     if (!migration.includes(`'${pattern}'::text`)) {
       throw new Error(`Migration is missing the ${pattern} recurrence pattern.`);
@@ -28,7 +29,7 @@ Deno.test("recurring week migration updates both database matcher overloads", ()
   if (definitions.length !== 2) {
     throw new Error("Both composite-row and legacy scalar matcher overloads must be replaced.");
   }
-  for (const pattern of ["first_week", "third_week", "last_week"]) {
+  for (const pattern of ["first_week", "third_week", "last_week", "weekend_occurrence"]) {
     if (!migration.includes(`WHEN '${pattern}' THEN`)) {
       throw new Error(`Database matcher is missing ${pattern}.`);
     }
@@ -38,5 +39,12 @@ Deno.test("recurring week migration updates both database matcher overloads", ()
   }
   if (!migration.includes("REVOKE ALL ON FUNCTION public.gms_availability_rule_matches(text, date, smallint, smallint)")) {
     throw new Error("Legacy matcher privileges must remain restricted.");
+  }
+});
+
+Deno.test("weekend occurrence migration keeps both weekend days tied to a Sunday month ordinal", async () => {
+  const source = await Deno.readTextFile("supabase/migrations/20261127090000_gms_recurring_availability_weekend_occurrence.sql");
+  for (const fragment of ["'weekend_occurrence'::text", "WHEN 'weekend_occurrence' THEN", "p_ordinal=5"]) {
+    if (!source.includes(fragment)) throw new Error(`Weekend recurrence migration is missing ${fragment}.`);
   }
 });
