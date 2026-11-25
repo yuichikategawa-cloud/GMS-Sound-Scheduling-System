@@ -94,7 +94,7 @@ Deno.test("buildSignupMetadata clears the current servant's own leadership name"
 
 Deno.test("signup disables all leadership names at or above the selected CG leadership level", async () => {
   const source = await Deno.readTextFile(new URL("../../src/features/auth/components/AuthScreen.tsx", import.meta.url));
-  assert(source.includes('disabled={signupCgStatus === "Team Leader"}'), "Team Leader must not enter a Team Leader name.");
-  assert(source.includes('disabled={signupCgStatus === "Team Leader" || signupCgStatus === "Coach"}'), "Team Leader and Coach must not enter a Coach name.");
-  assert(source.includes('disabled={["Team Leader", "Coach", "CG Leader"].includes(signupCgStatus)}'), "Team Leader, Coach, and CG Leader must not enter a CG Leader name.");
+  if (!source.includes('disabled={signupCgStatus === "Team Leader"}')) throw new Error("Team Leader must not enter a Team Leader name.");
+  if (!source.includes('disabled={signupCgStatus === "Team Leader" || signupCgStatus === "Coach"}')) throw new Error("Team Leader and Coach must not enter a Coach name.");
+  if (!source.includes('disabled={["Team Leader", "Coach", "CG Leader"].includes(signupCgStatus)}')) throw new Error("Team Leader, Coach, and CG Leader must not enter a CG Leader name.");
 });
