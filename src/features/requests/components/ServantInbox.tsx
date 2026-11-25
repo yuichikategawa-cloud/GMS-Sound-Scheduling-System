@@ -24,7 +24,7 @@ type HistoryItem =
   | { key: string; kind: "notification"; date: string; notification: ServingNotificationRecord }
   | { key: string; kind: "request"; date: string; request: ServingRequestRecord };
 
-export default function ServantInbox({ requests, schedules, reads, onRead, notifications, onNotificationRead, notificationSettings, servantId, locationNames, onMessage }: {
+export default function ServantInbox({ client, requests, schedules, reads, onRead, notifications, onNotificationRead, notificationSettings, servantId, locationNames, onMessage }: {
   requests: ServingRequestRecord[];
   schedules: ScheduleView[];
   reads: ServingRequestReadMarker[];
