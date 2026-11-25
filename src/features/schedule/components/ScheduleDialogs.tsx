@@ -29,8 +29,8 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
   const targetConflict=targetServantId&&serviceDate?schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&item.assignments.some(a=>a.servant_id===targetServantId)):null;
   const offerBlocked=Boolean(sourceConflict||targetConflict);
   const handleSubmit=()=>{
-    if(sourceConflict){setValidationError(`You already have a service at ${schedules.find(item=>item.id===sourceConflict.id)?.location_name??"another church"} on this date. A swap cannot be offered across churches on the same day.`);return;}
-    if(targetConflict){setValidationError(`The selected servant already serves at ${targetConflict.location_name} on the target date. Choose another servant or date.`);return;}
+    if(sourceConflict){setValidationError(`You already have a service at ${sourceConflict.location_name} on this date. You cannot offer a swap for another church on the same day.`);return;}
+    if(targetConflict){setValidationError(`${targetConflict.location_name} already has this servant scheduled on that date. Please choose another date or servant.`);return;}
     if(!locationId){setValidationError("Choose the church you want to swap to.");return;}
     if(!serviceDate){setValidationError("Choose a date.");return;}
     if(!targetServantId||selectedServices.length===0){setValidationError("Choose a servant with published assignments on this date.");return;}
