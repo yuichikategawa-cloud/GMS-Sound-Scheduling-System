@@ -142,7 +142,7 @@ export default function RequestsPanel({
                       <span className={`status-chip ${request.status}`}>{request.status}</span>
                     </div>
                     {request.status === "pending" && <div className="request-actions">
-                      <button type="button" className="btn tiny primary" disabled={!canApprove} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
+                      <button type="button" className="btn tiny primary" disabled={!targetIsReviewable || !canApprove} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
                       <button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button>
                     </div>}
                   </div>
