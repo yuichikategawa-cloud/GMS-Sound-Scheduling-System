@@ -24,6 +24,7 @@ function getNotificationKindLabel(title:string,body:string):string{
 
 export default function RequestsPanel({
   requests,
+  client,
   schedules,
   servants,
   focusedRequestId,
