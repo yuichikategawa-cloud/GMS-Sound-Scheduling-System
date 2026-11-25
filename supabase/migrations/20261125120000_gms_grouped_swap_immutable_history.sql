@@ -92,4 +92,42 @@ CREATE TRIGGER grouped_swap_require_full_acceptance
 BEFORE UPDATE OF response_status, selected_assignment_ids ON public.grouped_swap_offers
 FOR EACH ROW EXECUTE FUNCTION gms_internal.enforce_complete_grouped_swap_acceptance();
 
+
+CREATE OR REPLACE FUNCTION gms_internal.refresh_grouped_swap_snapshot_recipient_services()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, gms_internal
+AS $
+BEGIN
+  UPDATE public.grouped_swap_offers o
+  SET transaction_snapshot = jsonb_set(
+    coalesce(o.transaction_snapshot, '{}'::jsonb),
+    '{recipient_services}',
+    coalesce((
+      SELECT jsonb_agg(jsonb_build_object(
+        'assignment_id', a.id, 'schedule_id', s.id,
+        'service_name', s.service_name, 'service_date', s.service_date,
+        'location_id', s.location_id, 'location_name', l.name,
+        'role', a.role, 'start_time', s.start_time, 'end_time', s.end_time,
+        'original_servant_id', a.servant_id
+      ) ORDER BY s.start_time, a.id)
+      FROM public.grouped_swap_offer_items i
+      JOIN public.assignments a ON a.id = i.target_assignment_id
+      JOIN public.schedules s ON s.id = a.schedule_id
+      JOIN public.locations l ON l.id = s.location_id
+      WHERE i.offer_id = NEW.offer_id
+    ), '[]'::jsonb),
+    true
+  )
+  WHERE o.id = NEW.offer_id;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS grouped_swap_refresh_snapshot_items ON public.grouped_swap_offer_items;
+CREATE TRIGGER grouped_swap_refresh_snapshot_items
+AFTER INSERT ON public.grouped_swap_offer_items
+FOR EACH ROW EXECUTE FUNCTION gms_internal.refresh_grouped_swap_snapshot_recipient_services();
+
 COMMIT;
