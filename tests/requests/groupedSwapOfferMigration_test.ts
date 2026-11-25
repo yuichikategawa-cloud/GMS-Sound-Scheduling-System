@@ -153,7 +153,9 @@ Deno.test("grouped swap migrations are ordered after their prerequisite schema a
   const orderedVersions = [
     "20261126090000_gms_grouped_cross_date_swap_offers.sql",
     "20261127090000_gms_multi_service_grouped_swap_sources.sql",
-    "20261127094500_gms_block_invalid_grouped_swap_creation.sql",
+    "20261127093000_gms_block_invalid_grouped_swap_creation.sql",
+    "20261127094000_gms_notify_multi_service_swap_recipient.sql",
+    "20261127094500_gms_validate_grouped_swap_destination_dates.sql",
     "20261127110000_gms_require_full_requester_swap_bundle.sql",
     "20261127111000_gms_grouped_swap_immutable_history.sql",
     "20261127112000_gms_grouped_swap_notifications_and_history_backfill.sql",
@@ -164,5 +166,42 @@ Deno.test("grouped swap migrations are ordered after their prerequisite schema a
     if (versions[i] <= versions[i - 1]) {
       throw new Error("Grouped swap migration dependencies must be applied in ascending version order.");
     }
+  }
+});
+
+
+const multiServiceInvalidGuard = await Deno.readTextFile("supabase/migrations/20261127093000_gms_block_invalid_grouped_swap_creation.sql");
+const multiServiceNotification = await Deno.readTextFile("supabase/migrations/20261127094000_gms_notify_multi_service_swap_recipient.sql");
+const finalDestinationValidation = await Deno.readTextFile("supabase/migrations/20261127094500_gms_validate_grouped_swap_destination_dates.sql");
+
+Deno.test("multi-service grouped swap migrations apply conflict guards before notification and retain both in the final function", () => {
+  for (const fragment of [
+    "source date",
+    "target date",
+    "already has an assignment at another church",
+  ]) {
+    if (!multiServiceInvalidGuard.includes(fragment)) {
+      throw new Error(`Initial grouped swap conflict guard is missing ${fragment}`);
+    }
+  }
+  if (!multiServiceNotification.includes("PERFORM public.gms_emit_serving_notification(")) {
+    throw new Error("Multi-service offer must notify the recipient.");
+  }
+  for (const fragment of [
+    "already has an assignment at another church on the source date",
+    "already has an assignment at another church on the target date",
+    "date you would receive this swap",
+    "date they would receive your service",
+    "PERFORM public.gms_emit_serving_notification(",
+    "'Grouped swap offer received'",
+  ]) {
+    if (!finalDestinationValidation.includes(fragment)) {
+      throw new Error(`Final grouped swap function lost a required safeguard or notification: ${fragment}`);
+    }
+  }
+  const notifyAt = finalDestinationValidation.indexOf("PERFORM public.gms_emit_serving_notification(");
+  const returnAt = finalDestinationValidation.indexOf("RETURN v_offer_id;", notifyAt);
+  if (notifyAt < 0 || returnAt < notifyAt) {
+    throw new Error("Recipient notification must execute before the offer function returns.");
   }
 });
