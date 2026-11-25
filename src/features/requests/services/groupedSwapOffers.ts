@@ -23,6 +23,7 @@ export type GroupedSwapOffer = {
   target_location_id: string;
   selected_assignment_ids: string[];
   source_assignment_ids: string[];
+  transaction_snapshot?: Record<string, unknown> | null;
   grouped_swap_offer_items: Array<{ target_assignment_id: string }>;
   serving_requests?: {
     details: string | null;
