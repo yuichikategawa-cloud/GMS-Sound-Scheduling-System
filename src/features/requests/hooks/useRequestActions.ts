@@ -4,6 +4,7 @@ import { isScheduleUpcoming } from "../../../shared/formatters";
 import type { ServingRequestRecord, ServingRequestReadMarker } from "../services/requestData";
 import {
   createServingRequest,
+  createGroupedSwapOffer,
   executeServingRequestSwap,
   markServingRequestRead,
   resolveServingRequestReplacement,
@@ -120,12 +121,12 @@ export function useRequestActions({
       setMessage("Every service in the offered group must still be published and in the future.");
       return;
     }
-    const { error } = await client.rpc("create_grouped_swap_offer", {
-      p_source_assignment_id: own.id,
-      p_target_servant_id: targetServantId,
-      p_target_service_date: targetDate,
-      p_target_location_id: targetLocationId,
-      p_details: details.trim(),
+    const { error } = await createGroupedSwapOffer(client, {
+      sourceAssignmentId: own.id,
+      targetServantId,
+      targetDate,
+      targetLocationId,
+      details: details.trim(),
     });
     if (error) {
       setMessage(error.message);
