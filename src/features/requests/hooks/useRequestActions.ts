@@ -1,15 +1,17 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ScheduleView, Servant } from "../../../types";
-import { fmtDate, isScheduleUpcoming } from "../../../shared/formatters";
+import { isScheduleUpcoming } from "../../../shared/formatters";
 import type { ServingRequestRecord, ServingRequestReadMarker } from "../services/requestData";
 import {
   createServingRequest,
+  createGroupedSwapOffer,
   executeServingRequestSwap,
   markServingRequestRead,
   resolveServingRequestReplacement,
   updateServingRequestReview,
 } from "../services/requestPersistence";
 import { findCrossLocationAssignmentConflict, isCrossDateSwap } from "../services/swapValidation";
+import { executeGroupedSwapOffer, loadGroupedSwapOfferForRequest, type GroupedSwapClient } from "../services/groupedSwapOffers";
 
 type AskText = (
   title: string,
@@ -90,8 +92,9 @@ export function useRequestActions({
   }
 
   async function submitDirectSwap(
-    targetScheduleId: string,
-    targetAssignmentId: string,
+    targetServantId: string,
+    targetDate: string,
+    targetLocationId: string,
     details: string,
   ) {
     if (!client || !myServant || !swapDraft) return;
@@ -101,68 +104,36 @@ export function useRequestActions({
       setSwapDraft(null);
       return;
     }
-    const own = source.assignments.find(assignment =>
-      assignment.servant_id === myServant.id
+    const own = source.assignments.find(assignment => assignment.servant_id === myServant.id);
+    if (!own?.id) {
+      setMessage("Your original assignment could not be found. Refresh the schedule and try again.");
+      return;
+    }
+    const targetAssignments = schedules.flatMap(schedule =>
+      schedule.service_date === targetDate && schedule.location_id === targetLocationId
+        ? schedule.assignments.filter(assignment => assignment.servant_id === targetServantId).map(assignment => ({ schedule, assignment }))
+        : [],
     );
-    const targetSchedule = schedules.find(schedule => schedule.id === targetScheduleId);
-    const target = targetSchedule?.assignments.find(assignment =>
-      assignment.id === targetAssignmentId
-    );
-    if (!own || !targetSchedule || !target) {
-      setMessage("Please select a valid servant assignment to swap with.");
+    if (!targetAssignments.length || targetAssignments.length > 4) {
+      setMessage("The selected servant's service group is no longer valid. Refresh the schedule and try again.");
       return;
     }
-    if (!isScheduleUpcoming(targetSchedule.service_date, targetSchedule.start_time)) {
-      setMessage("The target service has already started. Choose a future assignment.");
+    if (targetAssignments.some(({schedule}) => schedule.status !== "published" || !isScheduleUpcoming(schedule.service_date, schedule.start_time))) {
+      setMessage("Every service in the offered group must still be published and in the future.");
       return;
     }
-    if (target.servant_id === myServant.id) {
-      setMessage("You cannot swap with yourself.");
-      return;
-    }
-    if (source.id === targetSchedule.id || !isCrossDateSwap(source.service_date, targetSchedule.service_date)) {
-      setMessage("Choose an assignment on a different service date.");
-      return;
-    }
-
-    // Each servant must be free of another church assignment on the day they would receive.
-    const targetConflict = findCrossLocationAssignmentConflict(
-      schedules,
-      target.servant_id,
-      source.service_date,
-      source.location_id,
-    );
-    const requesterConflict = findCrossLocationAssignmentConflict(
-      schedules,
-      myServant.id,
-      targetSchedule.service_date,
-      targetSchedule.location_id,
-    );
-    if (targetConflict || requesterConflict) {
-      setMessage(
-        targetConflict
-          ? `${target.servant_name} already has an assignment at another church on ${fmtDate(source.service_date)}.`
-          : `You already have an assignment at another church on ${fmtDate(targetSchedule.service_date)}.`,
-      );
-      return;
-    }
-
-    const { error } = await createServingRequest(client, {
-      schedule_id: source.id,
-      assignment_id: own.id,
-      requester_servant_id: myServant.id,
-      request_type: "swap",
+    const { error } = await createGroupedSwapOffer(client, {
+      sourceAssignmentId: own.id,
+      targetServantId,
+      targetDate,
+      targetLocationId,
       details: details.trim(),
-      status: "pending",
-      target_schedule_id: targetSchedule.id,
-      target_assignment_id: target.id,
-      target_servant_id: target.servant_id,
     });
     if (error) {
       setMessage(error.message);
     } else {
       setSwapDraft(null);
-      setMessage("Your cross-date swap request has been sent for admin approval.");
+      setMessage(`Your grouped swap offer covering ${targetAssignments.length} service(s) has been sent to the recipient for a response and administrator review.`);
       await loadData();
     }
   }
@@ -188,6 +159,25 @@ export function useRequestActions({
   async function reviewRequest(request: ServingRequestRecord, approve: boolean) {
     if (!client || !isAdmin || !sessionUserId) return;
     if (approve && request.request_type === "swap") {
+      const { data: groupedOffer, error: groupedLookupError } = await loadGroupedSwapOfferForRequest(client as unknown as GroupedSwapClient, request.id);
+      if (groupedLookupError) {
+        setMessage(groupedLookupError.message);
+        return;
+      }
+      if (groupedOffer) {
+        if (groupedOffer.response_status !== "accepted") {
+          setMessage("This grouped swap is waiting for the recipient to accept or decline before administrator review.");
+          return;
+        }
+        const { error: groupedSwapError } = await executeGroupedSwapOffer(client as unknown as GroupedSwapClient, groupedOffer.id);
+        if (groupedSwapError) {
+          setMessage(groupedSwapError.message);
+          return;
+        }
+        setMessage(`Grouped swap approved. ${groupedOffer.selected_assignment_ids.length} selected service(s) were exchanged atomically.`);
+        await loadData();
+        return;
+      }
       if (!request.target_schedule_id || !request.target_assignment_id || !request.target_servant_id) {
         setMessage("Swap cannot be approved because its target details are incomplete. Decline or review the request.");
         return;
