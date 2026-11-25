@@ -109,7 +109,7 @@ export default function RequestsPanel({
                 const requester = servants.find(servant => servant.id === request.requester_servant_id);
                 const targetSchedule = request.target_schedule_id ? schedules.find(schedule => schedule.id === request.target_schedule_id) : undefined;
                 const targetAssignment = targetSchedule?.assignments.find(assignment => assignment.id === request.target_assignment_id);
-                const targetIsReviewable = Boolean(
+                const legacyTargetIsReviewable = Boolean(
                   sourceSchedule?.status === "published" && targetSchedule?.status === "published" && targetAssignment &&
                   targetAssignment.servant_id === request.target_servant_id && targetAssignment.servant_id !== request.requester_servant_id,
                 );
@@ -122,9 +122,10 @@ export default function RequestsPanel({
                 const groupedItemsValid = groupedItems.length > 0 && groupedItems.every(item =>
                   item.schedule?.status === "published" && item.assignment?.servant_id === request.target_servant_id
                 );
-                const canApprove = groupedOffer
-                  ? groupedOffer.response_status === "accepted" && groupedItemsValid
-                  : targetIsReviewable;
+                const targetIsReviewable = groupedOffer
+                  ? sourceSchedule?.status === "published" && groupedOffer.response_status === "accepted" && groupedItemsValid
+                  : legacyTargetIsReviewable;
+                const canApprove = targetIsReviewable;
 
                 return (
                   <div className="request-row" key={request.id}>
@@ -142,7 +143,7 @@ export default function RequestsPanel({
                       <span className={`status-chip ${request.status}`}>{request.status}</span>
                     </div>
                     {request.status === "pending" && <div className="request-actions">
-                      <button type="button" className="btn tiny primary" disabled={!targetIsReviewable || !canApprove} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
+                      <button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
                       <button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button>
                     </div>}
                   </div>
