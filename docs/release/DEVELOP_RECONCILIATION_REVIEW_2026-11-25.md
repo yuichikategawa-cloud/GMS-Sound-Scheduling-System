@@ -35,7 +35,7 @@ This PR copies `src/features/requests/components/GroupedSwapOffers.tsx` directly
 
 The Production-only per-service checkbox variation is intentionally **not** copied. The existing Requests service and Production RPC already accept the offered assignment ID list through `p_selected_assignment_ids`, so following the approved UI design requires no new database migration.
 
-A source-contract regression test now protects the whole-bundle accept/decline behavior, the displayed-row filter, and the RPC argument mapping.
+Source-contract regression coverage protects the whole-bundle accept/decline behavior, the displayed-row filter, and the RPC argument mapping. The Requests architecture test is also aligned with the reviewed develop version; the main-only partial-selection assertion was removed because it contradicted the approved whole-bundle interaction.
 
 ## Changes brought over
 
