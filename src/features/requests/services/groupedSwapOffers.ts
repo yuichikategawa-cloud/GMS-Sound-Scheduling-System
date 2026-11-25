@@ -41,14 +41,14 @@ export async function loadRecipientGroupedSwapOffers(client: GroupedSwapClient, 
   return { data: (result.data ?? []) as unknown as GroupedSwapOffer[], error: result.error };
 }
 
-export async function loadAdminGroupedSwapOffers(client: NonNullable<typeof import("../../../supabase").supabase>) {
+export async function loadAdminGroupedSwapOffers(client: GroupedSwapClient) {
   const result = await client
     .from("grouped_swap_offers")
     .select("id,request_id,response_status,selected_assignment_ids,grouped_swap_offer_items(target_assignment_id)");
   return { data: (result.data ?? []) as unknown as GroupedSwapOffer[], error: result.error };
 }
 
-export async function respondToGroupedSwapOffer(client: NonNullable<typeof import("../../../supabase").supabase>, offerId: string, accept: boolean, assignmentIds: string[]) {
+export async function respondToGroupedSwapOffer(client: GroupedSwapClient, offerId: string, accept: boolean, assignmentIds: string[]) {
   return client.rpc("respond_grouped_swap_offer", {
     p_offer_id: offerId,
     p_accept: accept,
@@ -56,13 +56,13 @@ export async function respondToGroupedSwapOffer(client: NonNullable<typeof impor
   });
 }
 
-export async function loadGroupedSwapOfferForRequest(client: NonNullable<typeof import("../../../supabase").supabase>, requestId: string) {
+export async function loadGroupedSwapOfferForRequest(client: GroupedSwapClient, requestId: string) {
   return client.from("grouped_swap_offers")
     .select("id,response_status,selected_assignment_ids")
     .eq("request_id", requestId)
     .maybeSingle();
 }
 
-export async function executeGroupedSwapOffer(client: NonNullable<typeof import("../../../supabase").supabase>, offerId: string) {
+export async function executeGroupedSwapOffer(client: GroupedSwapClient, offerId: string) {
   return client.rpc("admin_execute_grouped_swap_offer", { p_offer_id: offerId });
 }
