@@ -64,3 +64,18 @@ export async function loadAvailabilityWorkspaceData(
     generationErrors,
   };
 }
+
+export interface AvailabilityRemovalRequestRecord {
+  id: string;
+  availability_id: string;
+  servant_id: string;
+  requested_by: string;
+  service_date: string;
+  status: "pending" | "approved" | "declined";
+  created_at: string;
+}
+export async function loadAvailabilityRemovalRequests(client: any): Promise<AvailabilityRemovalRequestRecord[]> {
+  const result = await client.from("availability_removal_requests").select("*").eq("status", "pending").order("created_at", { ascending: false });
+  if (result.error) throw result.error;
+  return result.data ?? [];
+}
