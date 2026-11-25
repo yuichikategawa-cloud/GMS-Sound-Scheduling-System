@@ -11,6 +11,7 @@ import type {
   RecurringAvailabilityPattern,
   RecurringAvailabilityRule,
 } from "../services/recurringAvailability";
+import { loadAvailabilityRemovalRequests } from "../services/availabilityData";
 import type { ServingPreferenceRecord } from "../services/availabilityData";
 import type {
   AvailabilityRulePayload,
@@ -60,7 +61,7 @@ export default function AvailabilityWorkspace({client,servants,availability,rule
  const [availabilityPage,setAvailabilityPage]=useState(1);
  const [removalRequests,setRemovalRequests]=useState<any[]>([]);
  const [removalBusy,setRemovalBusy]=useState<string>("");
- useEffect(()=>{if(!isAdmin||!client){setRemovalRequests([]);return;}let active=true;void client.from("availability_removal_requests").select("*").eq("status","pending").order("created_at",{ascending:false}).then((result:any)=>{if(active)setRemovalRequests(result.error?[]:(result.data??[]));});return()=>{active=false;};},[client,isAdmin,availability]);
+ useEffect(()=>{if(!isAdmin||!client){setRemovalRequests([]);return;}let active=true;void loadAvailabilityRemovalRequests(client).then(rows=>{if(active)setRemovalRequests(rows);}).catch(()=>{if(active)setRemovalRequests([]);});return()=>{active=false;};},[client,isAdmin,availability]);
  const [bulkError,setBulkError]=useState("");
  const [preferenceError,setPreferenceError]=useState("");
  const [entryMode,setEntryMode]=useState<"single"|"person"|"day">("single");
