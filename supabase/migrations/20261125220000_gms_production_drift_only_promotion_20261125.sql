@@ -209,7 +209,7 @@ CREATE OR REPLACE FUNCTION public.gms_availability_rule_matches(p_pattern text, 
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE
  SET search_path TO 'pg_catalog'
-AS $function$;
+AS $function$
 SELECT CASE p_pattern
 WHEN 'weekday' THEN extract(dow FROM p_service_date) BETWEEN 1 AND 5
 WHEN 'saturday' THEN extract(dow FROM p_service_date)=6
@@ -239,7 +239,7 @@ CREATE OR REPLACE FUNCTION public.gms_availability_rule_matches(p_rule servant_a
  LANGUAGE sql
  STABLE PARALLEL SAFE
  SET search_path TO 'pg_catalog'
-AS $function$;
+AS $function$
 SELECT CASE WHEN EXISTS (SELECT 1 FROM public.servant_availability av WHERE av.servant_id=(p_rule).servant_id AND av.service_date=p_service_date AND av.status='available') THEN false
 ELSE CASE (p_rule).pattern
 WHEN 'weekday' THEN extract(dow FROM p_service_date) BETWEEN 1 AND 5
@@ -271,7 +271,7 @@ CREATE OR REPLACE FUNCTION public.gms_notify_availability_submission()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
-AS $function$;
+AS $function$
 DECLARE
   v_servant_name text;
   v_status_label text;
@@ -336,7 +336,7 @@ CREATE OR REPLACE FUNCTION public.gms_notify_admin_availability_removal_request(
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
-AS $function$;
+AS $function$
 DECLARE
   v_name text;
   v_admin record;
@@ -364,7 +364,7 @@ CREATE OR REPLACE FUNCTION public.gms_notify_availability_removal_decision()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
-AS $function$;
+AS $function$
 DECLARE
   v_title text;
   v_message text;
@@ -405,7 +405,7 @@ CREATE OR REPLACE FUNCTION public.request_availability_removal(p_availability_id
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
-AS $function$;
+AS $function$
 DECLARE
   v_row public.servant_availability%ROWTYPE;
   v_servant_auth_user_id uuid;
@@ -450,7 +450,7 @@ CREATE OR REPLACE FUNCTION public.admin_review_availability_removal(p_request_id
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
-AS $function$;
+AS $function$
 DECLARE
   v_request public.availability_removal_requests%ROWTYPE;
 BEGIN
@@ -480,7 +480,7 @@ CREATE OR REPLACE FUNCTION gms_internal.capture_grouped_swap_offer_snapshot()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public', 'gms_internal'
-AS $function$;
+AS $function$
 DECLARE v_request public.serving_requests%rowtype; v_requester_name text; v_recipient_name text;
 BEGIN
   SELECT * INTO v_request FROM public.serving_requests WHERE id=NEW.request_id;
@@ -501,7 +501,7 @@ CREATE OR REPLACE FUNCTION gms_internal.enforce_complete_grouped_swap_acceptance
  RETURNS trigger
  LANGUAGE plpgsql
  SET search_path TO 'pg_catalog', 'public', 'gms_internal'
-AS $function$;
+AS $function$
 DECLARE
   v_total integer;
   v_selected integer;
@@ -529,7 +529,7 @@ CREATE OR REPLACE FUNCTION gms_internal.notify_grouped_swap_offer_created()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public', 'gms_internal'
-AS $function$;
+AS $function$
 DECLARE
   v_target_user uuid;
   v_schedule_id uuid;
@@ -564,7 +564,7 @@ CREATE OR REPLACE FUNCTION gms_internal.refresh_grouped_swap_snapshot_recipient_
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public', 'gms_internal'
-AS $function$;
+AS $function$
 BEGIN
  UPDATE public.grouped_swap_offers o SET transaction_snapshot=jsonb_set(coalesce(o.transaction_snapshot,'{}'::jsonb),'{recipient_services}',
   coalesce((SELECT jsonb_agg(jsonb_build_object('assignment_id',a.id,'schedule_id',s.id,'service_name',s.service_name,'service_date',s.service_date,'location_id',s.location_id,'location_name',l.name,'role',a.role,'start_time',s.start_time,'end_time',s.end_time,'original_servant_id',a.servant_id) ORDER BY s.start_time,a.id) FROM public.grouped_swap_offer_items i JOIN public.assignments a ON a.id=i.target_assignment_id JOIN public.schedules s ON s.id=a.schedule_id JOIN public.locations l ON l.id=s.location_id WHERE i.offer_id=NEW.offer_id),'[]'::jsonb),true)
@@ -578,7 +578,7 @@ CREATE OR REPLACE FUNCTION gms_internal.is_grouped_swap_recipient(p_request_id u
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
-AS $function$;
+AS $function$
   SELECT EXISTS (
     SELECT 1
     FROM public.grouped_swap_offers o
@@ -595,7 +595,7 @@ CREATE OR REPLACE FUNCTION gms_internal.create_grouped_swap_offer(p_source_assig
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
-AS $function$;
+AS $function$
 DECLARE
   v_requester_id uuid;
   v_source public.assignments%rowtype;
@@ -749,7 +749,7 @@ CREATE OR REPLACE FUNCTION gms_internal.respond_grouped_swap_offer(p_offer_id uu
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public', 'pg_temp'
-AS $function$;
+AS $function$
 DECLARE
   v_offer public.grouped_swap_offers%rowtype;
   v_servant_id uuid;
@@ -794,7 +794,7 @@ CREATE OR REPLACE FUNCTION gms_internal.admin_execute_grouped_swap_offer(p_offer
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
-AS $function$;
+AS $function$
 DECLARE
   v_offer public.grouped_swap_offers%rowtype;
   v_req public.serving_requests%rowtype;
@@ -959,7 +959,7 @@ CREATE OR REPLACE FUNCTION public.create_grouped_swap_offer(p_source_assignment_
  RETURNS uuid
  LANGUAGE sql
  SET search_path TO 'pg_catalog'
-AS $function$;
+AS $function$
   SELECT gms_internal.create_grouped_swap_offer($1,$2,$3,$4,$5)
 $function$;
 
@@ -975,7 +975,7 @@ CREATE OR REPLACE FUNCTION public.admin_execute_grouped_swap_offer(p_offer_id uu
  RETURNS void
  LANGUAGE sql
  SET search_path TO 'pg_catalog'
-AS $function$;
+AS $function$
   SELECT gms_internal.admin_execute_grouped_swap_offer($1)
 $function$;
 
