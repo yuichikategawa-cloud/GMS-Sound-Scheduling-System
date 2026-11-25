@@ -24,3 +24,19 @@ Deno.test("availability creator tracking and removal approvals are protected by 
   assert(migration.includes("DELETE FROM public.servant_availability"), "Approved requests must delete the original record.");
   assert(migration.includes("Availability removal requested"), "Administrators must be notified of removal requests.");
 });
+
+Deno.test("servants cannot submit duplicate availability removal requests from the overview", async () => {
+  const source = await Deno.readTextFile(new URL("../../src/features/availability/components/AvailabilityWorkspace.tsx", import.meta.url));
+  assert(source.includes('request.availability_id===a.id&&request.status==="pending"'), "Existing pending requests must be detected by availability record.");
+  assert(source.includes('disabled={pending||removalBusy===a.id}'), "The request action must stay disabled after the first successful submission.");
+  assert(source.includes('pending?"Removal requested":"Request removal"'), "The button must clearly show the pending state.");
+});
+Deno.test("servant receives an Inbox notification after availability removal approval or decline", async () => {
+  const migration = await Deno.readTextFile(new URL("../../supabase/migrations/20261125170000_gms_availability_removal_decision_notifications.sql", import.meta.url));
+  assert(migration.includes("AFTER UPDATE OF status ON public.availability_removal_requests"), "Decision notification must run after request review.");
+  assert(migration.includes("OLD.status = 'pending'"), "Only pending requests transitioning to a decision should notify.");
+  assert(migration.includes("NEW.requested_by"), "Notification must be delivered to the requesting servant.");
+  assert(migration.includes("Availability removal approved"), "Approval notification title must be clear.");
+  assert(migration.includes("Availability removal declined"), "Decline notification title must be clear.");
+  assert(migration.includes("public.gms_emit_serving_notification"), "Decision must create an in-app Inbox notification.");
+});
