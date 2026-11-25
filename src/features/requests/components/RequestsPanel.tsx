@@ -33,7 +33,8 @@ export default function RequestsPanel({
   onNotificationRead,
   notificationSettings,
 }: {
-  requests: ServingRequestRecord[];\n  client: NonNullable<typeof import("../../../supabase").supabase>;
+  requests: ServingRequestRecord[];
+  client: NonNullable<typeof import("../../../supabase").supabase>;
   schedules: ScheduleView[];
   servants: Servant[];
   focusedRequestId: string | null;
