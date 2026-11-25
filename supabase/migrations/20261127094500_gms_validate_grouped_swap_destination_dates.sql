@@ -21,8 +21,6 @@ DECLARE
   v_request_id uuid;
   v_offer_id uuid;
   v_expected_ids uuid[];
-  v_target_user_id uuid;
-  v_target_schedule_id uuid;
 BEGIN
   SELECT s.id INTO v_requester_id
   FROM public.servants s
@@ -67,16 +65,6 @@ BEGIN
     RAISE EXCEPTION 'One or more selected services are no longer available';
   END IF;
   IF p_target_service_date=v_source_schedule.service_date THEN RAISE EXCEPTION 'Choose a different service date'; END IF;
-  IF EXISTS (
-    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
-    WHERE a.servant_id=v_requester_id AND s.service_date=v_source_schedule.service_date
-      AND s.location_id<>v_source_schedule.location_id
-  ) THEN RAISE EXCEPTION 'You already have an assignment at another church on the source date'; END IF;
-  IF EXISTS (
-    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
-    WHERE a.servant_id=p_target_servant_id AND s.service_date=p_target_service_date
-      AND s.location_id<>p_target_location_id
-  ) THEN RAISE EXCEPTION 'The selected servant already has an assignment at another church on the target date'; END IF;
   -- Validate the post-swap same-day locations before notifying the recipient.
   -- The requester must not retain a different-church assignment on the date
   -- they would receive, and the recipient must not retain one on the date
@@ -136,25 +124,6 @@ BEGIN
   WHERE a.servant_id=p_target_servant_id AND s.service_date=p_target_service_date
     AND s.location_id=p_target_location_id AND s.status='published'
     AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>now();
-  SELECT auth_user_id INTO v_target_user_id FROM public.servants WHERE id=p_target_servant_id;
-  SELECT s.id INTO v_target_schedule_id
-  FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
-  WHERE a.servant_id=p_target_servant_id AND s.service_date=p_target_service_date
-    AND s.location_id=p_target_location_id AND s.status='published'
-    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>now()
-  ORDER BY s.start_time,a.id LIMIT 1;
-  PERFORM public.gms_emit_serving_notification(
-    v_target_user_id,
-    'Grouped swap offer received',
-    'A servant has offered to exchange their '||v_source_count::text||
-      ' selected service(s) at '||coalesce((SELECT name FROM public.locations WHERE id=v_source_schedule.location_id),'their church')||
-      ' on '||v_source_schedule.service_date::text||
-      '. Open your Inbox to accept all services, choose individual services, or decline.',
-    'swap',
-    'grouped-swap-offer:'||v_offer_id::text,
-    v_target_schedule_id,
-    v_request_id
-  );
   RETURN v_offer_id;
 END;
 $function$;
