@@ -13,6 +13,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
   onMessage: (message: string) => void;
 }) {
   const [offers, setOffers] = useState<GroupedSwapOffer[]>([]);
+  const [selectedAssignments, setSelectedAssignments] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const load = useCallback(async () => {
     if (!servantId) return;
@@ -29,8 +30,8 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
     return () => { window.removeEventListener("focus", refresh); window.clearInterval(interval); };
   }, [load]);
 
-  async function respond(offer: GroupedSwapOffer, accept: boolean) {
-    const assignmentIds = accept ? offer.grouped_swap_offer_items.map(item => item.target_assignment_id) : [];
+  async function respond(offer: GroupedSwapOffer, accept: boolean, selectedIds: string[] = []) {
+    const assignmentIds = accept ? selectedIds : [];
     if (accept && !assignmentIds.length) {
       onMessage("This offer has no valid services to accept. Please contact an administrator.");
       return;
@@ -57,19 +58,26 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
         const schedule = schedules.find(s => s.assignments.some(a => a.id === item.target_assignment_id));
         const assignment = schedule?.assignments.find(a => a.id === item.target_assignment_id);
         return { id: item.target_assignment_id, schedule, assignment };
-      }).filter(row => row.schedule && row.assignment).sort((a,b) => a.schedule!.start_time.localeCompare(b.schedule!.start_time));
+      }).sort((a,b) => (a.schedule?.start_time ?? "").localeCompare(b.schedule?.start_time ?? ""));
       const pending = offer.response_status === "pending";
+      const availableIds = itemRows.filter(row => row.schedule && row.assignment).map(row => row.id);
+      const selectedIds = selectedAssignments[offer.id] ?? (pending ? availableIds : offer.selected_assignment_ids ?? []);
+      const toggleSelected = (id: string) => setSelectedAssignments(current => {
+        const currentIds = current[offer.id] ?? availableIds;
+        const nextIds = currentIds.includes(id) ? currentIds.filter(value => value !== id) : [...currentIds, id];
+        return { ...current, [offer.id]: nextIds };
+      });
       return <article className="grouped-swap-offer" key={offer.id}>
         <div className="grouped-swap-offer-heading"><Layers size={18}/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status}</span></div>
         <div className="grouped-swap-exchange">
           <div className="grouped-swap-side"><b>You receive</b>{sourceRows.map((row,index)=><div className="grouped-swap-service" key={sourceIds[index]??index}><strong>{row.schedule!.service_name}</strong><small>{fmtDate(row.schedule!.service_date)} · {row.schedule!.location_name}</small></div>)}</div>
           <div className="grouped-swap-direction" aria-hidden="true"><ArrowLeftRight size={18}/></div>
-          <div className="grouped-swap-side"><b>You give</b><small>{locationNames[offer.target_location_id]??"Selected church"} · {fmtDate(offer.target_service_date)}</small>{itemRows.map(({id,schedule,assignment})=><div className="grouped-swap-service" key={id}><strong>{schedule?.service_name??"Service unavailable"}</strong><small>{schedule?fmtDate(schedule.service_date)+" · "+schedule.location_name:"Unavailable"}{assignment?" · "+assignment.role:""}</small></div>)}</div>
+          <div className="grouped-swap-side"><b>You give</b><small>{locationNames[offer.target_location_id]??"Selected church"} · {fmtDate(offer.target_service_date)}</small>{itemRows.map(({id,schedule,assignment})=>pending?<label className="grouped-swap-service-item" key={id}><input type="checkbox" checked={Boolean(schedule&&assignment&&selectedIds.includes(id))} disabled={!schedule||!assignment} onChange={()=>toggleSelected(id)}/><span className="grouped-swap-service"><strong>{schedule?.service_name??"Service unavailable"}</strong><small>{schedule?fmtDate(schedule.service_date)+" · "+schedule.location_name:"Unavailable"}{assignment?" · "+assignment.role:""}</small></span></label>:<div className="grouped-swap-service" key={id}><strong>{selectedIds.includes(id)?"✓ ":""}{schedule?.service_name??"Service unavailable"}</strong><small>{schedule?fmtDate(schedule.service_date)+" · "+schedule.location_name:"Unavailable"}{assignment?" · "+assignment.role:""}</small></div>)}</div>
         </div>
-        <p className="grouped-swap-exchange-hint">This offer includes the complete service group shown above. Accept the entire exchange or decline it. The swap only takes effect after administrator approval.</p>
+        <p className="grouped-swap-exchange-hint">Select one or more services you want to exchange. The administrator reviews the selected services before the swap takes effect.</p>
         {offer.serving_requests?.details && <p className="subtle">Note: {offer.serving_requests.details}</p>}
         {pending && <div className="grouped-swap-actions">
-          <button type="button" className="btn primary" disabled={busy === offer.id} onClick={() => void respond(offer, true)}><CheckCircle2 size={16}/> Accept offer</button>
+          <button type="button" className="btn primary" disabled={busy === offer.id || selectedIds.length === 0} onClick={() => void respond(offer, true, selectedIds)}><CheckCircle2 size={16}/> Accept {selectedIds.length} selected service{selectedIds.length === 1 ? "" : "s"}</button>
           <button type="button" className="btn danger grouped-swap-decline" disabled={busy === offer.id} onClick={() => void respond(offer, false)}><XCircle size={16}/> Decline offer</button>
         </div>}
         {offer.response_status === "accepted" && <p className="subtle">You accepted {offer.selected_assignment_ids.length} service(s). Waiting for administrator review.</p>}
