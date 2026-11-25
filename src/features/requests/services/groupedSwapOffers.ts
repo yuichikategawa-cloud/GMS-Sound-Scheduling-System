@@ -42,3 +42,16 @@ export async function respondToGroupedSwapOffer(offerId: string, accept: boolean
     p_selected_assignment_ids: assignmentIds,
   });
 }
+
+export async function loadGroupedSwapOfferForRequest(requestId: string) {
+  if (!supabase) return { data: null, error: { message: "Database connection is unavailable." } };
+  return supabase.from("grouped_swap_offers")
+    .select("id,response_status,selected_assignment_ids")
+    .eq("request_id", requestId)
+    .maybeSingle();
+}
+
+export async function executeGroupedSwapOffer(offerId: string) {
+  if (!supabase) return { error: { message: "Database connection is unavailable." } };
+  return supabase.rpc("admin_execute_grouped_swap_offer", { p_offer_id: offerId });
+}
