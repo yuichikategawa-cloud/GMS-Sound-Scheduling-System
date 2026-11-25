@@ -29,10 +29,10 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
     return () => { window.removeEventListener("focus", refresh); window.clearInterval(interval); };
   }, [load]);
 
-  async function respond(offer: GroupedSwapOffer, accept: boolean, selectedOverride?: string[]) {
-    const assignmentIds = accept ? selectedOverride ?? selected[offer.id] ?? [] : [];
+  async function respond(offer: GroupedSwapOffer, accept: boolean) {
+    const assignmentIds = accept ? offer.grouped_swap_offer_items.map(item => item.target_assignment_id) : [];
     if (accept && !assignmentIds.length) {
-      onMessage("Select at least one service, or decline the offer.");
+      onMessage("This offer has no valid services to accept. Please contact an administrator.");
       return;
     }
     setBusy(offer.id);
