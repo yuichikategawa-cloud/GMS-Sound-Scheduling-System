@@ -49,6 +49,7 @@ jobs:
           deno-version: v2.x
       - run: deno test --no-lock tests/shared/formatters_test.ts
       - run: deno test --no-lock tests/availability/availabilityInputValidation_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/availability/recurringWeekPatternsMigration_test.ts
       - run: deno test --no-lock tests/app/assignmentConfirmation_test.ts
       - run: deno test --no-lock tests/app/dashboardLoadController_test.ts
       - run: deno test --no-lock tests/schedule/dailyDisplay_test.ts
@@ -57,6 +58,7 @@ jobs:
       - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/privateDefinerRpcMigration_test.ts
       - run: deno test --no-lock tests/requests/swapValidation_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
       - run: deno test --no-lock --allow-read=src,tests tests/styles/styleOwnership_test.ts
   sql-regression-source:
     runs-on: ubuntu-latest

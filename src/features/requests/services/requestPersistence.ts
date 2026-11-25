@@ -1,3 +1,5 @@
+import type { GroupedSwapClient } from "./groupedSwapOffers";
+
 export interface RequestPersistenceResponse {
   error: { message: string } | null;
 }
@@ -40,7 +42,7 @@ interface ServingRequestWriteBuilder {
 
 export interface ServingRequestPersistenceClient {
   from(tableName: "serving_requests" | "serving_request_reads"): ServingRequestWriteBuilder;
-  rpc(functionName: string, args: Record<string, string>): PromiseLike<RequestPersistenceResponse>;
+  rpc(functionName: string, args: Record<string, unknown>): PromiseLike<RequestPersistenceResponse>;
 }
 
 /** Inserts a pending replacement or swap request using the existing row contract. */
@@ -89,5 +91,19 @@ export function resolveServingRequestReplacement(
   return client.rpc("admin_resolve_replacement", {
     p_request_id: requestId,
     p_replacement_servant_id: replacementServantId,
+  });
+}
+
+/** Creates one grouped offer; the database captures the recipient's full published service group. */
+export function createGroupedSwapOffer(
+  client: Pick<GroupedSwapClient, "rpc">,
+  payload: { sourceAssignmentId: string; targetServantId: string; targetDate: string; targetLocationId: string; details: string },
+): PromiseLike<{ data: unknown; error: { message: string } | null }> {
+  return client.rpc("create_grouped_swap_offer", {
+    p_source_assignment_id: payload.sourceAssignmentId,
+    p_target_servant_id: payload.targetServantId,
+    p_target_service_date: payload.targetDate,
+    p_target_location_id: payload.targetLocationId,
+    p_details: payload.details,
   });
 }

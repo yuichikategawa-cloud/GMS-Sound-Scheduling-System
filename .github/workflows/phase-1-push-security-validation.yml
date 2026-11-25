@@ -125,6 +125,8 @@ jobs:
         run: deno test --no-lock --allow-read=vercel.json tests/deployment/vercelPreviewGuard_test.ts
       - name: Test recurring availability rules
         run: deno test --no-lock tests/availability/recurringAvailability_test.ts
+      - name: Test recurring week migration source
+        run: deno test --no-lock --allow-read=supabase/migrations tests/availability/recurringWeekPatternsMigration_test.ts
       - name: Test Availability form validation and bulk date range limits
         run: deno test --no-lock tests/availability/availabilityInputValidation_test.ts
       - name: Test availability persistence operations

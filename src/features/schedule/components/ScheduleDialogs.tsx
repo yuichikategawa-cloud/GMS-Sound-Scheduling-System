@@ -7,11 +7,39 @@ import { ROLES } from "../constants";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../services/servingDayWorkload";
 
-export function DirectSwapModal({source,schedules,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];servantId:string;onClose:()=>void;onSubmit:(scheduleId:string,assignmentId:string,details:string)=>void}){
- const candidates=schedules.filter(s=>s.status==="published"&&isScheduleUpcoming(s.service_date,s.start_time)&&s.id!==source.id&&s.service_date!==source.service_date&&s.assignments.some(a=>a.id&&a.servant_id&&a.servant_id!==servantId));
- const [targetId,setTargetId]=useState("");const [assignmentId,setAssignmentId]=useState("");const [details,setDetails]=useState("");
- const selected=candidates.find(s=>s.id===targetId);const eligible=selected?.assignments.filter(a=>a.servant_id&&a.servant_id!==servantId)??[];
- return <div className="modal-backdrop"><section className="modal-card swap-modal"><div className="modal-head"><div><h2>Request a schedule swap</h2><p className="subtle">Choose another servant's published assignment, even on a different date.</p></div><button className="icon-btn" onClick={onClose}><X/></button></div><div className="swap-source"><b>Your assignment</b><span>{fmtDate(source.service_date)} · {source.location_name} · {source.service_name}</span></div><label>Swap with service<select value={targetId} onChange={e=>{setTargetId(e.target.value);setAssignmentId("");}}><option value="">Select another date and service</option>{candidates.map(s=><option key={s.id} value={s.id}>{fmtDate(s.service_date)} · {s.location_name} · {s.service_name}</option>)}</select></label><label>Servant assignment<select value={assignmentId} onChange={e=>setAssignmentId(e.target.value)} disabled={!selected}><option value="">Select servant</option>{eligible.map(a=><option key={a.id} value={a.id}>{a.servant_name} · {a.role}</option>)}</select></label><label>Note (optional)<textarea value={details} onChange={e=>setDetails(e.target.value)} placeholder="Add a note for the administrator"/></label><div className="modal-actions"><button className="btn secondary" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!targetId||!assignmentId} onClick={()=>onSubmit(targetId,assignmentId,details)}>Submit swap request</button></div></section></div>;
+export function DirectSwapModal({source,schedules,locations,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];locations:Location[];servantId:string;onClose:()=>void;onSubmit:(targetServantId:string,targetDate:string,targetLocationId:string,details:string)=>void}){
+  const [locationId,setLocationId]=useState("");
+  const [serviceDate,setServiceDate]=useState("");
+  const [targetServantId,setTargetServantId]=useState("");
+  const [details,setDetails]=useState("");
+  const [validationError,setValidationError]=useState("");
+  const candidates=schedules.filter(schedule=>schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)&&schedule.id!==source.id&&schedule.service_date!==source.service_date);
+  const churchSchedules=candidates.filter(schedule=>schedule.location_id===locationId);
+  const availableDates=[...new Set(churchSchedules.map(schedule=>schedule.service_date))].sort();
+  const dateSchedules=churchSchedules.filter(schedule=>schedule.service_date===serviceDate);
+  const targetServants=[...new Map(dateSchedules.flatMap(schedule=>schedule.assignments.filter(a=>a.id&&a.servant_id&&a.servant_id!==servantId).map(a=>[a.servant_id!,{id:a.servant_id!,name:a.servant_name}]))).values()];
+  const selectedServices=dateSchedules.flatMap(schedule=>schedule.assignments.filter(a=>a.servant_id===targetServantId).map(a=>({schedule,assignment:a}))).sort((a,b)=>a.schedule.start_time.localeCompare(b.schedule.start_time));
+  const handleSubmit=()=>{
+    if(!locationId){setValidationError("Choose the church you want to swap to.");return;}
+    if(!serviceDate){setValidationError("Choose a date.");return;}
+    if(!targetServantId||selectedServices.length===0){setValidationError("Choose a servant with published assignments on this date.");return;}
+    if(selectedServices.length>4){setValidationError("This servant has more than four services on this date. Ask an administrator to review the schedule.");return;}
+    onSubmit(targetServantId,serviceDate,locationId,details);
+  };
+  return <div className="modal-backdrop"><section className="modal-card swap-modal">
+    <div className="modal-head"><div><h2>Request a grouped schedule swap</h2><p className="subtle">Choose a church, date and servant. Their services at that church and date will be offered together.</p></div><button type="button" className="icon-btn" onClick={onClose} aria-label="Close swap request"><X/></button></div>
+    <div className="swap-source"><b>Your assignment</b><span>{fmtDate(source.service_date)} · {source.location_name} · {source.service_name}</span></div>
+    <div className="swap-flow-fields">
+      <label>Local church<select value={locationId} onChange={e=>{setLocationId(e.target.value);setServiceDate("");setTargetServantId("");setValidationError("");}}><option value="">Select local church</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+      <label>Day<select value={serviceDate} disabled={!locationId} onChange={e=>{setServiceDate(e.target.value);setTargetServantId("");setValidationError("");}}><option value="">Select a date</option>{availableDates.map(d=><option key={d} value={d}>{fmtDate(d)}</option>)}</select></label>
+      <label className="swap-flow-service">Servant<select value={targetServantId} disabled={!serviceDate} onChange={e=>{setTargetServantId(e.target.value);setValidationError("");}}><option value="">Select servant</option>{targetServants.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    </div>
+    {targetServantId&&<div className="swap-source"><b>Services included in the offer ({selectedServices.length})</b>{selectedServices.map(({schedule,assignment})=><span key={assignment.id}>{schedule.service_name} · {shortTime(schedule.start_time)}–{shortTime(schedule.end_time)} · {assignment.role}</span>)}</div>}
+    {locationId&&serviceDate&&targetServants.length===0&&<p className="subtle swap-empty-state">No other servants have upcoming published assignments at this church on that date.</p>}
+    <label>Note (optional)<textarea value={details} onChange={e=>setDetails(e.target.value)} placeholder="Add a note for the recipient and administrator"/></label>
+    {validationError&&<div className="swap-validation-message" role="alert"><AlertTriangle size={17}/><span>{validationError}</span></div>}
+    <div className="modal-actions"><button type="button" className="btn secondary" onClick={onClose}>Cancel</button><button type="button" className="btn primary" onClick={handleSubmit}>Send swap offer</button></div>
+  </section></div>;
 }
 
 export function ScheduleModal({locations,servants,availability,preferences,schedules,editing,onClose,onSave,onSwapAssignments,error}:{locations:Location[];servants:Servant[];availability:any[];preferences:any[];schedules:ScheduleView[];editing:ScheduleView|null;onClose:()=>void;onSave:(e:FormEvent<HTMLFormElement>)=>void;onSwapAssignments:(firstAssignmentId:string,secondAssignmentId:string)=>Promise<boolean>;error:string}){

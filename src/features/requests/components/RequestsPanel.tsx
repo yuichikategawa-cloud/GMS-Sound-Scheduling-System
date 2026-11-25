@@ -5,6 +5,7 @@ import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestRecord } from "../services/requestData";
+import { loadAdminGroupedSwapOffers, type GroupedSwapOffer, type GroupedSwapClient } from "../services/groupedSwapOffers";
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
 
@@ -23,6 +24,7 @@ function getNotificationKindLabel(title:string,body:string):string{
 
 export default function RequestsPanel({
   requests,
+  client,
   schedules,
   servants,
   focusedRequestId,
@@ -33,6 +35,7 @@ export default function RequestsPanel({
   notificationSettings,
 }: {
   requests: ServingRequestRecord[];
+  client: GroupedSwapClient;
   schedules: ScheduleView[];
   servants: Servant[];
   focusedRequestId: string | null;
@@ -43,6 +46,7 @@ export default function RequestsPanel({
   notificationSettings:ReactNode;
 }) {
   const [section, setSection] = useState<RequestsSection>("coverage");
+  const [groupedOffers, setGroupedOffers] = useState<GroupedSwapOffer[]>([]);
   const [notificationPage,setNotificationPage]=useState(1);
   const notificationPageSize=5;
   const notificationPageCount=Math.max(1,Math.ceil(notifications.length/notificationPageSize));
@@ -55,6 +59,16 @@ export default function RequestsPanel({
   useEffect(() => {
     if (focusedRequestId) setSection("coverage");
   }, [focusedRequestId]);
+
+  useEffect(() => {
+    let active = true;
+    void loadAdminGroupedSwapOffers(client).then(({ data, error }) => {
+      if (!active) return;
+      if (error) { console.warn("Could not load grouped swap offer details:", error.message); return; }
+      setGroupedOffers(data);
+    });
+    return () => { active = false; };
+  }, [client, requests]);
 
   return (
     <section className="requests-panel">
@@ -95,10 +109,22 @@ export default function RequestsPanel({
                 const requester = servants.find(servant => servant.id === request.requester_servant_id);
                 const targetSchedule = request.target_schedule_id ? schedules.find(schedule => schedule.id === request.target_schedule_id) : undefined;
                 const targetAssignment = targetSchedule?.assignments.find(assignment => assignment.id === request.target_assignment_id);
-                const targetIsReviewable = Boolean(
+                const legacyTargetIsReviewable = Boolean(
                   sourceSchedule?.status === "published" && targetSchedule?.status === "published" && targetAssignment &&
                   targetAssignment.servant_id === request.target_servant_id && targetAssignment.servant_id !== request.requester_servant_id,
                 );
+                const groupedOffer = groupedOffers.find(offer => offer.request_id === request.id);
+                const groupedItems = groupedOffer?.grouped_swap_offer_items.map(item => {
+                  const schedule = schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === item.target_assignment_id));
+                  const assignment = schedule?.assignments.find(candidate => candidate.id === item.target_assignment_id);
+                  return { schedule, assignment, id: item.target_assignment_id };
+                }) ?? [];
+                const groupedItemsValid = groupedItems.length > 0 && groupedItems.every(item =>
+                  item.schedule?.status === "published" && item.assignment?.servant_id === request.target_servant_id
+                );
+                const targetIsReviewable = groupedOffer
+                  ? sourceSchedule?.status === "published" && groupedOffer.response_status === "accepted" && groupedItemsValid
+                  : legacyTargetIsReviewable;
 
                 return (
                   <div className="request-row" key={request.id}>
@@ -107,7 +133,7 @@ export default function RequestsPanel({
                       <small>{sourceSchedule ? `${fmtDate(sourceSchedule.service_date)} · ${sourceSchedule.location_name} · ${sourceSchedule.service_name}${sourceAssignment ? ` · ${sourceAssignment.role}` : ""}` : "Original schedule unavailable"}</small>
                       <div className="request-target">
                         <b>Proposed swap target</b>
-                        {targetSchedule && targetAssignment && targetIsReviewable ? <>
+                        {groupedOffer ? <><small>Grouped offer · {groupedItems.length} services · recipient response: {groupedOffer.response_status}</small>{groupedItems.map(item => <small key={item.id}>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name} · ${item.schedule.service_name}` : "Service unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}{groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : ""}</small>)}</> : targetSchedule && targetAssignment && targetIsReviewable ? <>
                           <small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetSchedule.service_name}</small>
                           <small>{targetAssignment.servant_name} · {targetAssignment.role}</small>
                         </> : <small role="status">Target service or assignment is no longer available. Refresh the schedule before approving.</small>}
@@ -116,7 +142,7 @@ export default function RequestsPanel({
                       <span className={`status-chip ${request.status}`}>{request.status}</span>
                     </div>
                     {request.status === "pending" && <div className="request-actions">
-                      <button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>Approve swap</button>
+                      <button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
                       <button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button>
                     </div>}
                   </div>
