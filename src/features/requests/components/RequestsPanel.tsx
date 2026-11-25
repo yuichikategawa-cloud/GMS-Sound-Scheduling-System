@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, LifeBuoy, ChevronLeft, ChevronRight } from "lucide-react";
+import { AlertTriangle, Bell, LifeBuoy, ChevronLeft, ChevronRight, ArrowLeftRight } from "lucide-react";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
