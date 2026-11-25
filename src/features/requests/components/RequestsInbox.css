@@ -544,3 +544,16 @@ gap:13px
 :root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:#d6e1f0!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:#b9c9dd!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-status.pending,:root[data-theme="dark"] .servant-inbox .inbox-status.pending{background:#514024!important;color:#ffe0a2!important;border:1px solid #8d6b35;}
+
+.grouped-swap-offers{display:grid;gap:1rem}
+.grouped-swap-offer{border:1px solid var(--border-color);border-radius:14px;padding:1rem;display:grid;gap:.85rem}
+.grouped-swap-offer-heading{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.grouped-swap-offer-heading .status-chip{margin-left:auto}
+.grouped-swap-service-list{display:grid;gap:.5rem}
+.grouped-swap-service-item{display:flex;align-items:center;gap:.7rem;padding:.75rem;border:1px solid var(--border-color);border-radius:10px;min-width:0}
+.grouped-swap-service-item input{width:18px;height:18px;flex:0 0 18px;margin:0}
+.grouped-swap-service-item span{display:grid;gap:.2rem;min-width:0}
+.grouped-swap-service-item small{color:var(--text-muted)}
+.grouped-swap-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+.grouped-swap-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+@media(max-width:640px){.grouped-swap-actions{display:grid;grid-template-columns:1fr}.grouped-swap-actions button{width:100%}}
