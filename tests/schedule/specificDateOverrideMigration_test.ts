@@ -154,11 +154,16 @@ Deno.test("recurring service-scope migrations define compatible columns and data
     "../../supabase/migrations/20261124174128_recurring_availability_service_scope_db_guard.sql",
     import.meta.url,
   ));
+  const nameHardening = await Deno.readTextFile(new URL(
+    "../../supabase/migrations/20261125010000_harden_recurring_service_scope_names.sql",
+    import.meta.url,
+  ));
   assert(columns.includes("ADD COLUMN IF NOT EXISTS service_scope_mode text NOT NULL DEFAULT 'all'"), "Service-scope mode column must default to legacy all-services behavior.");
   assert(columns.includes("ADD COLUMN IF NOT EXISTS service_names text[] NOT NULL DEFAULT '{}'"), "Service names must default to an empty array.");
   assert(columns.includes("CHECK (service_scope_mode IN ('all', 'only', 'except'))"), "Only supported service-scope modes may be stored.");
-  assert(columns.includes("array_position(service_names, NULL) IS NULL"), "Scoped service names must reject NULL array elements.");
-  assert(columns.includes("array_position(service_names, '') IS NULL"), "Scoped service names must reject empty values.");
+  assert(nameHardening.includes("array_position(service_names, NULL) IS NULL"), "Scoped service names must reject NULL array elements.");
+  assert(nameHardening.includes("array_position(service_names, '') IS NULL"), "Scoped service names must reject empty values.");
+
   assert(guards.includes("r.service_scope_mode = 'all'"), "Database assignment guard must preserve all-services rules.");
   assert(guards.includes("r.service_scope_mode = 'only'"), "Database assignment guard must support selected-service rules.");
   assert(guards.includes("r.service_scope_mode = 'except'"), "Database assignment guard must support service exceptions.");
