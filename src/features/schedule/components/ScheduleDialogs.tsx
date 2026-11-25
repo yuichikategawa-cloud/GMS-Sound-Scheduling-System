@@ -6,12 +6,11 @@ import { today, fmtDate, shortTime, isScheduleUpcoming } from "../../../shared/f
 import { ROLES } from "../constants";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../services/servingDayWorkload";
-import { findCrossLocationAssignmentConflict } from "../../requests/services/swapValidation";
 
 export function DirectSwapModal({source,schedules,locations,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];locations:Location[];servantId:string;onClose:()=>void;onSubmit:(sourceAssignmentIds:string[],targetServantId:string,targetDate:string,targetLocationId:string,details:string)=>void}){
   const dayServiceRows=schedules.filter(schedule=>schedule.service_date===source.service_date&&schedule.location_id===source.location_id&&schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)).sort((a,b)=>a.start_time.localeCompare(b.start_time));
   const sourceIndex=dayServiceRows.findIndex(schedule=>schedule.id===source.id);
-  const sourceBundle=sourceIndex>=0?dayServiceRows.slice(sourceIndex).map(schedule=>({schedule,assignment:schedule.assignments.find(a=>a.servant_id===servantId&&a.id)})).filter((row,index,array)=>index===0||array.slice(0,index).every(previous=>Boolean(previous.assignment))).filter(row=>Boolean(row.assignment)) as {schedule:ScheduleView;assignment:ScheduleView["assignments"][number]}[]:[];
+  const sourceBundle=sourceIndex>=0?dayServiceRows.slice(sourceIndex).map(schedule=>({schedule,assignment:schedule.assignments.find(a=>a.servant_id===servantId&&a.id)})).filter((_,index,array)=>index===0||array.slice(0,index).every(previous=>Boolean(previous.assignment))).filter(row=>Boolean(row.assignment)) as {schedule:ScheduleView;assignment:ScheduleView["assignments"][number]}[]:[];
 
   const [includedSourceIds,setIncludedSourceIds]=useState<string[]>([]);
   const selectedSourceIds=[sourceBundle[0]?.assignment.id,...includedSourceIds].filter((id):id is string=>Boolean(id));
@@ -26,8 +25,8 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
   const dateSchedules=churchSchedules.filter(schedule=>schedule.service_date===serviceDate);
   const targetServants=[...new Map(dateSchedules.flatMap(schedule=>schedule.assignments.filter(a=>a.id&&a.servant_id&&a.servant_id!==servantId).map(a=>[a.servant_id!,{id:a.servant_id!,name:a.servant_name}]))).values()];
   const selectedServices=dateSchedules.flatMap(schedule=>schedule.assignments.filter(a=>a.servant_id===targetServantId).map(a=>({schedule,assignment:a}))).sort((a,b)=>a.schedule.start_time.localeCompare(b.schedule.start_time));
-  const sourceConflict=findCrossLocationAssignmentConflict(schedules,servantId,source.service_date,source.location_id,[source.id]);
-  const targetConflict=targetServantId&&serviceDate?findCrossLocationAssignmentConflict(schedules,targetServantId,serviceDate,locationId):null;
+  const sourceConflict=schedules.find(item=>item.id!==source.id&&item.service_date===source.service_date&&item.location_id!==source.location_id&&item.assignments.some(a=>a.servant_id===servantId));
+  const targetConflict=targetServantId&&serviceDate?schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&item.assignments.some(a=>a.servant_id===targetServantId)):null;
   const offerBlocked=Boolean(sourceConflict||targetConflict);
   const handleSubmit=()=>{
     if(sourceConflict){setValidationError(`You already have a service at ${schedules.find(item=>item.id===sourceConflict.id)?.location_name??"another church"} on this date. A swap cannot be offered across churches on the same day.`);return;}
