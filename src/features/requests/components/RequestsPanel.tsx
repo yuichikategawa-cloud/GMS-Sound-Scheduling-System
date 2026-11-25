@@ -125,7 +125,6 @@ export default function RequestsPanel({
                 const targetIsReviewable = groupedOffer
                   ? sourceSchedule?.status === "published" && groupedOffer.response_status === "accepted" && groupedItemsValid
                   : legacyTargetIsReviewable;
-                const canApprove = targetIsReviewable;
 
                 return (
                   <div className="request-row" key={request.id}>
