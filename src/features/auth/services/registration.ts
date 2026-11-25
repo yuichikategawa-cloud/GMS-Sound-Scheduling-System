@@ -58,9 +58,16 @@ export function buildSignupMetadata(formData: FormData): SignupMetadata {
     throw new Error("Enter at least one leader phone number.");
   }
 
-  if (metadata.cg_status === "Team Leader") metadata.team_leader_name = "";
-  if (metadata.cg_status === "Coach") metadata.coach_name = "";
-  if (metadata.cg_status === "CG Leader") metadata.cg_leader_name = "";
+  if (metadata.cg_status === "Team Leader") {
+    metadata.team_leader_name = "";
+    metadata.coach_name = "";
+    metadata.cg_leader_name = "";
+  } else if (metadata.cg_status === "Coach") {
+    metadata.coach_name = "";
+    metadata.cg_leader_name = "";
+  } else if (metadata.cg_status === "CG Leader") {
+    metadata.cg_leader_name = "";
+  }
 
   return metadata;
 }
