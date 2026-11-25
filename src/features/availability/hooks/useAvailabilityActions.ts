@@ -12,6 +12,8 @@ import {
   upsertAvailabilityDeadline,
   upsertAvailabilityRecord,
   upsertAvailabilityRecords,
+  requestAvailabilityRemoval as requestAvailabilityRemovalRecord,
+  reviewAvailabilityRemoval as reviewAvailabilityRemovalRecord,
 } from "../services/availabilityPersistence";
 import {
   validateRecurringAvailabilityRule,
@@ -230,7 +232,7 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
 
     async function requestAvailabilityRemoval(id: string) {
       if (!client || isAdmin) return false;
-      const { error } = await client.rpc("request_availability_removal", { p_availability_id: id });
+      const { error } = await requestAvailabilityRemovalRecord(client, id);
       if (error) { setMessage(errorText(error)); return false; }
       setMessage("Removal request sent to the administrator for approval.");
       await loadData(); return true;
@@ -238,7 +240,7 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
 
     async function reviewAvailabilityRemoval(id: string, approve: boolean) {
       if (!client || !isAdmin) return false;
-      const { error } = await client.rpc("admin_review_availability_removal", { p_request_id: id, p_approve: approve });
+      const { error } = await reviewAvailabilityRemovalRecord(client, id, approve);
       if (error) { setMessage(errorText(error)); return false; }
       setMessage(approve ? "Availability record removed after approval." : "Availability removal request declined.");
       await loadData(); return true;
