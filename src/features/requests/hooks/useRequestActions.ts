@@ -97,30 +97,25 @@ export function useRequestActions({
     targetDate: string,
     targetLocationId: string,
     details: string,
-  ) {
-    if (!client || !myServant || !swapDraft) return;
+  ): Promise<string | null> {
+    if (!client || !myServant || !swapDraft) return "Your swap session is no longer available. Close this window and try again.";
     const source = swapDraft;
     if (!isScheduleUpcoming(source.service_date, source.start_time)) {
-      setMessage("The original service has already started. This swap can no longer be submitted.");
-      setSwapDraft(null);
-      return;
+      return "The original service has already started. This swap can no longer be submitted.";
     }
     const own = source.assignments.find(assignment => assignment.servant_id === myServant.id);
     const requesterConflict = findCrossLocationAssignmentConflict(schedules, myServant.id, source.service_date, source.location_id, [source.id]);
     if (requesterConflict) {
-      setMessage(`Swap blocked: you already have an assignment at ${schedules.find(item => item.id === requesterConflict.id)?.location_name ?? "another church"} on the same day.`);
-      return;
+      return `Swap blocked: you already have an assignment at ${schedules.find(item => item.id === requesterConflict.id)?.location_name ?? "another church"} on the same day.`;
     }
-    if (!own?.id || !sourceAssignmentIds.length || sourceAssignmentIds[0] !== own.id || sourceAssignmentIds.length > 4) {
-      setMessage("Your original assignment could not be found. Refresh the schedule and try again.");
-      return;
+    if (!own?.id || !sourceAssignmentIds.length || !sourceAssignmentIds.includes(own.id) || sourceAssignmentIds.length > 4) {
+      return "Your selected service could not be found in the offered group. Refresh the schedule and try again.";
     }
     const sourceRows = schedules.flatMap(schedule => schedule.service_date === source.service_date && schedule.location_id === source.location_id
       ? schedule.assignments.filter(assignment => sourceAssignmentIds.includes(assignment.id ?? "")).map(assignment => ({ schedule, assignment }))
       : []);
     if (sourceRows.length !== sourceAssignmentIds.length || sourceRows.some(({schedule,assignment}) => schedule.status !== "published" || !isScheduleUpcoming(schedule.service_date,schedule.start_time) || assignment.servant_id !== myServant.id)) {
-      setMessage("One or more selected services are no longer available. Refresh the schedule and try again.");
-      return;
+      return "One or more selected services are no longer available. Refresh the schedule and try again.";
     }
     const targetAssignments = schedules.flatMap(schedule =>
       schedule.service_date === targetDate && schedule.location_id === targetLocationId
@@ -129,16 +124,13 @@ export function useRequestActions({
     );
     const recipientConflict = findCrossLocationAssignmentConflict(schedules, targetServantId, targetDate, targetLocationId);
     if (recipientConflict) {
-      setMessage(`Swap blocked: the selected servant already has an assignment at ${recipientConflict.location_name} on the target date.`);
-      return;
+      return `Swap blocked: the selected servant already has an assignment at ${recipientConflict.location_name} on the target date.`;
     }
     if (!targetAssignments.length || targetAssignments.length > 4) {
-      setMessage("The selected servant's service group is no longer valid. Refresh the schedule and try again.");
-      return;
+      return "The selected servant service group is no longer valid. Refresh the schedule and try again.";
     }
     if (targetAssignments.some(({schedule}) => schedule.status !== "published" || !isScheduleUpcoming(schedule.service_date, schedule.start_time))) {
-      setMessage("Every service in the offered group must still be published and in the future.");
-      return;
+      return "Every service in the offered group must still be published and in the future.";
     }
     const { error } = await createGroupedSwapOffer(client, {
       sourceAssignmentIds,
@@ -151,11 +143,12 @@ export function useRequestActions({
       const message = /duplicate key|unique constraint|23505/i.test(error.message)
         ? "This swap offer appears to have already been submitted. Refresh your Inbox and check your existing offers before trying again."
         : error.message;
-      setMessage(message);
+      return message;
     } else {
       setSwapDraft(null);
       setMessage(`Your offer includes ${sourceAssignmentIds.length} of your service(s) and ${targetAssignments.length} of the recipient’s service(s). It has been sent for their response and administrator review.`);
       await loadData();
+      return null;
     }
   }
 
