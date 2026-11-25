@@ -59,6 +59,7 @@ export default function GroupedSwapOffers({ servantId, schedules, locationNames,
       return <article className="grouped-swap-offer" key={offer.id}>
         <div className="grouped-swap-offer-heading"><Layers size={18}/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status}</span></div>
         <p>{sourceAssignment?.servant_name ?? "A servant"} offers their {sourceSchedule ? `${fmtDate(sourceSchedule.service_date)} · ${sourceSchedule.location_name} · ${sourceSchedule.service_name}` : "original assignment"} in exchange for your selected services at {locationNames[offer.target_location_id] ?? "the selected church"} on {fmtDate(offer.target_service_date)}.</p>
+        <p className="subtle">All services are selected by default. Untick any service you want to keep instead of swapping.</p>
         <div className="grouped-swap-service-list">
           {itemRows.map(({id,schedule,assignment}) => <label key={id} className="grouped-swap-service-item">
             {pending && <input type="checkbox" checked={(selected[offer.id] ?? []).includes(id)} onChange={event => setSelected(current => ({
