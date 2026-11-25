@@ -49,6 +49,7 @@ jobs:
           deno-version: v2.x
       - run: deno test --no-lock tests/shared/formatters_test.ts
       - run: deno test --no-lock tests/availability/availabilityInputValidation_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/availability/recurringWeekPatternsMigration_test.ts
       - run: deno test --no-lock tests/app/assignmentConfirmation_test.ts
       - run: deno test --no-lock tests/app/dashboardLoadController_test.ts
       - run: deno test --no-lock tests/schedule/dailyDisplay_test.ts
