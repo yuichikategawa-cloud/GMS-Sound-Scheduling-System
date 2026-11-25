@@ -155,7 +155,7 @@ Deno.test("recurring service-scope migrations define compatible columns and data
     import.meta.url,
   ));
   const nameHardening = await Deno.readTextFile(new URL(
-    "../../supabase/migrations/20261125010000_harden_recurring_service_scope_names.sql",
+    "../../supabase/migrations/20261125011247_harden_recurring_service_scope_names.sql",
     import.meta.url,
   ));
   assert(columns.includes("ADD COLUMN IF NOT EXISTS service_scope_mode text NOT NULL DEFAULT 'all'"), "Service-scope mode column must default to legacy all-services behavior.");
