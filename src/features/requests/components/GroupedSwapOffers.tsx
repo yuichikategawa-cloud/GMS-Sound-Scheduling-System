@@ -49,7 +49,9 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
     <div className="list-heading"><h3>Grouped swap offers</h3><span>{offers.filter(o => o.response_status === "pending").length} awaiting response</span></div>
     {offers.map(offer => {
       const sourceSchedule = schedules.find(s => s.id === offer.serving_requests?.schedule_id);
-      const sourceAssignment = sourceSchedule?.assignments.find(a => a.id === offer.serving_requests?.assignment_id);
+      const sourceIds = offer.source_assignment_ids?.length ? offer.source_assignment_ids : [offer.serving_requests?.assignment_id ?? ""];
+      const sourceRows = sourceIds.map(id => { const schedule = schedules.find(s => s.assignments.some(a => a.id === id)); const assignment = schedule?.assignments.find(a => a.id === id); return { schedule, assignment }; }).filter(row => row.schedule && row.assignment);
+      const sourceAssignment = sourceRows[0]?.assignment;
       const itemRows = offer.grouped_swap_offer_items.map(item => {
         const schedule = schedules.find(s => s.assignments.some(a => a.id === item.target_assignment_id));
         const assignment = schedule?.assignments.find(a => a.id === item.target_assignment_id);
@@ -58,8 +60,8 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
       const pending = offer.response_status === "pending";
       return <article className="grouped-swap-offer" key={offer.id}>
         <div className="grouped-swap-offer-heading"><Layers size={18}/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status}</span></div>
-        <p>{sourceAssignment?.servant_name ?? "A servant"} offers their {sourceSchedule ? `${fmtDate(sourceSchedule.service_date)} · ${sourceSchedule.location_name} · ${sourceSchedule.service_name}` : "original assignment"} in exchange for your selected services at {locationNames[offer.target_location_id] ?? "the selected church"} on {fmtDate(offer.target_service_date)}.</p>
-        <div className="grouped-swap-exchange-summary"><b>What changes if this swap is approved?</b><p>You give the requester the service(s) you select below. In return, you receive the requester’s original assignment shown above. Any service you leave unticked stays assigned to you.</p><p><b>No schedule changes happen now.</b> Your response goes to the administrator for final review.</p></div><div className="grouped-swap-selection-heading"><b>Choose which of your services to exchange</b><span>{(selected[offer.id] ?? []).length} of {itemRows.length} selected</span></div>
+        <p>{sourceAssignment?.servant_name ?? "A servant"} offers {sourceRows.length} service(s) ({sourceRows.map(row => row.schedule!.service_name).join(", ")}) in exchange for your selected services at {locationNames[offer.target_location_id] ?? "the selected church"} on {fmtDate(offer.target_service_date)}.</p>
+        <div className="grouped-swap-exchange-summary"><b>What changes if this swap is approved?</b><p>You give the requester the service(s) you select below. In return, you receive all of the requester’s selected services shown above.</p><p><b>No schedule changes happen now.</b> Your response goes to the administrator for final review.</p></div><div className="grouped-swap-selection-heading"><b>Choose which of your services to exchange</b><span>{(selected[offer.id] ?? []).length} of {itemRows.length} selected</span></div>
         <div className="grouped-swap-service-list">
           {itemRows.map(({id,schedule,assignment}) => <label key={id} className="grouped-swap-service-item">
             {pending && <input type="checkbox" checked={(selected[offer.id] ?? []).includes(id)} onChange={event => setSelected(current => ({
