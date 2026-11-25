@@ -17,7 +17,7 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
   const churchSchedules=candidates.filter(schedule=>schedule.location_id===locationId);
   const availableDates=[...new Set(churchSchedules.map(schedule=>schedule.service_date))].sort();
   const dateSchedules=churchSchedules.filter(schedule=>schedule.service_date===serviceDate);
-  const targetServants=[...new Map(dateSchedules.flatMap(schedule=>schedule.assignments.filter(a=>a.id&&a.servant_id&&a.servant_id!==servantId).map(a=>[a.servant_id!,{id:a.servant_id!,name:a.servant_name}])).values()];
+  const targetServants=[...new Map(dateSchedules.flatMap(schedule=>schedule.assignments.filter(a=>a.id&&a.servant_id&&a.servant_id!==servantId).map(a=>[a.servant_id!,{id:a.servant_id!,name:a.servant_name}]))).values()];
   const selectedServices=dateSchedules.flatMap(schedule=>schedule.assignments.filter(a=>a.servant_id===targetServantId).map(a=>({schedule,assignment:a}))).sort((a,b)=>a.schedule.start_time.localeCompare(b.schedule.start_time));
   const handleSubmit=()=>{
     if(!locationId){setValidationError("Choose the church you want to swap to.");return;}
