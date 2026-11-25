@@ -1,0 +1,116 @@
+const migration = await Deno.readTextFile("supabase/migrations/20261126090000_gms_grouped_cross_date_swap_offers.sql");
+
+Deno.test("grouped swap offers are private to participants and administrators", () => {
+  for (const fragment of [
+    "ALTER TABLE public.grouped_swap_offers ENABLE ROW LEVEL SECURITY",
+    "ALTER TABLE public.grouped_swap_offer_items ENABLE ROW LEVEL SECURITY",
+    "public.is_admin()",
+    "s.auth_user_id = (SELECT auth.uid())",
+    "CREATE OR REPLACE FUNCTION public.respond_grouped_swap_offer",
+  ]) {
+    if (!migration.includes(fragment)) throw new Error(`Missing grouped offer security contract: ${fragment}`);
+  }
+});
+
+Deno.test("recipient can accept a subset or decline without mutating assignments", () => {
+  const respond = migration.slice(migration.indexOf("CREATE OR REPLACE FUNCTION public.respond_grouped_swap_offer"), migration.indexOf("CREATE OR REPLACE FUNCTION public.admin_execute_grouped_swap_offer"));
+  for (const fragment of [
+    "p_selected_assignment_ids uuid[]",
+    "v_offer.target_servant_id IS DISTINCT FROM v_servant_id",
+    "response_status='declined'",
+    "response_status='accepted'",
+    "Select one or more services from this offer",
+  ]) {
+    if (!respond.includes(fragment)) throw new Error(`Missing recipient response behavior: ${fragment}`);
+  }
+  if (respond.includes("UPDATE public.assignments")) throw new Error("Recipient response must not directly mutate assignments.");
+});
+
+Deno.test("admin grouped swap execution validates acceptance and performs one atomic assignment exchange", () => {
+  const execute = migration.slice(migration.indexOf("CREATE OR REPLACE FUNCTION public.admin_execute_grouped_swap_offer"));
+  for (const fragment of [
+    "IF NOT public.is_admin()",
+    "v_offer.response_status <> 'accepted'",
+    "a.servant_id IS DISTINCT FROM v_offer.target_servant_id",
+    "UPDATE public.assignments SET servant_id=v_req.requester_servant_id",
+    "UPDATE public.assignments SET servant_id=v_offer.target_servant_id",
+    "confirmation_status='pending'",
+    "UPDATE public.serving_requests SET status='approved'",
+  ]) {
+    if (!execute.includes(fragment)) throw new Error(`Missing atomic execution safeguard: ${fragment}`);
+  }
+});
+
+const wrappers = await Deno.readTextFile("supabase/migrations/20261126093000_gms_grouped_swap_private_rpc_wrappers.sql");
+
+Deno.test("grouped swap privileged implementations remain private behind invoker RPC wrappers", () => {
+  for (const name of [
+    "create_grouped_swap_offer",
+    "respond_grouped_swap_offer",
+    "admin_execute_grouped_swap_offer",
+  ]) {
+    if (!wrappers.includes(`ALTER FUNCTION public.${name}`)) {
+      throw new Error(`Missing private-schema move for ${name}`);
+    }
+    if (!wrappers.includes(`SECURITY INVOKER`)) {
+      throw new Error("Public grouped swap wrappers must execute as invokers.");
+    }
+    if (!wrappers.includes(`gms_internal.${name}`)) {
+      throw new Error(`Missing private implementation call for ${name}`);
+    }
+  }
+});
+
+const executorRewrap = await Deno.readTextFile("supabase/migrations/20261126096000_gms_grouped_swap_executor_private_rewrap.sql");
+
+Deno.test("final grouped swap executor hardening preserves private implementation and invoker wrapper", () => {
+  for (const fragment of [
+    "ALTER FUNCTION public.admin_execute_grouped_swap_offer(uuid) SET SCHEMA gms_internal",
+    "SECURITY INVOKER",
+    "gms_internal.admin_execute_grouped_swap_offer($1)",
+    "GRANT EXECUTE ON FUNCTION public.admin_execute_grouped_swap_offer(uuid)",
+  ]) {
+    if (!executorRewrap.includes(fragment)) {
+      throw new Error(`Final executor rewrap is missing: ${fragment}`);
+    }
+  }
+});
+
+const recipientNotification = await Deno.readTextFile("supabase/migrations/20261126097000_gms_grouped_swap_recipient_notification.sql");
+
+Deno.test("grouped swap offer creation notifies the recipient with the service count and Inbox action", () => {
+  for (const fragment of [
+    "GET DIAGNOSTICS v_target_count = ROW_COUNT",
+    "Grouped swap offer received",
+    "gms_emit_serving_notification",
+    "grouped-swap-offer:",
+    "accept all services, choose individual services, or decline",
+  ]) {
+    if (!recipientNotification.includes(fragment)) {
+      throw new Error(`Recipient offer notification is missing: ${fragment}`);
+    }
+  }
+});
+
+
+Deno.test("grouped swap legacy request target is selected only from the valid published future group", async () => {
+  for (const migrationPath of [
+    "supabase/migrations/20261126090000_gms_grouped_cross_date_swap_offers.sql",
+    "supabase/migrations/20261126097000_gms_grouped_swap_recipient_notification.sql",
+  ]) {
+    const source = await Deno.readTextFile(migrationPath);
+    const insertStart = source.indexOf("INSERT INTO public.serving_requests");
+    const insertEnd = source.indexOf("RETURNING id INTO v_request_id", insertStart);
+    if (insertStart < 0 || insertEnd < 0) throw new Error(`Missing grouped request insert in ${migrationPath}`);
+    const insert = source.slice(insertStart, insertEnd);
+    for (const fragment of [
+      "s.status='published'",
+      "(s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta' > now()",
+      "ORDER BY s.start_time, a.id",
+    ]) {
+      if (!insert.includes(fragment)) {
+        throw new Error(`Legacy request target selection in ${migrationPath} is missing ${fragment}`);
+      }
+    }
+  }
+});
