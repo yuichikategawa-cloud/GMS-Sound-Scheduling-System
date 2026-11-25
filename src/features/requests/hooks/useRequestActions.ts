@@ -92,6 +92,7 @@ export function useRequestActions({
   }
 
   async function submitDirectSwap(
+    sourceAssignmentIds: string[],
     targetServantId: string,
     targetDate: string,
     targetLocationId: string,
@@ -105,8 +106,15 @@ export function useRequestActions({
       return;
     }
     const own = source.assignments.find(assignment => assignment.servant_id === myServant.id);
-    if (!own?.id) {
+    if (!own?.id || !sourceAssignmentIds.length || sourceAssignmentIds[0] !== own.id || sourceAssignmentIds.length > 4) {
       setMessage("Your original assignment could not be found. Refresh the schedule and try again.");
+      return;
+    }
+    const sourceRows = schedules.flatMap(schedule => schedule.service_date === source.service_date && schedule.location_id === source.location_id
+      ? schedule.assignments.filter(assignment => sourceAssignmentIds.includes(assignment.id ?? "")).map(assignment => ({ schedule, assignment }))
+      : []);
+    if (sourceRows.length !== sourceAssignmentIds.length || sourceRows.some(({schedule,assignment}) => schedule.status !== "published" || !isScheduleUpcoming(schedule.service_date,schedule.start_time) || assignment.servant_id !== myServant.id)) {
+      setMessage("One or more selected services are no longer available. Refresh the schedule and try again.");
       return;
     }
     const targetAssignments = schedules.flatMap(schedule =>
@@ -123,7 +131,7 @@ export function useRequestActions({
       return;
     }
     const { error } = await createGroupedSwapOffer(client, {
-      sourceAssignmentId: own.id,
+      sourceAssignmentIds,
       targetServantId,
       targetDate,
       targetLocationId,
@@ -133,7 +141,7 @@ export function useRequestActions({
       setMessage(error.message);
     } else {
       setSwapDraft(null);
-      setMessage(`Your grouped swap offer covering ${targetAssignments.length} service(s) has been sent to the recipient for a response and administrator review.`);
+      setMessage(`Your offer includes ${sourceAssignmentIds.length} of your service(s) and ${targetAssignments.length} of the recipient’s service(s). It has been sent for their response and administrator review.`);
       await loadData();
     }
   }
