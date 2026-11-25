@@ -174,6 +174,16 @@ BEGIN
 
   IF EXISTS (
     SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=v_req.requester_servant_id AND s.service_date=v_offer.target_service_date
+      AND s.location_id<>v_offer.target_location_id
+  ) OR EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=v_offer.target_servant_id AND s.service_date=v_source_schedule.service_date
+      AND s.location_id<>v_source_schedule.location_id
+  ) THEN RAISE EXCEPTION 'The grouped swap would create a same-day assignment at another church'; END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
     WHERE a.servant_id=v_req.requester_servant_id
       AND s.service_date IN (v_offer.target_service_date-1,v_offer.target_service_date+1)
   ) OR EXISTS (
@@ -217,6 +227,28 @@ BEGIN
   PERFORM a.id FROM public.assignments a
   WHERE a.id=ANY(v_source_ids) OR a.id=ANY(v_offer.selected_assignment_ids)
   ORDER BY a.id FOR UPDATE;
+
+  IF EXISTS (
+    SELECT 1 FROM unnest(v_source_ids) source_id
+    LEFT JOIN public.assignments a ON a.id=source_id
+    LEFT JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.id IS NULL OR a.servant_id IS DISTINCT FROM v_req.requester_servant_id
+      OR s.service_date IS DISTINCT FROM v_source_schedule.service_date
+      OR s.location_id IS DISTINCT FROM v_source_schedule.location_id
+      OR s.status<>'published'
+      OR (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'<=now()
+  ) OR EXISTS (
+    SELECT 1 FROM unnest(v_offer.selected_assignment_ids) target_id
+    LEFT JOIN public.grouped_swap_offer_items i ON i.offer_id=p_offer_id AND i.target_assignment_id=target_id
+    LEFT JOIN public.assignments a ON a.id=target_id
+    LEFT JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE i.target_assignment_id IS NULL OR a.id IS NULL
+      OR a.servant_id IS DISTINCT FROM v_offer.target_servant_id
+      OR s.service_date IS DISTINCT FROM v_offer.target_service_date
+      OR s.location_id IS DISTINCT FROM v_offer.target_location_id
+      OR s.status<>'published'
+      OR (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'<=now()
+  ) THEN RAISE EXCEPTION 'One or more assignments changed while preparing the grouped swap'; END IF;
 
   UPDATE public.assignments SET servant_id=v_req.requester_servant_id,confirmation_status='pending'
   WHERE id=ANY(v_offer.selected_assignment_ids);
