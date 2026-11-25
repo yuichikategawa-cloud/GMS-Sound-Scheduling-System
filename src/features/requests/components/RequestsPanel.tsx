@@ -10,17 +10,18 @@ import { findCrossLocationAssignmentConflict } from "../services/swapValidation"
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
 
-type NotificationKind = "replacement" | "swap" | "availability" | "assignment";
-function getNotificationKind(title:string,body:string):NotificationKind{
- const value=`${title} ${body}`.toLowerCase();
- if(value.includes("replacement")) return "replacement";
- if(value.includes("swap")||value.includes("swapped")) return "swap";
- if(value.includes("availability")||value.includes("unavailable")) return "availability";
- return "assignment";
+type NotificationKind = "replacement" | "swap" | "availability" | "other";
+type NotificationFilter = "all" | NotificationKind;
+function getNotificationKind(notification:ServingNotificationRecord):NotificationKind{
+ const type=String(notification.notification_type??"").toLowerCase();
+ const value=`${notification.title} ${notification.body} ${type}`.toLowerCase();
+ if(type.includes("availability") || value.includes("availability") || value.includes("unavailable")) return "availability";
+ if(type.includes("replacement") || value.includes("replacement")) return "replacement";
+ if(type.includes("swap") || value.includes("swap") || value.includes("swapped")) return "swap";
+ return "other";
 }
-function getNotificationKindLabel(title:string,body:string):string{
- const kind=getNotificationKind(title,body);
- return kind==="replacement"?"Replacement":kind==="swap"?"Swap":kind==="availability"?"Availability":"Assignment";
+function getNotificationKindLabel(kind:NotificationKind):string{
+ return kind==="replacement"?"Replacement":kind==="swap"?"Swap":kind==="availability"?"Availability":"Other";
 }
 
 export default function RequestsPanel({
@@ -48,10 +49,29 @@ export default function RequestsPanel({
 }) {
   const [section, setSection] = useState<RequestsSection>("coverage");
   const [groupedOffers, setGroupedOffers] = useState<GroupedSwapOffer[]>([]);
+  const [notificationFilter,setNotificationFilter]=useState<NotificationFilter>("all");
   const [notificationPage,setNotificationPage]=useState(1);
   const notificationPageSize=5;
-  const notificationPageCount=Math.max(1,Math.ceil(notifications.length/notificationPageSize));
-  const visibleNotifications=useMemo(()=>notifications.slice((notificationPage-1)*notificationPageSize,notificationPage*notificationPageSize),[notifications,notificationPage]);
+  const filteredNotifications=useMemo(
+    ()=>notificationFilter==="all"?notifications:notifications.filter(item=>getNotificationKind(item)===notificationFilter),
+    [notifications,notificationFilter],
+  );
+  const notificationPageCount=Math.max(1,Math.ceil(filteredNotifications.length/notificationPageSize));
+  const visibleNotifications=useMemo(
+    ()=>filteredNotifications.slice((notificationPage-1)*notificationPageSize,notificationPage*notificationPageSize),
+    [filteredNotifications,notificationPage],
+  );
+  const notificationCounts=useMemo(()=>({
+    all:notifications.length,
+    availability:notifications.filter(item=>getNotificationKind(item)==="availability").length,
+    replacement:notifications.filter(item=>getNotificationKind(item)==="replacement").length,
+    swap:notifications.filter(item=>getNotificationKind(item)==="swap").length,
+    other:notifications.filter(item=>getNotificationKind(item)==="other").length,
+  }),[notifications]);
+  function changeNotificationFilter(filter:NotificationFilter){
+    setNotificationFilter(filter);
+    setNotificationPage(1);
+  }
   const pendingCoverage = requests.filter(request => request.request_type === "replacement" && request.status === "pending").length;
   const pendingSwaps = requests.filter(request => request.request_type === "swap" && request.status === "pending").length;
   const unreadNotifications = notifications.filter(notification => !notification.is_read).length;
@@ -180,17 +200,22 @@ export default function RequestsPanel({
         <section className="requests-content-card notification-history-section">
           <div className="list-heading requests-content-heading">
             <h2>Notification history</h2>
-            <span>{notifications.length} in the last 30 days</span>
+            <span>{filteredNotifications.length} of {notifications.length} in the last 30 days</span>
           </div>
-          {notifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
-      <span>{`Showing ${(notificationPage - 1) * notificationPageSize + 1}–${Math.min(notificationPage * notificationPageSize, notifications.length)} of ${notifications.length} notifications`}</span>
+          <nav className="notification-kind-filters" aria-label="Filter notification history">
+            {(["all","availability","replacement","swap","other"] as NotificationFilter[]).map(filter=><button type="button" key={filter} className={notificationFilter===filter?"selected":""} aria-pressed={notificationFilter===filter} onClick={()=>changeNotificationFilter(filter)}>
+              {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{notificationCounts[filter]}</span>
+            </button>)}
+          </nav>
+          {filteredNotifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
+      <span>{`Showing ${(notificationPage - 1) * notificationPageSize + 1}–${Math.min(notificationPage * notificationPageSize, filteredNotifications.length)} of ${filteredNotifications.length} notifications`}</span>
       <div>
         <button type="button" disabled={notificationPage === 1} onClick={() => setNotificationPage(current => Math.max(1, current - 1))}><ChevronLeft size={14}/> Previous</button>
         <button type="button" className="notification-page-indicator" disabled aria-live="polite">Page {notificationPage} of {notificationPageCount}</button>
         <button type="button" disabled={notificationPage === notificationPageCount} onClick={() => setNotificationPage(current => Math.min(notificationPageCount, current + 1))}>Next <ChevronRight size={14}/></button>
       </div>
     </nav>}
-          {notifications.length === 0 ? <div className="requests-empty-note">No notifications in the last 30 days.</div> : (
+          {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No notifications match this filter."}</div> : (
             <div className="notification-history-list">
               {visibleNotifications.map(notification => <article
                 className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
@@ -206,7 +231,7 @@ export default function RequestsPanel({
                 }}
               >
                 <div className="inbox-item-body">
-                  <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification.title,notification.body)}`}>{getNotificationKindLabel(notification.title,notification.body)}</span></div>
+                  <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
                   <p>{notification.body}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>

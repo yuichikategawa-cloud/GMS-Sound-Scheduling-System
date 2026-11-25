@@ -75,7 +75,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
         {offer.response_status === "accepted" && <p className="subtle">You accepted {offer.selected_assignment_ids.length} service(s). Waiting for administrator review.</p>}
       </article>;
     })}
-    {pastOffers.length > 0 && <details className="grouped-swap-history"><summary><span>Past offers <span className="grouped-swap-history-count">{pastOffers.length}</span></span><span className="grouped-swap-history-action">View history</span></summary><div className="grouped-swap-history-list">{pastOffers.map(offer => {
+    {pastOffers.length > 0 && <details className="grouped-swap-history"><summary><span>Past offers <span className="grouped-swap-history-count">{pastOffers.length}</span></span></summary><div className="grouped-swap-history-list">{pastOffers.map(offer => {
       const snapshot = offer.transaction_snapshot as { requester_name?: string; recipient_name?: string; source_services?: Array<{service_name?:string;location_name?:string;service_date?:string;start_time?:string;end_time?:string;role?:string}>; recipient_services?: Array<{service_name?:string;location_name?:string;service_date?:string;start_time?:string;end_time?:string;role?:string}> } | null;
       const sourceDetails = snapshot?.source_services ?? [];
       const targetDetails = snapshot?.recipient_services ?? [];
