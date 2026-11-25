@@ -91,3 +91,26 @@ Deno.test("grouped swap offer creation notifies the recipient with the service c
     }
   }
 });
+
+
+Deno.test("grouped swap legacy request target is selected only from the valid published future group", async () => {
+  for (const migrationPath of [
+    "supabase/migrations/20261126090000_gms_grouped_cross_date_swap_offers.sql",
+    "supabase/migrations/20261126097000_gms_grouped_swap_recipient_notification.sql",
+  ]) {
+    const source = await Deno.readTextFile(migrationPath);
+    const insertStart = source.indexOf("INSERT INTO public.serving_requests");
+    const insertEnd = source.indexOf("RETURNING id INTO v_request_id", insertStart);
+    if (insertStart < 0 || insertEnd < 0) throw new Error(`Missing grouped request insert in ${migrationPath}`);
+    const insert = source.slice(insertStart, insertEnd);
+    for (const fragment of [
+      "s.status='published'",
+      "(s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta' > now()",
+      "ORDER BY s.start_time, a.id",
+    ]) {
+      if (!insert.includes(fragment)) {
+        throw new Error(`Legacy request target selection in ${migrationPath} is missing ${fragment}`);
+      }
+    }
+  }
+});
