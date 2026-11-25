@@ -48,10 +48,8 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
   return <section className="requests-content-card grouped-swap-offers">
     <div className="list-heading"><h3>Grouped swap offers</h3><span>{offers.filter(o => o.response_status === "pending").length} awaiting response</span></div>
     {offers.map(offer => {
-      const sourceSchedule = schedules.find(s => s.id === offer.serving_requests?.schedule_id);
       const sourceIds = offer.source_assignment_ids?.length ? offer.source_assignment_ids : [offer.serving_requests?.assignment_id ?? ""];
       const sourceRows = sourceIds.map(id => { const schedule = schedules.find(s => s.assignments.some(a => a.id === id)); const assignment = schedule?.assignments.find(a => a.id === id); return { schedule, assignment }; }).filter(row => row.schedule && row.assignment);
-      const sourceAssignment = sourceRows[0]?.assignment;
       const itemRows = offer.grouped_swap_offer_items.map(item => {
         const schedule = schedules.find(s => s.assignments.some(a => a.id === item.target_assignment_id));
         const assignment = schedule?.assignments.find(a => a.id === item.target_assignment_id);
