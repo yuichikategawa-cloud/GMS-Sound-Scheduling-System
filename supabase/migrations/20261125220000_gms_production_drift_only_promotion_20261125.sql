@@ -1073,10 +1073,12 @@ ALTER TABLE public.grouped_swap_offer_items ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.availability_removal_requests FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.availability_removal_requests TO authenticated;
 GRANT ALL ON TABLE public.availability_removal_requests TO service_role;
-REVOKE ALL ON TABLE public.grouped_swap_offers FROM PUBLIC, anon;
-REVOKE ALL ON TABLE public.grouped_swap_offer_items FROM PUBLIC, anon;
-GRANT ALL ON TABLE public.grouped_swap_offers TO authenticated, service_role;
-GRANT ALL ON TABLE public.grouped_swap_offer_items TO authenticated, service_role;
+REVOKE ALL ON TABLE public.grouped_swap_offers FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.grouped_swap_offer_items FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.grouped_swap_offers TO authenticated;
+GRANT SELECT ON TABLE public.grouped_swap_offer_items TO authenticated;
+GRANT ALL ON TABLE public.grouped_swap_offers TO service_role;
+GRANT ALL ON TABLE public.grouped_swap_offer_items TO service_role;
 
 DROP POLICY IF EXISTS "admins and servants read availability removal requests"
   ON public.availability_removal_requests;
