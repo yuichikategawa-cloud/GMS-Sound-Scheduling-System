@@ -665,3 +665,15 @@ gap:13px
 :root[data-theme="dark"] .notification-kind-filters button.selected{background:#55448c;border-color:#8174c2;color:#fff}
 :root[data-theme="dark"] .notification-kind-filters button span{background:rgba(255,255,255,.14);color:#fff}
 @media(max-width:560px){.notification-kind-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notification-kind-filters button{justify-content:space-between}.notification-kind-filters button:first-child{grid-column:1/-1}}
+
+
+/* Compact category filters for the servant Inbox, matching existing segmented controls. */
+.servant-inbox-filters{display:flex;flex-wrap:wrap;gap:7px;margin:-5px 0 2px}
+.servant-inbox-filters button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid #d4ddeb;border-radius:9px;background:#f5f7fb;color:#40516b;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.servant-inbox-filters button span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(100,116,139,.15);font-size:10px}
+.servant-inbox-filters button.selected{background:#243b5b;border-color:#243b5b;color:#fff}
+.servant-inbox-filters button:focus-visible{outline:3px solid #91b9ff;outline-offset:2px}
+:root[data-theme="dark"] .servant-inbox-filters button{background:#263953;border-color:#405675;color:#e5edf8}
+:root[data-theme="dark"] .servant-inbox-filters button.selected{background:#55448c;border-color:#8174c2;color:#fff}
+:root[data-theme="dark"] .servant-inbox-filters button span{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:560px){.servant-inbox-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.servant-inbox-filters button{justify-content:space-between}.servant-inbox-filters button:first-child{grid-column:1/-1}}
