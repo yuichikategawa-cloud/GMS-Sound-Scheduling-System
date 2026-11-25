@@ -163,8 +163,8 @@ export default function RequestsPanel({
                   return <article className="grouped-swap-history-item admin-swap-history-record" key={request.id}>
                     <b>{requester?.full_name ?? snapshot?.requester_name ?? "Servant"} · {request.status === "approved" ? "Completed" : request.status === "declined" ? "Declined" : request.status}</b>
                     <small>Requester: {snapshot?.requester_name ?? requester?.full_name ?? "Unknown"} · Recipient: {snapshot?.recipient_name ?? "Unknown"}</small>
-                    <small>Requester originally gave: {source.map((item:any)=>item.service_name).join(", ") || "Original details unavailable"}</small>
-                    <small>Recipient originally gave: {target.map((item:any)=>item.service_name).join(", ") || "Original details unavailable"}</small>
+                    <small>Requester originally gave:</small>{source.length ? source.map((item:any,index:number)=><small key={`source-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
+                    <small>Recipient originally gave:</small>{target.length ? target.map((item:any,index:number)=><small key={`target-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
                     {request.status === "approved" && <small className="swap-history-completed">Exchange completed · Original request preserved</small>}
                   </article>;
                 })}
