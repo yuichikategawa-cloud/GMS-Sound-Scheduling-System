@@ -58,7 +58,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
       const pending = offer.response_status === "pending";
       return <article className="grouped-swap-offer" key={offer.id}>
         <div className="grouped-swap-offer-heading"><Layers size={18}/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status}</span></div>
-        <p>{sourceAssignment?.servant_name ?? "A servant"} offers {sourceRows.length} service(s) ({sourceRows.map(row => row.schedule!.service_name).join(", ")}) in exchange for your selected services at {locationNames[offer.target_location_id] ?? "the selected church"} on {fmtDate(offer.target_service_date)}.</p>
+        <p>{sourceRows[0]?.assignment?.servant_name ?? "A servant"} offers {sourceRows.length} service(s) ({sourceRows.map(row => row.schedule!.service_name).join(", ")}) in exchange for your selected services at {locationNames[offer.target_location_id] ?? "the selected church"} on {fmtDate(offer.target_service_date)}.</p>
         <div className="grouped-swap-exchange-summary"><b>What changes if this swap is approved?</b><p>You give the requester the service(s) you select below. In return, you receive all of the requester’s selected services shown above.</p><p><b>No schedule changes happen now.</b> Your response goes to the administrator for final review.</p></div><div className="grouped-swap-selection-heading"><b>Choose which of your services to exchange</b><span>{(selected[offer.id] ?? []).length} of {itemRows.length} selected</span></div>
         <div className="grouped-swap-service-list">
           {itemRows.map(({id,schedule,assignment}) => <label key={id} className="grouped-swap-service-item">
