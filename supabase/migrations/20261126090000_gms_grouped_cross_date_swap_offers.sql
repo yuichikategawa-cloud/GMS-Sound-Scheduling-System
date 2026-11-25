@@ -324,7 +324,7 @@ BEGIN
     INSERT INTO public.serving_notifications
       (recipient_user_id,title,body,notification_type,schedule_id,is_read,event_key)
     VALUES (v_target_servant_user,'Grouped swap completed',
-      'Your accepted swap was completed. You received the requester's original service and kept any services you did not select.',
+      'Your accepted swap was completed. You received the original service from the requester and kept any services you did not select.',
       'swap',v_source.schedule_id,false,
       'grouped-swap-target:'||p_offer_id::text)
     ON CONFLICT (event_key) WHERE event_key IS NOT NULL DO NOTHING;
