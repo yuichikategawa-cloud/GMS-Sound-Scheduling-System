@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle, Layers } from "lucide-react";
-import { loadRecipientGroupedSwapOffers, respondToGroupedSwapOffer, type GroupedSwapOffer } from "../services/groupedSwapOffers";
+import { loadRecipientGroupedSwapOffers, respondToGroupedSwapOffer, type GroupedSwapOffer, type GroupedSwapClient } from "../services/groupedSwapOffers";
 import { fmtDate, shortTime } from "../../../shared/formatters";
 import type { ScheduleView } from "../../../types";
 
 
 export default function GroupedSwapOffers({ client, servantId, schedules, locationNames, onMessage }: {
-  client: NonNullable<typeof import("../../../supabase").supabase>;
+  client: GroupedSwapClient;
   servantId: string;
   schedules: ScheduleView[];
   locationNames: Record<string, string>;
