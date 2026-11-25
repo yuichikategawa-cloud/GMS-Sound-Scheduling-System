@@ -40,3 +40,23 @@ Deno.test("admin grouped swap execution validates acceptance and performs one at
     if (!execute.includes(fragment)) throw new Error(`Missing atomic execution safeguard: ${fragment}`);
   }
 });
+
+const wrappers = await Deno.readTextFile("supabase/migrations/20261126093000_gms_grouped_swap_private_rpc_wrappers.sql");
+
+Deno.test("grouped swap privileged implementations remain private behind invoker RPC wrappers", () => {
+  for (const name of [
+    "create_grouped_swap_offer",
+    "respond_grouped_swap_offer",
+    "admin_execute_grouped_swap_offer",
+  ]) {
+    if (!wrappers.includes(`ALTER FUNCTION public.${name}`)) {
+      throw new Error(`Missing private-schema move for ${name}`);
+    }
+    if (!wrappers.includes(`SECURITY INVOKER`)) {
+      throw new Error("Public grouped swap wrappers must execute as invokers.");
+    }
+    if (!wrappers.includes(`gms_internal.${name}`)) {
+      throw new Error(`Missing private implementation call for ${name}`);
+    }
+  }
+});
