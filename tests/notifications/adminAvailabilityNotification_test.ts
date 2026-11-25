@@ -19,3 +19,17 @@ Deno.test("servant availability changes notify every administrator through the I
   assert(migration.includes("OLD.status IS NOT DISTINCT FROM NEW.status"),
     "No-op upserts must not generate duplicate notifications.");
 });
+
+Deno.test("admin notification history exposes separate category filters and paginates the filtered result", async () => {
+  const [panel, types] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/requests/components/RequestsPanel.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/types.ts", import.meta.url)),
+  ]);
+  for (const category of ['"all"','"availability"','"replacement"','"swap"','"other"']) {
+    assert(panel.includes(category), "Admin history must expose the " + category + " notification filter.");
+  }
+  assert(panel.includes("filteredNotifications.slice"), "Pagination must apply after category filtering.");
+  assert(panel.includes("setNotificationPage(1)"), "Changing a category must return history to its first page.");
+  assert(types.includes("notification_type?: string"), "Notification records must retain the database notification type.");
+  assert(panel.includes("getNotificationKind(notification)"), "Category detection must inspect the structured notification record.");
+});
