@@ -55,7 +55,9 @@ export default function RequestsPanel({
   const pendingCoverage = requests.filter(request => request.request_type === "replacement" && request.status === "pending").length;
   const pendingSwaps = requests.filter(request => request.request_type === "swap" && request.status === "pending").length;
   const unreadNotifications = notifications.filter(notification => !notification.is_read).length;
-  const swaps = requests.filter(request => request.request_type === "swap");\n  const activeSwaps = swaps.filter(request => request.status === "pending");\n  const pastSwaps = swaps.filter(request => request.status !== "pending");\n  const activeSwaps = swaps.filter(request => request.status === "pending");\n  const pastSwaps = swaps.filter(request => request.status !== "pending");
+  const swaps = requests.filter(request => request.request_type === "swap");
+  const activeSwaps = swaps.filter(request => request.status === "pending");
+  const pastSwaps = swaps.filter(request => request.status !== "pending");
 
   useEffect(() => {
     if (focusedRequestId) setSection("coverage");
