@@ -2,6 +2,7 @@ export interface SwapValidationSchedule {
   id: string;
   service_date: string;
   location_id: string;
+  location_name?: string;
   assignments: readonly { servant_id: string }[];
 }
 

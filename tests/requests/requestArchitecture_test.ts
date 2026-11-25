@@ -52,8 +52,8 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
   assert(panel.includes("onReview(request, true)") && panel.includes("Approve swap"),
     "Administrators must be able to approve valid swap requests from the Requests panel.");
   assert(panel.includes("target_schedule_id") && panel.includes("target_assignment_id") &&
-    panel.includes("target_servant_id") && panel.includes("Proposed swap target"),
-    "The Requests panel must show the proposed target service and assignment before approval.");
+    panel.includes("target_servant_id") && panel.includes("Recipient gives") && panel.includes("admin-swap-service"),
+    "The Requests panel must show the recipient's proposed services and assignments in the exchange card before approval.");
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
   assert(persistence.includes('from("serving_requests")') && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
