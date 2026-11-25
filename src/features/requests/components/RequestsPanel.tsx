@@ -108,7 +108,6 @@ export default function RequestsPanel({
                 const groupedOffer = groupedOffers.find(offer => offer.request_id === request.id);
                 const sourceIds = groupedOffer?.source_assignment_ids?.length ? groupedOffer.source_assignment_ids : [request.assignment_id ?? ""];
                 const sourceRows = sourceIds.map(id => { const schedule = schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === id)); const assignment = schedule?.assignments.find(candidate => candidate.id === id); return { schedule, assignment }; }).filter(row => row.schedule && row.assignment);
-                const sourceAssignment = sourceRows[0]?.assignment;
                 const requester = servants.find(servant => servant.id === request.requester_servant_id);
                 const targetSchedule = request.target_schedule_id ? schedules.find(schedule => schedule.id === request.target_schedule_id) : undefined;
                 const targetAssignment = targetSchedule?.assignments.find(assignment => assignment.id === request.target_assignment_id);
