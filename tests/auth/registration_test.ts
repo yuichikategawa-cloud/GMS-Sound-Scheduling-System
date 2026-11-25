@@ -92,9 +92,23 @@ Deno.test("buildSignupMetadata clears the current servant's own leadership name"
   }
 });
 
-Deno.test("signup disables all leadership names at or above the selected CG leadership level", async () => {
-  const source = await Deno.readTextFile(new URL("../../src/features/auth/components/AuthScreen.tsx", import.meta.url));
-  if (!source.includes('disabled={signupCgStatus === "Team Leader"}')) throw new Error("Team Leader must not enter a Team Leader name.");
-  if (!source.includes('disabled={signupCgStatus === "Team Leader" || signupCgStatus === "Coach"}')) throw new Error("Team Leader and Coach must not enter a Coach name.");
-  if (!source.includes('disabled={["Team Leader", "Coach", "CG Leader"].includes(signupCgStatus)}')) throw new Error("Team Leader, Coach, and CG Leader must not enter a CG Leader name.");
+Deno.test("Team Leader signup clears all leadership name fields", () => {
+  const data = createValidFormData();
+  data.set("cg_status", "Team Leader");
+  const metadata = buildSignupMetadata(data);
+  assertEqual([metadata.team_leader_name, metadata.coach_name, metadata.cg_leader_name], ["", "", ""], "Team Leader does not enter any leadership name.");
+});
+
+Deno.test("Coach signup clears Coach and CG Leader name fields", () => {
+  const data = createValidFormData();
+  data.set("cg_status", "Coach");
+  const metadata = buildSignupMetadata(data);
+  assertEqual([metadata.team_leader_name, metadata.coach_name, metadata.cg_leader_name], ["Leader One", "", ""], "Coach only enters the Team Leader name.");
+});
+
+Deno.test("CG Leader signup clears only the CG Leader name field", () => {
+  const data = createValidFormData();
+  data.set("cg_status", "CG Leader");
+  const metadata = buildSignupMetadata(data);
+  assertEqual([metadata.team_leader_name, metadata.coach_name, metadata.cg_leader_name], ["Leader One", "Coach One", ""], "CG Leader enters the Team Leader and Coach names.");
 });
