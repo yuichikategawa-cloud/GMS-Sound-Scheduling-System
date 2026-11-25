@@ -112,3 +112,19 @@ Deno.test("CG Leader signup clears only the CG Leader name field", () => {
   const metadata = buildSignupMetadata(data);
   assertEqual([metadata.team_leader_name, metadata.coach_name, metadata.cg_leader_name], ["Leader One", "Coach One", ""], "CG Leader enters the Team Leader and Coach names.");
 });
+
+
+Deno.test("Team Leader signup does not require or retain leader phone numbers", () => {
+  const data = createValidFormData();
+  data.set("cg_status", "Team Leader");
+  data.set("leader_phone_numbers", "   ");
+  const metadata = buildSignupMetadata(data);
+  assertEqual(metadata.leader_phone_numbers, [], "Team Leaders have no leader phone numbers to provide.");
+});
+
+Deno.test("non-Team Leader signup still requires at least one leader phone number", () => {
+  const data = createValidFormData();
+  data.set("cg_status", "Coach");
+  data.set("leader_phone_numbers", "   ");
+  assertThrows(() => buildSignupMetadata(data), "Enter at least one leader phone number.");
+});
