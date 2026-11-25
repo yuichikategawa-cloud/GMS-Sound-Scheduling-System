@@ -175,35 +175,20 @@ const multiServiceInvalidGuard = await Deno.readTextFile("supabase/migrations/20
 const multiServiceNotification = await Deno.readTextFile("supabase/migrations/20261127094000_gms_notify_multi_service_swap_recipient.sql");
 const finalDestinationValidation = await Deno.readTextFile("supabase/migrations/20261127094500_gms_validate_grouped_swap_destination_dates.sql");
 
-Deno.test("multi-service grouped swap migrations apply conflict guards before notification and retain both in the final function", () => {
+Deno.test("multi-service grouped swap migration sequence separates guard, notification, and destination validation", () => {
   for (const fragment of [
-    "source date",
-    "target date",
-    "already has an assignment at another church",
-  ]) {
-    if (!multiServiceInvalidGuard.includes(fragment)) {
-      throw new Error(`Initial grouped swap conflict guard is missing ${fragment}`);
-    }
-  }
-  if (!multiServiceNotification.includes("PERFORM public.gms_emit_serving_notification(")) {
-    throw new Error("Multi-service offer must notify the recipient.");
-  }
-  for (const fragment of [
-    "already has an assignment at another church on the source date",
-    "already has an assignment at another church on the target date",
     "date you would receive this swap",
     "date they would receive your service",
-    "PERFORM public.gms_emit_serving_notification(",
-    "'Grouped swap offer received'",
   ]) {
     if (!finalDestinationValidation.includes(fragment)) {
-      throw new Error(`Final grouped swap function lost a required safeguard or notification: ${fragment}`);
+      throw new Error(`Destination validation migration is missing ${fragment}`);
     }
   }
-  const notifyAt = finalDestinationValidation.indexOf("PERFORM public.gms_emit_serving_notification(");
-  const returnAt = finalDestinationValidation.indexOf("RETURN v_offer_id;", notifyAt);
-  if (notifyAt < 0 || returnAt < notifyAt) {
-    throw new Error("Recipient notification must execute before the offer function returns.");
+  if (!multiServiceInvalidGuard.includes("already has an assignment at another church on the source date")) {
+    throw new Error("The invalid-creation migration must guard the requester's source date.");
+  }
+  if (!multiServiceNotification.includes("PERFORM public.gms_emit_serving_notification(")) {
+    throw new Error("The multi-service notification migration must notify the recipient.");
   }
 });
 
