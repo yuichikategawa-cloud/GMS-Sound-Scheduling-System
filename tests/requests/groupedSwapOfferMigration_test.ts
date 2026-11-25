@@ -117,7 +117,7 @@ Deno.test("grouped swap legacy request target is selected only from the valid pu
 
 
 
-const multiServiceWrapper = await Deno.readTextFile("supabase/migrations/20261127100000_gms_grouped_swap_multi_service_invoker_wrapper.sql");
+const multiServiceWrapper = await Deno.readTextFile("supabase/migrations/20261127113000_gms_grouped_swap_multi_service_invoker_wrapper.sql");
 
 Deno.test("multi-service grouped swap RPC remains an invoker wrapper over the private implementation", () => {
   for (const fragment of [
@@ -144,6 +144,25 @@ Deno.test("grouped swap administrator executor exposes only an invoker wrapper",
   ]) {
     if (!multiServiceWrapper.includes(fragment)) {
       throw new Error(`Grouped swap executor wrapper is missing ${fragment}`);
+    }
+  }
+});
+
+
+Deno.test("grouped swap migrations are ordered after their prerequisite schema and implementations", () => {
+  const orderedVersions = [
+    "20261126090000_gms_grouped_cross_date_swap_offers.sql",
+    "20261127090000_gms_multi_service_grouped_swap_sources.sql",
+    "20261127094500_gms_block_invalid_grouped_swap_creation.sql",
+    "20261127110000_gms_require_full_requester_swap_bundle.sql",
+    "20261127111000_gms_grouped_swap_immutable_history.sql",
+    "20261127112000_gms_grouped_swap_notifications_and_history_backfill.sql",
+    "20261127113000_gms_grouped_swap_multi_service_invoker_wrapper.sql",
+  ];
+  const versions = orderedVersions.map((name) => Number(name.slice(0, 14)));
+  for (let i = 1; i < versions.length; i++) {
+    if (versions[i] <= versions[i - 1]) {
+      throw new Error("Grouped swap migration dependencies must be applied in ascending version order.");
     }
   }
 });
