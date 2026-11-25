@@ -103,8 +103,9 @@ export default function RequestsPanel({
           {swaps.length === 0 ? (
             <div className="requests-empty-note">No swap requests yet.</div>
           ) : (
+            <>
             <div className="people-list">
-              {[...swaps].sort((a,b)=>Number(b.status==="pending")-Number(a.status==="pending") || String(b.created_at??"").localeCompare(String(a.created_at??""))).map(request => {
+              {[...activeSwaps].sort((a,b)=>String(b.created_at??"").localeCompare(String(a.created_at??""))).map(request => {
                 const sourceSchedule = schedules.find(schedule => schedule.id === request.schedule_id);
                 const groupedOffer = groupedOffers.find(offer => offer.request_id === request.id);
                 const sourceIds = groupedOffer?.source_assignment_ids?.length ? groupedOffer.source_assignment_ids : [request.assignment_id ?? ""];
