@@ -11,39 +11,50 @@ const service = await Deno.readTextFile(
   "src/features/requests/services/groupedSwapOffers.ts",
 );
 
-Deno.test("grouped-swap recipient UI follows the approved develop partial-selection design", () => {
+Deno.test("grouped-swap recipient UI follows the approved develop whole-bundle design", () => {
   for (const fragment of [
-    "const [selectedAssignments, setSelectedAssignments] = useState<Record<string, string[]>>({});",
-    "const availableIds = itemRows.filter(row => row.schedule && row.assignment).map(row => row.id);",
-    "const selectedIds = selectedAssignments[offer.id] ?? (pending ? availableIds : offer.selected_assignment_ids ?? []);",
-    "const toggleSelected = (id: string) => setSelectedAssignments(current =>",
-    "checked={Boolean(schedule&&assignment&&selectedIds.includes(id))}",
-    "onClick={() => void respond(offer, true, selectedIds)}",
-    "selectedIds.length === 0",
-    "Select one or more services you want to exchange.",
+    "async function respond(offer: GroupedSwapOffer, accept: boolean) {",
+    "const assignmentIds = accept ? offer.grouped_swap_offer_items.map(item => item.target_assignment_id) : [];",
+    "This offer includes the complete service group shown above. Accept the entire exchange or decline it.",
+    "onClick={() => void respond(offer, true)}",
+    "onClick={() => void respond(offer, false)}",
+    "Accept offer",
+    "Decline offer",
   ]) {
-    assert(component.includes(fragment), `Approved grouped-swap selection behavior is missing: ${fragment}`);
+    assert(component.includes(fragment), `Approved whole-bundle behavior is missing: ${fragment}`);
   }
+  assert(
+    !component.includes("selectedAssignments") && !component.includes("selectedIds"),
+    "Recipient UI must not introduce per-service selection state.",
+  );
+  assert(
+    !component.includes('type="checkbox"'),
+    "Recipient UI must retain the approved accept-all / decline-all interaction.",
+  );
 });
 
-Deno.test("grouped-swap recipient UI does not offer unavailable schedule/assignment rows", () => {
+Deno.test("grouped-swap recipient display omits target services without loaded schedule and assignment data", () => {
   assert(
     component.includes(".filter(row => row.schedule && row.assignment)"),
-    "Rows without both a loaded schedule and assignment must not appear in the selectable offer list.",
-  );
-  assert(
-    component.includes("You accepted ${assignmentIds.length} service(s). The administrator can now review the swap."),
-    "The recipient response must make clear that administrator review is still required.",
+    "Only service rows with both a loaded schedule and assignment should be displayed.",
   );
 });
 
-Deno.test("grouped-swap recipient submits only selected assignment IDs to the RPC", () => {
+Deno.test("grouped-swap recipient sends the complete offer ID list to the existing RPC", () => {
   assert(
-    component.includes("const assignmentIds = accept ? selectedIds : [];"),
-    "Accepting an offer must submit the recipient's selected IDs, not the entire bundle.",
+    component.includes("const assignmentIds = accept ? offer.grouped_swap_offer_items.map(item => item.target_assignment_id) : [];"),
+    "Accepting must send the complete offered service group; declining must send an empty ID list.",
+  );
+  assert(
+    component.includes("respondToGroupedSwapOffer(client, offer.id, accept, assignmentIds)"),
+    "The response handler must pass the chosen whole-bundle action and its ID list to the Requests service.",
   );
   assert(
     service.includes("p_selected_assignment_ids: assignmentIds"),
-    "The Requests service must map the selected IDs to the database RPC argument.",
+    "The Requests service must map the ID list to the database RPC argument.",
+  );
+  assert(
+    component.includes("The administrator can now review the swap."),
+    "Recipient acceptance must remain pending administrator review.",
   );
 });
