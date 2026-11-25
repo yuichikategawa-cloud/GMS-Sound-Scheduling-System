@@ -70,7 +70,10 @@ BEGIN
     s.id, a.id, p_target_servant_id
   FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
   WHERE a.servant_id=p_target_servant_id
-    AND s.service_date=p_target_service_date AND s.location_id=p_target_location_id
+    AND s.service_date=p_target_service_date
+    AND s.location_id=p_target_location_id
+    AND s.status='published'
+    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta' > now()
   ORDER BY s.start_time, a.id
   LIMIT 1
   RETURNING id INTO v_request_id;
