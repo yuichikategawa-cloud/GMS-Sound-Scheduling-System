@@ -22,7 +22,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
     setOffers(next);
     setSelected(current => Object.fromEntries(next.map(offer => [
       offer.id,
-      current[offer.id] ?? offer.grouped_swap_offer_items.map(item => item.target_assignment_id),
+      current[offer.id] ?? (offer.response_status === "accepted" ? offer.selected_assignment_ids : offer.grouped_swap_offer_items.map(item => item.target_assignment_id)),
     ])));
   }, [client, servantId, onMessage]);
 
@@ -77,7 +77,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
           <button type="button" className="btn secondary" disabled={busy === offer.id || !(selected[offer.id] ?? []).length} onClick={() => void respond(offer, true)}><CheckCircle2 size={16}/> Accept selected ({(selected[offer.id] ?? []).length})</button>
           <button type="button" className="btn secondary" disabled={busy === offer.id} onClick={() => void respond(offer, false)}><XCircle size={16}/> Decline offer</button>
         </div>}
-        {offer.response_status === "accepted" && <p className="subtle">You accepted {(selected[offer.id] ?? []).length || itemRows.length} service(s). Waiting for administrator review.</p>}
+        {offer.response_status === "accepted" && <p className="subtle">You accepted {offer.selected_assignment_ids.length} service(s). Waiting for administrator review.</p>}
       </article>;
     })}
   </section>;
