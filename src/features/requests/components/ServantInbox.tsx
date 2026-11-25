@@ -91,6 +91,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
       const status = String(request.status ?? "").toLowerCase();
       const reviewed = ["approved", "declined", "rejected"].includes(status);
       const approved = status === "approved";
+      const wasRequester = request.requester_servant_id === servantId;
       const isRead = reads.some(marker => marker.request_id === request.id);
       return <article className={`inbox-item ${isRead ? "read" : "unread"}`} key={item.key}
         role="button" tabIndex={0}
@@ -99,7 +100,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         <div className="inbox-item-icon"><ClipboardCheck size={19}/></div>
         <div className="inbox-item-body">
           <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
-          <p>{reviewed ? approved ? "Your request has been approved by the administrator." : "Your request was not approved by the administrator." : "Your request is waiting for administrator review."}</p>
+          <p>{reviewed ? approved ? "Your swap request was approved by the administrator." : wasRequester ? "Your swap request was declined by the other servant." : "You declined this swap request." : "Your request is waiting for administrator review."}</p>
           <small>{schedule ? `${fmtDate(schedule.service_date)} · ${schedule.location_name} · ${schedule.service_name}` : "Schedule details unavailable"}</small>
           {request.details && <small>{request.details}</small>}
         </div>
