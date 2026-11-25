@@ -5,6 +5,7 @@ import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestRecord } from "../services/requestData";
+import { supabase } from "../../../supabase";
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
 
@@ -43,6 +44,7 @@ export default function RequestsPanel({
   notificationSettings:ReactNode;
 }) {
   const [section, setSection] = useState<RequestsSection>("coverage");
+  const [groupedOffers, setGroupedOffers] = useState<Array<{id:string;request_id:string;response_status:string;selected_assignment_ids:string[];grouped_swap_offer_items:Array<{target_assignment_id:string}>}>>([]);
   const [notificationPage,setNotificationPage]=useState(1);
   const notificationPageSize=5;
   const notificationPageCount=Math.max(1,Math.ceil(notifications.length/notificationPageSize));
@@ -107,7 +109,7 @@ export default function RequestsPanel({
                       <small>{sourceSchedule ? `${fmtDate(sourceSchedule.service_date)} · ${sourceSchedule.location_name} · ${sourceSchedule.service_name}${sourceAssignment ? ` · ${sourceAssignment.role}` : ""}` : "Original schedule unavailable"}</small>
                       <div className="request-target">
                         <b>Proposed swap target</b>
-                        {targetSchedule && targetAssignment && targetIsReviewable ? <>
+                        {groupedOffer ? <><small>Grouped offer · {groupedItems.length} services · recipient response: {groupedOffer.response_status}</small>{groupedItems.map(item => <small key={item.id}>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name} · ${item.schedule.service_name}` : "Service unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}{groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : ""}</small>)}</> : targetSchedule && targetAssignment && targetIsReviewable ? <>
                           <small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetSchedule.service_name}</small>
                           <small>{targetAssignment.servant_name} · {targetAssignment.role}</small>
                         </> : <small role="status">Target service or assignment is no longer available. Refresh the schedule before approving.</small>}
@@ -116,7 +118,7 @@ export default function RequestsPanel({
                       <span className={`status-chip ${request.status}`}>{request.status}</span>
                     </div>
                     {request.status === "pending" && <div className="request-actions">
-                      <button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>Approve swap</button>
+                      <button type="button" className="btn tiny primary" disabled={!canApprove} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
                       <button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button>
                     </div>}
                   </div>
