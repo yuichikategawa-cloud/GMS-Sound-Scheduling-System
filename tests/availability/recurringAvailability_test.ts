@@ -398,3 +398,35 @@ Deno.test("custom weekly recurrence validation accepts a valid selected-day inte
     "A non-empty unique weekday selection and an interval from one to 52 weeks should be accepted.",
   );
 });
+
+
+Deno.test("recurring availability expands first, third and last weeks using clear calendar-day ranges", () => {
+  const firstWeek = expandRecurringAvailabilityRule(
+    rule({ pattern: "first_week", effective_from: "2026-11-01", effective_until: "2026-11-30" }),
+    horizon,
+  );
+  const thirdWeek = expandRecurringAvailabilityRule(
+    rule({ pattern: "third_week", effective_from: "2026-11-01", effective_until: "2026-11-30" }),
+    horizon,
+  );
+  const lastWeek = expandRecurringAvailabilityRule(
+    rule({ pattern: "last_week", effective_from: "2026-11-01", effective_until: "2026-11-30" }),
+    horizon,
+  );
+
+  assertEqual(
+    firstWeek.map(record => record.service_date),
+    ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"],
+    "The first week should cover calendar dates 1 through 7.",
+  );
+  assertEqual(
+    thirdWeek.map(record => record.service_date),
+    ["2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21"],
+    "The third week should cover calendar dates 15 through 21.",
+  );
+  assertEqual(
+    lastWeek.map(record => record.service_date),
+    ["2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"],
+    "The last week should cover calendar dates 22 through the final day of the month.",
+  );
+});
