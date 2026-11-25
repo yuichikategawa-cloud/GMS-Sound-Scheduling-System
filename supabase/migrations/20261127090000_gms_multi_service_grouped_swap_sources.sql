@@ -70,6 +70,26 @@ BEGIN
     RAISE EXCEPTION 'One or more selected services are no longer available';
   END IF;
   IF p_target_service_date=v_source_schedule.service_date THEN RAISE EXCEPTION 'Choose a different service date'; END IF;
+  -- Validate the post-swap same-day locations before notifying the recipient.
+  -- The requester must not retain a different-church assignment on the date
+  -- they would receive, and the recipient must not retain one on the date
+  -- they would receive the requester's bundle.
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=v_requester_id
+      AND s.service_date=p_target_service_date
+      AND s.location_id<>p_target_location_id
+  ) THEN
+    RAISE EXCEPTION 'You already have a service at another church on the date you would receive this swap';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=p_target_servant_id
+      AND s.service_date=v_source_schedule.service_date
+      AND s.location_id<>v_source_schedule.location_id
+  ) THEN
+    RAISE EXCEPTION 'The selected servant already has a service at another church on the date they would receive your service';
+  END IF;
 
   SELECT count(*) INTO v_target_count
   FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
