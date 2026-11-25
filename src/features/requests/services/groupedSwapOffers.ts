@@ -56,11 +56,21 @@ export async function respondToGroupedSwapOffer(client: GroupedSwapClient, offer
   });
 }
 
-export async function loadGroupedSwapOfferForRequest(client: GroupedSwapClient, requestId: string) {
-  return client.from("grouped_swap_offers")
+export type AdminGroupedSwapOffer = {
+  id: string;
+  response_status: "pending" | "accepted" | "declined";
+  selected_assignment_ids: string[];
+};
+
+export async function loadGroupedSwapOfferForRequest(
+  client: GroupedSwapClient,
+  requestId: string,
+): Promise<{ data: AdminGroupedSwapOffer | null; error: { message: string } | null }> {
+  const result = await client.from("grouped_swap_offers")
     .select("id,response_status,selected_assignment_ids")
     .eq("request_id", requestId)
     .maybeSingle();
+  return { data: result.data as AdminGroupedSwapOffer | null, error: result.error };
 }
 
 export async function executeGroupedSwapOffer(client: GroupedSwapClient, offerId: string) {
