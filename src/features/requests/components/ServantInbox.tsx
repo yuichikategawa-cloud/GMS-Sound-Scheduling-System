@@ -5,6 +5,7 @@ import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestReadMarker, ServingRequestRecord } from "../services/requestData";
+import GroupedSwapOffers from "./GroupedSwapOffers";
 
 type NotificationKind = "replacement" | "swap" | "availability" | "assignment";
 function getNotificationKind(title: string, body: string): NotificationKind {
@@ -23,7 +24,7 @@ type HistoryItem =
   | { key: string; kind: "notification"; date: string; notification: ServingNotificationRecord }
   | { key: string; kind: "request"; date: string; request: ServingRequestRecord };
 
-export default function ServantInbox({ requests, schedules, reads, onRead, notifications, onNotificationRead, notificationSettings }: {
+export default function ServantInbox({ requests, schedules, reads, onRead, notifications, onNotificationRead, notificationSettings, servantId, locationNames, onMessage }: {
   requests: ServingRequestRecord[];
   schedules: ScheduleView[];
   reads: ServingRequestReadMarker[];
