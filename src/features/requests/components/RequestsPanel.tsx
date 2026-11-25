@@ -55,7 +55,7 @@ export default function RequestsPanel({
   const pendingCoverage = requests.filter(request => request.request_type === "replacement" && request.status === "pending").length;
   const pendingSwaps = requests.filter(request => request.request_type === "swap" && request.status === "pending").length;
   const unreadNotifications = notifications.filter(notification => !notification.is_read).length;
-  const swaps = requests.filter(request => request.request_type === "swap");
+  const swaps = requests.filter(request => request.request_type === "swap");\n  const activeSwaps = swaps.filter(request => request.status === "pending");\n  const pastSwaps = swaps.filter(request => request.status !== "pending");
 
   useEffect(() => {
     if (focusedRequestId) setSection("coverage");
@@ -148,6 +148,26 @@ export default function RequestsPanel({
                 );
               })}
             </div>
+            {pastSwaps.length > 0 && <details className="grouped-swap-history admin-grouped-swap-history">
+              <summary>Past swap requests <span>{pastSwaps.length}</span></summary>
+              <div className="people-list">
+                {[...pastSwaps].sort((a,b)=>String(b.created_at??"").localeCompare(String(a.created_at??""))).map(request => {
+                  const requester = servants.find(servant => servant.id === request.requester_servant_id);
+                  const offer = groupedOffers.find(item => item.request_id === request.id);
+                  const snapshot = offer?.transaction_snapshot as any;
+                  const source = snapshot?.source_services ?? [];
+                  const target = snapshot?.recipient_services ?? [];
+                  return <article className="grouped-swap-history-item admin-swap-history-record" key={request.id}>
+                    <b>{requester?.full_name ?? snapshot?.requester_name ?? "Servant"} · {request.status === "approved" ? "Completed" : request.status === "declined" ? "Declined" : request.status}</b>
+                    <small>Requester: {snapshot?.requester_name ?? requester?.full_name ?? "Unknown"} · Recipient: {snapshot?.recipient_name ?? "Unknown"}</small>
+                    <small>Requester originally gave: {source.map((item:any)=>item.service_name).join(", ") || "Original details unavailable"}</small>
+                    <small>Recipient originally gave: {target.map((item:any)=>item.service_name).join(", ") || "Original details unavailable"}</small>
+                    {request.status === "approved" && <small className="swap-history-completed">Exchange completed · Original request preserved</small>}
+                  </article>;
+                })}
+              </div>
+            </details>}
+            </>
           )}
         </section>
       )}
