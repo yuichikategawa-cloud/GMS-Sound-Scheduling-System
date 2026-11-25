@@ -5,7 +5,7 @@ ALTER TABLE public.grouped_swap_offers
 
 -- New array-based creator. The original single-assignment RPC remains available
 -- for older clients; new clients use this overload.
-CREATE OR REPLACE FUNCTION public.create_grouped_swap_offer(
+CREATE OR REPLACE FUNCTION gms_internal.create_grouped_swap_offer(
   p_source_assignment_ids uuid[],
   p_target_servant_id uuid,
   p_target_service_date date,
@@ -113,7 +113,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.admin_execute_grouped_swap_offer(p_offer_id uuid)
+CREATE OR REPLACE FUNCTION gms_internal.admin_execute_grouped_swap_offer(p_offer_id uuid)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -246,6 +246,18 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.create_grouped_swap_offer(p_source_assignment_ids uuid[],p_target_servant_id uuid,p_target_service_date date,p_target_location_id uuid,p_details text DEFAULT '')
+RETURNS uuid LANGUAGE sql SECURITY DEFINER SET search_path TO 'pg_catalog' AS $wrapper$
+  SELECT gms_internal.create_grouped_swap_offer($1,$2,$3,$4,$5)
+$wrapper$;
+
+CREATE OR REPLACE FUNCTION public.admin_execute_grouped_swap_offer(p_offer_id uuid)
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path TO 'pg_catalog' AS $wrapper$
+  SELECT gms_internal.admin_execute_grouped_swap_offer($1)
+$wrapper$;
+
+REVOKE ALL ON FUNCTION gms_internal.create_grouped_swap_offer(uuid[],uuid,date,uuid,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION gms_internal.create_grouped_swap_offer(uuid[],uuid,date,uuid,text) TO authenticated;
 REVOKE ALL ON FUNCTION public.create_grouped_swap_offer(uuid[],uuid,date,uuid,text) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.create_grouped_swap_offer(uuid[],uuid,date,uuid,text) TO authenticated;
 
