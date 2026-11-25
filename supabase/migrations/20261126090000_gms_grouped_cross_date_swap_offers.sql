@@ -218,6 +218,7 @@ DECLARE
   v_source_schedule public.schedules%rowtype;
   v_target_servant_user uuid;
   v_requester_user uuid;
+  v_target_schedule_id uuid;
   v_selected_count integer;
 BEGIN
   IF NOT public.is_admin() THEN RAISE EXCEPTION 'Only administrators can execute swap offers'; END IF;
@@ -318,6 +319,7 @@ BEGIN
 
   SELECT auth_user_id INTO v_target_servant_user FROM public.servants WHERE id=v_offer.target_servant_id;
   SELECT auth_user_id INTO v_requester_user FROM public.servants WHERE id=v_req.requester_servant_id;
+  SELECT schedule_id INTO v_target_schedule_id FROM public.assignments WHERE id=ANY(v_offer.selected_assignment_ids) ORDER BY schedule_id LIMIT 1;
   IF v_target_servant_user IS NOT NULL THEN
     INSERT INTO public.serving_notifications
       (recipient_user_id,title,body,notification_type,schedule_id,is_read,event_key)
@@ -332,7 +334,7 @@ BEGIN
       (recipient_user_id,title,body,notification_type,schedule_id,is_read,event_key)
     VALUES (v_requester_user,'Grouped swap completed',
       'Your accepted swap was completed. Review all updated assignments in your schedule.',
-      'swap',v_source.schedule_id,false,
+      'swap',v_target_schedule_id,false,
       'grouped-swap-requester:'||p_offer_id::text)
     ON CONFLICT (event_key) WHERE event_key IS NOT NULL DO NOTHING;
   END IF;
