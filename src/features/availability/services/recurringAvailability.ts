@@ -73,6 +73,9 @@ function matchesPattern(rule: RecurringAvailabilityRule, date: Date): boolean {
     if (day !== 6 && day !== 0) return false;
     const sunday = new Date(date);
     if (day === 6) sunday.setDate(date.getDate() + 1);
+    // A Saturday belongs to this month's weekend only when its Sunday is
+    // also in the same month; never pull the prior month's Saturday forward.
+    if (sunday.getMonth() !== date.getMonth() || sunday.getFullYear() !== date.getFullYear()) return false;
     const lastSunday = new Date(sunday.getFullYear(), sunday.getMonth() + 1, 0);
     lastSunday.setDate(lastSunday.getDate() - lastSunday.getDay());
     const ordinal = Math.ceil(sunday.getDate() / 7);
