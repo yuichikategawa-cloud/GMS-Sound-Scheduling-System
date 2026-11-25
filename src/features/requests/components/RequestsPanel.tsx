@@ -5,7 +5,7 @@ import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestRecord } from "../services/requestData";
-import { loadAdminGroupedSwapOffers, type GroupedSwapOffer } from "../services/groupedSwapOffers";
+import { loadAdminGroupedSwapOffers, type GroupedSwapOffer, type GroupedSwapClient } from "../services/groupedSwapOffers";
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
 
@@ -36,7 +36,7 @@ export default function RequestsPanel({
   notificationSettings,
 }: {
   requests: ServingRequestRecord[];
-  client: NonNullable<typeof import("../../../supabase").supabase>;
+  client: GroupedSwapClient;
   schedules: ScheduleView[];
   servants: Servant[];
   focusedRequestId: string | null;
