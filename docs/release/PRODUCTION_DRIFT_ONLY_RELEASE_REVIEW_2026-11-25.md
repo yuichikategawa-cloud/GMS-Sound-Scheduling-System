@@ -125,10 +125,23 @@ If the migration fails, stop and inspect the error; do not continue with later S
 
 Do not revert PR #152 to the older creator-spoofable behavior. Do not manually edit Supabase's internal migration-history table.
 
+## GitHub CI results
+
+All four PR-triggered workflows completed successfully on head `9735891c6edef332b0445b9152c5fa00c40f1b21`:
+
+| Workflow | Result |
+|---|---|
+| Production branch validation | Passed |
+| Staging QA validation | Passed (frontend, SQL regression source checks, Deno tests) |
+| Monthly Smart Scheduler validation | Passed (frontend build, Deno tests); isolated AI Worker deployment skipped |
+| Phase 1 validation with full test set | Passed (frontend, Deno suite, rollback-only Staging SQL tests) |
+
+The Phase 1 SQL job verified that its database URL resolves to the approved Staging project before running. Its SQL regression scripts are rollback-only; no Production database action was part of these workflows.
+
 ## Release gates still outstanding
 
-- Draft PR review and CI checks.
-- A final same-day Production preflight immediately before any Production action.
+- Draft PR review and approval of the candidate SQL.
+- A fresh same-day Production preflight immediately before any Production action.
 - Separate explicit approval to apply the two migrations to Production.
 - Separate explicit approval for any Vercel deployment.
 
