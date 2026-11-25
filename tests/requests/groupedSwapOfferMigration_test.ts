@@ -184,7 +184,7 @@ Deno.test("multi-service grouped swap migration sequence separates guard, notifi
       throw new Error(`Destination validation migration is missing ${fragment}`);
     }
   }
-  if (!multiServiceInvalidGuard.includes("already has an assignment at another church on the source date")) {
+  if (!multiServiceInvalidGuard.includes("already have an assignment at another church on the source date")) {
     throw new Error("The invalid-creation migration must guard the requester's source date.");
   }
   if (!multiServiceNotification.includes("PERFORM public.gms_emit_serving_notification(")) {
@@ -197,7 +197,7 @@ const finalGroupedSwapCreation = await Deno.readTextFile("supabase/migrations/20
 
 Deno.test("final grouped swap offer creation retains every cross-church guard and recipient notification", () => {
   for (const fragment of [
-    "already has an assignment at another church on the source date",
+    "already have an assignment at another church on the source date",
     "already has an assignment at another church on the target date",
     "date you would receive this swap",
     "date they would receive your service",
