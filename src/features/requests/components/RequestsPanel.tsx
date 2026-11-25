@@ -105,7 +105,10 @@ export default function RequestsPanel({
             <div className="people-list">
               {swaps.map(request => {
                 const sourceSchedule = schedules.find(schedule => schedule.id === request.schedule_id);
-                const sourceAssignment = sourceSchedule?.assignments.find(assignment => assignment.id === request.assignment_id);
+                const groupedOffer = groupedOffers.find(offer => offer.request_id === request.id);
+                const sourceIds = groupedOffer?.source_assignment_ids?.length ? groupedOffer.source_assignment_ids : [request.assignment_id ?? ""];
+                const sourceRows = sourceIds.map(id => { const schedule = schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === id)); const assignment = schedule?.assignments.find(candidate => candidate.id === id); return { schedule, assignment }; }).filter(row => row.schedule && row.assignment);
+                const sourceAssignment = sourceRows[0]?.assignment;
                 const requester = servants.find(servant => servant.id === request.requester_servant_id);
                 const targetSchedule = request.target_schedule_id ? schedules.find(schedule => schedule.id === request.target_schedule_id) : undefined;
                 const targetAssignment = targetSchedule?.assignments.find(assignment => assignment.id === request.target_assignment_id);
@@ -113,7 +116,6 @@ export default function RequestsPanel({
                   sourceSchedule?.status === "published" && targetSchedule?.status === "published" && targetAssignment &&
                   targetAssignment.servant_id === request.target_servant_id && targetAssignment.servant_id !== request.requester_servant_id,
                 );
-                const groupedOffer = groupedOffers.find(offer => offer.request_id === request.id);
                 const groupedItems = groupedOffer?.grouped_swap_offer_items.map(item => {
                   const schedule = schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === item.target_assignment_id));
                   const assignment = schedule?.assignments.find(candidate => candidate.id === item.target_assignment_id);
@@ -130,7 +132,7 @@ export default function RequestsPanel({
                   <div className="request-row" key={request.id}>
                     <div className="request-main">
                       <b>{requester?.full_name ?? "Servant"} · swap</b>
-                      <small>{sourceSchedule ? `${fmtDate(sourceSchedule.service_date)} · ${sourceSchedule.location_name} · ${sourceSchedule.service_name}${sourceAssignment ? ` · ${sourceAssignment.role}` : ""}` : "Original schedule unavailable"}</small>
+                      <small>{sourceRows.length ? sourceRows.map(row => `${fmtDate(row.schedule!.service_date)} · ${row.schedule!.location_name} · ${row.schedule!.service_name}${row.assignment ? ` · ${row.assignment.role}` : ""}`).join(" + ") : sourceSchedule ? `${fmtDate(sourceSchedule.service_date)} · ${sourceSchedule.location_name} · ${sourceSchedule.service_name}` : "Original schedule unavailable"}</small>
                       <div className="request-target">
                         <b>Proposed swap target</b>
                         {groupedOffer ? <><small>Grouped offer · {groupedItems.length} services · recipient response: {groupedOffer.response_status}</small>{groupedItems.map(item => <small key={item.id}>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name} · ${item.schedule.service_name}` : "Service unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}{groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : ""}</small>)}</> : targetSchedule && targetAssignment && targetIsReviewable ? <>
