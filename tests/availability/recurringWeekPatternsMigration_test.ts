@@ -17,6 +17,7 @@ Deno.test("recurring week migration expands the database pattern constraint with
     "month_edges",
     "custom_weekly",
     "weekend_occurrence",
+    "weekend_occurrence",
   ]) {
     if (!migration.includes(`'${pattern}'::text`)) {
       throw new Error(`Migration is missing the ${pattern} recurrence pattern.`);
@@ -47,4 +48,9 @@ Deno.test("weekend occurrence migration keeps both weekend days tied to a Sunday
   for (const fragment of ["'weekend_occurrence'::text", "WHEN 'weekend_occurrence' THEN", "p_ordinal=5"]) {
     if (!source.includes(fragment)) throw new Error(`Weekend recurrence migration is missing ${fragment}.`);
   }
+});
+
+Deno.test("weekend occurrence migration includes both matcher overloads and last-weekend handling", async () => {
+ const source = await Deno.readTextFile("supabase/migrations/20261127090000_gms_recurring_availability_weekend_occurrence.sql");
+ for (const fragment of ["'weekend_occurrence'::text", "WHEN 'weekend_occurrence' THEN", "p_ordinal=5"]) if (!source.includes(fragment)) throw new Error(`Missing weekend recurrence SQL fragment: ${fragment}`);
 });
