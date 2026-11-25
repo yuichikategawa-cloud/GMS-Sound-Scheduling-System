@@ -130,17 +130,13 @@ export default function RequestsPanel({
                 return (
                   <div className="request-row" key={request.id}>
                     <div className="request-main">
-                      <b>{requester?.full_name ?? "Servant"} · swap</b>
-                      <small>{sourceRows.length ? sourceRows.map(row => `${fmtDate(row.schedule!.service_date)} · ${row.schedule!.location_name} · ${row.schedule!.service_name}${row.assignment ? ` · ${row.assignment.role}` : ""}`).join(" + ") : sourceSchedule ? `${fmtDate(sourceSchedule.service_date)} · ${sourceSchedule.location_name} · ${sourceSchedule.service_name}` : "Original schedule unavailable"}</small>
-                      <div className="request-target">
-                        <b>Proposed swap target</b>
-                        {groupedOffer ? <><small>Grouped offer · {groupedItems.length} services · recipient response: {groupedOffer.response_status}</small>{groupedItems.map(item => <small key={item.id}>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name} · ${item.schedule.service_name}` : "Service unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}{groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : ""}</small>)}</> : targetSchedule && targetAssignment && targetIsReviewable ? <>
-                          <small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetSchedule.service_name}</small>
-                          <small>{targetAssignment.servant_name} · {targetAssignment.role}</small>
-                        </> : <small role="status">Target service or assignment is no longer available. Refresh the schedule before approving.</small>}
+                      <b>{requester?.full_name ?? "Servant"} · swap request</b>
+                      <div className="admin-swap-exchange">
+                        <div className="admin-swap-side"><span className="admin-swap-side-label">Requester gives</span>{sourceRows.map(row=><div className="admin-swap-service" key={row.assignment!.id}><strong>{row.schedule!.service_name}</strong><small>{fmtDate(row.schedule!.service_date)} · {row.schedule!.location_name} · {row.assignment!.role}</small></div>)}</div>
+                        <div className="admin-swap-direction" aria-hidden="true"><ArrowLeftRight size={18}/></div>
+                        <div className="admin-swap-side"><span className="admin-swap-side-label">Recipient gives</span>{groupedOffer ? groupedItems.map(item=><div className={\`admin-swap-service \${groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? "selected" : ""}\`} key={item.id}><strong>{item.schedule?.service_name ?? "Service unavailable"}{groupedOffer.response_status === "accepted" ? groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : " · Not selected" : ""}</strong><small>{item.schedule ? \`\${fmtDate(item.schedule.service_date)} · \${item.schedule.location_name}\` : "Unavailable"}{item.assignment ? \` · \${item.assignment.servant_name} · \${item.assignment.role}\` : ""}</small></div>) : targetSchedule && targetAssignment ? <div className="admin-swap-service"><strong>{targetSchedule.service_name}</strong><small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetAssignment.servant_name} · {targetAssignment.role}</small></div> : <small role="status">Target assignment unavailable</small>}</div>
                       </div>
-                      <small>{request.details || "No details provided"}</small>
-                      <span className={`status-chip ${request.status}`}>{request.status}</span>
+                      <div className="admin-swap-footer"><span className={\`status-chip \${request.status}\`}>{request.status}</span>{groupedOffer&&<small>Recipient: {groupedOffer.response_status}</small>}{request.details&&<small>Note: {request.details}</small>}</div>
                     </div>
                     {request.status === "pending" && <div className="request-actions">
                       <button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
