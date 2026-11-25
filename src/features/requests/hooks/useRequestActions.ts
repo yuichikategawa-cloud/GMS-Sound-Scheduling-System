@@ -148,7 +148,10 @@ export function useRequestActions({
       details: details.trim(),
     });
     if (error) {
-      setMessage(error.message);
+      const message = /duplicate key|unique constraint|23505/i.test(error.message)
+        ? "This swap offer appears to have already been submitted. Refresh your Inbox and check your existing offers before trying again."
+        : error.message;
+      setMessage(message);
     } else {
       setSwapDraft(null);
       setMessage(`Your offer includes ${sourceAssignmentIds.length} of your service(s) and ${targetAssignments.length} of the recipient’s service(s). It has been sent for their response and administrator review.`);
