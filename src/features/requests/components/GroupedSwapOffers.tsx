@@ -5,7 +5,8 @@ import { fmtDate, shortTime } from "../../../shared/formatters";
 import type { ScheduleView } from "../../../types";
 
 
-export default function GroupedSwapOffers({ client, servantId, schedules, locationNames, onMessage }: {\n  client: NonNullable<typeof import("../../../supabase").supabase>;
+export default function GroupedSwapOffers({ client, servantId, schedules, locationNames, onMessage }: {
+  client: NonNullable<typeof import("../../../supabase").supabase>;
   servantId: string;
   schedules: ScheduleView[];
   locationNames: Record<string, string>;
@@ -27,8 +28,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
 
   useEffect(() => { void load(); }, [load]);
 
-  async function respond(offer: GroupedOffer, accept: boolean) {
-    if (!supabase) return;
+  async function respond(offer: GroupedSwapOffer, accept: boolean) {
     const assignmentIds = accept ? selected[offer.id] ?? [] : [];
     if (accept && !assignmentIds.length) {
       onMessage("Select at least one service, or decline the offer.");
