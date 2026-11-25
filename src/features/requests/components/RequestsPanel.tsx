@@ -231,7 +231,7 @@ export default function RequestsPanel({
                 }}
               >
                 <div className="inbox-item-body">
-                  <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification.title,notification.body)}`}>{getNotificationKindLabel(notification.title,notification.body)}</span></div>
+                  <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
                   <p>{notification.body}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
