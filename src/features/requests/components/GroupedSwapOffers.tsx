@@ -5,7 +5,7 @@ import { fmtDate, shortTime } from "../../../shared/formatters";
 import type { ScheduleView } from "../../../types";
 
 
-export default function GroupedSwapOffers({ servantId, schedules, locationNames, onMessage }: {
+export default function GroupedSwapOffers({ client, servantId, schedules, locationNames, onMessage }: {\n  client: NonNullable<typeof import("../../../supabase").supabase>;
   servantId: string;
   schedules: ScheduleView[];
   locationNames: Record<string, string>;
@@ -16,14 +16,14 @@ export default function GroupedSwapOffers({ servantId, schedules, locationNames,
   const [busy, setBusy] = useState<string | null>(null);
   const load = useCallback(async () => {
     if (!servantId) return;
-    const { data: next, error } = await loadRecipientGroupedSwapOffers(servantId);
+    const { data: next, error } = await loadRecipientGroupedSwapOffers(client, servantId);
     if (error) { onMessage(error.message); return; }
     setOffers(next);
     setSelected(current => Object.fromEntries(next.map(offer => [
       offer.id,
       current[offer.id] ?? offer.grouped_swap_offer_items.map(item => item.target_assignment_id),
     ])));
-  }, [servantId, onMessage]);
+  }, [client, servantId, onMessage]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -35,7 +35,7 @@ export default function GroupedSwapOffers({ servantId, schedules, locationNames,
       return;
     }
     setBusy(offer.id);
-    const { error } = await respondToGroupedSwapOffer(offer.id, accept, assignmentIds);
+    const { error } = await respondToGroupedSwapOffer(client, offer.id, accept, assignmentIds);
     setBusy(null);
     if (error) { onMessage(error.message); return; }
     onMessage(accept
