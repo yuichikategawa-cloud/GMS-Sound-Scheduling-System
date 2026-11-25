@@ -5,7 +5,10 @@ export type RecurringAvailabilityPattern =
   | "weekday"
   | "saturday"
   | "sunday"
+  | "first_week"
   | "second_week"
+  | "third_week"
+  | "last_week"
   | "nth_weekday"
   | "month_edges"
   | "custom_weekly";
@@ -60,7 +63,10 @@ function matchesPattern(rule: RecurringAvailabilityRule, date: Date): boolean {
   if (rule.pattern === "weekday") return day >= 1 && day <= 5;
   if (rule.pattern === "saturday") return day === 6;
   if (rule.pattern === "sunday") return day === 0;
+  if (rule.pattern === "first_week") return dayOfMonth >= 1 && dayOfMonth <= 7;
   if (rule.pattern === "second_week") return dayOfMonth >= 8 && dayOfMonth <= 14;
+  if (rule.pattern === "third_week") return dayOfMonth >= 15 && dayOfMonth <= 21;
+  if (rule.pattern === "last_week") return dayOfMonth >= 22 && dayOfMonth <= lastDay;
   if (rule.pattern === "month_edges") return dayOfMonth <= 3 || dayOfMonth > lastDay - 3;
   if (rule.pattern === "custom_weekly") {
     const selectedDays = (rule.weekdays ?? []).map(Number);
