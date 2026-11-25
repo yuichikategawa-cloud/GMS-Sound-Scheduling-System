@@ -170,7 +170,7 @@ AS $function$
 DECLARE
   v_offer public.grouped_swap_offers%rowtype;
   v_servant_id uuid;
-  v_count integer;
+  
   v_selected_count integer;
 BEGIN
   SELECT s.id INTO v_servant_id FROM public.servants s
@@ -189,8 +189,6 @@ BEGIN
     RETURN;
   END IF;
 
-  SELECT count(*) INTO v_count FROM public.grouped_swap_offer_items
-  WHERE offer_id=p_offer_id;
   SELECT count(DISTINCT x) INTO v_selected_count
   FROM unnest(coalesce(p_selected_assignment_ids,'{}')) x
   JOIN public.grouped_swap_offer_items i
@@ -277,7 +275,7 @@ BEGIN
       (recipient_user_id,title,body,notification_type,schedule_id,is_read,event_key)
     VALUES (v_target_servant_user,'Grouped swap completed',
       'Your accepted swap was completed. You received the requester's original service and kept any services you did not select.',
-      'swap',''||v_source.schedule_id,false,
+      'swap',v_source.schedule_id,false,
       'grouped-swap-target:'||p_offer_id::text)
     ON CONFLICT (event_key) WHERE event_key IS NOT NULL DO NOTHING;
   END IF;
