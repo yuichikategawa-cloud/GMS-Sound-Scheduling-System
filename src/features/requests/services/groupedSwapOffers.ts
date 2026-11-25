@@ -61,6 +61,7 @@ export type AdminGroupedSwapOffer = {
   id: string;
   response_status: "pending" | "accepted" | "declined";
   selected_assignment_ids: string[];
+  source_assignment_ids: string[];
 };
 
 export async function loadGroupedSwapOfferForRequest(
@@ -68,7 +69,7 @@ export async function loadGroupedSwapOfferForRequest(
   requestId: string,
 ): Promise<{ data: AdminGroupedSwapOffer | null; error: { message: string } | null }> {
   const result = await client.from("grouped_swap_offers")
-    .select("id,response_status,selected_assignment_ids")
+    .select("id,response_status,selected_assignment_ids,source_assignment_ids")
     .eq("request_id", requestId)
     .maybeSingle();
   return { data: result.data as AdminGroupedSwapOffer | null, error: result.error };
