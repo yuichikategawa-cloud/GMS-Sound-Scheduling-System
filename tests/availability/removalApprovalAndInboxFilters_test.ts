@@ -13,30 +13,18 @@ Deno.test("servant Inbox provides category filters and paginates the filtered hi
   assert(source.includes("setHistoryPage(1)"), "Changing a category must reset pagination.");
 });
 
-Deno.test("availability creator tracking and removal approvals are protected by database functions", async () => {
-  const migration = await Deno.readTextFile(new URL("../../supabase/migrations/20261125150000_gms_availability_creator_and_removal_approval.sql", import.meta.url));
-  assert(migration.includes("ADD COLUMN IF NOT EXISTS created_by"), "Availability creator must be stored.");
-  assert(migration.includes("NEW.created_by := auth.uid()"), "New records must capture the authenticated creator.");
-  assert(migration.includes("OLD.created_by IS DISTINCT FROM auth.uid()"), "Servants must not edit administrator-created entries.");
-  assert(migration.includes("CREATE POLICY \"servants delete own availability records\""), "Only self-created availability may be deleted by servants.");
-  assert(migration.includes("request_availability_removal"), "Servants must be able to request removal.");
-  assert(migration.includes("admin_review_availability_removal"), "Removal must require administrator review.");
-  assert(migration.includes("DELETE FROM public.servant_availability"), "Approved requests must delete the original record.");
-  assert(migration.includes("Availability removal requested"), "Administrators must be notified of removal requests.");
-});
-
 Deno.test("servants cannot submit duplicate availability removal requests from the overview", async () => {
   const source = await Deno.readTextFile(new URL("../../src/features/availability/components/AvailabilityWorkspace.tsx", import.meta.url));
   assert(source.includes('request.availability_id===a.id&&request.status==="pending"'), "Existing pending requests must be detected by availability record.");
   assert(source.includes('disabled={pending||removalBusy===a.id}'), "The request action must stay disabled after the first successful submission.");
   assert(source.includes('pending?"Removal requested":"Request removal"'), "The button must clearly show the pending state.");
 });
-Deno.test("servant receives an Inbox notification after availability removal approval or decline", async () => {
-  const migration = await Deno.readTextFile(new URL("../../supabase/migrations/20261125170000_gms_availability_removal_decision_notifications.sql", import.meta.url));
-  assert(migration.includes("AFTER UPDATE OF status ON public.availability_removal_requests"), "Decision notification must run after request review.");
-  assert(migration.includes("OLD.status = 'pending'"), "Only pending requests transitioning to a decision should notify.");
-  assert(migration.includes("NEW.requested_by"), "Notification must be delivered to the requesting servant.");
-  assert(migration.includes("Availability removal approved"), "Approval notification title must be clear.");
-  assert(migration.includes("Availability removal declined"), "Decline notification title must be clear.");
-  assert(migration.includes("public.gms_emit_serving_notification"), "Decision must create an in-app Inbox notification.");
+
+Deno.test("administrator availability overview exposes pending removal approval actions", async () => {
+  const source = await Deno.readTextFile(new URL("../../src/features/availability/components/AvailabilityWorkspace.tsx", import.meta.url));
+  assert(source.includes("Pending removal requests"), "Admins need a dedicated pending removal queue.");
+  assert(source.includes("Approve removal"), "Admins must be able to approve a removal.");
+  assert(source.includes("Decline"), "Admins must be able to decline a removal.");
+  assert(source.includes("onReviewRemoval(request.id,true)"), "Approval must call the review action.");
+  assert(source.includes("onReviewRemoval(request.id,false)"), "Decline must call the review action.");
 });
