@@ -23,26 +23,26 @@ The reviewed `main` and `develop` file contents already match for the current ap
 
 ## Approved grouped-swap recipient design
 
-The previous review incorrectly described the Production recipient component as having partial selection while `develop` accepted only the whole bundle. That statement was wrong: **the reviewed `develop` component already supports partial service selection.**
+The previous review correctly observed a difference between the two components, but made the wrong release decision by treating the Production variant as preferable. The approved `develop` UI is the product-design source of truth and must be followed.
 
-This PR now takes `src/features/requests/components/GroupedSwapOffers.tsx` from the reviewed `develop` tip so the reconciliation follows the approved design:
+This PR copies `src/features/requests/components/GroupedSwapOffers.tsx` directly from the reviewed `develop` tip. The approved interaction is:
 
-- A recipient can select one or more of the offered services instead of accepting the entire bundle.
-- The initial selection includes the currently available offered services; the recipient can deselect services they do not want.
-- Offered rows without a matching loaded schedule and assignment are filtered out of the selectable list.
-- The recipient's explicitly selected assignment IDs are sent to the existing `respond_grouped_swap_offer` RPC.
-- The administrator still reviews and executes the accepted selection; a recipient response does not directly mutate assignments.
+- The recipient sees the offered service group.
+- The recipient chooses **Accept offer** or **Decline offer** for the complete group; per-service selection is not part of the approved design.
+- Accepting sends all offered target assignment IDs; declining sends an empty ID list.
+- Rows without both a loaded schedule and assignment are filtered out of the displayed service list.
+- Acceptance does not immediately change assignments; the administrator reviews and executes the swap.
 
-The Requests service and Production database RPC already support `p_selected_assignment_ids`, so this UI correction requires no new database migration. The `develop` component is the product-design source of truth; Production-specific UI behavior is not substituted for it.
+The Production-only per-service checkbox variation is intentionally **not** copied. The existing Requests service and Production RPC already accept the offered assignment ID list through `p_selected_assignment_ids`, so following the approved UI design requires no new database migration.
 
-A source-contract regression test now protects the selection behavior and RPC argument mapping.
+A source-contract regression test now protects the whole-bundle accept/decline behavior, the displayed-row filter, and the RPC argument mapping.
 
 ## Changes brought over
 
 1. Registration UI and metadata now consistently handle Team Leader, Coach, and CG Leader signup states. A person does not enter their own leadership name; Team Leaders do not need leader phone numbers.
-2. The approved `develop` grouped-swap recipient component is used, including partial service selection and explicit selected-ID submission.
+2. The approved `develop` grouped-swap recipient component is used, with whole-bundle accept or decline.
 3. Direct-swap modal styling now includes the responsive destination flow, service/servant selection, validation state, dark-mode treatment, and compact exchange preview.
-4. Regression tests cover registration, grouped-swap recipient selection, recurring week patterns, availability removal and Inbox filters, administrator availability notifications, monthly serving-day limit, and responsive swap modal styles.
+4. Regression tests cover registration, grouped-swap whole-bundle recipient behavior, recurring week patterns, availability removal and Inbox filters, administrator availability notifications, monthly serving-day limit, and responsive swap modal styles.
 5. Staging QA and Phase 1 workflows run the corresponding tests.
 
 ## Migration and environment boundaries
@@ -59,7 +59,7 @@ This PR contains **no database migration changes**, no SQL execution, no Staging
 ## Validation and release gates
 
 - The release branch starts from the Production `main` baseline and carries only reviewed application/test/workflow changes.
-- The approved grouped-swap component is copied from the reviewed `develop` tip; the database contract remains the already-promoted Production RPC.
+- The approved `develop` grouped-swap recipient interaction is preserved exactly; Production-specific checkbox behavior is not substituted.
 - Test sources are aligned to the canonical migrations in `main`.
 - CI must pass on this branch before review.
 - This PR remains open and unmerged until review is complete.
