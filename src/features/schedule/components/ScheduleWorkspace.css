@@ -2393,18 +2393,6 @@
 @media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-card-heading>div>b{font-size:14px;}.daily-service-role>b{font-size:12px;}}
 
 /* Servant-facing assignment cards use service identity, not church identity. */
-.my-next-day-group{display:grid;gap:7px;margin-top:12px}
-.my-next-service{display:grid;gap:3px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--assignment-accent) 45%,var(--line));border-left:4px solid var(--assignment-accent);border-radius:9px;background:color-mix(in srgb,var(--assignment-accent) 9%,#fff)}
-.my-next-service.category-vss{--assignment-accent:#287fb8}
-.my-next-service.category-aog{--assignment-accent:#8062c7}
-.my-next-service.category-regular{--assignment-accent:#39865d}
-.my-next-service.category-special{--assignment-accent:#c18a24}
-.my-next-service>b{font-size:13px;color:var(--ink)}
-.my-next-service>span{font-size:11px;color:var(--muted);line-height:1.45}
-.my-next-service>span strong{color:var(--ink)}
-:root[data-theme="dark"] .my-next-service{background:color-mix(in srgb,var(--assignment-accent) 23%,#17243a);border-color:color-mix(in srgb,var(--assignment-accent) 65%,#40516d)}
-:root[data-theme="dark"] .my-next-service>b,:root[data-theme="dark"] .my-next-service>span strong{color:#f2f6fc}
-:root[data-theme="dark"] .my-next-service>span{color:#c0cbe0}
 
 /* Warning/status glyphs should remain subordinate to the message text. */
 .assignment-field-feedback svg{
@@ -2422,13 +2410,6 @@
   max-width:100%;
   justify-self:start;
   box-sizing:border-box;
-}
-.my-next-service>b{
-  font-size:16px;
-  line-height:1.3;
-}
-.my-next-service>span{
-  font-size:12px;
 }
 .daily-service-card-heading>div>b{
   font-size:16px;
@@ -2475,17 +2456,12 @@
   font-size:19px;
   line-height:1.3;
 }
-.my-next-service>b{
-  font-size:17px;
-  line-height:1.3;
-}
 .daily-service-card-heading>div>b{
   font-size:18px!important;
   line-height:1.3;
 }
 @media(max-width:520px){
   .schedule-card .service-title{font-size:17px}
-  .my-next-service>b{font-size:16px}
   .daily-service-card-heading>div>b{font-size:17px!important}
 }
 
@@ -2502,11 +2478,6 @@
   .my-next-card{padding:17px 18px!important}
   .my-next-heading b{font-size:18px!important;line-height:1.35}
   .my-next-date{font-size:22px!important;line-height:1.3}
-  .my-next-day-group{gap:8px;margin-top:14px}
-  .my-next-day-group>.church-identity-label{font-size:14px!important;padding:6px 10px}
-  .my-next-service{gap:5px;padding:13px 14px}
-  .my-next-service>b{font-size:19px!important;line-height:1.3}
-  .my-next-service>span{font-size:14px!important;line-height:1.45}
   .daily-head .daily-date{font-size:17px!important;line-height:1.35}
   .daily-head .daily-subtitle{font-size:13px!important;line-height:1.35}
   .daily-service-card{padding:14px!important}
@@ -2548,16 +2519,6 @@
 
 /* Service titles in "My next serving schedule" need a stronger hierarchy
    at every breakpoint, not only on phones. */
-.my-next-service>b{
-  font-size:20px!important;
-  line-height:1.32!important;
-}
-@media(max-width:600px){
-  .my-next-service>b{
-    font-size:21px!important;
-    line-height:1.3!important;
-  }
-}
 
 /* Make calendar dates the primary scan target while keeping service counts secondary. */
 .monthly-church-date>h4{
