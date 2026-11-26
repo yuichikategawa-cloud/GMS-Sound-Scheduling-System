@@ -152,7 +152,7 @@ Inspected on `develop` immediately after M1 merge commit `aeab105046f23aa9df2fce
 - `src/style.css`: 353 bytes / 7 lines; it is an import manifest for tokens, base, shared primitives, and dark theme.
 - `src/features/schedule/components/ScheduleWorkspace.css`: 146797 UTF-8 bytes / 3,408 lines.
 - `src/features/schedule/components/MonthlySmartScheduler.css`: 36,871 characters / 888 lines.
-- The pre-extraction Schedule stylesheet contained 768 `!important` occurrences, 107 media-query blocks, and approximately 957 hard-coded color occurrences. These are diagnostics, not automatic removal targets; the structural split does not remove or normalize them.
+- The pre-extraction Schedule stylesheet inventory recorded 768 `!important` occurrences, 107 media-query blocks, and approximately 957 hard-coded color occurrences. The M1 CSS guard now reports Schedule-wide diagnostics after expanding all 13 modules: 768 `!important` declarations, 797 hard-coded hex color values, and 211 repeated selector groups. These are diagnostics, not automatic removal targets; the structural split does not remove or normalize them.
 - `ScheduleWorkspace.tsx` imports `ScheduleWorkspace.css`; its related presentation is shared across `ScheduleManagementPanels.tsx`, `ScheduleDisplayComponents.tsx`, and `ScheduleDialogs.tsx`. The Monthly Smart Scheduler already has its own stylesheet import.
 
 ### M2.1 first extraction boundary
@@ -160,3 +160,27 @@ Inspected on `develop` immediately after M1 merge commit `aeab105046f23aa9df2fce
 The initial decomposition is implemented in [PR #159](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/159): `ScheduleWorkspace.css` remains the single import entry point and imports 13 contiguous modules under `src/features/schedule/components/schedule-workspace/`. The manifest preserves the original source order. A Deno regression test reconstructs the original Git blob SHA (`a1456a13c19c5be9bb08853a2e8208df1d830b61`) from the module contents, proving byte-for-byte extraction. The full Phase 1, Staging QA, Monthly Smart Scheduler, Production branch validation, and visual guardrail workflows all passed; the browser fixture reported 64 layout checks and 16 screenshots with zero failures. The 13 modules are transitional source-order boundaries, not the final component-scoped structure. Continue with component-specific grouping, moving matching light/dark/responsive rules together, only after reviewing selector ownership and visual parity. Selector consolidation, token replacement, specificity changes, and removal of `!important` remain separate reviewable tasks.
 
 The CSS ownership Deno tests and local Playwright fixture must expand the manifest imports in their declared order. Do not treat the representative-DOM screenshot fixture as an authenticated application baseline or pixel-diff test.
+
+
+### Schedule component ownership map — next M2.1 slice
+
+The current 13 files preserve source order and are transitional. The next pass should converge on these actual React ownership boundaries:
+
+| Component owner | Main visual responsibilities | Selector families to reconcile |
+|---|---|---|
+| `ScheduleWorkspace.tsx` | Workspace tabs, filters, view switches, page headings, calendar-period navigation and workspace disclosures | `.schedule-workspace-*`, `.filters`, `.calendar-switch`, `.filter-panel-*`, `.collapsible-panel`, `.calendar-period-*` |
+| `ScheduleManagementPanels.tsx` | Assignment overview, bulk assignment matrix, selection/pagination, workload guidance, recurring templates and generation controls | `.assignment-overview-*`, `.bulk-*`, `.workload-*`, `.generate-*`, `.template-*`, `.church-bulk-*` |
+| `ScheduleDisplayComponents.tsx` | Daily overview, church-grouped calendar, service cards, role cells and personal upcoming schedule | `.daily-*`, `.monthly-church-*`, `.church-schedule-*`, `.schedule-card`, `.my-*`, `.role-*`, `.coverage-pill` |
+| `ScheduleDialogs.tsx` | Direct/grouped swap flows and assignment dialogs | `.swap-*`, .swap-modal, assignment dialog-specific selectors; keep genuinely shared modal primitives global |
+| `MonthlySmartScheduler.tsx` / `MonthlySpecialServiceComposer.tsx` | Monthly planner, preview, workload, AI explanation and one-off service composer | Already use the separate `MonthlySmartScheduler.css`; retain as the M2.4 boundary |
+
+Do not simply move all dark-mode rules into one theme file. Co-locate a component's light, dark and responsive rules only after the final selector owner and cascade relationship are established. Generic selectors such as `.filters` and `.collapsible-panel` should be scoped only after all usage sites are verified.
+
+### M2.1 remaining work after the structural extraction
+
+- Map every selector group to the owning component above; identify selectors shared by multiple owners.
+- Split transitional modules into component-owned stylesheets while preserving import order and computed styles.
+- Co-locate each owner's light, dark, and responsive rules.
+- Replace broad generic selectors with explicit Schedule-scoped selectors where safe.
+- Reduce duplicate selectors, hard-coded colors, and `!important` only after computed-style and visual parity evidence.
+- Keep authenticated live-app and pixel-diff baselines deferred until a dedicated non-Production identity/environment exists.
