@@ -420,6 +420,7 @@ Deno.test("Schedule recurring-generation guidance retains readable semantic cont
 Deno.test("Schedule owns the card actions rendered by ScheduleDisplayComponents", async () => {
   const [component, scheduleCss, sharedCss, darkCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
     readScheduleStyles(),
     readRepoFile("src/styles/shared-components.css"),
     readRepoFile("src/styles/dark-theme.css"),
@@ -549,7 +550,7 @@ Deno.test("Daily Overview role-cell typography has a dedicated Schedule styleshe
 
 
 Deno.test("Personal upcoming assignments foundation has a dedicated Schedule stylesheet", async () => {
-  const [upcomingCss, workspaceCss, scheduleComponent, displayComponent] = await Promise.all([
+  const [upcomingCss, workspaceCss, scheduleComponent, displayComponent, upcomingAccentsCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
@@ -571,7 +572,7 @@ Deno.test("Personal upcoming assignments foundation has a dedicated Schedule sty
   assert(!workspaceCss.includes(".my-upcoming-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}"), "The extracted upcoming panel base declaration must not remain duplicated; later mobile refinements remain intentionally.");
   assert(!workspaceCss.includes(".my-upcoming-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}"), "The extracted upcoming item foundation must not remain duplicated.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Dark-theme upcoming panel overrides must remain in the main cascade.");
-  assert(workspaceCss.includes(".my-upcoming-item.category-vss"), "Later category-specific upcoming assignment refinements must remain in the main cascade.");
+  assert(upcomingAccentsCss.includes(".my-upcoming-item.category-vss"), "Later category-specific upcoming assignment refinements must live in the dedicated accents stylesheet.");
   assert(displayComponent.includes('className="my-upcoming-panel"') && displayComponent.includes("my-upcoming-item category-"), "Schedule display components must continue rendering the upcoming assignments structure.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const upcomingStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
