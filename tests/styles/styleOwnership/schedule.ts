@@ -355,7 +355,7 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
     ':root[data-theme="dark"] .collapsible-panel>summary small',
   ];
   for (const selector of ownedSelectors) {
-    const ownerCss = selector.includes(".assignment-field-feedback.") ? bulkAssignmentFeedbackCss : scheduleCss;
+    const ownerCss = scheduleCss;
     assert(ownerCss.includes(selector), "The dedicated Schedule stylesheet must own " + selector);
     assert(!globalRules.includes(selector), "Global dark-theme CSS must not retain Schedule-owned selector " + selector);
   }
