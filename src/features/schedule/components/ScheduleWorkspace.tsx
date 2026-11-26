@@ -4,6 +4,7 @@ import "./ScheduleWorkspace-Controls.css";
 import "./ScheduleWorkspace-DailyServiceCards.css";
 import "./ScheduleWorkspace-DailyServiceCardCategories.css";
 import "./ScheduleWorkspace-BulkAssignmentSelect.css";
+import "./ScheduleWorkspace-BulkAssignmentCenter.css";
 import "./ScheduleWorkspace.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
