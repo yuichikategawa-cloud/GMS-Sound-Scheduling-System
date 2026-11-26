@@ -207,6 +207,16 @@ The module names describe source-order slices, not exclusive component ownership
 
 Added `tests/schedule/scheduleCssComponentOwnership_test.ts` as a focused source-level guard. It checks representative static class anchors against the four actual Schedule component files (workspace, management panels, display components, and dialogs), and explicitly records `.assignment-field-feedback` as shared by Management and Dialogs. These anchors are intentionally not an exhaustive selector map and do not prove runtime visual parity. They protect the ownership boundary while the full selector-to-JSX inventory is completed.
 
+### First-pass selector-to-JSX audit — 26 November 2026
+
+A source-level pass compared the 16 extracted CSS modules with static `className` literals in the four Schedule component files. It found **1,016 distinct selector heads** in the module files: 65 selector groups intersected static class names found in more than one component, and 236 did not intersect any static class literal in those four files.
+
+These are triage counts, not an ownership verdict. The audit is intentionally conservative and incomplete: it does not fully parse JSX expressions/template literals, child components rendered inside the Schedule tree, class names assembled by helpers, global shared primitives, or selector applicability at runtime. In particular, the 236 unmatched selectors are **not** approved for deletion; some may be legacy styles, while others may belong to nested or dynamically composed markup. The 65 multi-owner intersections also include broad utility classes such as `.btn` and `.subtle`, so they do not all indicate genuine shared component ownership.
+
+**Next audit steps:** expand the JSX inventory to nested components and dynamic class expressions; distinguish shared primitives from true multi-owner selectors; inspect unmatched selectors against all Schedule descendants and app-wide usage; then choose a small, unambiguous component rule group for the first stylesheet move. Preserve the manifest order and do not move mixed light/dark/responsive rule groups until the corresponding owner and cascade relationship are confirmed.
+
+The latest visual workflow passed on implementation head `ba52fcf5f04fe97c42e6f73e3d03eebdd7b834c6`: 64 layout checks across eight viewports and two themes, 16 screenshots, zero failures. The evidence covers representative Availability, Requests, Schedule and Servants fixtures; it is not an authenticated live-app or pixel-diff baseline. The screenshot artifact is retained for seven days in [workflow run 45763494729](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45763494729).
+
 ### M2.1 remaining work after the structural extraction
 
 - Map every selector group to the owning component above; identify selectors shared by multiple owners.
