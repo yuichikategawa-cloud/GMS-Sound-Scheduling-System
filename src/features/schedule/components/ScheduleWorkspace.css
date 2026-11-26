@@ -1920,7 +1920,6 @@
 /* Servant mobile schedule: increase the hierarchy and assignment typography
    so the next serving date and each service can be scanned at a glance. */
 @media(max-width:600px){
-  .my-schedule-summary{gap:14px;margin-bottom:20px}
   .daily-head .daily-date{font-size:17px!important;line-height:1.35}
   .daily-head .daily-subtitle{font-size:13px!important;line-height:1.35}
 
