@@ -72,6 +72,22 @@ function staticClassNames(source: string): Set<string> {
   return classes;
 }
 
+
+function dynamicClassNamePrefixes(source: string): Set<string> {
+  const prefixes = new Set<string>();
+  const pattern = /className\\s*=\\s*\\{([^}]*)\\}/gs;
+  const tick = String.fromCharCode(96);
+  for (const match of source.matchAll(pattern)) {
+    const templateStart = match[1].indexOf(tick);
+    if (templateStart < 0) continue;
+    const prefixPart = match[1].slice(templateStart + 1).split("${")[0];
+    for (const token of prefixPart.split(/\\s+/)) {
+      if (/^[A-Za-z_][\\w-]*-$/.test(token)) prefixes.add(token);
+    }
+  }
+  return prefixes;
+}
+
 Deno.test("Schedule CSS ownership anchors remain in their owning React components", async () => {
   const violations: string[] = [];
 
@@ -116,8 +132,12 @@ Deno.test("Schedule CSS selector-to-JSX inventory reports component ownership", 
   for (const ownerName of componentNames) {
     const source = await Deno.readTextFile(owners[ownerName].path);
     const componentClasses = staticClassNames(source);
-    for (const className of componentClasses) {
-      if (!cssSelectors.has(className)) continue;
+    const dynamicPrefixes = dynamicClassNamePrefixes(source);
+    for (const className of cssSelectors) {
+      if (
+        !componentClasses.has(className) &&
+        ![...dynamicPrefixes].some(prefix => className.startsWith(prefix))
+      ) continue;
       const current = ownersBySelector.get(className) ?? [];
       current.push(ownerName);
       ownersBySelector.set(className, current);
