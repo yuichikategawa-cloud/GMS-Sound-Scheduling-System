@@ -138,7 +138,7 @@ Re-run relevant measurements from the latest `develop` before each implementatio
 | ID | Milestone | Priority | Initial status | Primary output |
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | Foundation | **Complete** | This inventory and measured baseline |
-| M1 | Strengthen modularity and visual regression guardrails | High | In progress | Automated dependency, CSS, and visual validation |
+| M1 | Strengthen modularity and visual regression guardrails | High | **Complete** | Automated dependency, CSS, and visual validation |
 | M2 | CSS architecture modularization | Highest implementation priority | **In progress** | Smaller, owned, scoped feature styles; consistent tokens and cascade |
 | M3 | Feature component and state decomposition | High | Not started | Smaller cohesive components and feature hooks |
 | M4 | Application composition and root orchestration | High | Not started | Thin `App.tsx`, clear session/navigation/dashboard controllers |
