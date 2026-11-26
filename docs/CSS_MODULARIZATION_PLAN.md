@@ -217,6 +217,19 @@ These are triage counts, not an ownership verdict. The audit is intentionally co
 
 The latest visual workflow passed on implementation head `ba52fcf5f04fe97c42e6f73e3d03eebdd7b834c6`: 64 layout checks across eight viewports and two themes, 16 screenshots, zero failures. The evidence covers representative Availability, Requests, Schedule and Servants fixtures; it is not an authenticated live-app or pixel-diff baseline. The screenshot artifact is retained for seven days in [workflow run 45763494729](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45763494729).
 
+### M2.1 validation evidence — 26 November 2026
+
+Latest implementation head validated: `ba52fcf5f04fe97c42e6f73e3d03eebdd7b834c6` (PR #159).
+
+- Phase 1 full test set: passed — [workflow run 45763494677](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45763494677). Frontend TypeScript/Vite build, Deno suite, and rollback-only staging SQL regressions all passed.
+- Modularity browser visual guardrails: passed — [workflow run 45763494729](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45763494729). Playwright smoke matrix and screenshot upload steps completed successfully.
+- Staging QA: passed — [workflow run 45763494648](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45763494648).
+- Monthly Smart Scheduler validation: passed — [workflow run 45763494717](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45763494717).
+- Production-branch validation: passed — [workflow run 45763494679](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45763494679).
+- Visual evidence artifact `gms-modularity-visual-evidence` was created (1,218,395 bytes; not expired at validation time).
+
+**Scope qualification:** these are source/CI and representative-DOM browser smoke results. They are not authenticated live-app pixel-diff evidence. A dedicated non-Production test identity/environment is still required before claiming full live visual parity. M2.1 therefore remains in progress: the 16-file import manifest is a structural extraction, not yet final component-owned CSS.
+
 ### M2.1 remaining work after the structural extraction
 
 - Map every selector group to the owning component above; identify selectors shared by multiple owners.
