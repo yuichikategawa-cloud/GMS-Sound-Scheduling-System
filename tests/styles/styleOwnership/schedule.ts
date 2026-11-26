@@ -549,7 +549,7 @@ Deno.test("Personal upcoming assignments foundation has a dedicated Schedule sty
   assert(!workspaceCss.includes(".my-upcoming-item{display:flex;"), "The extracted upcoming item foundation must not remain duplicated.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Dark-theme upcoming panel overrides must remain in the main cascade.");
   assert(workspaceCss.includes(".my-upcoming-item.category-vss"), "Later category-specific upcoming assignment refinements must remain in the main cascade.");
-  assert(displayComponent.includes('className="my-upcoming-panel"') && displayComponent.includes('className="my-upcoming-item'), "Schedule display components must continue rendering the upcoming assignments structure.");
+  assert(displayComponent.includes('className="my-upcoming-panel"') && displayComponent.includes('my-upcoming-item category-'), "Schedule display components must continue rendering the upcoming assignments structure.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const upcomingStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
