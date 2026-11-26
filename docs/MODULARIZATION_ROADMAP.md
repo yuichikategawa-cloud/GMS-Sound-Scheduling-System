@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current baseline commit:** `b75061ca604e11241e156d2b1e3d1c742d5f8b93`  
+**Current integration commit:** `93f06912a06b7f1e46c262f027fd35a858c84c7a`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -138,8 +138,8 @@ Re-run relevant measurements from the latest `develop` before each implementatio
 | ID | Milestone | Priority | Initial status | Primary output |
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | Foundation | **Complete** | This inventory and measured baseline |
-| M1 | Strengthen modularity and visual regression guardrails | High | In progress | Automated dependency, CSS, and visual validation |
-| M2 | CSS architecture modularization | Highest implementation priority | Not started | Smaller, owned, scoped feature styles; consistent tokens and cascade |
+| M1 | Strengthen modularity and visual regression guardrails | High | **Complete** | Automated dependency, CSS, and visual validation |
+| M2 | CSS architecture modularization | Highest implementation priority | **In progress** | Smaller, owned, scoped feature styles; consistent tokens and cascade |
 | M3 | Feature component and state decomposition | High | Not started | Smaller cohesive components and feature hooks |
 | M4 | Application composition and root orchestration | High | Not started | Thin `App.tsx`, clear session/navigation/dashboard controllers |
 | M5 | Scheduling domain and Smart Scheduler modularization | High | Not started | Separable optimizer stages and clearer scheduling UI composition |
@@ -204,8 +204,16 @@ Acceptance criteria:
 
 ### M2 — CSS architecture modularization
 
-**Status: Not started**  
+**Status: In progress**  
 **Implementation priority:** First major refactoring milestone after M1 guardrails.
+
+**M2.1 — Schedule Workspace: Partially complete**  
+**Merged:** 26 November 2026  
+**PR:** [#161 — Extract Schedule Workspace control styles](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/161)  
+**Squash merge:** `93f06912a06b7f1e46c262f027fd35a858c84c7a`  
+The `.filters` and `.collapsible-panel` rules were moved to `src/features/schedule/components/ScheduleWorkspace-Controls.css`. `ScheduleWorkspace.tsx` imports this stylesheet before `ScheduleWorkspace.css`; declarations were moved without changing values. Schedule ownership tests now treat both stylesheets as one feature-owned style surface. All applicable PR checks passed: frontend, frontend build, build, Deno, Deno tests, SQL staging, SQL regression source, and browser visual smoke. The isolated staging AI Worker deployment job was skipped by workflow conditions; no deployment was performed.
+
+This closes only the first cohesive slice of M2.1. The remaining Schedule Workspace CSS responsibilities still need to be mapped and extracted in small groups. The milestone must not be marked complete until the remaining ownership boundaries and visual checks are satisfied.
 
 Principles:
 - Split by component/visual responsibility, not by arbitrary line count.
@@ -218,6 +226,9 @@ Principles:
 
 Work sequence:
 - [ ] **M2.1 Schedule Workspace:** split layout, filters, daily overview, schedule/calendar cards, bulk assignment, recurring templates, servant schedule, dialogs, responsive rules, and theme rules according to component ownership.
+  - [x] Extract filter controls (`.filters`) and generic disclosure panel (`.collapsible-panel`) into `ScheduleWorkspace-Controls.css`; preserve import order and update ownership tests (PR #161).
+  - [ ] Map and extract daily service card styles, including responsive and light/dark rules, without changing the existing cascade or visual behavior.
+  - [ ] Continue with bulk assignment, recurring template/generation controls, personal schedule, and dialog styles as separately verified slices.
 - [ ] **M2.2 Availability:** separate entry forms, overview/list, recurring restrictions, serving preferences, deadline, responsive, and theme styles.
 - [ ] **M2.3 Servant Information:** separate overview/statistics, directory/records, qualification editor, account linking, merge/delete dialogs, responsive, and theme styles.
 - [ ] **M2.4 Monthly Smart Scheduler:** separate planner controls, preview/calendar, workload summaries, special-service composer, AI explanation, responsive, and theme styles.
@@ -375,7 +386,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 ### Current next action
 
-**M1 is complete.** PR #158 was squash-merged into `develop` as `aeab105046f23aa9df2fceaffe5fce1349205f5c`. **M2.1 is underway in PR #161.** The first extraction isolates filter and disclosure controls into `ScheduleWorkspace-Controls.css`, retains original cascade order, and updates the style ownership tests. Await CI/browser evidence before considering merge; continue with the next cohesive Schedule CSS group only after this slice is verified. Keep the authenticated live-app and pixel-diff suite deferred until a dedicated non-Production test identity/environment is available.
+**M1 is complete.** PR #158 was squash-merged into `develop` as `aeab105046f23aa9df2fceaffe5fce1349205f5c`. **The first M2.1 slice is complete.** PR #161 was squash-merged as `93f06912a06b7f1e46c262f027fd35a858c84c7a`; the Schedule filter and disclosure styles now have a dedicated stylesheet and all applicable CI/browser checks passed. Continue M2.1 with a responsibility map and carefully scoped extraction of the daily service card styles. Keep the authenticated live-app and pixel-diff suite deferred until a dedicated non-Production test identity/environment is available.
 
 ## 8. Change log
 
@@ -387,6 +398,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 | 26 Nov 2026 | Verified all five M1 workflows on head `b2a0a76a4d838c0a317ec0dd39fc621341931dfd`: Modularity visual guardrails (64 layout checks, 16 screenshots), Staging QA, Monthly Smart Scheduler, Production branch validation, and full Phase 1 validation all passed. | Workflow runs `45746955531`, `45746955519`, `45746955520`, `45746955535`, `45746955543` |
 | 26 Nov 2026 | Squash-merged PR #158 into `develop`; M1 completed. Began M2.1 Schedule Workspace CSS decomposition. No Production deployment, database migration, or runtime business-rule change is authorized by this milestone. | Merge commit `aeab105046f23aa9df2fceaffe5fce1349205f5c` |
 | 26 Nov 2026 | Opened M2.1 PR #161 to extract Schedule filter/disclosure controls into a dedicated stylesheet, preserving cascade order and updating style ownership tests. CI and browser checks are pending. | [PR #161](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/161), head `289ead5b51a07f1a6589acdea86d8c33dcd0c62e` |
+| 26 Nov 2026 | Merged PR #160 to correct the milestone overview (M1 Complete, M2 In progress), then merged PR #161. The Schedule filter/disclosure CSS extraction passed all applicable CI and browser checks; the remaining M2.1 work stays open. | `880d48e45bc9002303af12f8ee81ccb05034f5ce`; `93f06912a06b7f1e46c262f027fd35a858c84c7a` |
 
 ---
 
