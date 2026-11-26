@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./ScheduleDialogs.css";
 import type { FormEvent } from "react";
 import { X, AlertTriangle, Info, CheckCircle2, ShieldCheck, ArrowLeftRight } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant } from "../../../types";

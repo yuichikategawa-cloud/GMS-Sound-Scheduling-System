@@ -33,7 +33,11 @@ const cssPaths = [
   if (entry.endsWith(".css")) return fs.existsSync(fullPath) ? [fullPath] : [];
   return collectCss(fullPath);
 });
-const uniqueCssPaths = [...new Set(cssPaths)];
+const scheduleDialogsCss = path.join(root, "src/features/schedule/components/ScheduleDialogs.css");
+const uniqueCssPaths = [
+  ...new Set(cssPaths.filter((file) => path.resolve(file) !== path.resolve(scheduleDialogsCss))),
+  ...(fs.existsSync(scheduleDialogsCss) ? [scheduleDialogsCss] : []),
+];
 if (uniqueCssPaths.length < 8) throw new Error("Expected global shell and four feature stylesheet groups; found only " + uniqueCssPaths.length + " CSS files.");
 function inlineCssImports(file, loaded = new Set()) {
   const absolute = path.resolve(file);
