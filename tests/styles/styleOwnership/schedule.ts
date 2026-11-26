@@ -1,9 +1,9 @@
-import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
+async function readScheduleStyles() {\n  const [workspaceCss, controlsCss] = await Promise.all([\n    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),\n    readRepoFile("src/features/schedule/components/ScheduleWorkspaceControls.css"),\n  ]);\n  return workspaceCss + "\\n" + controlsCss;\n}\n\nimport { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
   const [globalCss, scheduleCss] = await Promise.all([
     readGlobalStyles(),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readScheduleStyles(),
   ]);
 
   for (const selector of [
@@ -89,7 +89,7 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
 Deno.test("Schedule owns its remaining dark-theme and responsive presentation rules", async () => {
   const [globalCss, scheduleCss, sharedCss, darkThemeCss] = await Promise.all([
     readGlobalStyles(),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readScheduleStyles(),
     readRepoFile("src/styles/shared-components.css"),
     readRepoFile("src/styles/dark-theme.css"),
   ]);
@@ -152,7 +152,7 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
 });
 
 Deno.test("Schedule recurring-generation guidance retains readable semantic contrast", async () => {
-  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const scheduleCss = await readScheduleStyles();
   assert(scheduleCss.includes(':root[data-theme="dark"] .generate-panel .generate-note-title'), "Schedule must explicitly style the generation guidance title in dark mode.");
   assert(scheduleCss.includes("color: var(--text-primary) !important;"), "The generation guidance title must use the dark theme's primary text token.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .generate-panel .generate-note p span'), "Generation guidance descriptions must use a dark-theme secondary text rule.");
@@ -161,7 +161,7 @@ Deno.test("Schedule recurring-generation guidance retains readable semantic cont
 Deno.test("Schedule owns the card actions rendered by ScheduleDisplayComponents", async () => {
   const [component, scheduleCss, sharedCss, darkCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readScheduleStyles(),
     readRepoFile("src/styles/shared-components.css"),
     readRepoFile("src/styles/dark-theme.css"),
   ]);
