@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `d2cf032a907c405ec4534954d5e8c1e44cd25f17`  
+**Current integration commit:** `2551d99eadb5294dcd385807d747c6a2797254c6`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -405,7 +405,11 @@ PR #212 completed the nineteenth bounded slice: the existing 760px mobile Daily 
 
 PR #215 completed the twentieth bounded slice: the personal upcoming-assignment panel/list foundation now lives in `ScheduleWorkspace-PersonalUpcomingAssignments.css`, imported after the personal summary foundation and before `ScheduleWorkspace.css`. The shared church-wide bulk-action rules remain in the main stylesheet; later category accents, dark-theme overrides, and mobile typography refinements remain in their original cascade positions. All applicable checks passed: Deno, frontend, frontend build, build, SQL regression source, and browser visual smoke. The isolated Staging AI Worker job was skipped; no deployment occurred.
 
-**Next:** map the separate category/theme refinements for personal upcoming assignments, preserving the later dark-theme and responsive override order. Keep sticky-header behavior as a separate product decision; do not introduce it as part of CSS modularization. M2.1 remains in progress; do not mark it complete until its remaining scoped work and acceptance criteria are satisfied. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity and approved environment are available.
+PR #221 was closed without merging after its branch was superseded by a refreshed current-base implementation; no code from #221 was merged separately.
+
+PR #222 is the twenty-first bounded slice, pending validation: personal upcoming-assignment church identity rails, service-category surfaces, category-specific accent borders, and dark-theme category treatments now live in `ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css`, loaded after the main Schedule stylesheet. Generic upcoming-panel dark-theme surfaces and later typography/mobile refinements remain in `ScheduleWorkspace.css`.
+
+**Next:** validate PR #222, then map any remaining personal upcoming-list typography and responsive refinements as a separate pass. Keep sticky-header behavior as a separate product decision; do not introduce it as part of CSS modularization. M2.1 remains in progress; do not mark it complete until its remaining scoped work and acceptance criteria are satisfied. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity and approved environment are available.
 ## 8. Change log
 
 | Date (Asia/Jakarta) | Update | Evidence |
@@ -501,3 +505,6 @@ PR #215 completed the twentieth bounded slice: the personal upcoming-assignment 
 | 26 Nov 2026 | Opened M2.1 PR #215 to extract the personal upcoming-assignment panel/list foundation into `ScheduleWorkspace-PersonalUpcomingAssignments.css`. Shared church-wide bulk-action rules remain in the main stylesheet; later category, dark-theme, and mobile typography refinements remain in their original cascade positions. Schedule style aggregation and focused ownership, responsive breakpoint, dark-theme retention, component structure, import-order, and CSS-balance assertions were added. No assignment behavior changed. CI pending. | [PR #215](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/215); branch `feature/m2-1-personal-upcoming-assignments-css-v2` |
 | 26 Nov 2026 | Squash-merged M2.1 PR #215 after all applicable checks passed (Deno, frontend, frontend build, build, SQL regression source, and browser visual smoke). The isolated Staging AI Worker job was skipped; no deployment occurred. The personal upcoming-assignment foundation now lives in `ScheduleWorkspace-PersonalUpcomingAssignments.css`; shared church-wide bulk-action rules and later category/theme refinements remain in the main cascade. | [PR #215](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/215); merge commit `41dabc350bb0a85c34d698d3d9def55a93b3b565` |
 | 26 Nov 2026 | Merged documentation-only PR #217, recording the PR #215 implementation merge, twenty completed M2.1 CSS extractions, and the next personal upcoming-assignment category/theme review. This follow-up reconciles the roadmap baseline to the documentation merge commit. | [PR #217](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/217); merge commit `d2cf032a907c405ec4534954d5e8c1e44cd25f17` |
+
+
+| 26 Nov 2026 | Opened M2.1 PR #222 as the refreshed current-base replacement for superseded PR #221. The personal upcoming-assignment church-identity rails, service-category surfaces, category-specific accents, and dark-theme category refinements are isolated in `ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css`; generic panel dark-theme and later typography/mobile refinements remain in the main cascade. Schedule style aggregation and focused ownership, retained-theme/typography, import-order, and CSS-balance assertions were added. CI pending. | [PR #222](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/222); branch `feature/m2-1-upcoming-assignment-accents-css-v2` |
