@@ -191,9 +191,10 @@ Deno.test("global dark controls use one shared theme surface across generic and 
 });
 
 Deno.test("shared dark secondary buttons and action controls have one effective rule", async () => {
-  const [css, scheduleCss] = await Promise.all([
+  const [css, scheduleCss, generationPanelCss] = await Promise.all([
     readGlobalStyles(),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-RecurringGenerationPanel.css"),
   ]);
   const normalizedCss = css.replace(/\s+/g, "");
   assert(normalizedCss.split(':root[data-theme="dark"].btn.secondary,:root[data-theme="dark"].icon-btn,:root[data-theme="dark"].bulk-row-action{').length - 1 === 1,
@@ -208,8 +209,8 @@ Deno.test("shared dark secondary buttons and action controls have one effective 
     "The superseded bulk-row action palette must be removed.");
   assert(css.split(':root[data-theme="dark"] .bulk-row-action.danger{').length - 1 === 1,
     "The explicit dangerous action treatment must remain unique.");
-  assert(scheduleCss.includes(":root[data-theme=\"dark\"] .generate-toggle-hint{"),
-    "Schedule must keep the generation hint's separate dark-mode treatment.");
+  assert(generationPanelCss.includes(":root[data-theme=\"dark\"] .generate-toggle-hint{"),
+    "The recurring-generation panel stylesheet must keep the generation hint's separate dark-mode treatment.");
   assert(!css.includes(".action-dialog .btn.secondary{"),
     "The superseded action-dialog secondary button override must be removed.");
   assert(!css.includes(".schedule-overview-shortcuts .btn.secondary{"),
