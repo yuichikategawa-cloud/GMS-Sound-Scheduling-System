@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingAssignmentsCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -21,8 +21,9 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingAssignmentsCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -522,3 +523,36 @@ Deno.test("Personal schedule summary foundation has a dedicated Schedule stylesh
   assertBalancedCss(summaryCss, "ScheduleWorkspace-PersonalScheduleSummary.css");
 });
 
+
+
+Deno.test("Personal upcoming assignment foundation has a dedicated Schedule stylesheet", async () => {
+  const [upcomingCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const declaration of [
+    ".my-upcoming-panel{background:#fff;",
+    ".my-upcoming-panel-head{display:flex;",
+    ".my-upcoming-location{margin-top:14px}",
+    ".my-upcoming-list{display:grid;gap:8px}",
+    ".my-upcoming-item{display:flex;justify-content:space-between;",
+    ".my-upcoming-info{display:grid;gap:3px;min-width:0}",
+    ".my-upcoming-actions{display:flex;gap:6px;",
+    ".my-upcoming-empty{font-size:13px;",
+  ]) {
+    assert(upcomingCss.includes(declaration), "Personal upcoming assignment stylesheet must own " + declaration);
+  }
+  assert(upcomingCss.includes("@media(max-width:720px){.my-upcoming-item{align-items:flex-start;flex-direction:column}"), "Upcoming assignment items must retain their 720px stacked layout.");
+  assert(!workspaceCss.includes(".my-upcoming-panel{background:#fff;"), "The extracted upcoming panel foundation must not remain duplicated in the main stylesheet.");
+  assert(!workspaceCss.includes(".my-upcoming-panel-head{display:flex;"), "The extracted upcoming panel header layout must not remain duplicated.");
+  assert(!workspaceCss.includes(".my-upcoming-item{display:flex;justify-content:space-between;"), "The extracted upcoming assignment item foundation must not remain duplicated.");
+  assert(workspaceCss.includes(".church-bulk-actions{background:#fff;"), "Church-wide admin action panel styling must remain in the main stylesheet.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Dark-theme upcoming panel treatment must remain in the main cascade.");
+  assert(workspaceCss.includes(".my-upcoming-item.category-vss"), "Service-category surfaces must remain in the main cascade.");
+  assert(workspaceCss.includes(".my-upcoming-location{border-left:4px solid var(--church-band"), "Church identity accents must remain in the main cascade.");
+  const upcomingStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
+  const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  assert(upcomingStylesIndex >= 0 && workspaceStylesIndex > upcomingStylesIndex, "Upcoming assignment foundation must load before the later workspace refinements.");
+  assertBalancedCss(upcomingCss, "ScheduleWorkspace-PersonalUpcomingAssignments.css");
+});
