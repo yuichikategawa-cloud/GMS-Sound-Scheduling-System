@@ -17,6 +17,7 @@ import "./ScheduleWorkspace-PersonalScheduleSummary.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";
 import "./ScheduleWorkspace-RecurringGenerationFooter.css";
 import "./ScheduleWorkspace.css";
+import "./ScheduleWorkspace-PersonalScheduleSummaryTheme.css";
 import "./ScheduleWorkspace-SwapDialogFoundation.css";
 import "./ScheduleWorkspace-RecurringGenerationPanel.css";
 import "./ScheduleWorkspace-NewTemplateFormControls.css";
