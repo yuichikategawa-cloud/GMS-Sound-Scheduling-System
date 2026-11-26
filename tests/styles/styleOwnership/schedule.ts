@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingAccentsCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -24,8 +24,9 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + personalUpcomingAccentsCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -585,8 +586,9 @@ Deno.test("Personal upcoming assignments foundation has a dedicated Schedule sty
 
 
 Deno.test("Personal upcoming assignment category and church-accent refinements have a dedicated Schedule stylesheet", async () => {
-  const [accentsCss, workspaceCss, scheduleComponent] = await Promise.all([
+  const [accentsCss, upcomingTypographyCss, workspaceCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
@@ -627,10 +629,40 @@ Deno.test("Personal upcoming assignment category and church-accent refinements h
   assert(!workspaceCss.includes(".my-upcoming-item.category-vss{--assignment-accent:#287fb8"), "The extracted VSS accent rule must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss{background:color-mix'), "The extracted dark VSS category treatment must not remain in the main stylesheet.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic upcoming panel dark-theme surface styling must remain in the main cascade.");
-  assert(workspaceCss.includes(".my-upcoming-info b{\n  font-size:16px;"), "Upcoming assignment typography refinements must remain in the main cascade for a separate extraction.");
+  assert(upcomingTypographyCss.includes(".my-upcoming-info b{"), "Upcoming assignment typography refinements must live in their dedicated stylesheet.");
   const baseStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const accentsStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
   assert(baseStylesIndex >= 0 && workspaceStylesIndex > baseStylesIndex && accentsStylesIndex > workspaceStylesIndex, "Upcoming assignment refinements must load after the personal foundation and main workspace cascade.");
   assertBalancedCss(accentsCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css");
+});
+
+
+Deno.test("Personal upcoming assignment typography and responsive refinements have a dedicated Schedule stylesheet", async () => {
+  const [typographyCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ".my-upcoming-info b{",
+    ".my-upcoming-info span,",
+    "@media(max-width:520px){",
+    ".my-upcoming-panel{padding:17px!important}",
+    ".my-upcoming-panel-head{gap:8px}",
+    ".my-upcoming-location{margin-top:16px}",
+    ".my-upcoming-item{gap:11px;padding:14px!important}",
+    ".my-upcoming-actions .btn{min-height:40px",
+  ]) {
+    assert(typographyCss.includes(selector), "Upcoming assignment typography stylesheet must own " + selector);
+  }
+  assert(!workspaceCss.includes(".my-upcoming-info b{"), "Desktop upcoming assignment typography must not remain in the main stylesheet.");
+  assert(!workspaceCss.includes(".my-upcoming-panel{padding:17px!important}"), "Upcoming panel mobile refinements must not remain in the main stylesheet.");
+  assert(!workspaceCss.includes(".my-upcoming-actions .btn{min-height:40px"), "Upcoming action-button mobile refinements must not remain in the main stylesheet.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic dark-theme panel surfaces must remain in the main cascade.");
+  const accentsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
+  const typographyIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css";');
+  const laterWorkspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewHeader.css";');
+  assert(accentsIndex >= 0 && typographyIndex > accentsIndex && laterWorkspaceIndex > typographyIndex, "Personal upcoming typography must load after its foundation/accent refinements and before unrelated later Schedule styles.");
+  assertBalancedCss(typographyCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css");
 });

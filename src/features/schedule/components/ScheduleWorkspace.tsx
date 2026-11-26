@@ -15,6 +15,7 @@ import "./ScheduleWorkspace-PersonalScheduleSummary.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";
 import "./ScheduleWorkspace.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";
+import "./ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css";
 import "./ScheduleWorkspace-DailyOverviewHeader.css";
 import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";
 import "./ScheduleWorkspace-DailyOverviewRoleCellTypography.css";
