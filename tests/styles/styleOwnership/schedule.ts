@@ -1118,3 +1118,32 @@ Deno.test("Swap dialog shell and form controls have a dedicated Schedule stylesh
   assert(workspaceIndex >= 0 && foundationIndex > workspaceIndex && headerIndex > foundationIndex && contentIndex > headerIndex, "Swap dialog foundation must load after the main Schedule cascade and before its header/content refinements.");
   assertBalancedCss(foundationCss, "ScheduleWorkspace-SwapDialogFoundation.css");
 });
+
+
+Deno.test("Personal Schedule summary dark-theme surfaces have a dedicated stylesheet", async () => {
+  const [themeCss, workspaceCss, summaryCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ':root[data-theme="dark"] .my-next-card',
+    ':root[data-theme="dark"] .my-days-card',
+    ':root[data-theme="dark"] .my-schedule-summary>div',
+    "background:#1b2437!important",
+    "background:#202f46!important",
+    "border-color:#40516d!important",
+  ]) assert(themeCss.includes(selector), "Personal Schedule theme stylesheet must own " + selector);
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Personal My Next dark surface must not remain in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal My Days dark surface must not remain in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-schedule-summary>div'), "Personal summary dark surface must not remain in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .church-bulk-actions'), "Shared church bulk action theme ownership remains in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .calendar-workspace-heading'), "Shared calendar heading theme ownership remains in ScheduleWorkspace.css.");
+  assert(summaryCss.includes(".my-schedule-summary{"), "Personal Schedule summary layout remains in its foundation stylesheet.");
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const themeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummaryTheme.css";');
+  const swapFoundationIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialogFoundation.css";');
+  assert(workspaceIndex >= 0 && themeIndex > workspaceIndex && swapFoundationIndex > themeIndex, "Personal Schedule theme must load after the shared workspace cascade and before subsequent dialog-specific refinements.");
+  assertBalancedCss(themeCss, "ScheduleWorkspace-PersonalScheduleSummaryTheme.css");
+});
