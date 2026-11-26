@@ -8,7 +8,7 @@ const [workspaceCss, swapDialogCss] = await Promise.all([
     new URL("../../src/features/schedule/components/ScheduleWorkspace-SwapDialog.css", import.meta.url),
   ),
 ]);
-const css = workspaceCss + "\\n" + swapDialogCss;
+const css = workspaceCss + "\n" + swapDialogCss;
 
 Deno.test("direct swap modal styles its destination flow and validation state responsively", () => {
   for (const fragment of [
