@@ -357,7 +357,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 | ID | Milestone | Status | PR / merge evidence | Last updated |
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | **Complete** | Static review at `b75061ca604e11241e156d2b1e3d1c742d5f8b93` | 26 Nov 2026 |
-| M1 | Dependency, CSS, and visual regression guardrails | **In progress** | `feature/m1-architecture-css-guardrails` (PR pending) | 26 Nov 2026 |
+| M1 | Dependency, CSS, and visual regression guardrails | **In progress** | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158) — `feature/m1-architecture-css-guardrails` | 26 Nov 2026 |
 | M2 | CSS architecture modularization | Not started | — | 26 Nov 2026 |
 | M3 | Feature component and state decomposition | Not started | — | 26 Nov 2026 |
 | M4 | Application composition and root orchestration | Not started | — | 26 Nov 2026 |
@@ -373,7 +373,7 @@ Continue **M1 — Strengthen modularity and visual regression guardrails**. The 
 | Date (Asia/Jakarta) | Update | Evidence |
 |---|---|---|
 | 26 Nov 2026 | Created roadmap; completed static baseline review; measured CSS/source structure; established M0–M6 milestones. No application code changed. | Baseline `develop` commit `b75061ca604e11241e156d2b1e3d1c742d5f8b93` |
-| 26 Nov 2026 | Started M1.1 on `feature/m1-architecture-css-guardrails`: expanded import graph coverage, added CSS structure/ownership guardrails and advisory CSS diagnostics, and wired both into the existing regression workflow. M1 remains in progress; CSS suite decomposition and browser visual checks are outstanding. | Based on `develop` `8f1654f9cbd6391c2cff61bff2dc07f2b72fb143`; PR pending |
+| 26 Nov 2026 | Started M1.1 on `feature/m1-architecture-css-guardrails`: expanded import graph coverage, added CSS structure/ownership guardrails and advisory CSS diagnostics, and wired both into the existing regression workflow. M1 remains in progress; CSS suite decomposition and browser visual checks are outstanding. | Based on `develop` `8f1654f9cbd6391c2cff61bff2dc07f2b72fb143`; [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158) |
 
 ---
 
