@@ -415,7 +415,7 @@ Deno.test("Recurring-generation footer foundation has a dedicated Schedule style
   assert(!workspaceCss.includes(".generate-footer label{display:grid;gap:5px;"), "Extracted footer label foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes("@media(max-width:700px){.template-options{grid-template-columns:1fr}.generate-footer"), "Extracted footer mobile rules must not remain in the main stylesheet.");
   assert(workspaceCss.includes(".generate-footer{gap:13px 14px;margin-top:17px;padding:2px 0 5px}"), "Later generation footer spacing refinements must remain in the main cascade.");
-  assert(workspaceCss.includes(":root[data-theme=\\"dark\\"] .generate-footer input"), "Later dark-theme generation footer control refinements must remain in the main cascade.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .generate-footer input'), "Later dark-theme generation footer control refinements must remain in the main cascade.");
   const footerIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-RecurringGenerationFooter.css";');
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   assert(footerIndex >= 0 && workspaceIndex > footerIndex, "Generation footer foundation must load immediately before the main Schedule cascade.");
