@@ -1,6 +1,6 @@
-import { readScheduleStyles } from "./styleOwnership/helpers.ts";
-
 /// <reference lib="deno.ns" />
+
+import { readScheduleStyles } from "./styleOwnership/helpers.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
