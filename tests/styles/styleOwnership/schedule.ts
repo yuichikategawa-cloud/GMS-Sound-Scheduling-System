@@ -816,7 +816,7 @@ Deno.test("Daily service-card heading typography has a dedicated Schedule styles
   for (const selector of [
     ".daily-service-card-heading>div>b{",
     ".daily-service-card-heading>div>span{",
-    ".daily-service-card-heading>small{font-size:10px}",
+    ".daily-service-card-heading>small{font-size:10px;}",
     ":root[data-theme=\"dark\"] .daily-service-card-heading>div>b{",
     ".daily-service-card.category-vss .daily-service-card-heading>div>b",
     ".daily-service-card.category-regular .daily-service-card-heading>div>span",
