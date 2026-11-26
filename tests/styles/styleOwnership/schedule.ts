@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss] = await Promise.all([
+  const [workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css"),
@@ -16,6 +16,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-GenerationGuidance.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePicker.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePickerOptions.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-NewTemplateForm.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkApplyFooter.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewCellPresentation.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
@@ -34,7 +35,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePickerResponsive.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -480,6 +481,37 @@ Deno.test("Recurring template selection list and removal controls have a dedicat
   const responsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-TemplatePickerResponsive.css";');
   assert(toolbarIndex >= 0 && optionsIndex > toolbarIndex && workspaceIndex > optionsIndex && responsiveIndex > workspaceIndex, "Template selection foundation must load after the desktop toolbar but before the main cascade and late responsive refinements.");
   assertBalancedCss(optionsCss, "ScheduleWorkspace-TemplatePickerOptions.css");
+});
+
+Deno.test("Recurring service-template creation form has a dedicated Schedule stylesheet", async () => {
+  const [formCss, workspaceCss, managementPanels, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-NewTemplateForm.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const declaration of [
+    ".new-template-form{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));",
+    ".new-template-form label{display:grid;",
+    ".new-template-form input,.new-template-form select{width:100%;",
+    ".new-template-form button{min-height:39px;",
+    ".new-template-help{grid-column:1/-1;",
+    "@media(max-width:800px){.new-template-form{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+    "@media(max-width:520px){.new-template-form{grid-template-columns:1fr}.new-template-form button{width:100%}}",
+  ]) {
+    assert(formCss.includes(declaration), "New template form stylesheet must own " + declaration);
+    assert(!workspaceCss.includes(declaration), "Extracted new template form foundation must not remain in ScheduleWorkspace.css: " + declaration);
+  }
+  assert(managementPanels.includes('className="new-template-form"') && managementPanels.includes('className="new-template-help"'), "The recurring-template panel must retain its matching form and helper DOM.");
+  assert(workspaceCss.includes(".new-template-form input:not([type=\"checkbox\"]):focus"), "Form focus treatment must remain in the main cascade.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .new-template-form input:not([type="checkbox"])'), "Dark-theme input treatment must remain in the main cascade.");
+  assert(workspaceCss.includes(".new-template-form .schedule-error"), "Validation error layout must remain in the main cascade.");
+  assert(workspaceCss.includes("@media(max-width:760px){") && workspaceCss.includes(".new-template-help{grid-column:1/-1;text-align:center}"), "Later mobile helper alignment must remain in the main cascade.");
+  const optionsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-TemplatePickerOptions.css";');
+  const formIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-NewTemplateForm.css";');
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  assert(optionsIndex >= 0 && formIndex > optionsIndex && workspaceIndex > formIndex, "New template form foundation must load after template selection options and before the main cascade.");
+  assertBalancedCss(formCss, "ScheduleWorkspace-NewTemplateForm.css");
 });
 
 Deno.test("Schedule recurring-generation guidance retains readable semantic contrast", async () => {
