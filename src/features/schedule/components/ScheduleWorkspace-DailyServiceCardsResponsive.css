@@ -1,0 +1,8 @@
+/* Daily Service card container refinements at narrow viewport widths.
+   Loaded last to preserve the final mobile card-shell cascade. */
+@media(max-width:520px){
+  .daily-service-cards{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .daily-service-card{padding:14px!important}
+}
