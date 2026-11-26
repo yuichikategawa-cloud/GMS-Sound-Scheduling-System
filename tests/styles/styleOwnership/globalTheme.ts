@@ -191,9 +191,8 @@ Deno.test("global dark controls use one shared theme surface across generic and 
 });
 
 Deno.test("shared dark secondary buttons and action controls have one effective rule", async () => {
-  const [css, scheduleCss, generationPanelCss] = await Promise.all([
+  const [css, generationPanelCss] = await Promise.all([
     readGlobalStyles(),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-RecurringGenerationPanel.css"),
   ]);
   const normalizedCss = css.replace(/\s+/g, "");
