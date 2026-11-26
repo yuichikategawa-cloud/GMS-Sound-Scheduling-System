@@ -14,6 +14,7 @@ import "./ScheduleWorkspace-BulkAssignmentMatrixResponsive.css";
 import "./ScheduleWorkspace-PersonalScheduleSummary.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";
 import "./ScheduleWorkspace.css";
+import "./ScheduleWorkspace-DailyServiceCardTypography.css";
 import "./ScheduleWorkspace-MyNextServiceCards.css";
 import "./ScheduleWorkspace-PersonalMyDaysCardResponsive.css";
 import "./ScheduleWorkspace-PersonalMyNextPanel.css";
