@@ -1,0 +1,180 @@
+import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
+
+Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
+  const [globalCss, scheduleCss] = await Promise.all([
+    readGlobalStyles(),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+  ]);
+
+  for (const selector of [
+    ".schedule-grid",
+    ".schedule-card",
+    ".daily-overview",
+    ".daily-card",
+    ".assignment-overview-card",
+    ".bulk-assignment-center",
+    ".generate-panel",
+    ".template-picker",
+    ".my-upcoming-panel",
+    ".swap-modal",
+    ".filters",
+    ".collapsible-panel",
+  ]) {
+    const escaped = selector.split(".").join("\\.");
+    const pattern = new RegExp("(^|[\\n}])\\s*" + escaped + "\\s*\\{");
+    assert(!pattern.test(globalCss), selector + " base presentation must be owned by ScheduleWorkspace.css.");
+  }
+  assert(!globalCss.includes(".filters"), "Global styles must not retain Schedule-owned filter selectors.");
+  assert(!globalCss.includes(".collapsible-panel"), "Global styles must not retain Schedule-owned disclosure selectors.");
+  assert(!globalCss.includes(".toolbar.serving-toolbar .toolbar-actions"), "Global styles must not retain Schedule-only toolbar sizing.");
+  assert(scheduleCss.includes(".toolbar.serving-toolbar .toolbar-actions"), "ScheduleWorkspace.css must own tablet toolbar action sizing.");
+
+  assert(scheduleCss.includes(".filters{display:grid;"), "Schedule filter grid styles must live with the Schedule feature.");
+  assert(scheduleCss.includes("@media(max-width:760px){.filters{grid-template-columns:repeat(2,minmax(0,1fr));}"), "Schedule tablet filter layout must remain feature-owned.");
+  assert(scheduleCss.includes("@media(max-width:520px){.filters{grid-template-columns:minmax(0,1fr);"), "Schedule narrow-phone filter layout must remain feature-owned.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .filters label{'), "Schedule filter labels must retain dark-mode contrast in the feature stylesheet.");
+  assert(scheduleCss.includes(".collapsible-panel>summary{"), "Schedule disclosure summary styling must remain feature-owned.");
+  assert(scheduleCss.includes(".schedule-grid{"), "Schedule grid styles must live with the Schedule feature.");
+  assert(scheduleCss.includes(".assignment-overview-card{"), "Assignment overview styles must live with the Schedule feature.");
+  assert(scheduleCss.includes(".bulk-assignment-center{"), "Bulk assignment styles must live with the Schedule feature.");
+  assert(scheduleCss.includes(".bulk-apply-footer{"), "ScheduleWorkspace.css must own the bulk action footer base layout.");
+  assert(scheduleCss.includes("@media(max-width:700px)"), "ScheduleWorkspace.css must own the bulk action footer mobile layout.");
+  assert(scheduleCss.includes("@media (min-width: 701px)"), "ScheduleWorkspace.css must own the desktop generation guidance layout.");
+  assert(scheduleCss.includes(".template-picker-head > .clear-btn{"), "ScheduleWorkspace.css must own the desktop template action controls.");
+  for (const selector of [".bulk-apply-footer", ".generate-note", ".template-picker-head"]) {
+    assert(!globalCss.includes(selector), "Global styles must not retain Schedule-owned selector " + selector + ".");
+  }
+  assert(scheduleCss.includes("@media(max-width:1100px)"), "The existing desktop/tablet Schedule breakpoint must be preserved.");
+  assert(scheduleCss.includes("@media(max-width:760px)"), "The existing mobile Schedule breakpoint must be preserved.");
+  assert(scheduleCss.includes("@media(max-width:430px)"), "The existing compact-phone Schedule breakpoint must be preserved.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .calendar-switch'), "Schedule must own its calendar grouping switch dark-mode surface.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .calendar-switch button.selected'), "Schedule must own its selected calendar switch dark-mode state.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .calendar-switch span'), "Schedule must own its calendar switch label contrast.");
+  assert(!globalCss.includes(".calendar-switch"), "Global styles must not retain Schedule calendar switch selectors.");
+
+  assert(scheduleCss.includes(':root[data-theme="dark"] .schedule-workspace-tabs'), "Schedule tabs must own their dark-mode presentation.");
+  assert(scheduleCss.includes(".church-schedule-heading{"), "Church schedule heading base styling must live with the Schedule feature.");
+  assert(scheduleCss.includes(".church-schedule-group{"), "Church schedule group base styling must live with the Schedule feature.");
+  assert(!globalCss.includes(".church-schedule-heading{"), "Global styles must not retain the Schedule church heading base selector.");
+  assert(!globalCss.includes(".church-schedule-group{"), "Global styles must not retain the Schedule church group base selector.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .daily-location-name'), "Schedule daily location labels must use feature-owned dark styling.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .daily-assignee-cell'), "Schedule daily assignment cells must use feature-owned dark styling.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .role-box'), "Schedule role boxes must use feature-owned dark styling.");
+  const hasGlobalScheduleDailyThemeRule = globalCss.split("{").some(rule => {
+    const selector = rule.slice(rule.lastIndexOf("}") + 1);
+    return selector.includes(':root[data-theme="dark"]') && [
+      ".daily-", ".schedule-card", ".schedule-location-group", ".church-schedule-",
+      ".role-box", ".role-missing", ".coverage-pill", ".service-title",
+    ].some(target => selector.includes(target));
+  });
+  assert(!hasGlobalScheduleDailyThemeRule, "Global styles must not retain Schedule daily-overview dark selectors.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-assignment-center'), "Schedule bulk assignment must own its dark-mode presentation.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card'), "Schedule assignment overview cards must own their dark-mode presentation.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .my-upcoming-item'), "Personal upcoming schedule cards must own their dark-mode presentation.");
+  const scheduleAssignmentTargets = [
+    ".schedule-workspace-tabs", ".church-bulk-actions", ".assignment-overview",
+    ".assignment-workload-detail", ".bulk-assignment", ".bulk-church-group",
+    ".bulk-copy", ".bulk-preview", ".bulk-matrix", ".workload-", ".generate-",
+    ".template-", ".swap-source", ".my-upcoming", ".my-days-card", ".my-next-",
+    ".my-schedule-summary", ".calendar-workspace-heading",
+  ];
+  const hasGlobalScheduleAssignmentThemeRule = globalCss.split("{").some(rule => {
+    const selector = rule.slice(rule.lastIndexOf("}") + 1);
+    const themed = selector.includes(':root[data-theme="dark"]') || selector.includes('.app-shell[data-theme="dark"]');
+    return themed && scheduleAssignmentTargets.some(target => selector.includes(target));
+  });
+  assert(!hasGlobalScheduleAssignmentThemeRule, "Global styles must not retain Schedule assignment-management dark selectors.");
+});
+
+Deno.test("Schedule owns its remaining dark-theme and responsive presentation rules", async () => {
+  const [globalCss, scheduleCss, sharedCss, darkThemeCss] = await Promise.all([
+    readGlobalStyles(),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/styles/shared-components.css"),
+    readRepoFile("src/styles/dark-theme.css"),
+  ]);
+  const globalRules = globalCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  const darkThemeRules = darkThemeCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  const ownedSelectors = [
+    ':root[data-theme="dark"] .schedule-workspace-panel',
+    ':root[data-theme="dark"] .assignment-workspace-heading h2',
+    ':root[data-theme="dark"] .assignment-workspace-heading .subtle',
+    ':root[data-theme="dark"] .calendar-period',
+    ':root[data-theme="dark"] .filter-panel-collapsible > .filter-title',
+    ':root[data-theme="dark"] .assignment-coverage-pill',
+    ':root[data-theme="dark"] .bulk-selected-count',
+    ':root[data-theme="dark"] .schedule-error',
+    ':root[data-theme="dark"] .assignment-field-feedback.blocked',
+    ':root[data-theme="dark"] .assignment-field-feedback.warning',
+    ':root[data-theme="dark"] .assignment-field-feedback.clear',
+    ':root[data-theme="dark"] .role-assignment-field',
+    '.daily-card > .daily-head',
+    '.daily-service-row.role-count-3',
+    '.daily-service-row.role-count-2',
+    '.app-shell[data-theme="dark"] .daily-location-name',
+    '.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell',
+    '.bulk-group-selection-actions .link-btn',
+    '.bulk-church-group > summary',
+    ':root[data-theme="dark"] .bulk-apply-footer',
+    ':root[data-theme="dark"] .new-template-form',
+    ':root[data-theme="dark"] .new-template-form input',
+    ':root[data-theme="dark"] .new-template-form select',
+    ':root[data-theme="dark"] .new-template-help',
+    ':root[data-theme="dark"] .control-center-alert',
+    ':root[data-theme="dark"] .location-text',
+    ':root[data-theme="dark"] .time-text',
+    ':root[data-theme="dark"] .date-text',
+    ':root[data-theme="dark"] .collapsible-panel>summary',
+    ':root[data-theme="dark"] .collapsible-panel>summary b',
+    ':root[data-theme="dark"] .collapsible-panel>summary small',
+  ];
+  for (const selector of ownedSelectors) {
+    assert(scheduleCss.includes(selector), "ScheduleWorkspace.css must own " + selector);
+    assert(!globalRules.includes(selector), "Global dark-theme CSS must not retain Schedule-owned selector " + selector);
+  }
+
+  assert(scheduleCss.includes(".bulk-servant-list{"), "Schedule must own its two-column bulk servant selector.");
+  assert(scheduleCss.includes("@media (max-width: 760px){.bulk-servant-list{"), "Schedule must own its tablet-width bulk servant layout.");
+  assert(scheduleCss.includes("@media (max-width: 430px){.bulk-servant-list{"), "Schedule must own its compact-phone bulk servant layout.");
+  assert(sharedCss.includes(".bulk-servant-list{"), "The reusable bulk servant list base surface must remain in shared CSS.");
+  assert(!darkThemeRules.includes(".bulk-servant-list"), "The global dark-theme module must not own Schedule's bulk servant layout.");
+
+  for (const selector of [
+    ':root[data-theme="dark"] .message-banner',
+    ':root[data-theme="dark"] .bulk-row-action',
+  ]) {
+    assert(globalRules.includes(selector), "Shared dark-theme presentation must remain global: " + selector);
+  }
+  assert(scheduleCss.includes("@media (max-width: 760px)"), "Schedule mobile overrides must retain the 760px breakpoint.");
+  assert(scheduleCss.includes("@media (max-width: 430px)"), "Schedule compact-phone overrides must retain the 430px breakpoint.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+  assertBalancedCss(globalCss, "src/styles/dark-theme.css");
+});
+
+Deno.test("Schedule recurring-generation guidance retains readable semantic contrast", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .generate-panel .generate-note-title'), "Schedule must explicitly style the generation guidance title in dark mode.");
+  assert(scheduleCss.includes("color: var(--text-primary) !important;"), "The generation guidance title must use the dark theme's primary text token.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .generate-panel .generate-note p span'), "Generation guidance descriptions must use a dark-theme secondary text rule.");
+});
+
+Deno.test("Schedule owns the card actions rendered by ScheduleDisplayComponents", async () => {
+  const [component, scheduleCss, sharedCss, darkCss] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/styles/shared-components.css"),
+    readRepoFile("src/styles/dark-theme.css"),
+  ]);
+
+  assert(component.includes('className="card-actions"'),
+    "ScheduleDisplayComponents must keep rendering the administrator card actions.");
+  assert(scheduleCss.includes(".card-actions{display:flex;justify-content:flex-end;gap:7px;"),
+    "ScheduleWorkspace.css must own the card action base layout.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .card-actions{'),
+    "ScheduleWorkspace.css must own the card action dark divider.");
+  assert(!sharedCss.includes(".card-actions{"),
+    "The Schedule-only card action base must not remain in shared-components.css.");
+  assert(!darkCss.includes(".card-actions"),
+    "The Schedule-only card action dark override must not remain in dark-theme.css.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
