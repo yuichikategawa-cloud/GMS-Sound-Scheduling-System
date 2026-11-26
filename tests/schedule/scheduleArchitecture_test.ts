@@ -332,7 +332,10 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
 });
 
 Deno.test("Calendar date headers stay distinct and next-service titles are prominent at every breakpoint", async () => {
-  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+  const [styles, nextService] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalNextService.css", import.meta.url)),
+  ]);
 
   const dateStyle = styles.slice(styles.lastIndexOf("/* Calendar date headers should read as distinct day markers"));
   assert(dateStyle.includes(".monthly-church-date>h4,") &&
@@ -343,8 +346,8 @@ Deno.test("Calendar date headers stay distinct and next-service titles are promi
     dateStyle.includes("background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important"),
     "Calendar date headers must have a clearly contrasting treatment in both light and dark themes.");
 
-  assert(dateStyle.includes(".my-next-service>b{\n  font-size:20px!important") &&
-    dateStyle.includes("@media(max-width:600px){\n  .my-next-service>b{\n    font-size:21px!important"),
+  assert(nextService.includes(".my-next-service>b{\n  font-size:20px!important") &&
+    nextService.includes("@media(max-width:600px){\n  .my-next-service>b{\n    font-size:21px!important"),
     "Next serving service titles must be larger on desktop and slightly larger again on mobile.");
 });
 
