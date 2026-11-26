@@ -8,6 +8,7 @@ import "./ScheduleWorkspace-BulkAssignmentCenter.css";
 import "./ScheduleWorkspace-GenerationGuidance.css";
 import "./ScheduleWorkspace-TemplatePicker.css";
 import "./ScheduleWorkspace-BulkApplyFooter.css";
+import "./ScheduleWorkspace-DailyOverviewResponsive.css";
 import "./ScheduleWorkspace.css";
 import "./ScheduleWorkspace-DailyOverviewHeader.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
