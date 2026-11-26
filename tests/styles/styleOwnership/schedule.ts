@@ -1,12 +1,13 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, bulkAssignmentSelectCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentSelect.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + workspaceCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + bulkAssignmentSelectCss + "\n" + workspaceCss;
 }
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
@@ -46,6 +47,8 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   assert(scheduleCss.includes(".schedule-grid{"), "Schedule grid styles must live with the Schedule feature.");
   assert(scheduleCss.includes(".assignment-overview-card{"), "Assignment overview styles must live with the Schedule feature.");
   assert(scheduleCss.includes(".bulk-assignment-center{"), "Bulk assignment styles must live with the Schedule feature.");
+  assert(scheduleCss.includes(".bulk-servant-select-wrap{"), "The custom bulk servant selector wrapper must remain Schedule-owned.");
+  assert(scheduleCss.includes(".bulk-servant-select-display{"), "The visible selected-value layer must remain Schedule-owned.");
   assert(scheduleCss.includes(".bulk-apply-footer{"), "ScheduleWorkspace.css must own the bulk action footer base layout.");
   assert(scheduleCss.includes("@media(max-width:700px)"), "ScheduleWorkspace.css must own the bulk action footer mobile layout.");
   assert(scheduleCss.includes("@media (min-width: 701px)"), "ScheduleWorkspace.css must own the desktop generation guidance layout.");
