@@ -556,6 +556,7 @@ Deno.test("Personal upcoming assignments foundation has a dedicated Schedule sty
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
   ]);
   for (const selector of [
     ".my-upcoming-panel{",
