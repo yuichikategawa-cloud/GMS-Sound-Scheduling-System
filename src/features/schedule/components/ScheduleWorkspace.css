@@ -1551,56 +1551,6 @@
   }
 }
 
-/* The mobile daily overview date stays on one clear line beside its coverage pill. */
-.daily-head-copy{
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.daily-date-compact{
-  display: none;
-}
-
-@media (max-width: 760px){.daily-card > .daily-head{
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    flex-direction: row !important;
-    gap: 8px !important;
-    min-width: 0;
-  }.daily-head-copy{
-    flex: 1 1 0;
-    min-width: 0;
-  }.daily-date-full{
-    display: none !important;
-  }.daily-date-compact{
-    display: block !important;
-    white-space: nowrap !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 14px !important;
-    line-height: 1.25;
-  }.daily-subtitle{
-    font-size: 10px !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }.daily-head-right{
-    display: flex !important;
-    align-items: center !important;
-    gap: 5px !important;
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }.daily-head-right .coverage-pill{
-    padding: 4px 6px !important;
-    font-size: 8px !important;
-    line-height: 1.15;
-  }.daily-head-right > svg{
-    width: 15px;
-    height: 15px;
-  }
-}
-
 /* Dirty matrix rows are explicit: row publish/unpublish also commits staged role changes first. */
 .bulk-matrix-pending{
   display: inline-block;
