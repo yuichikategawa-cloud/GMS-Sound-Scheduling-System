@@ -57,18 +57,16 @@ const owners: Record<string, ComponentOwner> = {
 function staticClassNames(source: string): Set<string> {
   const classes = new Set<string>();
   const patterns = [
-    /className\\s*=\\s*"([^"]*)"/g,
-    /className\\s*=\\s*'([^']*)'/g,
-    /className\\s*=\\s*\\{\\s*"([^"]*)"\\s*\\}/g,
-    /className\\s*=\\s*\\{\\s*'([^']*)'\\s*\\}/g,
-    /className\\s*=\\s*\\{\\s*`([^`]*)`\\s*\\}/g,
+    /className\s*=\s*"([^"]*)"/g,
+    /className\s*=\s*'([^']*)'/g,
+    /className\s*=\s*\{\s*"([^"]*)"\s*\}/g,
+    /className\s*=\s*\{\s*'([^']*)'\s*\}/g,
   ];
 
   for (const pattern of patterns) {
     for (const match of source.matchAll(pattern)) {
-      const literal = match[1].replace(/\\$\\{[^}]*\\}/g, " ");
-      for (const token of literal.split(/\\s+/)) {
-        if (/^[A-Za-z_][\\w-]*$/.test(token)) classes.add(token);
+      for (const token of match[1].split(/\s+/)) {
+        if (/^[A-Za-z_][\w-]*$/.test(token)) classes.add(token);
       }
     }
   }
@@ -91,8 +89,8 @@ Deno.test("Schedule CSS ownership anchors remain in their owning React component
 
   if (violations.length > 0) {
     throw new Error(
-      "Schedule CSS ownership anchors drifted from their React components:\\n" +
-        violations.join("\\n"),
+      "Schedule CSS ownership anchors drifted from their React components:\n" +
+        violations.join("\n"),
     );
   }
 });
