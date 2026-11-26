@@ -425,3 +425,8 @@ Validated implementation head: `1b43bdfb50b28221de152b11aec3ad9c635e607c`.
 - [Production branch validation — 45770975119](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45770975119): passed.
 
 The first ownership test found the 700px matrix-toolbar alignment rule still embedded in the transitional media block; it was moved into the component stylesheet. The subsequent byte-for-byte test caught a nested media wrapper in the reconstruction helper; the helper now reinserts only the inner rule into the original media block. The unchanged original Git blob hash assertion passed on the validated head. No test was weakened. No Vercel Preview or Production deployment occurred. M2.1 remains in progress.
+
+
+### Documentation revalidation — matrix toolbar/header — 26 November 2026
+
+The roadmap and this plan now record the successful matrix responsive reconstruction correction. The code head `1b43bdfb50b28221de152b11aec3ad9c635e607c` passed all five required workflows, with byte-for-byte Git blob reconstruction, 64 browser layout checks, 16 screenshots, 22 CSS files loaded, and zero browser failures. The documentation-only follow-up `632674683b1d61971be569258568eadae870a3e3` also passed all five workflows (Phase 1 run `45771299314`, Staging QA `45771299326`, Monthly Smart Scheduler `45771299255`, Production branch validation `45771300629`, Modularity visual guardrails `45771299294`). No application CSS or business logic changed in the documentation commit. M2.1 remains open; next work is the remaining matrix body/sticky-column ownership extraction.
