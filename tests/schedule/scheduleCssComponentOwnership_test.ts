@@ -33,12 +33,12 @@ const owners: Record<string, ComponentOwner> = {
     path: "src/features/schedule/components/ScheduleDisplayComponents.tsx",
     classes: [
       "daily-card",
-      "daily-service-card",
+      "daily-service-cards",
       "monthly-church-overview",
       "my-upcoming-panel",
       "my-next-card",
       "schedule-card",
-      "coverage-pill",
+      "daily-church-tabs",
     ],
   },
   dialogs: {
