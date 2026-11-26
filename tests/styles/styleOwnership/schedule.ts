@@ -420,7 +420,6 @@ Deno.test("Schedule recurring-generation guidance retains readable semantic cont
 Deno.test("Schedule owns the card actions rendered by ScheduleDisplayComponents", async () => {
   const [component, scheduleCss, sharedCss, darkCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
     readScheduleStyles(),
     readRepoFile("src/styles/shared-components.css"),
     readRepoFile("src/styles/dark-theme.css"),
