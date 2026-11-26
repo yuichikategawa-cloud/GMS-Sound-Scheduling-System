@@ -1090,10 +1090,11 @@ Deno.test("Monthly church date headers have a dedicated presentation stylesheet"
 
 
 Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule stylesheet", async () => {
-  const [feedbackCss, workspaceCss, matrixSizingCss, scheduleComponent] = await Promise.all([
+  const [feedbackCss, workspaceCss, matrixSizingCss, cellThemeCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentFeedback.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentCellTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
@@ -1113,7 +1114,8 @@ Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule styles
   assert(!workspaceCss.includes(".assignment-field-feedback"), "Feedback presentation and theme rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-assignment-cell{display: grid;"), "Feedback-cell layout must not remain in ScheduleWorkspace.css.");
   assert(workspaceCss.includes(".bulk-assignment-cell > select{"), "Selector sizing remains in the main Schedule cascade.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'), "Dark selector-control styling remains outside feedback ownership.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'), "Dark selector-control styling must not remain in the shared workspace stylesheet.");
+  assert(cellThemeCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'), "Dark selector-control styling belongs to the dedicated cell theme stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const matrixSizingIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentMatrixSizing.css";');
   const feedbackIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentFeedback.css";');
