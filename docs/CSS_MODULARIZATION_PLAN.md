@@ -203,6 +203,10 @@ The module names describe source-order slices, not exclusive component ownership
 
 **Required next operation:** build a selector-to-JSX usage inventory and split by individual rule groups, including their dark and media-query variants. Retain the manifest as the compatibility entry point until all moved rules have a stable owner and actual rendered-component visual evidence. The current representative-DOM Playwright fixture is a layout smoke test only; it does not authorize a broad component stylesheet move or establish authenticated live-app pixel parity.
 
+### Component ownership regression anchors
+
+Added `tests/schedule/scheduleCssComponentOwnership_test.ts` as a focused source-level guard. It checks representative static class anchors against the four actual Schedule component files (workspace, management panels, display components, and dialogs), and explicitly records `.assignment-field-feedback` as shared by Management and Dialogs. These anchors are intentionally not an exhaustive selector map and do not prove runtime visual parity. They protect the ownership boundary while the full selector-to-JSX inventory is completed.
+
 ### M2.1 remaining work after the structural extraction
 
 - Map every selector group to the owning component above; identify selectors shared by multiple owners.
