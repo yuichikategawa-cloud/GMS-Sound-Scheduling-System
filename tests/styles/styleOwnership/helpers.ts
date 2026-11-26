@@ -40,6 +40,13 @@ export async function readScheduleStyles(): Promise<string> {
   if (managementInsertion < 0) {
     throw new Error("ScheduleWorkspace.css must retain the daily overview module used as the management CSS reconstruction anchor.");
   }
-  modules.splice(managementInsertion + 1, 0, managementPanels);
+  const managementCascadeAnchor = '\n\n\n:root[data-theme="dark"] .calendar-switch{background:#202c42';
+  if (!modules[managementInsertion].includes(managementCascadeAnchor)) {
+    throw new Error("Schedule management pagination extraction anchor moved; refusing to reconstruct an altered CSS cascade.");
+  }
+  modules[managementInsertion] = modules[managementInsertion].replace(
+    managementCascadeAnchor,
+    managementPanels + managementCascadeAnchor,
+  );
   return modules.join("") + dialogs;
 }

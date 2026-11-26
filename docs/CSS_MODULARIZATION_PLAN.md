@@ -276,6 +276,13 @@ Moved the isolated `.bulk-pagination` rule group (desktop layout, button sizing,
 
 Ownership was verified against the JSX: `.bulk-pagination` is rendered by the management panels component around the upcoming-services pagination control. The group has no Schedule-specific dark-theme override; its responsive rule travels with the base group. The remaining module-10 selectors stay in the compatibility manifest because it contains mixed Display and Management ownership.
 
-The Deno style reader inserts the extracted stylesheet immediately after module 10 when reconstructing the original pre-split CSS blob, preserving byte-for-byte source reconstruction. The browser smoke fixture loads the new component stylesheet after the Schedule manifest and before the dialog stylesheet. The extracted selectors are unique to this pagination group, so this later component stylesheet load does not supersede another matching Schedule rule group.
+The Deno style reader reinserts the extracted stylesheet at its exact original position inside module 10 when reconstructing the pre-split CSS blob. The first CI run caught that appending it after the whole module changed the blob hash; the insertion now uses a guarded cascade anchor immediately before the dark calendar overrides. The browser smoke fixture loads the new component stylesheet after the Schedule manifest and before the dialog stylesheet. The extracted selectors are unique to this pagination group, so this later component stylesheet load does not supersede another matching Schedule rule group.
 
 Added a CSS ownership regression test for the component import and both desktop/mobile rule anchors. No business logic, assignment rules, schedule behavior, theme tokens, or production configuration changed. Full five-workflow validation is required on this commit before proceeding.
+
+
+### Reconstruction regression correction — 26 November 2026
+
+The first full Phase 1 run after extraction caught a source-order reconstruction mismatch: the extracted pagination rules had originally appeared inside module 10, before the dark calendar overrides, not at the end of module 10. The browser fixture and all other validation workflows passed, but the byte-for-byte Git blob test failed with hash `846f5801187b5a9b92a592c008104eea016cf3b7` instead of the expected `a1456a13c19c5be9bb08853a2e8208df1d830b61`.
+
+Corrected `readScheduleStyles()` to reinsert the extracted component stylesheet at the exact in-module cascade anchor before the dark calendar overrides. The helper now fails closed if that anchor moves. This restores the original source order for reconstruction and aggregate diagnostics; the actual component stylesheet remains imported by `ScheduleManagementPanels.tsx`. Full CI revalidation is pending.
