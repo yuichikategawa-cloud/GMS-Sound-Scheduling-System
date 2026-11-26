@@ -401,7 +401,9 @@ PR #202 completed the seventeenth bounded slice: the final contiguous Direct Swa
 
 PR #206 completed the eighteenth bounded slice: the servant-facing personal schedule summary foundation (summary grid, day-count card, next-schedule card, labels, details, empty state, and the existing 600px layout) now lives unchanged in `ScheduleWorkspace-PersonalScheduleSummary.css`, imported immediately before `ScheduleWorkspace.css` to preserve the foundation-before-responsive/theme override order. Dark-theme and later visual refinements remain in the main cascade. All required checks passed: Deno, frontend, frontend build, build, SQL staging, SQL regression source, and browser visual smoke; the full Phase 1, Monthly Smart Scheduler, Production branch, and Staging QA validations also passed. The isolated Staging AI Worker job was skipped; no deployment occurred.
 
-**Next:** map the separate personal upcoming-assignment list and its category/theme refinements. Its foundational rules are interleaved with church-wide bulk actions and later category, accent, responsive, and dark-theme overrides; extract only after preserving those boundaries and cascade order. Keep sticky-header behavior as a separate product decision; do not introduce it as part of CSS modularization. M2.1 remains in progress; do not mark it complete until its remaining scoped work and acceptance criteria are satisfied. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity and approved environment are available.
+PR #212 is the nineteenth bounded slice, pending validation: the existing 760px mobile Daily Overview assignee label/value typography rules move unchanged into `ScheduleWorkspace-DailyOverviewRoleCellTypography.css`, loaded after the role-grid structure. Cell sizing, borders, missing-state styling, and light/dark colors remain in `ScheduleWorkspace.css`.
+
+**Next:** validate PR #212, then map the separate personal upcoming-assignment list and its category/theme refinements. Its foundational rules are interleaved with church-wide bulk actions and later category, accent, responsive, and dark-theme overrides; extract only after preserving those boundaries and cascade order. Keep sticky-header behavior as a separate product decision; do not introduce it as part of CSS modularization. M2.1 remains in progress; do not mark it complete until its remaining scoped work and acceptance criteria are satisfied. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity and approved environment are available.
 ## 8. Change log
 
 | Date (Asia/Jakarta) | Update | Evidence |
@@ -429,6 +431,10 @@ PR #206 completed the eighteenth bounded slice: the servant-facing personal sche
 
 
 ---
+
+| 26 Nov 2026 | Opened M2.1 PR #212 to extract the existing 760px mobile Daily Overview assignee-cell label/value typography into `ScheduleWorkspace-DailyOverviewRoleCellTypography.css`. Exact font sizes, line heights, nowrap/wrapping declarations, and cascade order are preserved; cell surfaces, borders, and theme colors remain in the main stylesheet. Schedule style aggregation and focused ownership/import-order/breakpoint/CSS-balance assertions were added. CI pending. | [PR #212](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/212); branch `feature/m2-1-daily-role-cell-typography-css-v4` |
+
+| 26 Nov 2026 | Closed historical PR #159 without merging. Its 16-module source-order decomposition was based on an obsolete `aeab105` baseline and is superseded by the active bounded, cascade-mapped M2.1 extraction process. The 64-commit branch was not merged; any useful remaining component extraction must be reapplied as a focused PR against current `develop`. | [PR #159](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/159) (closed, not merged) |
 
 ## 9. Related project rules and references
 
