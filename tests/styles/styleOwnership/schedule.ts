@@ -206,7 +206,7 @@ Deno.test("Daily overview responsive refinements have a dedicated Schedule style
   }
   assert(responsiveCss.includes("@media (max-width: 760px)"), "Daily overview phone/tablet refinements must retain the 760px breakpoint.");
   assert(responsiveCss.includes("var(--church-band, #405a78)"), "Church identity tint must remain in the daily overview refinement layer.");
-  assert(!workspaceCss.includes("@media (max-width: 760px){.daily-card > .daily-head{"), "The moved daily-card mobile header rule must not remain duplicated.");
+  assert(!workspaceCss.includes("padding: 13px 14px !important;"), "The extracted daily-card mobile header padding must not remain duplicated.");
   assert(!workspaceCss.includes("@media (max-width: 760px){.daily-service-row.role-count-3{"), "The moved daily role-count mobile rule must not remain duplicated.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .daily-service-row{'), "Later daily overview dark-theme refinements must remain in the main cascade.");
   assert(workspaceCss.includes(".daily-role-cells{ display: contents; }"), "Later role-cell structure refinements must remain in their original cascade position.");
