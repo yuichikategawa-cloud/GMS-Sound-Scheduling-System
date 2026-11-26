@@ -53,6 +53,12 @@ export async function readScheduleStyles(): Promise<string> {
   if (matrixPartsA.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its toolbar/mobile split marker.");
   const matrixPartsB = matrixPartsA[1].split(matrixHeadingSplit);
   if (matrixPartsB.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its heading split marker.");
+  const matrixMobileRulePrefix = "@media(max-width:700px){";
+  const matrixMobileRuleSuffix = "}\n";
+  if (!matrixPartsB[0].startsWith(matrixMobileRulePrefix) || !matrixPartsB[0].endsWith(matrixMobileRuleSuffix)) {
+    throw new Error("ScheduleManagementMatrix mobile toolbar rule must retain its original media wrapper.");
+  }
+  const matrixToolbarMobileRule = matrixPartsB[0].slice(matrixMobileRulePrefix.length, -matrixMobileRuleSuffix.length);
   const matrixPartsC = matrixPartsB[1].split(matrixResponsiveSplit);
   if (matrixPartsC.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its responsive split marker.");
   const matrixPartsD = matrixPartsC[1].split(matrixDarkSplit);
@@ -120,7 +126,7 @@ export async function readScheduleStyles(): Promise<string> {
   const matrixToolbarMobileAnchor = ".bulk-copy-controls .btn{grid-column:1/-1;width:100%}";
   if (!modules[matrixToolbarModule].includes(matrixToolbarMobileAnchor)) throw new Error("Schedule matrix mobile toolbar reconstruction anchor moved.");
   modules[matrixToolbarModule] = modules[matrixToolbarModule].replace(matrixToolbarAnchor, matrixPartsA[0] + matrixToolbarAnchor);
-  modules[matrixToolbarModule] = modules[matrixToolbarModule].replace(matrixToolbarMobileAnchor, matrixToolbarMobileAnchor + matrixPartsB[0]);
+  modules[matrixToolbarModule] = modules[matrixToolbarModule].replace(matrixToolbarMobileAnchor, matrixToolbarMobileAnchor + matrixToolbarMobileRule);
   modules[matrixHeadingModule] = modules[matrixHeadingModule].replace(matrixHeadingAnchor, matrixPartsC[0] + matrixHeadingAnchor);
   modules[matrixHeadingModule] = modules[matrixHeadingModule].replace(matrixResponsiveAnchor, matrixPartsD[0] + matrixResponsiveAnchor);
   modules[matrixDarkModule] = modules[matrixDarkModule].replace(matrixDarkHeadingAnchor, matrixPartsD[1] + matrixDarkHeadingAnchor);

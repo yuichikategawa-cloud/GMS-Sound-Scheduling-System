@@ -407,3 +407,8 @@ No selector declarations, responsive breakpoints, values, or business behavior w
 ### Matrix header responsive ownership correction — 26 November 2026
 
 The first ownership test found an additional `max-width:700px` `.bulk-matrix-toolbar` alignment rule nested inside the broader transitional bulk-assignment media query. The rule is now moved into `ScheduleManagementMatrix.css` with the other matrix toolbar/header variants. The Deno reader reinserts it immediately after the existing mobile bulk-copy button rule inside the original media block, preserving exact source reconstruction. The test now checks that this 700px rule is present in the component stylesheet and absent from module 06; no acceptance assertion was relaxed.
+
+
+### Reconstruction correction — matrix mobile media wrapper — 26 November 2026
+
+The first byte-for-byte reconstruction run after moving the 700px matrix toolbar rule found that the helper reinserted the component stylesheet's complete `@media(max-width:700px)` wrapper inside the original module's existing 700px media block. The component stylesheet correctly keeps a standalone media wrapper; the reconstruction helper now validates and strips that wrapper before inserting only the inner selector rule at the original position. The original Git blob hash assertion remains unchanged.
