@@ -1858,8 +1858,8 @@
 @media(max-width:520px){
   .daily-church-tabs{display:grid;grid-template-columns:1fr}
   .daily-church-tabs button{width:100%}
-  .daily-service-cards{grid-template-columns:minmax(0,1fr)}
-  .daily-service-card{padding:11px}
+
+
 }
 
 /* Monthly Option A: one church tab selected at a time, with a flat date-grouped agenda. */
@@ -2038,7 +2038,7 @@
   .my-schedule-summary{gap:14px;margin-bottom:20px}
   .daily-head .daily-date{font-size:17px!important;line-height:1.35}
   .daily-head .daily-subtitle{font-size:13px!important;line-height:1.35}
-  .daily-service-card{padding:14px!important}
+
   .daily-service-role{padding:10px!important;gap:5px}
   .daily-service-role>span{font-size:11px!important;line-height:1.25}
   .daily-service-role>b{font-size:15px!important;line-height:1.4}
