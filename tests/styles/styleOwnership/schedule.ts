@@ -690,6 +690,7 @@ Deno.test("Personal next-serving schedule service rows have a dedicated Schedule
     assert(nextServiceCss.includes(selector), "Personal next-service stylesheet must own " + selector);
   }
   assert(!workspaceCss.includes(".my-next-service"), "Personal next-service row styling must not remain in the shared workspace stylesheet.");
+  assert(!workspaceCss.includes(".my-next-day-group"), "Personal next-service group layout must not remain in the shared workspace stylesheet.");
   assert(workspaceCss.includes(":root[data-theme=\"dark\"] .my-next-card"), "The outer personal schedule summary card remains in the shared theme cascade.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const nextServiceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalNextService.css";');
