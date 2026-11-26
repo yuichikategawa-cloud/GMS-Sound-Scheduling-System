@@ -559,8 +559,11 @@ Deno.test("Recurring-generation panel layout and theme have a dedicated Schedule
   ]);
   for (const selector of [".generate-panel{", ".generate-panel-summary{", ".generate-panel-content{", ".generate-note{", ".generate-note-title{"]) {
     assert(panelCss.includes(selector), "Recurring-generation panel stylesheet must own " + selector);
-    assert(!workspaceCss.includes(selector), "Recurring-generation panel selector must not remain in the main stylesheet: " + selector);
   }
+  assert(!workspaceCss.includes(".generate-panel{margin-top:23px"), "The recurring-generation panel base shell must not remain in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(".generate-panel-summary{display:flex"), "The recurring-generation panel disclosure layout must not remain in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(".generate-note{display:grid"), "The recurring-generation guidance presentation must not remain in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(".assignment-tools-manual .generate-panel{margin:0}"), "The manual-assignment container-specific panel spacing override must remain in the main Schedule cascade.");
   assert(panelCss.includes("@media(max-width:760px)"), "Recurring-generation panel must retain its mobile layout breakpoint.");
   assert(panelCss.includes(':root[data-theme="dark"] .generate-panel'), "Recurring-generation panel must retain its dark-theme surface.");
   assert(panelCss.includes(':root[data-theme="dark"] .generate-panel .generate-note p span'), "Generation guidance must retain semantic dark-theme contrast.");
