@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -19,8 +19,9 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogHeader.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -463,3 +464,29 @@ Deno.test("Bulk Assignment Center foundation has a dedicated Schedule stylesheet
   assert(matrixSizingCss.includes(".bulk-matrix{min-width:1010px}"), "Bulk matrix minimum width must be owned by its dedicated sizing stylesheet.");
   assertBalancedCss(bulkCss, "ScheduleWorkspace-BulkAssignmentCenter.css");
 });
+
+
+Deno.test("Grouped swap dialog polish has a dedicated Schedule stylesheet", async () => {
+  const [swapCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ".swap-modal .swap-flow-fields{",
+    ".swap-modal .swap-source{",
+    ".swap-modal .swap-exchange-preview{",
+    ".swap-modal .swap-validation-message{",
+    ':root[data-theme="dark"] .swap-modal .swap-source,',
+  ]) {
+    assert(swapCss.includes(selector), "Swap dialog stylesheet must own " + selector);
+  }
+  assert(swapCss.includes("@media(max-width:600px)"), "Swap destination fields must retain their single-column mobile layout.");
+  assert(swapCss.includes("@media(max-width:520px)"), "Swap exchange preview must retain its compact-phone layout.");
+  assert(!workspaceCss.includes("/* Direct swap flow: make the destination hierarchy explicit and responsive. */"), "Extracted swap dialog polish must not remain duplicated in ScheduleWorkspace.css.");
+  const headerStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialogHeader.css";');
+  const swapStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialog.css";');
+  assert(headerStylesIndex >= 0 && swapStylesIndex > headerStylesIndex, "Swap dialog polish must load after its extracted header styles.");
+  assertBalancedCss(swapCss, "ScheduleWorkspace-SwapDialog.css");
+});
+
