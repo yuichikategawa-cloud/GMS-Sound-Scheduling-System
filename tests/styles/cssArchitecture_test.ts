@@ -174,9 +174,15 @@ Deno.test("all application stylesheets have balanced CSS structure", async () =>
     if (!scheduleModules.has(path)) duplicateSelectorGroups += metrics.duplicateSelectorGroups;
   }
 
-  // Count repeated Schedule selectors across the entire manifest, not only within
+  // Count Schedule diagnostics across the complete manifest, not only within
   // each transitional file, so splitting the stylesheet cannot hide duplicates.
-  duplicateSelectorGroups += cssDiagnostics(await readScheduleStyles()).duplicateSelectorGroups;
+  const scheduleMetrics = cssDiagnostics(await readScheduleStyles());
+  duplicateSelectorGroups += scheduleMetrics.duplicateSelectorGroups;
+  console.info(
+    "[css-architecture] Schedule: " + scheduleMetrics.important + " !important declarations; " +
+      scheduleMetrics.hardCodedHexColors + " hard-coded hex color values; " +
+      scheduleMetrics.duplicateSelectorGroups + " repeated selector groups (diagnostic only).",
+  );
 
   console.info(
     "[css-architecture] " + files.length + " stylesheets; " +
