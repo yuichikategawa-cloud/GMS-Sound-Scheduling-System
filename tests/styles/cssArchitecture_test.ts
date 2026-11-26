@@ -136,7 +136,7 @@ function cssDiagnostics(source: string): {
   )].reduce((total, match) => total + (match[1].match(/#[0-9a-f]{3,8}\b/gi) ?? []).length, 0);
 
   const selectors = new Map<string, number>();
-  const ruleHeads = [...clean.matchAll(/(?:^|})\s*([^{}]+)\{/g)]
+  const ruleHeads = [...clean.matchAll(/(?:^|[{}])\s*([^{}]+)\{/g)]
     .map(match => match[1].trim())
     .filter(header => header.length > 0 && !header.startsWith("@"));
   for (const selector of ruleHeads) selectors.set(selector, (selectors.get(selector) ?? 0) + 1);
