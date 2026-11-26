@@ -2692,32 +2692,11 @@
 }
 
 /* Direct swap flow: make the destination hierarchy explicit and responsive. */
-.swap-modal .swap-flow-fields{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.swap-modal .swap-flow-fields label{
-  display:grid;
-  align-content:start;
-  gap:7px;
-  min-width:0;
-}
-.swap-modal .swap-flow-fields select{
-  box-sizing:border-box;
-  width:100%;
-  min-width:0;
-  min-height:46px;
-}
-.swap-modal .swap-flow-service,
-.swap-modal .swap-flow-servant{
-  grid-column:1/-1;
-}
-.swap-modal .swap-empty-state{
-  margin:-4px 0 0;
-  font-size:12px;
-  line-height:1.45;
-}
+
+
+
+
+
 .swap-modal .swap-validation-message{
   display:flex;
   align-items:flex-start;
@@ -2740,15 +2719,7 @@
   border-color:#8b4857;
   color:#ffd9df;
 }
-@media(max-width:600px){
-  .swap-modal .swap-flow-fields{
-    grid-template-columns:minmax(0,1fr);
-  }
-  .swap-modal .swap-flow-service,
-  .swap-modal .swap-flow-servant{
-    grid-column:auto;
-  }
-}
+
 
 /* Grouped swap modal: compact, consistent typography and a trading-style exchange. */
 .swap-modal,.swap-modal *{font-family:inherit}
