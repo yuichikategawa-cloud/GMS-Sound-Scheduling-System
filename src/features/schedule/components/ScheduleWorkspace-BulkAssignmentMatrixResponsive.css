@@ -1,0 +1,7 @@
+/* Keep the grouped Bulk Assignment matrix usable on narrow screens.
+   Imported before ScheduleWorkspace.css so the original mobile overflow behavior is preserved. */
+@media (max-width: 760px){.bulk-church-group .bulk-matrix-wrap{
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }}
