@@ -1,13 +1,14 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, bulkAssignmentSelectCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardCategories.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentSelect.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + bulkAssignmentSelectCss + "\n" + workspaceCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + workspaceCss;
 }
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
@@ -47,6 +48,9 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   assert(scheduleCss.includes(".schedule-grid{"), "Schedule grid styles must live with the Schedule feature.");
   assert(scheduleCss.includes(".assignment-overview-card{"), "Assignment overview styles must live with the Schedule feature.");
   assert(scheduleCss.includes(".bulk-assignment-center{"), "Bulk assignment styles must live with the Schedule feature.");
+  assert(scheduleCss.includes(".daily-service-card.category-vss{"), "Daily service category variants must remain Schedule-owned.");
+  assert(scheduleCss.includes(":root[data-theme=\"dark\"] .daily-service-card.category-aog{"), "Daily service category variants must retain dark-theme styling.");
+  assert(scheduleCss.includes(".service-category-label{"), "Daily service category labels must remain Schedule-owned.");
   assert(scheduleCss.includes(".bulk-servant-select-wrap{"), "The custom bulk servant selector wrapper must remain Schedule-owned.");
   assert(scheduleCss.includes(".bulk-servant-select-display{"), "The visible selected-value layer must remain Schedule-owned.");
   assert(scheduleCss.includes(".bulk-apply-footer{"), "ScheduleWorkspace.css must own the bulk action footer base layout.");
