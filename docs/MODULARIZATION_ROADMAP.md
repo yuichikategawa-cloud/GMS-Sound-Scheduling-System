@@ -1,0 +1,380 @@
+# GMS Sound Scheduling System — Modularity Roadmap and Milestone Log
+
+**Document owner:** GMS Sound Scheduling System engineering process  
+**Established:** 26 November 2026 (Asia/Jakarta)  
+**Target integration branch:** `develop`  
+**Current baseline commit:** `b75061ca604e11241e156d2b1e3d1c742d5f8b93`  
+**Status:** Baseline review completed; implementation milestones not yet started.
+
+> This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
+
+## 1. Purpose and outcome
+
+Improve modularity across the whole application, including TypeScript/React composition, feature boundaries, state management, service/domain logic, CSS ownership, theme tokens, responsive styling, and architecture regression tests.
+
+The target is a maintainable **modular monolith**:
+
+- Each feature owns its UI, state orchestration, services, and styles.
+- Cross-feature behavior is coordinated through application composition and stable shared contracts, not imports of another feature's internal implementation.
+- Shared components and tokens are genuinely reusable and centrally governed.
+- Components and stylesheets have clear, limited responsibilities.
+- CSS changes remain isolated, predictable, responsive, and consistent in light and dark themes.
+- Scheduling and authorization business rules remain unchanged unless a separate, explicit product decision approves a change.
+- The architecture is protected by automated checks so that modularity does not regress.
+
+This is an incremental refactoring programme, not a rewrite. Each milestone is delivered in small pull requests against `develop`.
+
+## 2. Operating rules
+
+These rules apply to every milestone.
+
+1. **Read this roadmap before starting work.** Check the latest status, baseline, open milestone, dependencies, and current branch SHA.
+2. **Use focused feature branches from current `develop`.** Submit a PR targeting `develop`; keep each PR scoped to one milestone or a clearly bounded sub-milestone.
+3. **Do not make unrelated changes.** Avoid mixing UI redesign, business-rule changes, database changes, dependency upgrades, and modularization in one PR.
+4. **Preserve behavior.** Component extraction or CSS restructuring must not change business rules, permissions, RPC signatures, publishing rules, or the approved UI interaction.
+5. **Production stays protected.** This roadmap does not authorize Production database changes, migrations, secrets, Edge Functions, cron changes, Vercel configuration changes, or Production deployment.
+6. **No automatic wholesale branch merge.** `main` and `develop` are historically divergent by selective reconciliation and squash merges. Reconcile actual files and required changes; never use ahead/behind counts as a reason for wholesale merging.
+7. **Test the affected layer.** TypeScript/build and relevant Deno tests are required. CSS/UI refactors also require responsive and light/dark visual verification on the supported test/preview path.
+8. **Update this document with evidence.** When a milestone starts, record the PR and date. When a PR merges, record the merge commit, checks, and completed acceptance criteria. Do not mark a milestone complete merely because a branch or PR exists.
+9. **One source of truth.** Update the status table, detailed milestone checklist, and change log together. If scope or acceptance criteria change, document why.
+10. **Stop if a refactor exposes behavior uncertainty.** Preserve the existing code path and raise the question separately instead of silently changing behavior.
+
+### Status definitions
+
+| Status | Meaning |
+|---|---|
+| Not started | No implementation work has begun |
+| In progress | Work has started and a branch/PR or active task is recorded |
+| Partially complete | Some acceptance criteria are met; remaining work is explicit |
+| Blocked | A named dependency or decision prevents progress |
+| Complete | All acceptance criteria pass, required PR is merged to `develop`, and evidence is recorded |
+
+A milestone may only be marked **Complete** after merge into `develop` and verification of all applicable acceptance criteria.
+
+## 3. Baseline inventory — 26 November 2026
+
+### 3.1 Repository and architecture
+
+Reviewed branch: `develop`  
+Reviewed commit: `b75061ca604e11241e156d2b1e3d1c742d5f8b93`
+
+The `src` tree contains 118 files:
+
+| File type | Count |
+|---|---:|
+| TypeScript | 65 |
+| React TSX | 30 |
+| CSS | 23 |
+| **Total** | **118** |
+
+Current feature areas include app composition, auth, schedule, availability, servants, requests, coverage, notifications, statistics, audit, shared components, and shared contracts.
+
+**Existing strengths confirmed:**
+- Feature folders separate major product capabilities.
+- Feature components, hooks, and service files are already separated in several domains.
+- `tests/architecture/featureDependencyGraph_test.ts` checks that features do not import other feature implementations and that app/feature/shared imports are acyclic.
+- `src/app/state/dashboardState.ts` provides a typed reducer for coordinated dashboard hydration and targeted updates.
+- Dashboard loading and stale-request protections have dedicated service/controller modules.
+- Feature-owned stylesheets already exist for major application areas.
+- `src/style.css` is a small global entry point and delegates to tokens, base, shared primitives, and dark-theme styles.
+
+### 3.2 CSS baseline
+
+There are 23 CSS files under `src`, totaling **388,215 bytes (379.1 KiB)** at the baseline commit.
+
+| Stylesheet | Bytes | Approx. lines |
+|---|---:|---:|
+| `ScheduleWorkspace.css` | 146,797 | 3,408 |
+| `AvailabilityWorkspace.css` | 68,095 | 1,768 |
+| `ServantInformationPanel.css` | 46,617 | 1,424 |
+| `MonthlySmartScheduler.css` | 36,871 | 888 |
+| `RequestsInbox.css` | 29,058 | 680 |
+
+The five largest stylesheets account for approximately 84% of all CSS bytes.
+
+Specific source-level observations:
+- `ScheduleWorkspace.css`: 768 `!important` occurrences, 107 media-query blocks, 957 hard-coded color occurrences, and repeated selectors (including `.daily-service-card-heading>div>b` nine times and `.template-picker-head` eight times).
+- `AvailabilityWorkspace.css`: 311 `!important` occurrences and 43 media-query blocks.
+- `ServantInformationPanel.css`: 84 `!important` occurrences.
+- Other large feature stylesheets also contain repeated selectors, hard-coded colors, and feature-level dark-mode overrides.
+- Component stylesheet imports are ordinary CSS imports. Colocation provides organizational ownership but does not guarantee selector isolation; selectors remain global unless scoped or modularized.
+
+The above are static source metrics, not a claim that every repeated selector is a defect. Some later rules intentionally represent responsive, state, or theme overrides. Refactoring must inspect the cascade and browser result before removing rules.
+
+### 3.3 Component and orchestration baseline
+
+| File | Approx. size / lines | Observation |
+|---|---:|---|
+| `src/App.tsx` | 39.4 KB / 742 lines | Session, dashboard, navigation, refresh, theme, PWA, notifications, overlays, and feature composition remain concentrated in the root |
+| `ServantInformationPanel.tsx` | 52.1 KB / 871 lines | Directory, profile summary, account linking, qualifications, soft limits, merge/delete, and dialogs |
+| `MonthlySmartScheduler.tsx` | 46.5 KB / 953 lines | Large planning and preview UI with significant local state |
+| `AvailabilityWorkspace.tsx` | 42.6 KB | 43 state hooks in the component |
+| `ScheduleManagementPanels.tsx` | 41.2 KB / 326 lines | Several scheduling management UI responsibilities in one module |
+| `monthlyAssignmentOptimizer.ts` | 44.8 KB / 1,209 lines | Large pure scheduling optimization module with separable stages |
+
+These are refactoring candidates, not automatic defects. File size alone is not a sufficient reason to split a module; responsibility, cohesion, state ownership, testing needs, and change frequency must guide extraction.
+
+### 3.4 Existing architecture test baseline
+
+- `tests/architecture/featureDependencyGraph_test.ts`: 2 architecture tests for feature dependency boundaries and import cycles.
+- `tests/styles/styleOwnership_test.ts`: 50 CSS/style ownership and regression tests at the baseline.
+- Additional feature-level architecture tests exist for schedule, availability, requests, auth, notifications, servants, statistics, and audit.
+
+The existing tests are a strong starting point. The planned work is to strengthen maintainability and add browser/computed-style validation where source-text assertions are insufficient.
+
+### 3.5 Baseline limitations
+
+This baseline is a source and architecture review of the `develop` commit recorded above. It did not:
+- Change any code or CSS.
+- Run a new browser visual regression suite.
+- Measure runtime rendering performance or bundle-size changes.
+- Reconcile the `main` and `develop` histories.
+- Apply database migrations or change Production/Staging configuration.
+
+Re-run relevant measurements from the latest `develop` before each implementation milestone; do not assume these baseline metrics are still current.
+
+## 4. Milestone overview
+
+| ID | Milestone | Priority | Initial status | Primary output |
+|---|---|---|---|---|
+| M0 | Baseline architecture and modularity review | Foundation | **Complete** | This inventory and measured baseline |
+| M1 | Strengthen modularity and visual regression guardrails | High | Not started | Automated dependency, CSS, and visual validation |
+| M2 | CSS architecture modularization | Highest implementation priority | Not started | Smaller, owned, scoped feature styles; consistent tokens and cascade |
+| M3 | Feature component and state decomposition | High | Not started | Smaller cohesive components and feature hooks |
+| M4 | Application composition and root orchestration | High | Not started | Thin `App.tsx`, clear session/navigation/dashboard controllers |
+| M5 | Scheduling domain and Smart Scheduler modularization | High | Not started | Separable optimizer stages and clearer scheduling UI composition |
+| M6 | Architecture hardening and close-out | Foundation | Not started | Final gates, updated baseline, and completed programme record |
+
+M0 is the only milestone completed at initial publication. Existing architecture tests and CSS modules are recognized baseline assets; they do not mean the future milestones are already complete.
+
+## 5. Milestone definitions and acceptance criteria
+
+### M0 — Baseline architecture and modularity review
+
+**Status: Complete**  
+**Completed:** 26 November 2026  
+**Baseline:** `b75061ca604e11241e156d2b1e3d1c742d5f8b93`
+
+- [x] Inspect repository tree and current feature boundaries.
+- [x] Review feature dependency and import-cycle guardrails.
+- [x] Review root app composition and dashboard state/loading.
+- [x] Inventory major feature components and services.
+- [x] Inventory CSS file count, total footprint, largest stylesheets, repeated selectors, media queries, hard-coded colors, and `!important` usage.
+- [x] Review current style ownership tests and note their limits.
+- [x] Record the baseline and prioritized refactoring sequence in this roadmap.
+
+**Evidence:** Repository source and architecture tests at the baseline SHA; source measurements in Section 3. No implementation change was made in M0.
+
+### M1 — Strengthen modularity and visual regression guardrails
+
+**Status: Not started**
+
+Purpose: establish adequate automated checks before changing high-risk CSS and shared components.
+
+Work items:
+- [ ] Review and preserve the current feature dependency graph test. Extend it only where it misses real boundaries (including alias imports or new module conventions if introduced).
+- [ ] Define and enforce the intended dependency direction: shared contracts/primitives at the bottom, feature internals within their own feature, app composition at the top.
+- [ ] Split the large CSS ownership test into maintainable suites (global tokens/base, shared primitives, feature ownership, theme behavior, responsive behavior).
+- [ ] Add CSS parsing/lint validation and a report for duplicate selector groups, unnecessary `!important`, and hard-coded color literals. Allow documented exceptions for dynamic or brand-specific values.
+- [ ] Establish browser-level smoke/visual checks for Schedule, Availability, Servant Information, Requests/Inbox, light theme, dark theme, and mobile viewport widths.
+- [ ] Ensure baseline screenshots or equivalent visual references are captured only from a verified non-Production environment.
+- [ ] Document how the visual checks are run and what is considered an intentional visual change.
+
+Acceptance criteria:
+- [ ] Architecture tests detect forbidden cross-feature imports and cycles.
+- [ ] CSS is parsed/validated in CI; exceptions are explicit and reviewable.
+- [ ] CSS ownership tests are split into understandable suites without losing existing assertions.
+- [ ] At least the critical mobile and dark-mode screens have repeatable browser verification.
+- [ ] CI is green on the milestone PR head.
+
+### M2 — CSS architecture modularization
+
+**Status: Not started**  
+**Implementation priority:** First major refactoring milestone after M1 guardrails.
+
+Principles:
+- Split by component/visual responsibility, not by arbitrary line count.
+- New or refactored components should own their style modules.
+- Introduce CSS Modules or an explicit feature-scoping convention for new work and migrate existing selectors incrementally.
+- Keep global CSS limited to reset, design tokens, truly shared primitives, and genuinely global theme behavior.
+- Prefer semantic tokens for surfaces, text, borders, accents, status colors, spacing, typography, radii, shadows, control sizes, and z-index layers.
+- Consolidate overrides only after the effective desktop/mobile/light/dark result has been checked.
+- Avoid introducing a CSS framework or build dependency unless a demonstrated need justifies it.
+
+Work sequence:
+- [ ] **M2.1 Schedule Workspace:** split layout, filters, daily overview, schedule/calendar cards, bulk assignment, recurring templates, servant schedule, dialogs, responsive rules, and theme rules according to component ownership.
+- [ ] **M2.2 Availability:** separate entry forms, overview/list, recurring restrictions, serving preferences, deadline, responsive, and theme styles.
+- [ ] **M2.3 Servant Information:** separate overview/statistics, directory/records, qualification editor, account linking, merge/delete dialogs, responsive, and theme styles.
+- [ ] **M2.4 Monthly Smart Scheduler:** separate planner controls, preview/calendar, workload summaries, special-service composer, AI explanation, responsive, and theme styles.
+- [ ] **M2.5 Requests and Inbox:** separate admin request center, grouped swaps, servant Inbox, notifications, responsive, and theme styles.
+- [ ] **M2.6 Remaining app/auth/shared styles:** verify the remaining small stylesheets and move any incorrectly owned rules to the proper component/feature.
+- [ ] Replace legacy aliases and hard-coded visual values with semantic tokens where safe.
+- [ ] Remove superseded duplicate rules and unnecessary `!important` declarations.
+- [ ] Keep intentional theme and responsive overrides explicit and close to the owned component.
+
+Acceptance criteria:
+- [ ] Each major component/feature has one clear stylesheet ownership boundary.
+- [ ] No accidental cross-feature generic selector collisions remain in migrated areas.
+- [ ] Global styles contain only documented global/shared responsibilities.
+- [ ] Duplicate selector declarations are reviewed; intentional cascade layers are documented.
+- [ ] `!important` usage is materially reduced from the baseline in migrated files, with remaining exceptions justified.
+- [ ] Hard-coded theme colors in migrated components are replaced by appropriate semantic tokens, except documented data-driven/brand exceptions.
+- [ ] CSS ownership and parser/lint tests pass.
+- [ ] Mobile layout and both themes are visually verified on affected screens.
+- [ ] No functional or visual regressions are introduced without an explicitly approved design change.
+
+### M3 — Feature component and state decomposition
+
+**Status: Not started**
+
+Work sequence:
+- [ ] **M3.1 Servant Information:** separate directory, summary/metrics, servant record, qualification editor, account linking, merge workflow, and delete workflow. Move related state to focused hooks/components.
+- [ ] **M3.2 Availability Workspace:** separate entry/bulk-entry, overview, recurring rules, serving preferences, removal approvals, and deadline workflows. Avoid one workspace component owning every form state.
+- [ ] **M3.3 Monthly Smart Scheduler presentation:** separate controls, calendar/preview, workload review, special-service composition, and AI explanation UI while retaining the existing generator/optimizer contract.
+- [ ] **M3.4 Schedule management presentation:** separate cohesive management panels and dialogs where it improves independent testing and change ownership.
+- [ ] Move feature-owned asynchronous reads into feature hooks/services when doing so clarifies loading, cancellation, error, and refresh behavior.
+- [ ] Replace avoidable `any` types with explicit domain/DTO contracts in touched code. Do not broaden scope into a whole-repository typing rewrite.
+- [ ] Keep local UI state local; keep shared state only where it genuinely needs cross-component coordination.
+
+Acceptance criteria:
+- [ ] Components represent cohesive visual or workflow responsibilities.
+- [ ] Hooks own workflow state/lifecycle where multiple UI components need it.
+- [ ] Data access and business rules remain in services/domain modules rather than being duplicated in JSX.
+- [ ] Component props and shared contracts are typed and reasonably narrow.
+- [ ] Existing authorization, data-refresh, error, and empty-state behavior is preserved.
+- [ ] Targeted unit/architecture tests and frontend build pass.
+
+### M4 — Application composition and root orchestration
+
+**Status: Not started**
+
+Work sequence:
+- [ ] Extract session/authentication gating and lifecycle coordination from `App.tsx`.
+- [ ] Extract application navigation and tab selection policy.
+- [ ] Extract theme persistence and document theme-color handling.
+- [ ] Extract dashboard orchestration/refresh coordination without duplicating the reducer or loaders.
+- [ ] Isolate notification and PWA lifecycle integration where this reduces root coupling.
+- [ ] Keep `App.tsx` focused on composing app-level providers, shell, routes/workspaces, and shared overlays.
+
+Acceptance criteria:
+- [ ] The root component no longer owns unrelated feature workflow implementation.
+- [ ] Session changes reliably clear prior-user data and invalidate stale requests.
+- [ ] Lazy loading, preloading, PWA install, offline messaging, and theme persistence continue to work.
+- [ ] Feature boundaries remain acyclic.
+- [ ] Tests cover session lifecycle, navigation, dashboard hydration/refresh, and error states.
+- [ ] Frontend build and affected regressions pass.
+
+### M5 — Scheduling domain and Smart Scheduler modularization
+
+**Status: Not started**
+
+Work sequence:
+- [ ] Review the optimizer's current function boundaries and dependency graph before moving code.
+- [ ] Separate optimizer stages into focused pure modules where justified: input normalization, candidate preparation, eligibility, hard constraints, workload scoring, assignment selection, and final validation.
+- [ ] Keep workload and eligibility calculations shared rather than reimplementing them in UI components.
+- [ ] Separate monthly plan orchestration from the presentation layer.
+- [ ] Keep AI explanation/recommendation code optional and separate from deterministic schedule generation.
+- [ ] Preserve stable contracts between the UI, optimizer, schedule persistence, and database RPC layer.
+
+Non-negotiable scheduling behavior:
+- Existing assignments remain preserved/locked; generation fills vacant roles.
+- Missing availability data means eligible; failed/unreliable reads mean stop generation.
+- Balance workload according to practical availability and recent workload.
+- Do not assign a servant on consecutive calendar days.
+- Do not allow more than four consecutive services for one servant in a day.
+- Retain church/location qualifications, same-day/location conflict checks, and existing assignment eligibility rules.
+- Keep normal manual scheduling separate from monthly Smart Scheduler generation.
+- Keep the approved grouped-swap UX whole-bundle accept/decline and the supported array-based API unchanged.
+
+Acceptance criteria:
+- [ ] Scheduling rules have one authoritative implementation for each domain concern.
+- [ ] Pure optimizer modules have focused unit tests and deterministic outputs for fixed inputs.
+- [ ] Existing hard constraints and approved decisions have regression tests.
+- [ ] AI unavailability cannot block deterministic scheduling.
+- [ ] Schedule preview and persistence contracts remain compatible.
+- [ ] No database migration or RPC change is bundled into a structural refactor unless separately approved.
+
+### M6 — Architecture hardening and close-out
+
+**Status: Not started**
+
+Work items:
+- [ ] Re-run the full feature dependency graph and cycle checks.
+- [ ] Re-run CSS ownership, parser/lint, token, and duplicate-selector checks.
+- [ ] Run all applicable Deno tests, frontend type-check/build, and workflow validations.
+- [ ] Perform browser QA for primary roles and critical screens in mobile/desktop, light/dark modes.
+- [ ] Compare source-size/component-size/CSS metrics against M0 baseline.
+- [ ] Record which large files remain and why further splitting would not improve cohesion.
+- [ ] Update the implementation handbook if a durable architecture rule has changed.
+- [ ] Replace the baseline measurements in a new dated status section; retain the M0 numbers for historical comparison.
+
+Acceptance criteria:
+- [ ] All relevant CI checks are green.
+- [ ] No new forbidden dependency edges or cycles.
+- [ ] CSS ownership and visual regressions are checked.
+- [ ] The final codebase has documented module boundaries and no known high-severity modularity blocker left untriaged.
+- [ ] The roadmap lists completed PRs, merge commits, validation results, and deferred follow-up.
+
+## 6. Pull request execution protocol
+
+Each milestone can use more than one PR. Every PR must include:
+
+- Roadmap milestone ID (for example, `M2.1`) in the title or description.
+- Exact base/head branch and commit.
+- Files/modules affected and why those boundaries are correct.
+- Behavior-preservation statement.
+- Relevant tests and actual results.
+- UI screenshots or visual evidence for CSS/layout changes.
+- Known limitations and follow-up work.
+
+When work starts:
+- Change the relevant milestone status to **In progress**.
+- Record branch, PR number/URL, owner if known, and date.
+- Do not mark checkboxes complete until merged code and tests confirm the item.
+
+When a PR merges:
+- Record the merge commit SHA and date.
+- Record passing workflow names/run IDs where available.
+- Mark only the acceptance items actually satisfied.
+- Set a milestone to **Partially complete** when some criteria remain.
+- Set it to **Complete** only when all criteria are met.
+
+If a milestone is blocked:
+- Mark **Blocked**.
+- Record the specific blocker, required decision/dependency, and the next unblocking action.
+- Do not quietly skip the milestone; re-sequence only with an explanation in the change log.
+
+## 7. Progress tracker
+
+This section is the quick status view. Detailed tasks and criteria remain in Section 5.
+
+| ID | Milestone | Status | PR / merge evidence | Last updated |
+|---|---|---|---|---|
+| M0 | Baseline architecture and modularity review | **Complete** | Static review at `b75061ca604e11241e156d2b1e3d1c742d5f8b93` | 26 Nov 2026 |
+| M1 | Dependency, CSS, and visual regression guardrails | Not started | — | 26 Nov 2026 |
+| M2 | CSS architecture modularization | Not started | — | 26 Nov 2026 |
+| M3 | Feature component and state decomposition | Not started | — | 26 Nov 2026 |
+| M4 | Application composition and root orchestration | Not started | — | 26 Nov 2026 |
+| M5 | Scheduling domain and Smart Scheduler modularization | Not started | — | 26 Nov 2026 |
+| M6 | Architecture hardening and close-out | Not started | — | 26 Nov 2026 |
+
+### Current next action
+
+Start with **M1 — Strengthen modularity and visual regression guardrails**. Its first deliverable should be a small review/PR plan for CSS validation and browser checks, without restructuring production code. Once the guardrails are available, begin **M2.1 — Schedule Workspace CSS**, the largest and highest-impact stylesheet.
+
+## 8. Change log
+
+| Date (Asia/Jakarta) | Update | Evidence |
+|---|---|---|
+| 26 Nov 2026 | Created roadmap; completed static baseline review; measured CSS/source structure; established M0–M6 milestones. No application code changed. | Baseline `develop` commit `b75061ca604e11241e156d2b1e3d1c742d5f8b93` |
+
+---
+
+## 9. Related project rules and references
+
+- [Implementation and Release Rules](./IMPLEMENTATION_AND_RELEASE_RULES.md) — authoritative Production, Git, migration, CI, product behavior, and deployment guardrails.
+- [Production–Staging Parity Reference](./release/PRODUCTION_STAGING_PARITY_REFERENCE_2026-11-26.md) — dated live environment baseline and drift-only release procedure.
+- [Feature dependency graph test](../tests/architecture/featureDependencyGraph_test.ts) — feature dependency and acyclic import guardrails.
+- [CSS style ownership test](../tests/styles/styleOwnership_test.ts) — current CSS ownership and source-level regression assertions.
+
+**Rule:** Future modularity work must refer to this roadmap and update its milestone status/evidence as part of the same PR that changes implementation. This document must remain current as milestones progress.
