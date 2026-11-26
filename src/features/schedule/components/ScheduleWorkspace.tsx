@@ -8,6 +8,7 @@ import "./ScheduleWorkspace-BulkAssignmentCenter.css";
 import "./ScheduleWorkspace-GenerationGuidance.css";
 import "./ScheduleWorkspace-TemplatePicker.css";
 import "./ScheduleWorkspace-BulkApplyFooter.css";
+import "./ScheduleWorkspace-DailyOverviewCellPresentation.css";
 import "./ScheduleWorkspace.css";
 import "./ScheduleWorkspace-DailyOverviewHeader.css";
 import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";

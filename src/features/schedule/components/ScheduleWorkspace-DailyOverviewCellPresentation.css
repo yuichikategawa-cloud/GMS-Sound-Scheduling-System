@@ -1,0 +1,106 @@
+/* Daily Overview cell presentation, missing-assignment states, and church/service tints.
+   Loaded before ScheduleWorkspace.css to preserve the original override-before-base order. */
+
+@media (max-width: 760px){.daily-assignee-cell{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-height: 52px;
+    padding: 8px;
+    border: 1px solid #e6ebf2;
+    border-radius: 8px;
+  }}
+@media (max-width: 760px){.daily-assignee-cell > small{
+    display: block;
+    color: #6c7890;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }}
+
+.app-shell[data-theme="dark"] .daily-location-name{
+  background: #087985 !important;
+  color: #ffffff !important;
+  border-bottom-color: #31a9af !important;
+}
+.app-shell[data-theme="dark"] .daily-location-name b,.app-shell[data-theme="dark"] .daily-location-name span{
+  color: #ffffff !important;
+}
+
+@media (max-width: 760px){.daily-service-row .daily-assignee-cell{
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 60px !important;
+    padding: 7px 6px !important;
+    border: 1px solid #d5deeb !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    overflow: hidden;
+  }}
+@media (max-width: 760px){.daily-service-row .daily-assignee-cell > small{
+    display: block !important;
+    color: #53647d !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+    font-weight: 900 !important;
+    letter-spacing: .045em;
+  }}
+@media (max-width: 760px){.daily-service-row .daily-assignee-cell > span{
+    display: block !important;
+    min-width: 0 !important;
+    width: 100%;
+    color: #26364f !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }}
+@media (max-width: 760px){.daily-service-row .daily-assignee-cell.missing{
+    background: #fff2df !important;
+    border-color: #e8b66f !important;
+  }}
+@media (max-width: 760px){.daily-service-row .daily-assignee-cell.missing > small{
+    color: #8e4b08 !important;
+  }}
+@media (max-width: 760px){.daily-service-row .daily-assignee-cell.missing > span{
+    color: #9b4c05 !important;
+  }}
+@media (max-width: 760px){.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell{
+    background: #263a55 !important;
+    border-color: #506887 !important;
+  }}
+@media (max-width: 760px){.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell > small{
+    color: #dce9f8 !important;
+  }}
+@media (max-width: 760px){.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell > span{
+    color: #ffffff !important;
+  }}
+@media (max-width: 760px){.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell.missing{
+    background: #493724 !important;
+    border-color: #b27b3f !important;
+  }}
+@media (max-width: 760px){.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell.missing > small,.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell.missing > span{
+    color: #ffe0ad !important;
+  }}
+
+.app-shell[data-theme="dark"] .daily-location-name{
+  background: var(--church-band, #405a78) !important;
+  color: #f8fbff !important;
+}
+.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell:not(.missing){
+  background: var(--role-team-tint, transparent) !important;
+}
+.app-shell[data-theme="dark"] .daily-service-row .daily-service-identity{
+  background: var(--service-category-tint, var(--foh-team-tint, transparent)) !important;
+}
+.app-shell[data-theme="dark"] .daily-service-row.category-regular .daily-service-identity{
+  background: var(--foh-team-tint, transparent) !important;
+}
