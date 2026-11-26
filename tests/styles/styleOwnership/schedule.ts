@@ -1,4 +1,12 @@
-async function readScheduleStyles() {\n  const [workspaceCss, controlsCss] = await Promise.all([\n    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),\n    readRepoFile("src/features/schedule/components/ScheduleWorkspaceControls.css"),\n  ]);\n  return workspaceCss + "\\n" + controlsCss;\n}\n\nimport { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
+import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
+
+async function readScheduleStyles() {
+  const [workspaceCss, controlsCss] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspaceControls.css"),
+  ]);
+  return workspaceCss + "\n" + controlsCss;
+}
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
   const [globalCss, scheduleCss] = await Promise.all([
