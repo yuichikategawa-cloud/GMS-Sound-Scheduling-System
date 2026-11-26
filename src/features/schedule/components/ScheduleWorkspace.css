@@ -1658,16 +1658,16 @@
   background: var(--foh-team-tint, transparent) !important;
 }
 /* Schedule workspace, assignment management, and personal schedule dark theme. */
-:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .my-upcoming-panel,:root[data-theme="dark"] .my-next-card,:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .assignment-overview,:root[data-theme="dark"] .bulk-assignment-center,:root[data-theme="dark"] .my-upcoming-item,:root[data-theme="dark"] .my-schedule-summary>div{
+:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .my-next-card,:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .assignment-overview,:root[data-theme="dark"] .bulk-assignment-center,:root[data-theme="dark"] .my-schedule-summary>div{
   background:#1b2437!important;
   border-color:#354059!important;
   color:#e8edf7;
   box-shadow:0 4px 18px rgba(0,0,0,.16);
-}:root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker,:root[data-theme="dark"] .my-upcoming-item{
+}:root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7;
-}:root[data-theme="dark"] .my-upcoming-info b,:root[data-theme="dark"] .my-upcoming-location h4,:root[data-theme="dark"] .assignment-workload-detail b,:root[data-theme="dark"] .bulk-assignment-heading h2,:root[data-theme="dark"] .bulk-preview-heading h3,:root[data-theme="dark"] .bulk-copy-panel b,:root[data-theme="dark"] .bulk-matrix td b{
+}:root[data-theme="dark"] .assignment-workload-detail b,:root[data-theme="dark"] .bulk-assignment-heading h2,:root[data-theme="dark"] .bulk-preview-heading h3,:root[data-theme="dark"] .bulk-copy-panel b,:root[data-theme="dark"] .bulk-matrix td b{
   color:#edf2fb!important;
 }:root[data-theme="dark"] .my-next-empty,:root[data-theme="dark"] .my-next-detail,:root[data-theme="dark"] .my-days-card small,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .workload-copy span,:root[data-theme="dark"] .workload-status{
   color:#a3aec3!important;
@@ -1681,10 +1681,7 @@
 :root[data-theme="dark"] .schedule-workspace-tabs{background:#1b2437;border-color:#354059}
 :root[data-theme="dark"] .schedule-workspace-tabs button{color:#b7c1d5}
 :root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#393b72;color:#fff}
-:root[data-theme="dark"] .my-upcoming-item{
-  background:#202c42!important;
-  border-color:#394660!important;
-}:root[data-theme="dark"] .workload-warning{
+:root[data-theme="dark"] .workload-warning{
   background:#3a2d2c!important;
   border-color:#704744!important;
   color:#ffd2c7!important;
@@ -1727,15 +1724,13 @@
 :root[data-theme="dark"] .assignment-overview-locations b{color:#f4f6fc!important}
 :root[data-theme="dark"] .assignment-overview-ops .attention-number{color:#ffbd72!important}:root[data-theme="dark"] .calendar-workspace-heading .subtle,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .bulk-copy-controls label{
   color:#b9c6da!important;
-}:root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .bulk-matrix-wrap,:root[data-theme="dark"] .my-upcoming-item,:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .my-next-card,:root[data-theme="dark"] .template-picker,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-church-group>summary{
+}:root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .bulk-matrix-wrap,:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .my-next-card,:root[data-theme="dark"] .template-picker,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-church-group>summary{
   background:#202f46!important;
   border-color:#40516d!important;
   color:#ecf1fa!important;
 }
 :root[data-theme="dark"] .schedule-workspace-tabs button{color:#cbd6e8!important}
-:root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#484582!important;color:#fff!important;border-color:#8982e9!important}:root[data-theme="dark"] .my-upcoming-info b,:root[data-theme="dark"] .my-upcoming-location h4{
-  color:#f0f4fb!important;
-}:root[data-theme="dark"] .bulk-copy-controls input,:root[data-theme="dark"] .bulk-matrix select,:root[data-theme="dark"] .generate-footer input,:root[data-theme="dark"] .generate-footer select{
+:root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#484582!important;color:#fff!important;border-color:#8982e9!important}:root[data-theme="dark"] .bulk-copy-controls input,:root[data-theme="dark"] .bulk-matrix select,:root[data-theme="dark"] .generate-footer input,:root[data-theme="dark"] .generate-footer select{
   background:var(--surface-control)!important;
   color:var(--text-primary)!important;
   border-color:var(--border-strong)!important;
