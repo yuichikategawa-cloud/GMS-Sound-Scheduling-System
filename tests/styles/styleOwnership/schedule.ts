@@ -503,6 +503,7 @@ Deno.test("Personal schedule summary foundation has a dedicated Schedule stylesh
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
   ]);
   for (const selector of [
     ".my-schedule-summary{",
