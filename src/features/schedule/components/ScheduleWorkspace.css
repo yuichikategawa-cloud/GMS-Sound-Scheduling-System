@@ -2270,7 +2270,6 @@
 .daily-church-tabs button,.monthly-church-tabs button{border-top:3px solid var(--church-band,#64748b)}
 .daily-church-tabs button.selected,.monthly-church-tabs button.selected{border-color:var(--church-band,#64748b);background:color-mix(in srgb,var(--church-band,#64748b) 14%,#fff);box-shadow:inset 0 0 0 1px var(--church-band,#64748b)}
 .daily-service-card{border-left-color:var(--church-band,#718096)}
-.daily-service-card .daily-service-card-heading>div>b{ text-decoration-color:var(--church-band,#718096);text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 :root[data-theme="dark"] .church-identity-label{background:color-mix(in srgb,var(--church-band,#64748b) 28%,#202f46);color:#f3f6fc;border-left-color:var(--church-band,#64748b)}
 :root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band,#64748b) 32%,#202e44)!important;border-color:var(--church-band,#64748b)!important;box-shadow:inset 0 0 0 1px var(--church-band,#64748b)}
 :root[data-theme="dark"] .daily-service-card{border-left-color:var(--church-band,#718096)}
@@ -2309,13 +2308,10 @@
 :root[data-theme="dark"] .special-service-toggle small{color:#e2c98f}
 
 /* Preview feedback: stronger, readable church identity and clearer service hierarchy. */
-.daily-service-card-heading>div>b{font-size:16px!important;font-weight:850!important;line-height:1.25;text-decoration:none!important;letter-spacing:-.01em}
-.daily-service-card-heading>div>span{font-size:11px}
 :root[data-theme="dark"] .church-identity-label{background:color-mix(in srgb,var(--church-band) 38%,#17243a)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--church-band) 88%,#fff)!important;border-left:5px solid var(--church-band)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--church-band) 30%,transparent)}
 :root[data-theme="dark"] .daily-church-tabs button,:root[data-theme="dark"] .monthly-church-tabs button{border-top:4px solid var(--church-band)!important}
 :root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}
 :root[data-theme="dark"] .daily-service-card{border-left:5px solid var(--church-band)!important}
-:root[data-theme="dark"] .daily-service-card-heading>div>b{color:#f8fbff!important}
 .availability-guidance{align-self:stretch;text-align:left;justify-items:start;justify-content:start;margin:18px 0 0;padding:12px 14px;background:var(--surface-muted,#f7f8fc);border-color:var(--border-strong,#d9deea);border-radius:10px}
 .availability-guidance-title{justify-content:flex-start;text-align:left}
 .availability-guidance p{text-align:left;max-width:72ch}
@@ -2348,25 +2344,16 @@
 :root[data-theme="dark"] .daily-service-card.category-regular{background:#214536!important;border-color:#54866b!important;border-left-color:#78c695!important;}
 :root[data-theme="dark"] .daily-service-card.category-aog{background:#3b2d4d!important;border-color:#765b91!important;border-left-color:#ba91df!important;}
 :root[data-theme="dark"] .daily-service-card.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}
-:root[data-theme="dark"] .daily-service-card.category-vss .daily-service-card-heading>div>b,
-:root[data-theme="dark"] .daily-service-card.category-regular .daily-service-card-heading>div>b,
-:root[data-theme="dark"] .daily-service-card.category-aog .daily-service-card-heading>div>b{color:#f8fbff!important;}
-:root[data-theme="dark"] .daily-service-card.category-vss .daily-service-card-heading>div>span,
-:root[data-theme="dark"] .daily-service-card.category-regular .daily-service-card-heading>div>span,
-:root[data-theme="dark"] .daily-service-card.category-aog .daily-service-card-heading>div>span{color:#d8e5f3!important;}
 /* Give the month label a distinct, padded heading treatment so it cannot blend into the panel edge. */
 .calendar-period>h3{display:block;margin:12px 2px 14px;padding:10px 13px;border-left:4px solid var(--focus-border,#7775df);border-radius:8px;background:var(--surface-muted,#f3f5fa);font-size:15px;line-height:1.35;font-weight:850;letter-spacing:.01em;}
 /* Improve scanability while keeping the existing card hierarchy and spacing. */
 .daily-service-card{padding:14px;}
-.daily-service-card-heading>div>b{font-size:15px;line-height:1.4;}
-.daily-service-card-heading>div>span{font-size:12px;line-height:1.35;}
-.daily-service-card-heading>small{font-size:10px;}
 .daily-service-role{padding:9px 10px;}
 .daily-service-role>span{font-size:10px;}
 .daily-service-role>b{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}
 .monthly-church-date>h4{padding:12px 14px;font-size:14px;line-height:1.4;}
 .monthly-church-date>h4 span{font-size:11px;}
-@media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-card-heading>div>b{font-size:14px;}.daily-service-role>b{font-size:12px;}}
+@media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-role>b{font-size:12px;}}
 
 /* Warning/status glyphs should remain subordinate to the message text. */
 .assignment-field-feedback svg{
@@ -2385,13 +2372,6 @@
   justify-self:start;
   box-sizing:border-box;
 }
-.daily-service-card-heading>div>b{
-  font-size:16px;
-  line-height:1.3;
-}
-.daily-service-card-heading>div>span{
-  font-size:12px;
-}
 .daily-service-role>span{
   font-size:11px;
   line-height:1.25;
@@ -2401,7 +2381,6 @@
   line-height:1.35;
 }
 @media(max-width:520px){
-  .daily-service-card-heading>div>b{font-size:15px}
   .daily-service-role>b{font-size:13px}
 }
 
@@ -2430,13 +2409,8 @@
   font-size:19px;
   line-height:1.3;
 }
-.daily-service-card-heading>div>b{
-  font-size:18px!important;
-  line-height:1.3;
-}
 @media(max-width:520px){
   .schedule-card .service-title{font-size:17px}
-  .daily-service-card-heading>div>b{font-size:17px!important}
 }
 
 
@@ -2448,8 +2422,6 @@
   .daily-head .daily-date{font-size:17px!important;line-height:1.35}
   .daily-head .daily-subtitle{font-size:13px!important;line-height:1.35}
   .daily-service-card{padding:14px!important}
-  .daily-service-card-heading>div>b{font-size:18px!important;line-height:1.35}
-  .daily-service-card-heading>div>span{font-size:13px!important;line-height:1.4}
   .daily-service-role{padding:10px!important;gap:5px}
   .daily-service-role>span{font-size:11px!important;line-height:1.25}
   .daily-service-role>b{font-size:15px!important;line-height:1.4}
