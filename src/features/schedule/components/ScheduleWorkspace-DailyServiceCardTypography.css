@@ -1,0 +1,39 @@
+/* Daily service-card heading typography and church-accent treatment.
+   Card layout, role chips, category surfaces, and shared card foundations remain in their owners. */
+.daily-service-card .daily-service-card-heading>div>b{ text-decoration-color:var(--church-band,#718096);text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.daily-service-card-heading>div>b{font-size:16px!important;font-weight:850!important;line-height:1.25;text-decoration:none!important;letter-spacing:-.01em}
+.daily-service-card-heading>div>span{font-size:11px}
+:root[data-theme="dark"] .daily-service-card-heading>div>b{color:#f8fbff!important}
+:root[data-theme="dark"] .daily-service-card.category-vss .daily-service-card-heading>div>b,
+:root[data-theme="dark"] .daily-service-card.category-regular .daily-service-card-heading>div>b,
+:root[data-theme="dark"] .daily-service-card.category-aog .daily-service-card-heading>div>b{color:#f8fbff!important;}
+:root[data-theme="dark"] .daily-service-card.category-vss .daily-service-card-heading>div>span,
+:root[data-theme="dark"] .daily-service-card.category-regular .daily-service-card-heading>div>span,
+:root[data-theme="dark"] .daily-service-card.category-aog .daily-service-card-heading>div>span{color:#d8e5f3!important;}
+.daily-service-card-heading>div>b{font-size:15px;line-height:1.4;}
+.daily-service-card-heading>div>span{font-size:12px;line-height:1.35;}
+.daily-service-card-heading>small{font-size:10px;}
+@media(max-width:760px){
+  .daily-service-card-heading>div>b{font-size:14px;}
+}
+.daily-service-card-heading>div>b{
+  font-size:16px;
+  line-height:1.3;
+}
+.daily-service-card-heading>div>span{
+  font-size:12px;
+}
+@media(max-width:520px){
+  .daily-service-card-heading>div>b{font-size:15px}
+}
+.daily-service-card-heading>div>b{
+  font-size:18px!important;
+  line-height:1.3;
+}
+@media(max-width:520px){
+  .daily-service-card-heading>div>b{font-size:17px!important}
+}
+@media(max-width:600px){
+  .daily-service-card-heading>div>b{font-size:18px!important;line-height:1.35}
+  .daily-service-card-heading>div>span{font-size:13px!important;line-height:1.4}
+}
