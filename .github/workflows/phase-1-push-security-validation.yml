@@ -123,6 +123,8 @@ jobs:
         run: deno test --no-lock tests/schedule/scheduleExport_test.ts
       - name: Test Schedule feature architecture boundaries
         run: deno test --no-lock --allow-read=src,tests tests/schedule/scheduleArchitecture_test.ts
+      - name: Test Schedule CSS component ownership anchors
+        run: deno test --no-lock --allow-read=src tests/schedule/scheduleCssComponentOwnership_test.ts
       - name: Test Vercel branch-specific Preview deployment guard
         run: deno test --no-lock --allow-read=vercel.json tests/deployment/vercelPreviewGuard_test.ts
       - name: Test recurring availability rules
