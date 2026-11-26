@@ -342,3 +342,16 @@ The first CI attempt correctly rejected a stale reconstruction anchor after the 
 Moved the compact `.bulk-matrix-status` label rules for draft/published states and their dark-theme color variants from transitional modules 08 and 11 into `ScheduleManagementMatrixStatus.css`, imported by `ScheduleManagementPanels.tsx`. JSX inspection confirmed the class is emitted by the bulk assignment matrix in ScheduleManagementPanels. The Deno reader reinserts the base and dark slices at guarded original anchors for byte-for-byte reconstruction; the browser smoke fixture loads the stylesheet in component import order. Ownership tests check both theme variants and ensure they no longer remain in transitional modules.
 
 No status values, semantic behavior, business logic, or color declarations were changed. Full five-workflow validation is required before another extraction.
+
+
+### Final validation — ScheduleManagementPanels matrix status extraction — 26 November 2026
+
+Validated implementation head: `bc1d410a89f4e62f4107dfafe149a08555194e9f`.
+
+- [Phase 1 full validation — 45769257454](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769257454): passed; frontend, complete Deno suite and rollback-only Staging SQL all green. The byte-for-byte legacy CSS Git blob reconstruction and new matrix-status ownership tests passed.
+- [Modularity visual guardrails — 45769257456](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769257456): passed; 64 layout checks, 16 screenshots, zero failures, 21 CSS files loaded. Evidence artifact: [15092753512](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769257456/artifacts/15092753512).
+- [Staging QA — 45769257450](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769257450): passed.
+- [Monthly Smart Scheduler — 45769257492](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769257492): passed; isolated AI Worker deployment skipped.
+- [Production branch validation — 45769257503](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769257503): passed.
+
+The first run on this extraction head passed all tests without reconstruction or visual regressions. No Vercel Preview or Production deployment occurred. M2.1 remains in progress; PR #159 remains open and unmerged.
