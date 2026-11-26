@@ -241,7 +241,7 @@ Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte"
   const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   assert(
     hash === "a1456a13c19c5be9bb08853a2e8208df1d830b61",
-    "The 13 Schedule CSS modules must reconstruct the pre-split stylesheet exactly; received Git blob " + hash,
+    "The 16 ordered Schedule CSS modules must reconstruct the pre-split stylesheet exactly; received Git blob " + hash,
   );
 });
 
