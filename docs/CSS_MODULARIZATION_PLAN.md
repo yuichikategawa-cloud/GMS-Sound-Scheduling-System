@@ -253,3 +253,18 @@ Validated implementation head: `c3d9b871457cc1565acc608725b1f16d62a6d1b1` on PR 
 The selector inventory now recognizes dynamic class prefixes and JSX expression boundaries; the Schedule CSS ownership/inventory test passed in the Phase 1 Deno suite. These checks remain a conservative source-level aid, not an exhaustive JSX parser or runtime ownership proof. Continue to review each candidate against nested descendants and global shared primitives before moving rules.
 
 **Do not close M2.1 yet.** The 16 modules are still transitional source-order slices. The next implementation step remains a small, unambiguous component-owned rule-group extraction, preserving source/cascade order and moving the relevant light/dark/responsive variants together. The representative-DOM browser fixture is not authenticated live-app or pixel-diff evidence; that remains deferred pending a dedicated non-Production test identity/environment. No merge or deployment is authorized by this validation update.
+
+
+### Component-owned CSS extraction 01 — ScheduleDialogs — 26 November 2026
+
+Moved the final swap-dialog source-order slice into `src/features/schedule/components/ScheduleDialogs.css` and imported it directly from `ScheduleDialogs.tsx`. The `ScheduleWorkspace.css` compatibility manifest now contains 15 transitional modules; dialog styles are no longer owned by that manifest. The Deno Schedule style reader includes the component stylesheet after the manifest for selector inventory and reconstruction checks. The browser smoke fixture likewise loads it after the Schedule manifest so its late override order is preserved.
+
+Validated extraction head: `caa7de46a706e971970401a27b01e13ffb3d7ac5`.
+
+- [Phase 1 full validation — 45765715359](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715359): passed, including TypeScript/Vite, Deno ownership/architecture tests, and rollback-only Staging SQL.
+- [Modularity visual guardrails — 45765715264](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715264): passed, including 64 layout checks and screenshot artifact upload.
+- [Staging QA — 45765715322](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715322): passed.
+- [Monthly Smart Scheduler — 45765715278](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715278): passed.
+- [Production branch validation — 45765715269](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715269): passed.
+
+This extraction preserves the original dialog stylesheet content and its late cascade position in the smoke fixture. It does not yet prove authenticated live-app pixel parity. Continue with small rule groups only; do not move mixed-owner modules wholesale or normalize selector values during ownership extraction.
