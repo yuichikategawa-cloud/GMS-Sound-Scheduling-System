@@ -14,6 +14,7 @@ import "./ScheduleWorkspace-BulkAssignmentMatrixResponsive.css";
 import "./ScheduleWorkspace.css";
 import "./ScheduleWorkspace-DailyOverviewHeader.css";
 import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";
+import "./ScheduleWorkspace-DailyOverviewRoleCellTypography.css";
 import "./ScheduleWorkspace-BulkAssignmentMatrixSizing.css";
 import "./ScheduleWorkspace-BulkAssignmentMatrixTheme.css";
 import "./ScheduleWorkspace-SwapDialogHeader.css";
