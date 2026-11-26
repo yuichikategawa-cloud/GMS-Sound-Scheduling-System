@@ -626,7 +626,7 @@ Deno.test("Personal upcoming assignment category and church-accent refinements h
   assert(!workspaceCss.includes(".my-upcoming-item.category-vss{--assignment-accent:#287fb8"), "The extracted VSS accent rule must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss{background:color-mix'), "The extracted dark VSS category treatment must not remain in the main stylesheet.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic upcoming panel dark-theme surface styling must remain in the main cascade.");
-  assert(workspaceCss.includes(".my-upcoming-info b{\n    font-size:16px;"), "Upcoming assignment typography refinements must remain in the main cascade for a separate extraction.");
+  assert(workspaceCss.includes(".my-upcoming-info b{\n  font-size:16px;"), "Upcoming assignment typography refinements must remain in the main cascade for a separate extraction.");
   const baseStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const accentsStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
