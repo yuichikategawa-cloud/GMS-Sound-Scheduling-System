@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -23,10 +23,11 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -551,9 +552,10 @@ Deno.test("Daily Overview role-cell typography has a dedicated Schedule styleshe
 
 
 Deno.test("Personal upcoming assignments foundation has a dedicated Schedule stylesheet", async () => {
-  const [upcomingCss, workspaceCss, scheduleComponent, displayComponent, upcomingAccentsCss] = await Promise.all([
+  const [upcomingCss, workspaceCss, upcomingThemeCss, scheduleComponent, displayComponent, upcomingAccentsCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
@@ -573,23 +575,25 @@ Deno.test("Personal upcoming assignments foundation has a dedicated Schedule sty
   assert(upcomingCss.includes("@media(max-width:720px){.my-upcoming-item"), "Upcoming assignment cards must retain their stacked mobile layout.");
   assert(!workspaceCss.includes(".my-upcoming-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}"), "The extracted upcoming panel base declaration must not remain duplicated; later mobile refinements remain intentionally.");
   assert(!workspaceCss.includes(".my-upcoming-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}"), "The extracted upcoming item foundation must not remain duplicated.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Dark-theme upcoming panel overrides must remain in the main cascade.");
+  assert(upcomingThemeCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Dark-theme upcoming panel overrides must live in the dedicated theme stylesheet.");
   assert(upcomingAccentsCss.includes(".my-upcoming-item.category-vss"), "Later category-specific upcoming assignment refinements must live in the dedicated accents stylesheet.");
   assert(displayComponent.includes('className="my-upcoming-panel"') && displayComponent.includes("my-upcoming-item category-"), "Schedule display components must continue rendering the upcoming assignments structure.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const upcomingStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(summaryStylesIndex >= 0 && upcomingStylesIndex > summaryStylesIndex && workspaceStylesIndex > upcomingStylesIndex, "Upcoming assignment foundation must load after the personal summary foundation but before later workspace/theme overrides.");
+  const upcomingThemeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";');
+  assert(summaryStylesIndex >= 0 && upcomingStylesIndex > summaryStylesIndex && workspaceStylesIndex > upcomingStylesIndex && upcomingThemeIndex > workspaceStylesIndex, "Upcoming theme overrides must load immediately after the main workspace cascade.");
   assertBalancedCss(upcomingCss, "ScheduleWorkspace-PersonalUpcomingAssignments.css");
 });
 
 
 
 Deno.test("Personal upcoming assignment category and church-accent refinements have a dedicated Schedule stylesheet", async () => {
-  const [accentsCss, upcomingTypographyCss, workspaceCss, scheduleComponent] = await Promise.all([
+  const [accentsCss, upcomingTypographyCss, workspaceCss, upcomingThemeCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
@@ -628,20 +632,22 @@ Deno.test("Personal upcoming assignment category and church-accent refinements h
   assert(!workspaceCss.includes(".my-upcoming-location{border-left:4px solid var(--church-band,#64748b);padding-left:12px}"), "The extracted church-accent location rail must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(".my-upcoming-item.category-vss{--assignment-accent:#287fb8"), "The extracted VSS accent rule must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss{background:color-mix'), "The extracted dark VSS category treatment must not remain in the main stylesheet.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic upcoming panel dark-theme surface styling must remain in the main cascade.");
+  assert(upcomingThemeCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic upcoming panel dark-theme surface styling must live in the dedicated theme stylesheet.");
   assert(upcomingTypographyCss.includes(".my-upcoming-info b{"), "Upcoming assignment typography refinements must live in their dedicated stylesheet.");
   const baseStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const themeStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";');
   const accentsStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
-  assert(baseStylesIndex >= 0 && workspaceStylesIndex > baseStylesIndex && accentsStylesIndex > workspaceStylesIndex, "Upcoming assignment refinements must load after the personal foundation and main workspace cascade.");
+  assert(baseStylesIndex >= 0 && workspaceStylesIndex > baseStylesIndex && accentsStylesIndex > themeStylesIndex, "Upcoming theme overrides must load before category accent refinements.");
   assertBalancedCss(accentsCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css");
 });
 
 
 Deno.test("Personal upcoming assignment typography and responsive refinements have a dedicated Schedule stylesheet", async () => {
-  const [typographyCss, workspaceCss, scheduleComponent] = await Promise.all([
+  const [typographyCss, workspaceCss, upcomingThemeCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
@@ -659,10 +665,35 @@ Deno.test("Personal upcoming assignment typography and responsive refinements ha
   assert(!workspaceCss.includes(".my-upcoming-info b{"), "Desktop upcoming assignment typography must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(".my-upcoming-panel{padding:17px!important}"), "Upcoming panel mobile refinements must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(".my-upcoming-actions .btn{min-height:40px"), "Upcoming action-button mobile refinements must not remain in the main stylesheet.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic dark-theme panel surfaces must remain in the main cascade.");
+  assert(upcomingThemeCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic dark-theme panel surfaces must live in the dedicated theme stylesheet.");
   const accentsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
   const typographyIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css";');
   const laterWorkspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewHeader.css";');
   assert(accentsIndex >= 0 && typographyIndex > accentsIndex && laterWorkspaceIndex > typographyIndex, "Personal upcoming typography must load after its foundation/accent refinements and before unrelated later Schedule styles.");
   assertBalancedCss(typographyCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css");
+});
+
+
+Deno.test("Personal upcoming assignment dark-theme surface overrides have a dedicated stylesheet", async () => {
+  const [themeCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ':root[data-theme="dark"] .my-upcoming-panel',
+    ':root[data-theme="dark"] .my-upcoming-item',
+    ':root[data-theme="dark"] .my-upcoming-info b',
+    ':root[data-theme="dark"] .my-upcoming-location h4',
+  ]) {
+    assert(themeCss.includes(selector), "Upcoming assignment dark-theme stylesheet must own " + selector);
+  }
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Upcoming dark-theme panel surfaces must not remain in the shared workspace stylesheet.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-item'), "Upcoming dark-theme card surfaces must not remain in the shared workspace stylesheet.");
+  assert(themeCss.indexOf("background:#1b2437") < themeCss.indexOf("background:#202c42") && themeCss.indexOf("background:#202c42") < themeCss.indexOf("background:#202f46"), "Original repeated dark-theme override order must be preserved.");
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const themeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";');
+  const accentsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
+  assert(workspaceIndex >= 0 && themeIndex > workspaceIndex && accentsIndex > themeIndex, "Upcoming dark-theme overrides must load after workspace rules and before category accent refinements.");
+  assertBalancedCss(themeCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css");
 });
