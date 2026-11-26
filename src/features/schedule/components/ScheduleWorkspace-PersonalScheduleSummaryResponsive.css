@@ -1,0 +1,4 @@
+/* Personal Schedule summary mobile spacing refinements. Loaded after the shared workspace cascade. */
+@media(max-width:600px){
+  .my-schedule-summary{gap:14px;margin-bottom:20px}
+}
