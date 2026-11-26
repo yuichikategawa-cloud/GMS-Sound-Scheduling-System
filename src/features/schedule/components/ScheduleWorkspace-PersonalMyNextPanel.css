@@ -1,0 +1,34 @@
+/* My Next panel presentation. Shared card surfaces and the My Next service rows
+   remain in their existing owners; this file owns the panel hierarchy and church rail. */
+.my-next-heading{display:flex;align-items:center;gap:8px;font-size:14px;color:#30245b}
+.my-next-date{font:800 17px Manrope;margin-top:10px}
+.my-next-detail{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:5px;font-size:12px;color:var(--muted)}
+.my-next-detail b{color:var(--ink)}
+.my-next-empty{font-size:13px;color:var(--muted);margin:12px 0 2px}
+@media(max-width:600px){
+  .my-next-detail{flex-direction:column;gap:4px}
+}
+:root[data-theme="dark"] .my-next-empty,:root[data-theme="dark"] .my-next-detail{color:#a3aec3!important}
+:root[data-theme="dark"] .my-next-date{color:#e4e7ff}
+:root[data-theme="dark"] .my-next-heading,:root[data-theme="dark"] .my-next-heading b{
+  color:#f0f4fb!important;
+}
+:root[data-theme="dark"] .my-next-heading svg{
+  color:#bdb5ff!important;
+  stroke:currentColor;
+}
+:root[data-theme="dark"] .my-next-card .my-next-date{
+  color:#ffffff!important;
+}
+.my-next-card{border-top:4px solid var(--church-band,#64748b)}
+:root[data-theme="dark"] .my-next-card{border-top-color:var(--church-band,#64748b)}
+.my-next-card{border-top-width:5px}
+.my-next-detail{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;align-items:start;gap:7px}
+.my-next-detail>.church-identity-label{display:inline-flex;justify-self:start;align-self:start;margin:0;line-height:1.25}
+.my-next-detail>span{display:block;min-width:0;line-height:1.45}
+:root[data-theme="dark"] .my-next-card{border-top-color:var(--church-band)!important}
+@media(max-width:600px){
+  .my-next-card{padding:17px 18px!important}
+  .my-next-heading b{font-size:18px!important;line-height:1.35}
+  .my-next-date{font-size:22px!important;line-height:1.3}
+}

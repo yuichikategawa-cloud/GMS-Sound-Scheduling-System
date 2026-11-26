@@ -1,10 +1,11 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, myNextServiceCss, personalMyDaysCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
+  const [workspaceCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MyNextServiceCards.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyDaysCardResponsive.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardCategories.css"),
@@ -29,7 +30,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -500,34 +501,36 @@ Deno.test("Grouped swap dialog polish has a dedicated Schedule stylesheet", asyn
 
 
 
-Deno.test("Personal schedule summary foundation has a dedicated Schedule stylesheet", async () => {
-  const [summaryCss, workspaceCss, scheduleComponent, displayComponent] = await Promise.all([
+Deno.test("Personal schedule summary shell and My Next panel presentation have dedicated Schedule stylesheets", async () => {
+  const [summaryCss, panelCss, workspaceCss, scheduleComponent, displayComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
   ]);
   for (const selector of [
     ".my-schedule-summary{",
     ".my-days-card,.my-next-card{",
     ".my-schedule-label{",
     ".my-days-card strong{",
-    ".my-next-heading{",
-    ".my-next-date{",
-    ".my-next-detail{",
-    ".my-next-empty{",
   ]) {
-    assert(summaryCss.includes(selector), "Personal schedule summary stylesheet must own " + selector);
+    assert(summaryCss.includes(selector), "Personal summary shell stylesheet must own " + selector);
+  }
+  for (const selector of [".my-next-heading{", ".my-next-date{", ".my-next-detail{", ".my-next-empty{"]) {
+    assert(panelCss.includes(selector), "Personal My Next panel stylesheet must own " + selector);
+    assert(!summaryCss.includes(selector), "My Next panel presentation must not remain in the summary foundation: " + selector);
   }
   assert(summaryCss.includes("@media(max-width:600px){.my-schedule-summary"), "Personal summary must retain its existing compact-phone layout.");
   assert(!workspaceCss.includes("/* Simple servant-facing personal schedule summary */"), "The extracted personal summary foundation must not remain duplicated in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Later personal schedule dark-theme overrides must remain in the main cascade.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Shared personal schedule dark-theme surfaces must remain in the main cascade.");
   assert(displayComponent.includes('className="my-schedule-summary"') && displayComponent.includes('className="my-days-card"') && displayComponent.includes('className="my-next-card"'), "Schedule display components must continue to render the personal summary structure.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(summaryStylesIndex >= 0 && workspaceStylesIndex > summaryStylesIndex, "Personal summary foundation must load before the later responsive/theme workspace cascade.");
+  const panelStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyNextPanel.css";');
+  assert(summaryStylesIndex >= 0 && workspaceStylesIndex > summaryStylesIndex && panelStylesIndex > workspaceStylesIndex, "Personal summary shell must load before the workspace cascade, and My Next panel presentation after it.");
   assertBalancedCss(summaryCss, "ScheduleWorkspace-PersonalScheduleSummary.css");
+  assertBalancedCss(panelCss, "ScheduleWorkspace-PersonalMyNextPanel.css");
 });
 
 
@@ -761,4 +764,42 @@ Deno.test("Personal My Days summary-card layout and responsive typography have a
   const upcomingThemeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";');
   assert(workspaceIndex >= 0 && nextServiceIndex > workspaceIndex && myDaysIndex > nextServiceIndex && upcomingThemeIndex > myDaysIndex, "My Days presentation must load after the workspace and My Next service styles, before upcoming-assignment theme refinements.");
   assertBalancedCss(myDaysCss, "ScheduleWorkspace-PersonalMyDaysCardResponsive.css");
+});
+
+
+Deno.test("Personal My Next panel hierarchy and church identity rail have a dedicated stylesheet", async () => {
+  const [panelCss, workspaceCss, summaryCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ".my-next-heading{",
+    ".my-next-date{",
+    ".my-next-detail{",
+    ".my-next-detail>.church-identity-label{",
+    ".my-next-empty{",
+    ':root[data-theme="dark"] .my-next-heading',
+    ':root[data-theme="dark"] .my-next-card .my-next-date',
+    ".my-next-card{border-top:4px solid",
+    ".my-next-card{border-top-width:5px}",
+    "@media(max-width:600px){",
+    ".my-next-heading b{font-size:18px!important",
+  ]) {
+    assert(panelCss.includes(selector), "My Next panel stylesheet must own " + selector);
+  }
+  for (const selector of [".my-next-heading{", ".my-next-date{", ".my-next-detail{", ".my-next-empty{"]) {
+    assert(!workspaceCss.includes(selector), "My Next panel selector must not remain in ScheduleWorkspace.css: " + selector);
+    assert(!summaryCss.includes(selector), "My Next panel selector must not remain in PersonalScheduleSummary.css: " + selector);
+  }
+  assert(workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Shared light/dark surface ownership remains in the Schedule theme cascade.");
+  assert(summaryCss.includes(".my-days-card,.my-next-card{background:#fff"), "The shared summary-card shell remains in PersonalScheduleSummary.css.");
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const serviceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
+  const daysIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyDaysCardResponsive.css";');
+  const panelIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyNextPanel.css";');
+  const upcomingThemeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";');
+  assert(workspaceIndex >= 0 && serviceIndex > workspaceIndex && daysIndex > serviceIndex && panelIndex > daysIndex && upcomingThemeIndex > panelIndex, "My Next panel styles must load after the shared Schedule and card styles, before upcoming-assignment theme refinements.");
+  assertBalancedCss(panelCss, "ScheduleWorkspace-PersonalMyNextPanel.css");
 });
