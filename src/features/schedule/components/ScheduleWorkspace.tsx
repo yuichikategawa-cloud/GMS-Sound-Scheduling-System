@@ -32,6 +32,7 @@ import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";
 import "./ScheduleWorkspace-DailyOverviewRoleCellTypography.css";
 import "./ScheduleWorkspace-BulkAssignmentMatrixSizing.css";
 import "./ScheduleWorkspace-BulkAssignmentMatrixTheme.css";
+import "./ScheduleWorkspace-BulkAssignmentFeedback.css";
 import "./ScheduleWorkspace-SwapDialogHeader.css";
 import "./ScheduleWorkspace-SwapDialog.css";
 import "./ScheduleWorkspace-TemplatePickerResponsive.css";
