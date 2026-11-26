@@ -10,6 +10,7 @@ import "./ScheduleWorkspace-TemplatePicker.css";
 import "./ScheduleWorkspace-BulkApplyFooter.css";
 import "./ScheduleWorkspace.css";
 import "./ScheduleWorkspace-DailyOverviewHeader.css";
+import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
 import type { MonthlyPlanApplyInput } from "../services/schedulePersistence";
