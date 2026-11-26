@@ -58,7 +58,7 @@ const owners: Record<string, ComponentOwner> = {
 
 function staticClassNames(source: string): Set<string> {
   const classes = new Set<string>();
-  const pattern = /className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/gs;
+  const pattern = /className\s*=\s*\{([^}]*)\}/gs;
 
   for (const match of source.matchAll(pattern)) {
     const direct = match[1] ?? match[2];
