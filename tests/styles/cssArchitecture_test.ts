@@ -209,7 +209,7 @@ Deno.test("CSS structure scanner ignores braces inside comments and strings", ()
     '.example::before { content: "}"; }',
     "/* a comment containing { [ ( */",
     ".url { background-image: url(\"https://example.test/image.svg\"); }",
-    ".escaped { content: \"a \\\\\" { } \\\\\" b\"; }",
+    '.escaped { content: "a \\" { }"; }',
   ].join("\n");
   assert(cssStructureErrors(valid).length === 0, "CSS braces inside comments and strings must not be treated as block delimiters.");
 
