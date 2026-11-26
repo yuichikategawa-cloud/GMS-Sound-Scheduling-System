@@ -1,8 +1,8 @@
 /// <reference lib="deno.ns" />
 
-const css = await Deno.readTextFile(
-  new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url),
-);
+import { readScheduleStyles } from "../styles/styleOwnership/helpers.ts";
+
+const css = await readScheduleStyles();
 
 Deno.test("direct swap modal styles its destination flow and validation state responsively", () => {
   for (const fragment of [
