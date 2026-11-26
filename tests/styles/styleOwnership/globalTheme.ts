@@ -140,10 +140,11 @@ Deno.test("global stylesheet loads before feature-owned stylesheets", async () =
 });
 
 Deno.test("C3 status, focus, border and muted-surface colors use semantic tokens", async () => {
-  const [globalCss, availabilityCss, scheduleCss, servantCss, tokensCss] = await Promise.all([
+  const [globalCss, availabilityCss, scheduleCss, feedbackCss, servantCss, tokensCss] = await Promise.all([
     readGlobalStyles(),
     readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentFeedback.css"),
     readRepoFile("src/features/servants/components/ServantInformationPanel.css"),
     readRepoFile("src/styles/tokens.css"),
   ]);
@@ -170,7 +171,7 @@ Deno.test("C3 status, focus, border and muted-surface colors use semantic tokens
   assert(availabilityCss.includes("background:var(--surface-muted)"), "Availability muted controls must use the muted-surface token.");
 
   assert(scheduleCss.includes(".coverage-pill.complete{color:var(--status-success-text);background:var(--status-success-bg)}"), "Schedule coverage success state must use semantic success tokens.");
-  assert(scheduleCss.includes("color: var(--status-success-text);"), "Clear assignment feedback must use the semantic success-text token.");
+  assert(feedbackCss.includes("color: var(--status-success-text);"), "Clear assignment feedback must use the semantic success-text token.");
   assert(scheduleCss.includes("border-color:var(--focus-border)"), "Schedule focus states must use the focus-border token.");
   assert(scheduleCss.includes("background:var(--surface-muted)"), "Schedule muted panels must use the muted-surface token.");
 

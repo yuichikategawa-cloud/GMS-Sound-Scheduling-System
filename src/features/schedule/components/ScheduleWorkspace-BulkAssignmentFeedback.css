@@ -1,0 +1,110 @@
+/* Bulk Assignment feedback beside servant selectors: layout, status, and theme. */
+.bulk-assignment-cell{
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.assignment-field-feedback{
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  max-width: 100%;
+  padding: 6px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.assignment-field-feedback svg{
+  flex: 0 0 12px;
+  margin-top: 1px;
+}
+
+.assignment-field-feedback.blocked{
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #9f1239;
+}
+
+.assignment-field-feedback.warning{
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+
+.assignment-field-feedback.clear{
+  background: #ecfdf3;
+  border-color: #bbf7d0;
+  color: var(--status-success-text);
+}
+
+.role-assignment-field > .assignment-field-feedback{
+  margin-top: 2px;
+}
+
+@media (max-width: 760px){
+  .assignment-field-feedback{
+    min-width: 150px;
+    font-size: 10px;
+  }
+}
+
+/* Same-church, same-day non-overlapping assignments are normal and need no amber note. */
+.assignment-field-feedback.warning{
+  margin-top: 5px;
+}
+
+/* Status glyphs remain subordinate to the message text. */
+.assignment-field-feedback svg{
+  width:10px!important;
+  height:10px!important;
+  min-width:10px;
+  flex:0 0 10px!important;
+  margin-top:2px;
+}
+
+/* Keep workload warnings content-sized and aligned beneath the selector. */
+.bulk-assignment-cell>.assignment-field-feedback.warning{
+  width:fit-content;
+  max-width:100%;
+  justify-self:start;
+  box-sizing:border-box;
+}
+
+/* Keep the selector and its feedback aligned within the matrix column. */
+.bulk-assignment-cell{
+  width:min(100%,356px);
+  max-width:356px;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+}
+
+.bulk-assignment-cell>.assignment-field-feedback.warning{
+  width:fit-content!important;
+  max-width:100%;
+  justify-self:start;
+  box-sizing:border-box;
+}
+
+/* Dark-theme feedback states retain distinct blocked, warning, and clear cues. */
+:root[data-theme="dark"] .assignment-field-feedback.blocked{
+  background: #492b36 !important;
+  border-color: #784452 !important;
+  color: #ffc6cf !important;
+}
+:root[data-theme="dark"] .assignment-field-feedback.warning{
+  background: #493a25 !important;
+  border-color: #755c37 !important;
+  color: #ffe0a8 !important;
+}
+:root[data-theme="dark"] .assignment-field-feedback.clear{
+  background: #193d34 !important;
+  border-color: #326a58 !important;
+  color: #a9ebcc !important;
+}

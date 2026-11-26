@@ -63,21 +63,6 @@
 :root[data-theme="dark"] .filter-panel-collapsible[open] > .filter-title{
   border-bottom: 0 !important;
 }
-:root[data-theme="dark"] .assignment-field-feedback.blocked{
-  background: #492b36 !important;
-  border-color: #784452 !important;
-  color: #ffc6cf !important;
-}
-:root[data-theme="dark"] .assignment-field-feedback.warning{
-  background: #493a25 !important;
-  border-color: #755c37 !important;
-  color: #ffe0a8 !important;
-}
-:root[data-theme="dark"] .assignment-field-feedback.clear{
-  background: #193d34 !important;
-  border-color: #326a58 !important;
-  color: #a9ebcc !important;
-}
 :root[data-theme="dark"] .role-assignment-field{
   color: #e4ebf5 !important;
 }
@@ -911,66 +896,13 @@
 
 @media(max-width:760px){.bulk-matrix-toolbar{gap:10px}.bulk-matrix-heading-copy small{max-width:55ch}}
 
-/* Immediate servant feedback beside each assignment selector. */
-.bulk-assignment-cell{
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
 .bulk-assignment-cell > select{
   width: 100%;
   min-width: 160px;
 }
 
-.assignment-field-feedback{
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  width: 100%;
-  max-width: 100%;
-  padding: 6px 7px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.35;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.assignment-field-feedback svg{
-  flex: 0 0 12px;
-  margin-top: 1px;
-}
-
-.assignment-field-feedback.blocked{
-  background: #fff1f2;
-  border-color: #fecdd3;
-  color: #9f1239;
-}
-
-.assignment-field-feedback.warning{
-  background: #fff7ed;
-  border-color: #fed7aa;
-  color: #9a3412;
-}
-
-.assignment-field-feedback.clear{
-  background: #ecfdf3;
-  border-color: #bbf7d0;
-  color: var(--status-success-text);
-}
-
-.role-assignment-field > .assignment-field-feedback{
-  margin-top: 2px;
-}
-
 @media (max-width: 760px){.bulk-assignment-cell > select{
     min-width: 155px;
-  }.assignment-field-feedback{
-    min-width: 150px;
-    font-size: 10px;
   }
 }
 
@@ -1019,11 +951,6 @@
   letter-spacing: .065em;
   border-bottom: 1px solid #cbd5e3 !important;
   text-shadow: none !important;
-}
-
-/* Same-church, same-day non-overlapping assignments are normal and need no amber note. */
-.assignment-field-feedback.warning{
-  margin-top: 5px;
 }
 
 /* Daily overview rebuilt as a compact church-grouped matrix, matching Assignments. */
@@ -1971,24 +1898,6 @@
 .daily-service-role>span{font-size:10px;}
 .daily-service-role>b{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}
 @media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-role>b{font-size:12px;}}
-
-/* Warning/status glyphs should remain subordinate to the message text. */
-.assignment-field-feedback svg{
- width:10px!important;
- height:10px!important;
- min-width:10px;
- flex:0 0 10px!important;
- margin-top:2px;
-}
-
-/* Keep workload warnings as short content-sized chips instead of full-width
-   bars, and improve service-name / role / servant readability. */
-.bulk-assignment-cell>.assignment-field-feedback.warning{
-  width:fit-content;
-  max-width:100%;
-  justify-self:start;
-  box-sizing:border-box;
-}
 .daily-service-role>span{
   font-size:11px;
   line-height:1.25;
@@ -2000,25 +1909,10 @@
 @media(max-width:520px){
   .daily-service-role>b{font-size:13px}
 }
-
-/* Bulk Assignment Center: keep the selector aligned to the compact warning
-   beneath it instead of filling the entire wide matrix column. */
-.bulk-assignment-cell{
-  width:min(100%,356px);
-  max-width:356px;
-  min-width:0;
-  grid-template-columns:minmax(0,1fr);
-}
 .bulk-assignment-cell>.bulk-servant-select-wrap{
   width:100%;
   max-width:356px;
   min-width:0;
-}
-.bulk-assignment-cell>.assignment-field-feedback.warning{
-  width:fit-content!important;
-  max-width:100%;
-  justify-self:start;
-  box-sizing:border-box;
 }
 
 /* Larger service names make the service block identifiable at a glance. */
