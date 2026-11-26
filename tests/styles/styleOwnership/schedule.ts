@@ -501,34 +501,36 @@ Deno.test("Grouped swap dialog polish has a dedicated Schedule stylesheet", asyn
 
 
 
-Deno.test("Personal schedule summary foundation has a dedicated Schedule stylesheet", async () => {
-  const [summaryCss, workspaceCss, scheduleComponent, displayComponent] = await Promise.all([
+Deno.test("Personal schedule summary shell and My Next panel presentation have dedicated Schedule stylesheets", async () => {
+  const [summaryCss, panelCss, workspaceCss, scheduleComponent, displayComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
   ]);
   for (const selector of [
     ".my-schedule-summary{",
     ".my-days-card,.my-next-card{",
     ".my-schedule-label{",
     ".my-days-card strong{",
-    ".my-next-heading{",
-    ".my-next-date{",
-    ".my-next-detail{",
-    ".my-next-empty{",
   ]) {
-    assert(summaryCss.includes(selector), "Personal schedule summary stylesheet must own " + selector);
+    assert(summaryCss.includes(selector), "Personal summary shell stylesheet must own " + selector);
+  }
+  for (const selector of [".my-next-heading{", ".my-next-date{", ".my-next-detail{", ".my-next-empty{"]) {
+    assert(panelCss.includes(selector), "Personal My Next panel stylesheet must own " + selector);
+    assert(!summaryCss.includes(selector), "My Next panel presentation must not remain in the summary foundation: " + selector);
   }
   assert(summaryCss.includes("@media(max-width:600px){.my-schedule-summary"), "Personal summary must retain its existing compact-phone layout.");
   assert(!workspaceCss.includes("/* Simple servant-facing personal schedule summary */"), "The extracted personal summary foundation must not remain duplicated in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Later personal schedule dark-theme overrides must remain in the main cascade.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Shared personal schedule dark-theme surfaces must remain in the main cascade.");
   assert(displayComponent.includes('className="my-schedule-summary"') && displayComponent.includes('className="my-days-card"') && displayComponent.includes('className="my-next-card"'), "Schedule display components must continue to render the personal summary structure.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(summaryStylesIndex >= 0 && workspaceStylesIndex > summaryStylesIndex, "Personal summary foundation must load before the later responsive/theme workspace cascade.");
+  const panelStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyNextPanel.css";');
+  assert(summaryStylesIndex >= 0 && workspaceStylesIndex > summaryStylesIndex && panelStylesIndex > workspaceStylesIndex, "Personal summary shell must load before the workspace cascade, and My Next panel presentation after it.");
   assertBalancedCss(summaryCss, "ScheduleWorkspace-PersonalScheduleSummary.css");
+  assertBalancedCss(panelCss, "ScheduleWorkspace-PersonalMyNextPanel.css");
 });
 
 
