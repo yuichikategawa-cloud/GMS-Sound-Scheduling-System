@@ -3,8 +3,9 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current baseline commit:** `b75061ca604e11241e156d2b1e3d1c742d5f8b93`  
-**Status:** Baseline review completed; implementation milestones not yet started.
+**Current baseline commit:** `aeab105046f23aa9df2fceaffe5fce1349205f5c`  
+**M0 historical baseline:** `b75061ca604e11241e156d2b1e3d1c742d5f8b93`  
+**Status:** M1 complete; M2.1 in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
 
@@ -167,7 +168,10 @@ M0 is the only milestone completed at initial publication. Existing architecture
 
 ### M1 — Strengthen modularity and visual regression guardrails
 
-**Status: In progress**
+**Status: Complete**  
+**Merged:** 26 November 2026  
+**Merge commit:** `aeab105046f23aa9df2fceaffe5fce1349205f5c`  
+**PR:** [#158 — Strengthen architecture and CSS guardrails](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158)
 
 Purpose: establish adequate automated checks before changing high-risk CSS and shared components.
 
@@ -181,7 +185,7 @@ The 50 existing CSS ownership tests are now separated into six topical suites un
 
 A Playwright browser smoke fixture now loads the real repository stylesheets for Schedule, Availability, Servant Information, Requests/Inbox, the global foundation, and the application shell. Representative feature DOM structures are rendered in both themes at eight widths (320, 360, 375, 390, 430, 768, 1024, and 1440 pixels). The matrix checks horizontal overflow, content bounds, and desktop/mobile navigation visibility (64 layout checks). It also captures screenshots at 390×844 and 1440×900 in both themes as 16 CI review artifacts retained for seven days. The fixture is local and deterministic: it does not authenticate, call Supabase, use staging/Production data, or deploy a Preview.
 
-**Remaining limitation:** these are stylesheet/representative-DOM browser checks, not authenticated end-to-end tests of the live React workspaces; screenshots are review artifacts rather than committed pixel-diff baselines. A live authenticated visual suite or pixel baseline comparison should be considered only when a dedicated non-Production test identity and approved test environment are available. All M1 implementation work items and acceptance checks are now satisfied on the PR head. The five required workflows are green, the browser matrix reports 64 checks with zero failures, and all 16 screenshot artifacts have been reviewed. M1 remains **In progress** only because the roadmap completion rule requires the implementation PR to merge into `develop`; do not mark it Complete before that merge.
+**Remaining limitation:** these are stylesheet/representative-DOM browser checks, not authenticated end-to-end tests of the live React workspaces; screenshots are review artifacts rather than committed pixel-diff baselines. A live authenticated visual suite or pixel baseline comparison remains deferred until a dedicated non-Production test identity and approved test environment are available. All M1 implementation work items and acceptance checks passed before merge: five required workflows green on PR head `b2a0a76a4d838c0a317ec0dd39fc621341931dfd`, 64 browser layout checks with zero failures, and 16 screenshot artifacts reviewed. PR #158 was squash-merged into `develop` as `aeab105046f23aa9df2fceaffe5fce1349205f5c`; `main` was not changed.
 
 Work items:
 - [x] Extend the feature dependency graph guard to recognize side-effect/static imports, type imports, re-exports, literal dynamic imports, and configured TypeScript `paths` aliases.
@@ -201,8 +205,14 @@ Acceptance criteria:
 
 ### M2 — CSS architecture modularization
 
-**Status: Not started**  
+**Status: In progress**  
 **Implementation priority:** First major refactoring milestone after M1 guardrails.
+
+**M2.1 implementation note — 26 November 2026**
+
+Started `feature/m2.1-schedule-workspace-css` from the post-M1 `develop` commit `aeab105046f23aa9df2fceaffe5fce1349205f5c`. The current Schedule stylesheet is 3,408 lines and 146,791 characters and mixes workspace controls, daily/monthly calendar, assignment matrix, recurring templates, personal schedules, theme overrides, responsive corrections, and swap dialogs. The first extraction is deliberately cascade-preserving: contiguous source sections will be moved into ordered feature-owned modules, with `ScheduleWorkspace.css` retained as the component's import manifest. Duplicate selectors, `!important`, colors, and visual values will not be normalized merely because files are being split. The local browser fixture and Deno ownership tests must resolve the manifest in the same order as the Vite build.
+
+**M2.1 branch:** `feature/m2.1-schedule-workspace-css` (PR to be opened after implementation and CI validation).
 
 Principles:
 - Split by component/visual responsibility, not by arbitrary line count.
@@ -363,8 +373,8 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 | ID | Milestone | Status | PR / merge evidence | Last updated |
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | **Complete** | Static review at `b75061ca604e11241e156d2b1e3d1c742d5f8b93` | 26 Nov 2026 |
-| M1 | Dependency, CSS, and visual regression guardrails | **In progress** | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158) — `feature/m1-architecture-css-guardrails` | 26 Nov 2026 |
-| M2 | CSS architecture modularization | Not started | — | 26 Nov 2026 |
+| M1 | Dependency, CSS, and visual regression guardrails | **Complete** | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158), merged as `aeab105046f23aa9df2fceaffe5fce1349205f5c` | 26 Nov 2026 |
+| M2 | CSS architecture modularization | **In progress** | M2.1 branch `feature/m2.1-schedule-workspace-css` | 26 Nov 2026 |
 | M3 | Feature component and state decomposition | Not started | — | 26 Nov 2026 |
 | M4 | Application composition and root orchestration | Not started | — | 26 Nov 2026 |
 | M5 | Scheduling domain and Smart Scheduler modularization | Not started | — | 26 Nov 2026 |
@@ -372,7 +382,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 ### Current next action
 
-**M1 is ready for merge.** All implementation and CI criteria have passed on [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158), and its 16 screenshot artifacts have been reviewed. The milestone remains In progress until PR #158 merges into `develop`. After that merge, update M1 to Complete and begin **M2.1 — Schedule Workspace CSS**. Authenticated live-app and pixel-diff baselines remain deferred pending a dedicated non-Production test identity/environment.
+**M2.1 — Schedule Workspace CSS** is in progress on `feature/m2.1-schedule-workspace-css`, based on the M1 merge commit `aeab105046f23aa9df2fceaffe5fce1349205f5c`. Preserve the existing stylesheet cascade while splitting by component/visual responsibility. Authenticated live-app and pixel-diff baselines remain deferred pending a dedicated non-Production test identity/environment.
 
 ## 8. Change log
 
@@ -381,7 +391,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 | 26 Nov 2026 | Created roadmap; completed static baseline review; measured CSS/source structure; established M0–M6 milestones. No application code changed. | Baseline `develop` commit `b75061ca604e11241e156d2b1e3d1c742d5f8b93` |
 | 26 Nov 2026 | Started M1.1 on `feature/m1-architecture-css-guardrails`: expanded import graph coverage, added CSS structure/ownership guardrails and advisory CSS diagnostics, and wired both into the existing regression workflow. | Based on `develop` `8f1654f9cbd6391c2cff61bff2dc07f2b72fb143`; [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158) |
 | 26 Nov 2026 | Split all 50 CSS ownership tests into six thematic suites. Added a local Playwright visual fixture for four feature areas, eight viewport widths, two themes, 64 layout checks, and 16 screenshot artifacts. All screenshots reviewed; no layout-check failures. | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158); artifact [gms-modularity-visual-evidence](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45746529164/artifacts/15083048321) |
-| 26 Nov 2026 | Verified all M1 workflows on head `0b4915ed5e8bcf010e7831995bfe3b24f6cbdea7`: Modularity visual guardrails, Staging QA, Monthly Smart Scheduler, Production branch validation, and full Phase 1 validation all passed. M1 is ready for merge but remains In progress until PR #158 merges to `develop`. | Workflow runs `45746529164`, `45746529123`, `45746529152`, `45746529212`, `45746529248` |
+| 26 Nov 2026 | Verified all five M1 workflows on PR head `b2a0a76a4d838c0a317ec0dd39fc621341931dfd`: Modularity visual guardrails, Staging QA, Monthly Smart Scheduler, Production branch validation, and full Phase 1 validation all passed. The browser job reported 64 layout checks, 16 screenshots, and zero failures. | Workflow runs `45746955531`, `45746955519`, `45746955520`, `45746955535`, `45746955543` |\n| 26 Nov 2026 | Squash-merged PR #158 into `develop`; M1 is Complete. `develop` is now `aeab105046f23aa9df2fceaffe5fce1349205f5c`; `main` remains unchanged at `8014df20d3f0641869151f446734254bcd062487`. Created the M2.1 working branch from updated `develop`. | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158); merge `aeab105046f23aa9df2fceaffe5fce1349205f5c` |\n| 26 Nov 2026 | Started M2.1 after re-reading the CSS plan and inspecting Schedule component ownership. Recorded the 3,408-line / 146,791-character Schedule stylesheet baseline; no runtime CSS behavior or selectors changed in the baseline/documentation step. | Branch `feature/m2.1-schedule-workspace-css`; `ScheduleWorkspace.css` at M1 merge base |
 
 ---
 

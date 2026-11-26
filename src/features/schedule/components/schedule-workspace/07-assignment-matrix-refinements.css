@@ -1,0 +1,30 @@
+/* --------------------------------------------------------------------------
+   GMS 2026-11-03 final review: matrix selection, calendar, availability forms
+   -------------------------------------------------------------------------- */
+/* Per-church selection buttons: show a clear action once any rows are selected. */
+.bulk-church-group > summary .link-btn{
+  min-width: 112px;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: #f0f3f8;
+  color: #3f4d66;
+  border-color: #cfd7e5;
+}
+
+/* Matrix column headings use stronger contrast, especially the sticky Actions column. */
+.bulk-matrix th,.bulk-matrix th:last-child{
+  background: #e8edf5 !important;
+  color: #34435d !important;
+  font-weight: 850 !important;
+  letter-spacing: .065em;
+  border-bottom: 1px solid #cbd5e3 !important;
+  text-shadow: none !important;
+}
+
+/* Same-church, same-day non-overlapping assignments are normal and need no amber note. */
+.assignment-field-feedback.warning{
+  margin-top: 5px;
+}
+

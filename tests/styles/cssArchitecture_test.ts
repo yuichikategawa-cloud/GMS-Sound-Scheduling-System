@@ -181,6 +181,35 @@ Deno.test("all application stylesheets have balanced CSS structure", async () =>
   );
 });
 
+Deno.test("ScheduleWorkspace CSS manifest preserves the legacy cascade import order", async () => {
+  const manifest = await Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const expected = [
+    "./schedule-workspace/01-workspace-controls.css",
+    "./schedule-workspace/02-dark-theme-overrides.css",
+    "./schedule-workspace/03-daily-overview-foundation.css",
+    "./schedule-workspace/04-calendar-and-personal-schedule.css",
+    "./schedule-workspace/05-generation-and-location-controls.css",
+    "./schedule-workspace/06-assignment-management.css",
+    "./schedule-workspace/07-assignment-matrix-refinements.css",
+    "./schedule-workspace/08-daily-overview-and-schedule-cards.css",
+    "./schedule-workspace/09-assignment-dark-theme.css",
+    "./schedule-workspace/10-responsive-controls-and-manual-tools.css",
+    "./schedule-workspace/11-calendar-agenda-and-church-identity.css",
+    "./schedule-workspace/12-assignment-selectors-and-feedback.css",
+    "./schedule-workspace/13-typography-and-swap-dialogs.css",
+  ];
+  const actual = importedCssPaths(manifest);
+  assert(
+    JSON.stringify(actual) === JSON.stringify(expected),
+    "ScheduleWorkspace.css must import all extracted modules in their original cascade order.",
+  );
+  for (const specifier of actual) {
+    const path = normalizeRepoPath("src/features/schedule/components/" + specifier);
+    const source = await Deno.readTextFile(path);
+    assert(source.trim().length > 0, "Schedule CSS module must exist and contain styles: " + path);
+  }
+});
+
 Deno.test("feature stylesheets do not import another feature's stylesheet", async () => {
   const files = await collectCssFiles("src/features");
   const violations: string[] = [];

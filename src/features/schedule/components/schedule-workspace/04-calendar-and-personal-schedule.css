@@ -1,0 +1,150 @@
+/* GMS Sound Scheduling System - calendar, publishing and servant tools */
+.calendar-switch{display:flex;align-items:center;gap:7px;margin:-6px 0 17px;color:#64748b;font-size:12px}
+
+.calendar-switch button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;color:#475569;font-weight:700}
+
+.calendar-switch button.selected{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+
+.servant-card-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:0 16px 15px}
+
+.confirmation-line{font-size:11px;color:#64748b;margin-right:auto}
+
+.calendar-switch span{font-weight:750;margin-right:3px}
+
+
+@media(max-width:760px){.servant-card-actions{padding:0 12px 13px}.confirmation-line{width:100%}.calendar-switch{flex-wrap:wrap}}
+
+.calendar-period{margin:0 0 16px}
+
+.calendar-period>h3{font-size:13px;color:var(--text-subtle);margin:4px 2px 9px;font-weight:800}
+
+.calendar-period .daily-overview{margin-bottom:10px}
+
+
+@media(max-width:760px){.calendar-period>h3{font-size:12px}}
+
+/* v5 usability: service details use one full-width row instead of two columns */
+.schedule-grid{grid-template-columns:minmax(0,1fr)!important}
+
+/* Simple servant-facing personal schedule summary */
+.my-schedule-summary{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,2fr);gap:13px;margin:0 0 18px}
+
+.my-days-card,.my-next-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 4px 16px #17243a06;min-width:0}
+
+.my-schedule-label{display:block;color:#7a8497;font-size:10px;font-weight:800;letter-spacing:.08em}
+
+.my-days-card strong{display:block;font:800 34px Manrope;margin:3px 0 0;color:#30245b}
+
+.my-days-card small{color:var(--muted);font-size:12px}
+
+.my-next-heading{display:flex;align-items:center;gap:8px;font-size:14px;color:#30245b}
+
+.my-next-date{font:800 17px Manrope;margin-top:10px}
+
+.my-next-detail{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:5px;font-size:12px;color:var(--muted)}
+
+.my-next-detail b{color:var(--ink)}
+
+.my-next-empty{font-size:13px;color:var(--muted);margin:12px 0 2px}
+
+
+@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}.my-days-card{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.my-days-card .my-schedule-label{grid-column:1/-1}.my-days-card strong{grid-row:2/4;font-size:30px}.my-next-detail{flex-direction:column;gap:4px}}
+
+.schedule-error{display:flex;align-items:flex-start;gap:9px;margin-top:16px;padding:12px 14px;border:1px solid #fca5a5;border-radius:10px;background:#fef2f2;color:var(--status-danger-text);font-size:12px;font-weight:650;line-height:1.5}
+
+.schedule-error svg{flex:0 0 auto;margin-top:1px}
+
+.church-schedule-group .schedule-grid{padding-top:0}
+
+/* Personal assignment cards and church-wide admin actions */
+.church-bulk-actions,.my-upcoming-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
+
+.church-bulk-actions>div:first-child p,.my-upcoming-panel-head p{margin:4px 0 0}
+
+.church-bulk-controls{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;margin-top:12px}
+
+.church-bulk-controls label{min-width:220px;flex:1}
+
+.church-bulk-controls button{white-space:nowrap}
+
+.my-upcoming-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+
+.my-upcoming-panel-head h3{margin:0;font-size:17px}
+
+.my-upcoming-panel-head>span{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+
+.my-upcoming-location{margin-top:14px}
+
+.my-upcoming-location h4{margin:0 0 8px;font-size:15px;color:var(--ink)}
+
+.my-upcoming-list{display:grid;gap:8px}
+
+.my-upcoming-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}
+
+.my-upcoming-info{display:grid;gap:3px;min-width:0}
+
+.my-upcoming-info b{font-size:14px}
+
+.my-upcoming-info span,.my-upcoming-info small{font-size:12px;color:var(--muted)}
+
+.my-upcoming-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+.my-upcoming-empty{font-size:13px;color:var(--muted);margin:12px 0 2px}
+
+
+@media(max-width:720px){.church-bulk-controls{align-items:stretch}.church-bulk-controls label{min-width:100%;flex-basis:100%}.my-upcoming-item{align-items:flex-start;flex-direction:column}.my-upcoming-actions{justify-content:flex-start}}
+
+/* Refined service cards and servant request inbox */
+.daily-location-name{font-size:17px!important;font-weight:800!important;letter-spacing:.01em;padding:10px 12px!important;border-radius:10px;background:#f1efff;color:#34265f;margin:4px 0 10px}
+
+.daily-service{border:1px solid #e3e7f0!important;border-radius:12px!important;padding:12px!important;margin-bottom:10px;background:#fff;box-shadow:0 2px 8px rgba(26,36,64,.045)}
+
+.daily-service-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+
+.daily-service-top b{font-size:14px;font-weight:800;color:#24304a;text-transform:uppercase;letter-spacing:.035em}
+
+.daily-service-top span{font-size:12px;font-weight:650;color:#75809a}
+
+.daily-roles{display:grid;gap:7px}
+
+.daily-role-row{display:grid;grid-template-columns:minmax(90px,30%) 1fr;align-items:center;gap:10px;padding:9px 11px;border:1px solid #e5e9f2;border-radius:9px;background:#fbfcff;min-height:40px}
+
+.daily-role-row b{font-size:12px;color:#47536d}
+
+.daily-role-row span{font-size:13px;font-weight:750;color:#25314a}
+
+.daily-role-row.role-missing{background:#fff8f2;border-color:#ffd6b2}
+
+.daily-role-row.role-missing span{color:#c24a1c}
+
+.role-grid{gap:9px!important}
+
+.role-box{border-radius:10px!important;padding:12px 13px!important;border:1px solid #e4e8f1!important;background:#fbfcff}
+
+.role-box small{font-size:11px!important;font-weight:800!important;letter-spacing:.04em;text-transform:uppercase;color:#68738b}
+
+.role-box b{font-size:14px!important;font-weight:800!important;color:#25314a}
+
+.role-box.optional{background:#f8f7fc}
+
+
+
+@media(max-width:640px){.daily-role-row{grid-template-columns:92px 1fr}}
+
+.control-center-alert{display:flex;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:9px;background:#fff6e8;color:#8b5a0a;font-size:12px;font-weight:700}
+
+.swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:14px}
+
+.swap-modal label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}
+
+.swap-modal select,.swap-modal textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit}
+
+.swap-modal textarea{min-height:78px;resize:vertical}
+
+.swap-source{display:grid;gap:5px;padding:12px;border:1px solid #dcd4f4;border-radius:10px;background:#f7f4ff}
+
+.swap-source span{font-size:12px;color:var(--muted)}
+
+
+@media(max-width:540px){.swap-modal .modal-actions button{flex:1}}
+

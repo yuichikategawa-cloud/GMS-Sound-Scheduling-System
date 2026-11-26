@@ -22,3 +22,17 @@ export function assertBalancedCss(source: string, path: string): void {
   const closes = (source.match(/}/g) ?? []).length;
   assert(opens === closes, path + " has unbalanced CSS blocks: " + opens + " opening vs " + closes + " closing braces.");
 }
+
+ 
+export async function readScheduleStyles(): Promise<string> {
+  const manifest = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const imports = [...manifest.matchAll(/@import\s+["']([^"']+)["']\s*;/g)]
+    .map(match => match[1]);
+  if (imports.length === 0) {
+    throw new Error("ScheduleWorkspace.css must remain an explicit import manifest.");
+  }
+  const modules = await Promise.all(imports.map(specifier =>
+    readRepoFile("src/features/schedule/components/" + specifier.replace(/^\.\//, ""))
+  ));
+  return modules.join("\n");
+}

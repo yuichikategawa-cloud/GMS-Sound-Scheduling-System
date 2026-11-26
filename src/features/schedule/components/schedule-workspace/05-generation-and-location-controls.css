@@ -1,0 +1,311 @@
+/* Admin schedule layout: local-church grouping and recurring template controls */
+.schedule-location-groups{display:flex;flex-direction:column;gap:18px}
+
+.schedule-location-group{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fafbfe}
+
+.schedule-location-group>h3{font-size:14px;margin:0 0 11px;color:var(--ink);padding:2px 2px 9px;border-bottom:1px solid var(--line)}
+
+.schedule-location-group .schedule-grid{padding:0}
+
+.generate-panel{display:block}
+
+.generate-heading{display:flex;justify-content:space-between;gap:12px}
+
+.template-picker{background:#fff;border:1px solid #dfe3ff;border-radius:11px;padding:12px;margin-top:12px}
+
+.template-picker-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+
+.template-picker-head span{color:var(--muted)}
+
+.template-picker-head .clear-btn{margin-left:auto}
+
+.template-location{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+
+.template-location> b{font-size:12px}
+
+.template-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin-top:8px}
+
+.template-options label{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink);min-width:0}
+
+.template-options input{width:15px;height:15px;accent-color:#5145e5;flex:0 0 auto}
+
+.template-options span{overflow-wrap:anywhere}
+
+.generate-footer{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:13px}
+
+.generate-footer label{display:grid;gap:5px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase}
+
+.generate-footer input,.generate-footer select{min-height:39px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);font:inherit;text-transform:none}
+
+.generate-note{font-size:10px;color:var(--muted);margin:11px 0 0;line-height:1.5}
+
+
+@media(max-width:700px){.template-options{grid-template-columns:1fr}.generate-footer{align-items:stretch;flex-direction:column}.generate-footer label,.generate-footer input,.generate-footer select,.generate-footer button{width:100%}.schedule-location-group{padding:10px}}
+
+/* Readability refinements: workload, recurring generator, and schedule filters */
+.workload-preview{display:grid;gap:9px;margin-top:16px;padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}
+
+.workload-copy{display:grid;gap:5px;line-height:1.45}
+
+.workload-copy b{font-size:13px;color:var(--ink)}
+
+.workload-copy span,.workload-status{font-size:12px;color:var(--muted);line-height:1.55;margin:0}
+
+.workload-list{display:grid;gap:7px}
+
+.workload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12px}
+
+.generate-panel{padding:16px;border-radius:14px}
+
+.generate-heading{margin-bottom:14px}
+
+.generate-heading b{font-size:14px}
+
+.generate-heading p{margin:5px 0 0;line-height:1.5;font-size:12px}
+
+.template-picker{padding:14px;margin-top:14px}
+
+.template-picker-head{gap:10px 14px;min-height:30px}
+
+.template-add-btn{margin-left:0;padding:7px 11px}
+
+.template-location{padding-top:13px;margin-top:13px}
+
+.template-options{row-gap:10px;column-gap:18px;padding:10px 2px 2px}
+
+.template-options label{min-height:27px;line-height:1.4}
+
+.generate-footer{gap:13px 14px;margin-top:17px;padding:2px 0 5px}
+
+.generate-footer label{gap:7px}
+
+.generate-footer input,.generate-footer select{min-height:42px}
+
+.generate-note{margin:14px 0 0;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+
+.new-template-form{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;margin:12px 0 4px;padding:13px;border:1px solid #dfe3ff;border-radius:10px;background:#f8f9ff}
+
+.new-template-form label{display:grid;gap:6px;min-width:0;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase}
+
+.new-template-form input,.new-template-form select{width:100%;min-width:0;min-height:39px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;color:var(--ink);font:inherit;text-transform:none}
+
+.new-template-form button{min-height:39px;white-space:nowrap}
+
+.new-template-help{grid-column:1/-1;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+
+
+@media(max-width:800px){.new-template-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+@media(max-width:520px){.new-template-form{grid-template-columns:1fr}.new-template-form button{width:100%}.template-picker-head{align-items:flex-start}.template-add-btn{width:100%}.generate-note{font-size:11px}}
+
+/* Match the church-wide location selector to the stacked filter controls. */
+.church-bulk-controls .church-location-picker{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-end;
+  gap:6px;
+  flex:0 1 280px;
+  min-width:220px;
+  color:var(--text-subtle);
+  font-size:11px;
+  font-weight:750;
+}
+
+.church-bulk-controls .church-location-picker select{
+  display:block;
+  width:100%;
+  min-height:40px;
+  box-sizing:border-box;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:9px 34px 9px 11px;
+  background-color:#fff;
+  color:var(--ink);
+  font:inherit;
+  font-size:12px;
+  box-shadow:0 1px 2px rgba(16,24,40,.04);
+  cursor:pointer;
+}
+
+.church-bulk-controls .church-location-picker select:focus{
+  border-color:var(--focus-border);
+  outline:none;
+  box-shadow:0 0 0 3px var(--focus-ring);
+}
+
+.church-bulk-controls .church-location-picker select:disabled{
+  background:var(--surface-muted);
+  color:#98a2b3;
+  cursor:not-allowed;
+}
+
+
+@media(max-width:720px){.church-bulk-controls .church-location-picker{
+    flex:1 1 100%;
+    min-width:100%;
+  }
+}
+
+/* Collapsible recurring weekend generator and two-line helper text */
+.generate-panel.generate-panel-collapsible{display:block;padding:16px}
+
+.generate-panel-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none}
+
+.generate-panel-summary::-webkit-details-marker{display:none}
+
+.generate-panel-summary::marker{content:""}
+
+.generate-panel-summary .generate-heading{margin:0;min-width:0}
+
+.generate-panel-summary .generate-heading p{margin:5px 0 0}
+
+.generate-toggle-hint{flex:0 0 auto;color:var(--muted);font-size:11px;font-weight:700;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+
+.generate-panel-collapsible[open] .generate-toggle-hint::after{content:"  ↑"}
+
+.generate-panel-collapsible:not([open]) .generate-toggle-hint::after{content:"  ↓"}
+
+.generate-panel-content{display:block;margin-top:14px}
+
+.generate-note{display:grid;gap:5px}
+
+.generate-note p{margin:0;line-height:1.6}
+
+
+@media(max-width:600px){.generate-panel-summary{align-items:flex-start}.generate-toggle-hint{font-size:10px;white-space:nowrap}}
+
+/* 2026-11-03: compact mobile admin actions and consistent collapsible cards */
+.filter-panel-collapsible{padding:0;overflow:hidden}
+
+.filter-panel-collapsible>.filter-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:15px 17px;cursor:pointer;list-style:none}
+
+.filter-panel-collapsible>.filter-title::-webkit-details-marker{display:none}
+
+.filter-panel-collapsible>.filter-title>span{display:flex;align-items:center;gap:8px}
+
+.filter-panel-collapsible>.filter-title>svg{transition:transform .18s ease;flex:none}
+
+.filter-panel-collapsible[open]>.filter-title{border-bottom:1px solid #edf0f5}
+
+.filter-panel-collapsible[open]>.filter-title>svg{transform:rotate(180deg)}
+
+.filter-panel-collapsible>.filters{padding:14px 17px 0}
+
+.filter-panel-collapsible>.clear-btn{margin:0 17px 14px}
+
+.generate-panel.generate-panel-collapsible{display:block}
+
+.generate-panel-summary{min-height:42px}
+.generate-panel-summary>svg{flex:none;color:var(--muted);transition:transform .18s ease}
+.bulk-assignment-summary:focus-visible,.generate-panel-summary:focus-visible{outline:3px solid var(--focus-border,#818cf8);outline-offset:-3px}
+
+.generate-chevron{flex:none;transition:transform .18s ease}
+
+.generate-panel-collapsible[open] .generate-chevron{transform:rotate(180deg)}
+
+.generate-toggle-hint{display:none}
+
+.template-options{grid-template-columns:1fr;gap:7px}
+
+.template-option-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+
+.template-option-row>label{flex:1;min-width:0}
+
+.template-delete-btn{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--status-danger-bg);border-radius:8px;background:#fff7f7;color:#be123c;cursor:pointer}
+
+.template-delete-btn:hover{background:#ffe4e6}
+
+
+@media(max-width:760px){.serving-toolbar-actions.admin-toolbar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;justify-content:stretch}.serving-toolbar-actions.admin-toolbar-actions>.btn{width:100%;min-width:0;min-height:44px;white-space:normal;text-align:center;line-height:1.25;padding:9px 8px}.serving-toolbar-actions.admin-toolbar-actions>.btn:first-child{grid-column:1/-1}.filter-panel-collapsible>.filter-title{padding:14px}.filter-panel-collapsible>.filters{padding:12px 14px 0}.filter-panel-collapsible>.clear-btn{margin:0 14px 13px}.generate-panel.generate-panel-collapsible{padding:14px}.generate-panel-summary{align-items:center}.generate-panel-summary .generate-heading p{line-height:1.5;max-width:38ch}.template-options{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Clear, card-style guidance inside the service assignment modal. */
+.availability-guidance{display:grid;gap:7px;margin-top:16px;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:#fbfcff;color:var(--ink);font-size:12px;line-height:1.5}
+
+.availability-guidance-title{display:flex;align-items:center;gap:8px;color:#30245b;font-size:13px}
+
+.availability-guidance-title svg{color:var(--brand);flex:0 0 auto}
+
+.availability-guidance p{margin:0;color:var(--muted)}
+
+.my-days-card{display:grid;grid-template-columns:1fr;align-content:center;gap:3px}
+
+.my-days-card strong{margin:0;font-size:34px;line-height:1.1}
+
+.my-days-card small{line-height:1.45}
+
+
+@media(max-width:600px){.availability-guidance{padding:13px;gap:8px}.my-days-card{grid-template-columns:1fr}.my-days-card .my-schedule-label{grid-column:auto}.my-days-card strong{grid-row:auto;font-size:30px}}
+
+/* GMS follow-up polish: generation note and modal-safe navigation */
+.generate-note{
+  display:grid;gap:9px;margin:14px 0 0;padding:14px 15px;
+  border:1px solid var(--line);border-radius:12px;background:#fbfcff;
+  color:var(--ink);font-size:12px;line-height:1.5
+}
+
+.generate-note-title{display:flex;align-items:center;gap:8px;font-size:13px;color:#30245b}
+
+.generate-note-title svg{color:var(--brand);flex:0 0 auto}
+
+.generate-note p{display:grid;gap:2px;margin:0}
+
+.generate-note p b{font-size:12px;color:var(--ink)}
+
+.generate-note p span{color:var(--muted)}
+
+
+@media(max-width:600px){.generate-note{padding:13px;gap:10px}.generate-note p{gap:3px}
+}
+
+.template-picker-head .clear-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.template-picker-head .clear-btn{white-space:nowrap}
+
+
+@media(min-width:761px) and (max-width:1100px){.serving-toolbar-actions.admin-toolbar-actions{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;width:100%;align-items:stretch
+  }.serving-toolbar-actions.admin-toolbar-actions>.btn{
+    width:100%;min-width:0;min-height:46px;white-space:normal;
+    justify-content:center;text-align:center;line-height:1.3;padding:10px 12px
+  }.serving-toolbar-actions.admin-toolbar-actions>.btn:first-child{grid-column:1/-1}
+}
+
+
+@media(max-width:760px){.template-picker-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.template-picker-head>b{grid-column:1;align-self:center}.template-picker-head>span{grid-column:2;justify-self:end;align-self:center}.template-picker-head .clear-btn{margin:0;justify-self:stretch;text-align:center;min-height:38px}.template-picker-head .template-add-btn{grid-column:1/-1;width:100%;min-height:42px}
+}
+
+/* GMS Sound Scheduling horizontal sidebar identity — Option 4. */
+/* Give the desktop login heading more separation from the system label. */
+/* Keep bulk-template selection actions together; reserve the far edge for Add new service. */
+.template-picker-head .clear-btn{
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.template-picker-head .template-add-btn{
+  margin-left: auto;
+}
+
+.bulk-preview-card{border:1px solid #dfe3ff;background:#fafaff;border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+
+.bulk-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.bulk-preview-head b{font-size:13px}
+
+.bulk-preview-head span{font-size:11px;color:var(--muted)}
+
+.bulk-preview-list{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+
+.bulk-preview-list>div{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-bottom:1px solid #eef0f5;font-size:11px}
+
+.bulk-preview-list>div:last-child{border-bottom:0}
+
+.bulk-preview-list span{color:var(--muted);text-align:right}
+
+
+@media(max-width:760px){.bulk-preview-list>div{align-items:flex-start;flex-direction:column;gap:3px}.bulk-preview-list span{text-align:left}}
+

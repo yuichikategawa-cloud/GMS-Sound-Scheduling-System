@@ -13,7 +13,11 @@ function collectCss(directory) {
     .sort((a, b) => a.name.localeCompare(b.name))
     .flatMap((entry) => {
       const fullPath = path.join(directory, entry.name);
-      if (entry.isDirectory()) return collectCss(fullPath);
+      if (entry.isDirectory()) {
+        // ScheduleWorkspace.css is the entry point; its ordered imports are expanded below.
+        if (entry.name === "schedule-workspace") return [];
+        return collectCss(fullPath);
+      }
       return entry.isFile() && entry.name.endsWith(".css") ? [fullPath] : [];
     });
 }
@@ -31,7 +35,28 @@ const cssPaths = [
 });
 const uniqueCssPaths = [...new Set(cssPaths)];
 if (uniqueCssPaths.length < 8) throw new Error("Expected global shell and four feature stylesheet groups; found only " + uniqueCssPaths.length + " CSS files.");
-const styles = uniqueCssPaths.map((file) => fs.readFileSync(file, "utf8")).join("\n");
+function inlineCssImports(file, loaded = new Set()) {
+  const absolute = path.resolve(file);
+  if (loaded.has(absolute)) return "";
+  loaded.add(absolute);
+  const source = fs.readFileSync(absolute, "utf8");
+  return source.replace(
+    /@import\s+(?:url\(\s*)?["']([^"']+)["']\s*\)?\s*[^;]*;/gi,
+    (statement, specifier) => {
+      if (/^(?:[a-z]+:|\/\/|#)/i.test(specifier)) return statement;
+      const importedPath = path.resolve(path.dirname(absolute), specifier);
+      if (!importedPath.startsWith(root + path.sep)) {
+        throw new Error("CSS import escapes repository root: " + specifier + " from " + absolute);
+      }
+      if (!fs.existsSync(importedPath)) {
+        throw new Error("Missing imported CSS module: " + specifier + " from " + absolute);
+      }
+      return inlineCssImports(importedPath, loaded);
+    },
+  );
+}
+const loadedStylesheets = new Set();
+const styles = uniqueCssPaths.map((file) => inlineCssImports(file, loadedStylesheets)).join("\n");
 
 /*
  * This fixture uses the real application stylesheets and representative DOM

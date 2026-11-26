@@ -1,4 +1,4 @@
-import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
+import { assert, assertBalancedCss, readGlobalStyles, readRepoFile, readScheduleStyles } from "./helpers.ts";
 
 Deno.test("global entry stylesheet delegates tokens and document defaults", async () => {
   const [globalCss, tokensCss, baseCss] = await Promise.all([
@@ -143,7 +143,7 @@ Deno.test("C3 status, focus, border and muted-surface colors use semantic tokens
   const [globalCss, availabilityCss, scheduleCss, servantCss, tokensCss] = await Promise.all([
     readGlobalStyles(),
     readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readScheduleStyles(),
     readRepoFile("src/features/servants/components/ServantInformationPanel.css"),
     readRepoFile("src/styles/tokens.css"),
   ]);
@@ -193,7 +193,7 @@ Deno.test("global dark controls use one shared theme surface across generic and 
 Deno.test("shared dark secondary buttons and action controls have one effective rule", async () => {
   const [css, scheduleCss] = await Promise.all([
     readGlobalStyles(),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readScheduleStyles(),
   ]);
   const normalizedCss = css.replace(/\s+/g, "");
   assert(normalizedCss.split(':root[data-theme="dark"].btn.secondary,:root[data-theme="dark"].icon-btn,:root[data-theme="dark"].bulk-row-action{').length - 1 === 1,

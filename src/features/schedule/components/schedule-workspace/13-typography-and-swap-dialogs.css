@@ -1,0 +1,273 @@
+/* Larger service names make the service block identifiable at a glance. */
+.schedule-card .service-title{
+  font-size:19px;
+  line-height:1.3;
+}
+.my-upcoming-info b{
+  font-size:17px;
+  line-height:1.35;
+}
+.my-next-service>b{
+  font-size:17px;
+  line-height:1.3;
+}
+.daily-service-card-heading>div>b{
+  font-size:18px!important;
+  line-height:1.3;
+}
+@media(max-width:520px){
+  .schedule-card .service-title{font-size:17px}
+  .my-upcoming-info b{font-size:16px}
+  .my-next-service>b{font-size:16px}
+  .daily-service-card-heading>div>b{font-size:17px!important}
+}
+
+
+/* Keep the bulk assignment role columns evenly distributed. Auto table layout
+   allowed long option labels in one church to push later role columns away. */
+.bulk-matrix{
+  width:100%;
+  table-layout:fixed!important;
+}
+.bulk-matrix col.bulk-col-select{width:3%}
+.bulk-matrix col.bulk-col-service{width:13%}
+.bulk-matrix col.bulk-col-date{width:11%}
+.bulk-matrix col.bulk-col-role{width:18%}
+.bulk-matrix col.bulk-col-role:nth-of-type(5){width:19.5%}
+.bulk-matrix col.bulk-col-role:nth-of-type(6){width:19%}
+.bulk-matrix col.bulk-col-actions{width:16.5%}
+.bulk-matrix th,
+.bulk-matrix td{
+  min-width:0;
+}
+.bulk-matrix td .bulk-assignment-cell{
+  width:100%;
+  max-width:356px;
+  min-width:0;
+}
+.bulk-matrix td .bulk-servant-select-wrap,
+.bulk-matrix td .bulk-servant-select-display{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+.bulk-matrix td .bulk-assignment-cell>.assignment-field-feedback{
+  max-width:100%;
+  box-sizing:border-box;
+}
+
+/* Servant mobile schedule: increase the hierarchy and assignment typography
+   so the next serving date and each service can be scanned at a glance. */
+@media(max-width:600px){
+  .my-schedule-summary{gap:14px;margin-bottom:20px}
+  .my-days-card{padding:18px!important;gap:5px!important;min-height:132px}
+  .my-days-card .my-schedule-label{font-size:12px!important;line-height:1.25;letter-spacing:.1em}
+  .my-days-card strong{font-size:48px!important;line-height:1!important;font-weight:900!important}
+  .my-days-card small{font-size:14px!important;line-height:1.5;font-weight:650}
+  .my-next-card{padding:17px 18px!important}
+  .my-next-heading b{font-size:18px!important;line-height:1.35}
+  .my-next-date{font-size:22px!important;line-height:1.3}
+  .my-next-day-group{gap:8px;margin-top:14px}
+  .my-next-day-group>.church-identity-label{font-size:14px!important;padding:6px 10px}
+  .my-next-service{gap:5px;padding:13px 14px}
+  .my-next-service>b{font-size:19px!important;line-height:1.3}
+  .my-next-service>span{font-size:14px!important;line-height:1.45}
+  .my-upcoming-panel{padding:17px!important}
+  .my-upcoming-panel-head{gap:8px}
+  .my-upcoming-panel-head h3{font-size:19px!important;line-height:1.3}
+  .my-upcoming-panel-head p{font-size:14px!important;line-height:1.5}
+  .my-upcoming-panel-head>span{font-size:14px!important}
+  .my-upcoming-location{margin-top:16px}
+  .my-upcoming-location h4{font-size:17px!important;line-height:1.35}
+  .my-upcoming-item{gap:11px;padding:14px!important}
+  .my-upcoming-info{gap:5px}
+  .my-upcoming-info b{font-size:18px!important;line-height:1.4}
+  .my-upcoming-info span,.my-upcoming-info small{font-size:14px!important;line-height:1.45}
+  .my-upcoming-actions{gap:8px}
+  .my-upcoming-actions .btn{min-height:40px;padding:9px 12px;font-size:13px}
+  .daily-head .daily-date{font-size:17px!important;line-height:1.35}
+  .daily-head .daily-subtitle{font-size:13px!important;line-height:1.35}
+  .daily-service-card{padding:14px!important}
+  .daily-service-card-heading>div>b{font-size:18px!important;line-height:1.35}
+  .daily-service-card-heading>div>span{font-size:13px!important;line-height:1.4}
+  .daily-service-role{padding:10px!important;gap:5px}
+  .daily-service-role>span{font-size:11px!important;line-height:1.25}
+  .daily-service-role>b{font-size:15px!important;line-height:1.4}
+  .monthly-church-date>h4{font-size:16px!important;line-height:1.4;padding:13px 14px!important}
+  .monthly-church-date>h4 span{font-size:13px!important}
+}
+
+/* Calendar date headers should read as distinct day markers, not blend into
+   the schedule canvas or the service-type cards. Shared by weekly/monthly and
+   desktop/mobile calendar layouts. */
+.monthly-church-date>h4,
+.daily-card>.daily-head{
+  background:#eef0ff!important;
+  border:1px solid #c6c8f4!important;
+  border-left:5px solid #7772df!important;
+  border-radius:10px!important;
+  color:#25284f!important;
+  box-shadow:0 3px 10px rgba(42,45,105,.09)!important;
+}
+.monthly-church-date>h4 span{
+  color:#555a91!important;
+}
+:root[data-theme="dark"] .monthly-church-date>h4,
+:root[data-theme="dark"] .daily-card>.daily-head{
+  background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important;
+  border-color:#59658a!important;
+  border-left-color:#b2aaff!important;
+  color:#f7f6ff!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.2)!important;
+}
+:root[data-theme="dark"] .monthly-church-date>h4 span{
+  color:#d7d4ff!important;
+}
+
+/* Service titles in "My next serving schedule" need a stronger hierarchy
+   at every breakpoint, not only on phones. */
+.my-next-service>b{
+  font-size:20px!important;
+  line-height:1.32!important;
+}
+@media(max-width:600px){
+  .my-next-service>b{
+    font-size:21px!important;
+    line-height:1.3!important;
+  }
+}
+
+
+/* Make calendar dates the primary scan target while keeping service counts secondary. */
+.monthly-church-date>h4{
+  font-size:18px!important;
+  font-weight:850!important;
+  line-height:1.35!important;
+  letter-spacing:.01em;
+  padding:13px 15px!important;
+}
+.monthly-church-date>h4 span{
+  font-size:12px!important;
+  font-weight:650!important;
+}
+.daily-card>.daily-head .daily-date,
+.daily-card>.daily-head .daily-date-compact{
+  font-size:18px!important;
+  font-weight:850!important;
+  line-height:1.35!important;
+}
+.daily-card>.daily-head .daily-subtitle{
+  font-size:12px!important;
+  font-weight:650!important;
+}
+:root[data-theme="dark"] .monthly-church-date>h4,
+:root[data-theme="dark"] .daily-card>.daily-head .daily-date,
+:root[data-theme="dark"] .daily-card>.daily-head .daily-date-compact{
+  color:#f4d58a!important;
+}
+:root[data-theme="dark"] .monthly-church-date>h4 span,
+:root[data-theme="dark"] .daily-card>.daily-head .daily-subtitle{
+  color:#cbd8eb!important;
+}
+@media(max-width:600px){
+  .monthly-church-date>h4{font-size:18px!important;padding:12px 13px!important}
+  .monthly-church-date>h4 span{font-size:12px!important}
+  .daily-card>.daily-head .daily-date,
+  .daily-card>.daily-head .daily-date-compact{font-size:17px!important}
+}
+
+
+/* Direct swap flow: make the destination hierarchy explicit and responsive. */
+.swap-modal .swap-flow-fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.swap-modal .swap-flow-fields label{
+  display:grid;
+  align-content:start;
+  gap:7px;
+  min-width:0;
+}
+.swap-modal .swap-flow-fields select{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+}
+.swap-modal .swap-flow-service,
+.swap-modal .swap-flow-servant{
+  grid-column:1/-1;
+}
+.swap-modal .swap-empty-state{
+  margin:-4px 0 0;
+  font-size:12px;
+  line-height:1.45;
+}
+.swap-modal .swap-validation-message{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:11px 13px;
+  border:1px solid #e6a4a4;
+  border-radius:10px;
+  background:#fff1f1;
+  color:#9b2c2c;
+  font-size:13px;
+  font-weight:650;
+  line-height:1.45;
+}
+.swap-modal .swap-validation-message svg{
+  flex:0 0 auto;
+  margin-top:1px;
+}
+:root[data-theme="dark"] .swap-modal .swap-validation-message{
+  background:#3a2029;
+  border-color:#8b4857;
+  color:#ffd9df;
+}
+@media(max-width:600px){
+  .swap-modal .swap-flow-fields{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .swap-modal .swap-flow-service,
+  .swap-modal .swap-flow-servant{
+    grid-column:auto;
+  }
+}
+
+
+
+/* Grouped swap modal: compact, consistent typography and a trading-style exchange. */
+.swap-modal,.swap-modal *{font-family:inherit}
+.swap-modal .modal-head p.subtle{font-size:12px;line-height:1.45;max-width:58ch;margin-top:5px}
+.swap-modal .swap-source{display:grid;gap:10px;padding:14px;border:1px solid var(--line,#dfe4ee);border-radius:13px;background:var(--surface,#fff);color:var(--ink,#263248)}
+.swap-modal .swap-source-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.swap-modal .swap-source-heading>b{font-size:14px;font-weight:800}
+.swap-modal .swap-source-heading>span{font-size:11px;color:var(--muted)}
+.swap-modal .swap-source-options{display:grid;gap:7px}
+.swap-modal .swap-source-primary,.swap-modal .swap-source-option{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-muted,#f7f8fb)}
+.swap-modal .swap-source-primary{display:grid;gap:3px;border-left:3px solid #6b63d9}
+.swap-modal .swap-source-option{cursor:pointer}
+.swap-modal .swap-source-option:has(input:disabled){opacity:.55;cursor:not-allowed}
+.swap-modal .swap-source-option input[type=checkbox]{width:16px;height:16px;min-width:16px;flex:0 0 16px;margin:0;accent-color:#5148d9}
+.swap-modal .swap-source-primary strong,.swap-modal .swap-source-option strong{font-size:13px;font-weight:750;line-height:1.3}
+.swap-modal .swap-source-primary small,.swap-modal .swap-source-option small{font-size:11px;color:var(--muted);line-height:1.35}
+.swap-modal .swap-exchange-preview{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:stretch;gap:9px}
+.swap-modal .swap-exchange-side{display:grid;align-content:start;gap:7px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)}
+.swap-modal .swap-exchange-side>b{font-size:12px;font-weight:850}
+.swap-modal .swap-exchange-side>strong{font-size:18px;line-height:1.2;font-weight:850}
+.swap-modal .swap-exchange-side>small{font-size:10px;color:var(--muted);line-height:1.35}
+.swap-modal .swap-exchange-side>span{font-size:11px;line-height:1.35;padding-top:6px;border-top:1px solid var(--line)}
+.swap-modal .swap-exchange-arrow{display:grid;place-items:center;color:var(--focus-border,#635bdb)}
+.swap-modal .swap-validation-message{margin:0;padding:9px 11px;border-color:#e6a0a0;background:#fff0f0;color:#a12626;font-size:12px}
+.swap-modal .modal-actions{font-family:inherit}
+:root[data-theme="dark"] .swap-modal .swap-source,
+:root[data-theme="dark"] .swap-modal .swap-exchange-side{background:#202f46;border-color:#40516d;color:#f1f5fb}
+:root[data-theme="dark"] .swap-modal .swap-source-primary,
+:root[data-theme="dark"] .swap-modal .swap-source-option{background:#263953;border-color:#405675;color:#f1f5fb}
+:root[data-theme="dark"] .swap-modal .swap-source-primary small,
+:root[data-theme="dark"] .swap-modal .swap-source-option small,
+:root[data-theme="dark"] .swap-modal .swap-exchange-side>small{color:#c4d1e3}
+:root[data-theme="dark"] .swap-modal .swap-exchange-side>span{border-color:#40516d}
+@media(max-width:520px){.swap-modal .swap-exchange-preview{grid-template-columns:minmax(0,1fr)}.swap-modal .swap-exchange-arrow{transform:rotate(90deg);min-height:24px}.swap-modal .swap-exchange-side>strong{font-size:16px}}

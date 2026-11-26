@@ -4,9 +4,9 @@
 
 Complete the move from a cascade-heavy global stylesheet to explicit, feature-owned styling without changing the visual design or causing desktop/mobile regressions. This is a staged extraction, not a redesign.
 
-## Current baseline
+## Historical baseline (pre CSS foundation extraction)
 
-Inspected on branch `security/push-endpoint-hardening`:
+The following measurements are retained as historical context from the earlier CSS extraction stage, not as the current working baseline. Inspected on branch `security/push-endpoint-hardening`:
 
 - `src/style.css`: approximately 89.7 KB and 1,600 lines.
 - The global stylesheet still contains shared primitives, many feature-specific selectors, cross-cutting dark-mode overrides, and a large number of `!important` declarations.
@@ -143,3 +143,20 @@ Acceptance requirements:
 - Keep database schema, migrations, secrets, Supabase Edge Functions, and production configuration out of CSS work.
 - Do not trigger Vercel previews without explicit approval.
 - Report moved selector groups, remaining global ownership, visual test coverage, and CI result after each phase.
+
+
+## Latest working baseline — 26 November 2026
+
+Inspected on `develop` immediately after M1 merge commit `aeab105046f23aa9df2fceaffe5fce1349205f5c`:
+
+- `src/style.css`: 353 bytes / 7 lines; it is an import manifest for tokens, base, shared primitives, and dark theme.
+- `src/features/schedule/components/ScheduleWorkspace.css`: 146797 UTF-8 bytes / 3,408 lines.
+- `src/features/schedule/components/MonthlySmartScheduler.css`: 36,871 characters / 888 lines.
+- `ScheduleWorkspace.css` retains 768 `!important` occurrences, 107 media-query blocks, and approximately 957 hard-coded color occurrences. These are diagnostics, not automatic removal targets.
+- `ScheduleWorkspace.tsx` imports `ScheduleWorkspace.css`; its related presentation is shared across `ScheduleManagementPanels.tsx`, `ScheduleDisplayComponents.tsx`, and `ScheduleDialogs.tsx`. The Monthly Smart Scheduler already has its own stylesheet import.
+
+### M2.1 first extraction boundary
+
+The initial decomposition retains `ScheduleWorkspace.css` as the single import entry point and moves contiguous sections into ordered modules under `src/features/schedule/components/schedule-workspace/`. The order is intentionally the same as the original file so that later selectors continue to win exactly as before. This is a structural split only; selector consolidation, token replacement, specificity changes, and removal of `!important` are separate reviewable tasks after computed-style and visual parity evidence exists.
+
+The CSS ownership Deno tests and local Playwright fixture must expand the manifest imports in their declared order. Do not treat the representative-DOM screenshot fixture as an authenticated application baseline or pixel-diff test.
