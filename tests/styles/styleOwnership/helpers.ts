@@ -91,8 +91,8 @@ export async function readScheduleStyles(): Promise<string> {
     throw new Error("Schedule matrix status reconstruction anchors moved; refusing to alter the legacy cascade.");
   }
   modules[matrixBaseModule] = modules[matrixBaseModule].replace(matrixBaseAnchor, matrixStatusParts[0] + matrixBaseAnchor);
-  modules[matrixThemeModule] = modules[matrixThemeModule].replace(matrixThemeAnchor, matrixPendingParts[0] + matrixThemeParts[0] + matrixThemeAnchor);
-  modules[pendingBaseModule] = modules[pendingBaseModule].replace(pendingBaseAnchor, matrixPendingParts[0] + pendingBaseAnchor);
+  modules[matrixThemeModule] = modules[matrixThemeModule].replace(matrixThemeAnchor, matrixPendingParts[0] + matrixThemeAnchor);
+  modules[pendingBaseModule] = modules[pendingBaseModule].replace(pendingBaseAnchor, matrixPendingThemeParts[0] + pendingBaseAnchor);
   modules[matrixThemeModule] = modules[matrixThemeModule].replace(pendingDarkAnchor, matrixPendingThemeParts[1] + pendingDarkAnchor);
   return modules.join("") + dialogs;
 }

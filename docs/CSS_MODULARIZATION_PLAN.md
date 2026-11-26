@@ -360,3 +360,8 @@ The first run on this extraction head passed all tests without reconstruction or
 ### Component-owned CSS extraction 05 — ScheduleManagementPanels pending matrix status — 26 November 2026
 
 Extended `ScheduleManagementMatrixStatus.css` to own the `.bulk-matrix-pending` unsaved-edit indicator, including its dark-theme color. The base rule was moved from transitional module 10 and the dark variant from module 11. JSX inspection confirms the indicator is rendered inside the ScheduleManagementPanels bulk assignment table. The Deno reader reconstructs both original positions with guarded anchors; no duplicate style declarations or visual token changes were introduced. Full five-workflow validation is required before proceeding.
+
+
+### Pre-validation helper review correction — pending matrix status — 26 November 2026
+
+A final source review caught an incorrect intermediate array reference in the new reconstruction helper before the CI result was accepted. Corrected the mapping so the matrix dark status slice is reinserted into module 11, the pending indicator base slice into module 10, and the pending indicator dark slice into module 11. The byte-for-byte Git blob assertion remains unchanged and is the acceptance gate.
