@@ -1,5 +1,7 @@
 /// <reference lib="deno.ns" />
 
+import { readScheduleStyles } from "../styles/styleOwnership/helpers.ts";
+
 type ComponentOwner = {
   path: string;
   classes: string[];
@@ -56,16 +58,13 @@ const owners: Record<string, ComponentOwner> = {
 
 function staticClassNames(source: string): Set<string> {
   const classes = new Set<string>();
-  const patterns = [
-    /className\s*=\s*"([^"]*)"/g,
-    /className\s*=\s*'([^']*)'/g,
-    /className\s*=\s*\{\s*"([^"]*)"\s*\}/g,
-    /className\s*=\s*\{\s*'([^']*)'\s*\}/g,
-  ];
+  const pattern = /className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/gs;
 
-  for (const pattern of patterns) {
-    for (const match of source.matchAll(pattern)) {
-      for (const token of match[1].split(/\s+/)) {
+  for (const match of source.matchAll(pattern)) {
+    const direct = match[1] ?? match[2];
+    const values = direct ? [direct] : [...(match[3] ?? "").matchAll(/["'`]([^"'`]+)["'`]/g)].map(item => item[1]);
+    for (const value of values) {
+      for (const token of value.split(/\s+/)) {
         if (/^[A-Za-z_][\w-]*$/.test(token)) classes.add(token);
       }
     }
@@ -103,5 +102,47 @@ Deno.test("shared Schedule assignment feedback remains declared by both owning c
     if (!classes.has("assignment-field-feedback")) {
       throw new Error(ownerName + " component must retain the shared .assignment-field-feedback class.");
     }
+  }
+});
+
+Deno.test("Schedule CSS selector-to-JSX inventory reports component ownership", async () => {
+  const css = (await readScheduleStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");
+  const cssSelectors = new Set(
+    [...css.matchAll(/\.([A-Za-z_][\w-]*)/g)].map(match => match[1]),
+  );
+  const componentNames = Object.keys(owners);
+  const ownersBySelector = new Map<string, string[]>();
+
+  for (const ownerName of componentNames) {
+    const source = await Deno.readTextFile(owners[ownerName].path);
+    const componentClasses = staticClassNames(source);
+    for (const className of componentClasses) {
+      if (!cssSelectors.has(className)) continue;
+      const current = ownersBySelector.get(className) ?? [];
+      current.push(ownerName);
+      ownersBySelector.set(className, current);
+    }
+  }
+
+  const mapped = [...ownersBySelector.keys()];
+  const shared = [...ownersBySelector.entries()]
+    .filter(([, ownerNames]) => ownerNames.length > 1)
+    .map(([className, ownerNames]) => className + " => " + ownerNames.join(", "));
+  const unmappedScheduleSelectors = [...cssSelectors]
+    .filter(className => /^(?:schedule|bulk|daily|my-|swap|assignment|church|generate|template|workload|role|calendar|filter|collapsible)/.test(className))
+    .filter(className => !ownersBySelector.has(className))
+    .sort();
+
+  console.info(
+    "[schedule-css-inventory] " + cssSelectors.size + " CSS class selectors; " +
+      mapped.length + " mapped to component JSX; " +
+      shared.length + " shared class selectors; " +
+      unmappedScheduleSelectors.length + " schedule-family selectors need manual review.",
+  );
+  console.info("[schedule-css-inventory] shared selectors: " + shared.sort().join("; "));
+  console.info("[schedule-css-inventory] unmapped schedule-family selectors: " + unmappedScheduleSelectors.join(", "));
+
+  if (mapped.length === 0) {
+    throw new Error("Schedule CSS selector inventory did not map any CSS classes to React component JSX.");
   }
 });
