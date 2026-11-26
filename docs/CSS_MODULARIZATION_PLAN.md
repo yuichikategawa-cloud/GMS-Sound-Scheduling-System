@@ -278,7 +278,7 @@ Ownership was verified against the JSX: `.bulk-pagination` is rendered by the ma
 
 The Deno style reader reinserts the extracted stylesheet at its exact original position inside module 10 when reconstructing the pre-split CSS blob. The first CI run caught that appending it after the whole module changed the blob hash; the insertion now uses a guarded cascade anchor immediately before the dark calendar overrides. The browser smoke fixture loads the new component stylesheet after the Schedule manifest and before the dialog stylesheet. The extracted selectors are unique to this pagination group, so this later component stylesheet load does not supersede another matching Schedule rule group.
 
-Added a CSS ownership regression test for the component import and both desktop/mobile rule anchors. No business logic, assignment rules, schedule behavior, theme tokens, or production configuration changed. Full five-workflow validation is required on this commit before proceeding.
+Added a CSS ownership regression test for the component import and both desktop/mobile rule anchors. No business logic, assignment rules, schedule behavior, theme tokens, or production configuration changed. All five required workflows passed on final head `6e6d0b3dab4e65319a9a8874959adaa8da9a8238` (runs `45767370518`, `45767370574`, `45767370557`, `45767370498`, `45767370544`). The full CSS blob reconstruction test passed byte-for-byte.
 
 
 ### Reconstruction regression correction — 26 November 2026
@@ -292,4 +292,19 @@ Corrected `readScheduleStyles()` to reinsert the extracted component stylesheet 
 
 Expanded the source-level selector inventory from four primary owner files to every `.tsx` component discovered recursively under `src/features/schedule/components`. The scan records the owning component file for each matched selector, recognizes static literals and supported dynamic template prefixes, and compares multi-component intersections against global CSS selectors so shared global utilities are reported separately from component-to-component overlap.
 
-The inventory remains diagnostic rather than a JSX compiler or runtime ownership proof. Unmatched selectors are manual-review candidates only and must not be deleted or moved based on absence from this scan. Before each subsequent extraction, inspect nested rendered components, CSS selector ancestry, theme variants, media queries, and global primitives.
+The inventory remains diagnostic rather than a JSX compiler or runtime ownership proof. Latest validated result: 8 Schedule TSX components scanned; 234 CSS class selectors; 195 mapped; 7 multi-component intersections; 4 global-utility intersections; 36 Schedule-family selectors remain for manual review. Unmatched selectors are manual-review candidates only and must not be deleted or moved based on absence from this scan. Before each subsequent extraction, inspect nested rendered components, CSS selector ancestry, theme variants, media queries, and global primitives.
+
+
+### Final revalidation — 26 November 2026 — head `6e6d0b3dab4e65319a9a8874959adaa8da9a8238`
+
+All five required workflows passed:
+
+- [Phase 1 full validation — 45767370518](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45767370518): passed; frontend, Deno, and rollback-only staging SQL jobs all green. The CSS blob reconstruction test passed byte-for-byte, the new management pagination ownership test passed, and the expanded eight-component selector inventory passed.
+- [Modularity visual guardrails — 45767370574](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45767370574): passed; 64 layout checks, 16 screenshots, zero failures, 18 CSS files loaded. Artifact: [15091949667](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45767370574/artifacts/15091949667).
+- [Staging QA — 45767370557](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45767370557): passed.
+- [Monthly Smart Scheduler — 45767370498](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45767370498): passed; isolated AI Worker deployment skipped.
+- [Production branch validation — 45767370544](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45767370544): passed.
+
+Schedule diagnostics remain at 768 `!important` declarations, 797 hard-coded hex color values, and 211 repeated selector groups. These are tracked diagnostics, not cleanup targets until each selector's ownership and visual impact are understood.
+
+No Vercel Preview or Production deployment occurred. No Production database, migration, secret, Edge Function, or configuration was changed. PR #159 remains open and unmerged.
