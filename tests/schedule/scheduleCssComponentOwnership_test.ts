@@ -175,8 +175,6 @@ Deno.test("Schedule CSS selector-to-JSX inventory covers nested feature componen
   }
 
   const mapped = [...ownersBySelector.keys()];
-  const sharedAcrossComponents = [...ownersBySelector.entries()]
-    .filter(([, paths]) => paths.length > 1 && !globalSelectors.has(paths[0] ? paths[0].split("/").pop() ?? "" : ""));
   const sharedEntries = [...ownersBySelector.entries()]
     .filter(([, paths]) => paths.length > 1);
   const globalUtilityIntersections = sharedEntries
