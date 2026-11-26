@@ -468,7 +468,11 @@ Deno.test("Recurring template selection list and removal controls have a dedicat
   assert(workspaceCss.includes(':root[data-theme="dark"] .template-delete-btn{'), "The existing dark-theme delete-action override must remain in the main theme cascade.");
   assert(workspaceCss.includes(".template-location{padding-top:13px;margin-top:13px}"), "Later template location spacing refinement must retain its original position in the main cascade.");
   assert(workspaceCss.includes(".template-options{row-gap:10px;column-gap:18px;padding:10px 2px 2px}"), "Later template options spacing refinement must remain in the main cascade.");
+  assert(workspaceCss.includes("@media(max-width:700px){.template-options{grid-template-columns:1fr}"), "The 700px single-column template layout must retain its original breakpoint.");
   assert(workspaceCss.includes(".template-options{grid-template-columns:1fr;gap:7px}"), "The narrow template options layout must remain in the main responsive cascade.");
+  assert(workspaceCss.includes(".template-options{grid-template-columns:minmax(0,1fr)}"), "The later 760px template options sizing override must remain in the main cascade.");
+  assert(workspaceCss.includes(".template-location{border-left:3px solid var(--church-band,#64748b);padding-left:11px}"), "Template location groups must retain their church identity accent.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .template-location{border-left-color:var(--church-band,#64748b)}'), "Template location church accents must retain their dark-theme border override.");
   assert(managementPanels.includes('className="template-location"') && managementPanels.includes('className="template-options"') && managementPanels.includes('className="template-option-row"') && managementPanels.includes('className="template-delete-btn"'), "The recurring-template management panel must retain the matching selection-list DOM structure.");
   const toolbarIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-TemplatePicker.css";');
   const optionsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-TemplatePickerOptions.css";');
