@@ -55,7 +55,7 @@ export async function readScheduleStyles(): Promise<string> {
     managementGroupAnchor,
     managementGroupActions + managementGroupAnchor,
   );
-  const managementCascadeAnchor = '\n\n\n:root[data-theme="dark"] .calendar-switch{background:#202c42';
+  const managementCascadeAnchor = '\n\n\n/* Daily schedule base and church grouping styles moved from the shared module. */';
   if (!modules[managementInsertion].includes(managementCascadeAnchor)) {
     throw new Error("Schedule management pagination extraction anchor moved; refusing to reconstruct an altered CSS cascade.");
   }

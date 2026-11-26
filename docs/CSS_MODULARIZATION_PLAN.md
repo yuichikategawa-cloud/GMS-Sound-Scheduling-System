@@ -317,3 +317,8 @@ Moved the servant calendar grouping base/responsive rules and shared calendar sw
 The browser visual fixture loads this component stylesheet immediately after the ordered Schedule manifest and before the independently owned Management Panels, group actions and Dialogs stylesheets. The Deno Schedule reader reinserts the two extracted slices at guarded original source anchors so the pre-split Git blob reconstruction remains byte-for-byte exact. Ownership tests verify the component import, base/responsive/dark selectors, and removal from the transitional module.
 
 No business logic, schedule behavior, theme values, selector declarations, or responsive breakpoints were changed. This is an isolated ownership move; further Schedule CSS extraction remains subject to exact reconstruction and full five-workflow validation.
+
+
+### Reconstruction anchor correction — ScheduleWorkspace calendar grouping — 26 November 2026
+
+The first CI run after extraction correctly failed because the management-pagination reconstruction helper still expected the dark calendar-switch selector that had just been moved into `ScheduleWorkspaceComponent.css`. Updated the management stylesheet insertion anchor to the stable following section comment, then reinserted the extracted dark-theme rules immediately before that comment. This preserves the original order: management pagination, calendar-switch dark rules, then daily schedule presentation. The byte-for-byte reconstruction test remains unchanged and must pass; no test was weakened.
