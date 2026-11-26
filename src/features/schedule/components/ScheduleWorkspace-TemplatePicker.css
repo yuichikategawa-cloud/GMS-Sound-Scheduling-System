@@ -1,0 +1,64 @@
+/* Desktop recurring-template picker toolbar. Later responsive and theme refinements remain in ScheduleWorkspace.css. */
+/* Desktop: make the template heading and its actions read as one toolbar. */
+@media (min-width: 761px){
+  .template-picker-head{
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 9px;
+    min-height: 38px;
+    font-size: 12px;
+  }
+  .template-picker-head > b{
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+  .template-picker-head > span{
+    margin-right: 8px;
+    padding: 5px 9px;
+    border: 1px solid #e5e7f2;
+    border-radius: 999px;
+    background: #f7f8fc;
+    color: #667085;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .template-picker-head > .clear-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    margin: 0;
+    padding: 0 11px;
+    border: 1px solid #e1e5f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #4d54c8;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .template-picker-head > .clear-btn:hover:not(:disabled){
+    background: #f5f5ff;
+    border-color: #c9caff;
+  }
+  .template-picker-head > .clear-btn:active:not(:disabled){
+    transform: translateY(1px);
+  }
+  .template-picker-head > .clear-btn:disabled{
+    opacity: .45;
+    cursor: not-allowed;
+  }
+  .template-picker-head > .template-add-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    margin-left: auto;
+    padding: 0 13px;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+}
