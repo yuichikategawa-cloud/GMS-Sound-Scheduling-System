@@ -664,10 +664,11 @@ Deno.test("Grouped swap dialog polish has a dedicated Schedule stylesheet", asyn
 
 
 Deno.test("Personal schedule summary shell and My Next panel presentation have dedicated Schedule stylesheets", async () => {
-  const [summaryCss, panelCss, workspaceCss, scheduleComponent, displayComponent] = await Promise.all([
+  const [summaryCss, panelCss, workspaceCss, summaryThemeCss, scheduleComponent, displayComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
   ]);
@@ -685,7 +686,7 @@ Deno.test("Personal schedule summary shell and My Next panel presentation have d
   }
   assert(summaryCss.includes("@media(max-width:600px){.my-schedule-summary"), "Personal summary must retain its existing compact-phone layout.");
   assert(!workspaceCss.includes("/* Simple servant-facing personal schedule summary */"), "The extracted personal summary foundation must not remain duplicated in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Shared personal schedule dark-theme surfaces must remain in the main cascade.");
+  assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card') && summaryThemeCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal Schedule dark-theme surfaces must remain in their dedicated theme owner.");
   assert(displayComponent.includes('className="my-schedule-summary"') && displayComponent.includes('className="my-days-card"') && displayComponent.includes('className="my-next-card"'), "Schedule display components must continue to render the personal summary structure.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
@@ -899,9 +900,10 @@ Deno.test("My next serving service cards have a dedicated Schedule stylesheet", 
 
 
 Deno.test("Personal My Days summary-card layout and responsive typography have a dedicated stylesheet", async () => {
-  const [myDaysCss, workspaceCss, scheduleComponent] = await Promise.all([
+  const [myDaysCss, workspaceCss, summaryThemeCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyDaysCardResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
@@ -919,7 +921,7 @@ Deno.test("Personal My Days summary-card layout and responsive typography have a
   }
   assert(!workspaceCss.includes(".my-days-card{display:grid;grid-template-columns:1fr"), "My Days layout refinements must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".my-days-card strong{font-size:48px!important"), "My Days mobile number typography must not remain in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .my-days-card'), "Shared My Days light/dark surface ownership remains in the main Schedule theme cascade.");
+  assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-days-card'), "My Days dark surface ownership remains in the Personal Schedule theme stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const nextServiceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
   const myDaysIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyDaysCardResponsive.css";');
@@ -930,10 +932,11 @@ Deno.test("Personal My Days summary-card layout and responsive typography have a
 
 
 Deno.test("Personal My Next panel hierarchy and church identity rail have a dedicated stylesheet", async () => {
-  const [panelCss, workspaceCss, summaryCss, scheduleComponent] = await Promise.all([
+  const [panelCss, workspaceCss, summaryCss, summaryThemeCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
@@ -955,7 +958,7 @@ Deno.test("Personal My Next panel hierarchy and church identity rail have a dedi
     assert(!workspaceCss.includes(selector), "My Next panel selector must not remain in ScheduleWorkspace.css: " + selector);
     assert(!summaryCss.includes(selector), "My Next panel selector must not remain in PersonalScheduleSummary.css: " + selector);
   }
-  assert(workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Shared light/dark surface ownership remains in the Schedule theme cascade.");
+  assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card'), "My Next light/dark surface ownership remains in the Personal Schedule theme stylesheet.");
   assert(summaryCss.includes(".my-days-card,.my-next-card{background:#fff"), "The shared summary-card shell remains in PersonalScheduleSummary.css.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const serviceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
@@ -1117,4 +1120,33 @@ Deno.test("Swap dialog shell and form controls have a dedicated Schedule stylesh
   const contentIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialog.css";');
   assert(workspaceIndex >= 0 && foundationIndex > workspaceIndex && headerIndex > foundationIndex && contentIndex > headerIndex, "Swap dialog foundation must load after the main Schedule cascade and before its header/content refinements.");
   assertBalancedCss(foundationCss, "ScheduleWorkspace-SwapDialogFoundation.css");
+});
+
+
+Deno.test("Personal Schedule summary dark-theme surfaces have a dedicated stylesheet", async () => {
+  const [themeCss, workspaceCss, summaryCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ':root[data-theme="dark"] .my-next-card',
+    ':root[data-theme="dark"] .my-days-card',
+    ':root[data-theme="dark"] .my-schedule-summary>div',
+    "background:#1b2437!important",
+    "background:#202f46!important",
+    "border-color:#40516d!important",
+  ]) assert(themeCss.includes(selector), "Personal Schedule theme stylesheet must own " + selector);
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Personal My Next dark surface must not remain in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal My Days dark surface must not remain in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-schedule-summary>div'), "Personal summary dark surface must not remain in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .church-bulk-actions'), "Shared church bulk action theme ownership remains in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .calendar-workspace-heading'), "Shared calendar heading theme ownership remains in ScheduleWorkspace.css.");
+  assert(summaryCss.includes(".my-schedule-summary{"), "Personal Schedule summary layout remains in its foundation stylesheet.");
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const themeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummaryTheme.css";');
+  const swapFoundationIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialogFoundation.css";');
+  assert(workspaceIndex >= 0 && themeIndex > workspaceIndex && swapFoundationIndex > themeIndex, "Personal Schedule theme must load after the shared workspace cascade and before subsequent dialog-specific refinements.");
+  assertBalancedCss(themeCss, "ScheduleWorkspace-PersonalScheduleSummaryTheme.css");
 });
