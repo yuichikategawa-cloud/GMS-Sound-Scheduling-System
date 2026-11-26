@@ -265,7 +265,7 @@ Deno.test("ScheduleManagementPanels component owns its matrix status stylesheet"
   const component = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx");
   const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementMatrixStatus.css");
   assert(component.includes('import "./ScheduleManagementMatrixStatus.css";'), "ScheduleManagementPanels.tsx must import its matrix status stylesheet.");
-  assert(stylesheet.includes(".bulk-matrix-status{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-status.is-published{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-status.is-draft{"), "The matrix status stylesheet must retain base and dark-theme variants.");
+  assert(stylesheet.includes(".bulk-matrix-status{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-status.is-published{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-status.is-draft{") && stylesheet.includes(".bulk-matrix-pending{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-pending{"), "The matrix status stylesheet must retain base and dark-theme variants.");
 });
 
 Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte", async () => {

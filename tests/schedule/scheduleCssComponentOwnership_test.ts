@@ -171,10 +171,12 @@ Deno.test("ScheduleManagementPanels owns bulk matrix status styles in light and 
   const base = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/08-schedule-workspace-and-matrix.css");
   const dark = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/11-assignment-dark-theme.css");
   if (!component.includes('import "./ScheduleManagementMatrixStatus.css";')) throw new Error("ScheduleManagementPanels.tsx must import its matrix status stylesheet.");
-  for (const selector of [".bulk-matrix-status{", ".bulk-matrix-status.is-published{", ".bulk-matrix-status.is-draft{", ':root[data-theme="dark"] .bulk-matrix-status.is-published{', ':root[data-theme="dark"] .bulk-matrix-status.is-draft{']) {
+  for (const selector of [".bulk-matrix-status{", ".bulk-matrix-status.is-published{", ".bulk-matrix-status.is-draft{", ':root[data-theme="dark"] .bulk-matrix-status.is-published{', ':root[data-theme="dark"] .bulk-matrix-status.is-draft{', ".bulk-matrix-pending{", ':root[data-theme="dark"] .bulk-matrix-pending{']) {
     if (!stylesheet.includes(selector)) throw new Error("ScheduleManagementMatrixStatus.css must own " + selector);
   }
-  if (base.includes(".bulk-matrix-status{") || dark.includes(".bulk-matrix-status.is-published{")) throw new Error("Matrix status rules must be removed from transitional modules.");
+  if (base.includes(".bulk-matrix-status{") || dark.includes(".bulk-matrix-status.is-published{") || dark.includes(".bulk-matrix-pending{")) throw new Error("Matrix status rules must be removed from transitional modules.");
+  const daily = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/10-daily-overview-and-schedule-cards.css");
+  if (daily.includes(".bulk-matrix-pending{")) throw new Error("Pending matrix status base rules must be removed from transitional module 10.");
 });
 
 Deno.test("Schedule CSS selector-to-JSX inventory covers nested feature components", async () => {

@@ -182,9 +182,7 @@
   border-color: #4c607d !important;
   font-weight: 850 !important;
 }
-:root[data-theme="dark"] .bulk-matrix-pending{
-  color: #ffd08a !important;
-}/* Registration CG day group: keep the legend on its own row and let options wrap naturally. */
+/* Registration CG day group: keep the legend on its own row and let options wrap naturally. */
 /* Keep recurring-generation guidance readable in dark mode whether the theme
    is applied at the document root or directly to the application shell. */
 :root[data-theme="dark"] .generate-panel .generate-note-title,

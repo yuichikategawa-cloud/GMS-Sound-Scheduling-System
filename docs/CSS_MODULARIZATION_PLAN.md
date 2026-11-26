@@ -355,3 +355,8 @@ Validated implementation head: `bc1d410a89f4e62f4107dfafe149a08555194e9f`.
 - [Production branch validation — 45769257503](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769257503): passed.
 
 The first run on this extraction head passed all tests without reconstruction or visual regressions. No Vercel Preview or Production deployment occurred. M2.1 remains in progress; PR #159 remains open and unmerged.
+
+
+### Component-owned CSS extraction 05 — ScheduleManagementPanels pending matrix status — 26 November 2026
+
+Extended `ScheduleManagementMatrixStatus.css` to own the `.bulk-matrix-pending` unsaved-edit indicator, including its dark-theme color. The base rule was moved from transitional module 10 and the dark variant from module 11. JSX inspection confirms the indicator is rendered inside the ScheduleManagementPanels bulk assignment table. The Deno reader reconstructs both original positions with guarded anchors; no duplicate style declarations or visual token changes were introduced. Full five-workflow validation is required before proceeding.

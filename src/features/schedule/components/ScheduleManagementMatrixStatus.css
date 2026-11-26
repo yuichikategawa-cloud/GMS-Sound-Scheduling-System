@@ -7,3 +7,17 @@
 /* ScheduleManagementPanels dark status variants follow. */
 :root[data-theme="dark"] .bulk-matrix-status.is-published{color:#8be0b5!important}
 :root[data-theme="dark"] .bulk-matrix-status.is-draft{color:#ffd38c!important}
+/* ScheduleManagementPanels pending base rules follow. */
+/* Dirty matrix rows are explicit: row publish/unpublish also commits staged role changes first. */
+.bulk-matrix-pending{
+  display: inline-block;
+  margin-top: 3px;
+  color: #b45309 !important;
+  font-size: 10px !important;
+  font-weight: 800;
+}
+
+/* ScheduleManagementPanels pending dark variants follow. */
+:root[data-theme="dark"] .bulk-matrix-pending{
+  color: #ffd08a !important;
+}

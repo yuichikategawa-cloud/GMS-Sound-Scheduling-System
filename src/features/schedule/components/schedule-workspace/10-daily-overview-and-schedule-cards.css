@@ -219,15 +219,6 @@
   }
 }
 
-/* Dirty matrix rows are explicit: row publish/unpublish also commits staged role changes first. */
-.bulk-matrix-pending{
-  display: inline-block;
-  margin-top: 3px;
-  color: #b45309 !important;
-  font-size: 10px !important;
-  font-weight: 800;
-}
-
 /* Daily overview: bright teal church bands distinguish each location from the navy card. */
 .daily-location-name{
   background: #0e8790 !important;

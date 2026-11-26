@@ -45,10 +45,14 @@ export async function readScheduleStyles(): Promise<string> {
   const managementGroupActions = await readRepoFile("src/features/schedule/components/ScheduleManagementGroupActions.css");
   const managementMatrixStatus = await readRepoFile("src/features/schedule/components/ScheduleManagementMatrixStatus.css");
   const matrixStatusSplit = "/* ScheduleManagementPanels dark status variants follow. */\n";
+  const matrixPendingBaseSplit = "/* ScheduleManagementPanels pending base rules follow. */\n";
+  const matrixPendingDarkSplit = "/* ScheduleManagementPanels pending dark variants follow. */\n";
   const matrixStatusParts = managementMatrixStatus.split(matrixStatusSplit);
-  if (matrixStatusParts.length !== 2) {
-    throw new Error("ScheduleManagementMatrixStatus.css must retain its explicit base/theme split marker.");
-  }
+  if (matrixStatusParts.length !== 2) throw new Error("ScheduleManagementMatrixStatus.css must retain its base/theme split marker.");
+  const matrixPendingParts = matrixStatusParts[1].split(matrixPendingBaseSplit);
+  if (matrixPendingParts.length !== 2) throw new Error("ScheduleManagementMatrixStatus.css must retain its pending base split marker.");
+  const matrixPendingThemeParts = matrixPendingParts[1].split(matrixPendingDarkSplit);
+  if (matrixPendingThemeParts.length !== 2) throw new Error("ScheduleManagementMatrixStatus.css must retain its pending dark split marker.");
   const managementInsertion = imports.findIndex(specifier => specifier.includes("10-daily-overview-and-schedule-cards.css"));
   if (managementInsertion < 0) {
     throw new Error("ScheduleWorkspace.css must retain the daily overview module used as the management CSS reconstruction anchor.");
@@ -78,12 +82,17 @@ export async function readScheduleStyles(): Promise<string> {
   modules[managementInsertion] = modules[managementInsertion].replace(workspaceThemeAnchor, workspaceParts[1] + workspaceThemeAnchor);
   const matrixBaseAnchor = ".bulk-matrix{min-width:1010px}";
   const matrixThemeAnchor = ":root[data-theme=\"dark\"] .bulk-assignment-summary";
+  const pendingBaseAnchor = "/* Daily overview: bright teal church bands distinguish each location from the navy card. */";
+  const pendingDarkAnchor = "/* Registration CG day group: keep the legend on its own row and let options wrap naturally. */";
   const matrixBaseModule = imports.findIndex(specifier => specifier.includes("08-schedule-workspace-and-matrix.css"));
   const matrixThemeModule = imports.findIndex(specifier => specifier.includes("11-assignment-dark-theme.css"));
-  if (matrixBaseModule < 0 || matrixThemeModule < 0 || !modules[matrixBaseModule].includes(matrixBaseAnchor) || !modules[matrixThemeModule].includes(matrixThemeAnchor)) {
+  const pendingBaseModule = imports.findIndex(specifier => specifier.includes("10-daily-overview-and-schedule-cards.css"));
+  if (matrixBaseModule < 0 || matrixThemeModule < 0 || pendingBaseModule < 0 || !modules[matrixBaseModule].includes(matrixBaseAnchor) || !modules[matrixThemeModule].includes(matrixThemeAnchor) || !modules[pendingBaseModule].includes(pendingBaseAnchor) || !modules[matrixThemeModule].includes(pendingDarkAnchor)) {
     throw new Error("Schedule matrix status reconstruction anchors moved; refusing to alter the legacy cascade.");
   }
   modules[matrixBaseModule] = modules[matrixBaseModule].replace(matrixBaseAnchor, matrixStatusParts[0] + matrixBaseAnchor);
-  modules[matrixThemeModule] = modules[matrixThemeModule].replace(matrixThemeAnchor, matrixStatusParts[1] + matrixThemeAnchor);
+  modules[matrixThemeModule] = modules[matrixThemeModule].replace(matrixThemeAnchor, matrixPendingParts[0] + matrixThemeParts[0] + matrixThemeAnchor);
+  modules[pendingBaseModule] = modules[pendingBaseModule].replace(pendingBaseAnchor, matrixPendingParts[0] + pendingBaseAnchor);
+  modules[matrixThemeModule] = modules[matrixThemeModule].replace(pendingDarkAnchor, matrixPendingThemeParts[1] + pendingDarkAnchor);
   return modules.join("") + dialogs;
 }
