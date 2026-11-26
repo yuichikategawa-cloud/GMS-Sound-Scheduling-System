@@ -79,6 +79,7 @@ const viewports = [
   { name: "1440x900", width: 1440, height: 900 },
 ];
 const themes = ["light", "dark"];
+async function main() {
 const browser = await chromium.launch({ headless: true });
 let checks = 0;
 const failures = [];
@@ -144,4 +145,10 @@ const summary = {
   artifactDir,
 };
 console.log(JSON.stringify(summary, null, 2));
-if (failures.length > 0) process.exit(1);
+if (failures.length > 0) throw new Error("Browser visual smoke matrix found " + failures.length + " layout issue(s).");
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
