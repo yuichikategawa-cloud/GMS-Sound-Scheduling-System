@@ -364,3 +364,17 @@ Deno.test("Calendar date headers have clear visual hierarchy in both themes", as
     styles.includes("color:#cbd8eb!important;"),
     "Dark-mode date text must use contrasting champagne gold while service counts stay secondary.");
 });
+
+
+Deno.test("My Next panel church rail and mobile title hierarchy remain explicit", async () => {
+  const [panelCss, workspaceCss] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+  ]);
+  assert(panelCss.includes(".my-next-card{border-top:4px solid var(--church-band,#64748b)") &&
+    panelCss.includes(':root[data-theme="dark"] .my-next-card{border-top-color:var(--church-band)!important}') &&
+    panelCss.includes(".my-next-heading b{font-size:18px!important") &&
+    panelCss.includes(".my-next-date{font-size:22px!important"),
+    "My Next panel must retain its church identity rail and mobile heading/date hierarchy.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Shared My Next surface remains in the Schedule theme cascade.");
+});
