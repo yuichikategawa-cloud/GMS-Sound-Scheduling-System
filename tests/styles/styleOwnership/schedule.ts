@@ -194,3 +194,18 @@ Deno.test("Schedule owns the card actions rendered by ScheduleDisplayComponents"
     "The Schedule-only card action dark override must not remain in dark-theme.css.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
+
+Deno.test("Daily service category foundation has a dedicated Schedule stylesheet", async () => {
+  const [categoryCss, workspaceCss] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardCategories.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+  ]);
+  assert(categoryCss.includes(".daily-service-card.category-vss{"), "VSS category card styling must live in the category stylesheet.");
+  assert(categoryCss.includes(".daily-service-card.category-regular{"), "Regular category card styling must live in the category stylesheet.");
+  assert(categoryCss.includes(".daily-service-card.category-aog{"), "AOG category card styling must live in the category stylesheet.");
+  assert(categoryCss.includes(":root[data-theme=\"dark\"] .daily-service-card.category-aog{"), "Category dark-theme styling must live in the category stylesheet.");
+  assert(categoryCss.includes(".service-category-label{"), "Service category label foundation must live in the category stylesheet.");
+  assert(!workspaceCss.includes("/* At-a-glance service category colors: stronger contrast, consistent across themes. */"), "The extracted category foundation must not remain duplicated in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(".daily-service-card.category-special .service-category-label{"), "Later special-service category refinements must retain their original cascade position.");
+  assertBalancedCss(categoryCss, "ScheduleWorkspace-DailyServiceCardCategories.css");
+});
