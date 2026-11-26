@@ -334,18 +334,19 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
 });
 
 Deno.test("Calendar date headers stay distinct and next-service titles are prominent at every breakpoint", async () => {
-  const [styles, nextServiceStyles] = await Promise.all([
+  const [styles, nextServiceStyles, monthlyHeaderStyles] = await Promise.all([
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-MyNextServiceCards.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css", import.meta.url)),
   ]);
 
   const dateStyle = styles.slice(styles.lastIndexOf("/* Calendar date headers should read as distinct day markers"));
-  assert(dateStyle.includes(".monthly-church-date>h4,") &&
+  assert(monthlyHeaderStyles.includes(".monthly-church-date>h4{") &&
     dateStyle.includes(".daily-card>.daily-head{") &&
-    dateStyle.includes("background:#eef0ff!important") &&
-    dateStyle.includes("border-left:5px solid #7772df!important") &&
-    dateStyle.includes(":root[data-theme=\"dark\"] .monthly-church-date>h4") &&
-    dateStyle.includes("background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important"),
+    monthlyHeaderStyles.includes("background:#eef0ff!important") &&
+    monthlyHeaderStyles.includes("border-left:5px solid #7772df!important") &&
+    monthlyHeaderStyles.includes(":root[data-theme=\"dark\"] .monthly-church-date>h4") &&
+    monthlyHeaderStyles.includes("background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important"),
     "Calendar date headers must have a clearly contrasting treatment in both light and dark themes.");
 
   assert(nextServiceStyles.includes(".my-next-service>b{\n  font-size:20px!important") &&
@@ -355,13 +356,16 @@ Deno.test("Calendar date headers stay distinct and next-service titles are promi
 
 
 Deno.test("Calendar date headers have clear visual hierarchy in both themes", async () => {
-  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
-  assert(styles.includes(".monthly-church-date>h4{\n  font-size:18px!important;") &&
+  const [styles, monthlyHeaderStyles] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css", import.meta.url)),
+  ]);
+  assert(monthlyHeaderStyles.includes(".monthly-church-date>h4{\n font-size:18px!important;") &&
     styles.includes(".daily-card>.daily-head .daily-date,") &&
-    styles.includes("font-size:18px!important;"),
+    monthlyHeaderStyles.includes("font-size:18px!important;"),
     "Calendar dates must be enlarged and visually prioritized.");
-  assert(styles.includes("color:#f4d58a!important;") &&
-    styles.includes("color:#cbd8eb!important;"),
+  assert(monthlyHeaderStyles.includes("color:#f4d58a!important") &&
+    monthlyHeaderStyles.includes("color:#cbd8eb!important"),
     "Dark-mode date text must use contrasting champagne gold while service counts stay secondary.");
 });
 
