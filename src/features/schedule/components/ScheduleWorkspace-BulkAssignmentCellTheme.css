@@ -1,0 +1,6 @@
+/* Dark-theme treatment for native Bulk Assignment matrix cell selectors. */
+:root[data-theme="dark"] .bulk-assignment-cell > select{
+  background: #111c2e !important;
+  border-color: #465873 !important;
+  color: #f0f4fb !important;
+}
