@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, recurringGenerationPanelCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss, dailyServiceCardsResponsiveCss, bulkAssignmentFeedbackCss] = await Promise.all([
+  const [workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, recurringGenerationPanelCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss, dailyServiceCardsResponsiveCss, bulkAssignmentFeedbackCss, swapDialogFoundationCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css"),
@@ -38,8 +38,9 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePickerResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardsResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentFeedback.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogFoundation.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + bulkAssignmentFeedbackCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + bulkAssignmentFeedbackCss + "\n" + swapDialogFoundationCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -1086,4 +1087,34 @@ Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule styles
   assert(feedbackCss.indexOf("flex: 0 0 12px") < feedbackCss.indexOf("flex:0 0 10px!important"), "The original feedback icon refinement order must be preserved.");
   assert(feedbackCss.indexOf("width:fit-content;") < feedbackCss.indexOf("width:fit-content!important"), "The final warning-chip width override must retain its original precedence.");
   assertBalancedCss(feedbackCss, "ScheduleWorkspace-BulkAssignmentFeedback.css");
+});
+
+
+Deno.test("Swap dialog shell and form controls have a dedicated Schedule stylesheet", async () => {
+  const [foundationCss, workspaceCss, dialogHeaderCss, dialogContentCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogFoundation.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogHeader.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ".swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:14px}",
+    ".swap-modal label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}",
+    ".swap-modal select,.swap-modal textarea{",
+    ".swap-modal textarea{min-height:78px;resize:vertical}",
+    "@media(max-width:540px){.swap-modal .modal-actions button{flex:1}}",
+  ]) assert(foundationCss.includes(selector), "Swap dialog foundation stylesheet must own " + selector);
+  assert(!workspaceCss.includes(".swap-modal{width:min(560px"), "Swap dialog shell must not remain in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(".swap-modal label{"), "Swap dialog form labels must not remain in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(".swap-modal select,.swap-modal textarea{"), "Swap dialog controls must not remain in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(".swap-source{display:grid;gap:5px;"), "Shared swap-source presentation remains in the main Schedule cascade.");
+  assert(dialogHeaderCss.includes(".swap-modal .modal-head{"), "Dialog header ownership remains in its dedicated stylesheet.");
+  assert(dialogContentCss.includes(".swap-modal .swap-flow-fields{"), "Dialog content and validation ownership remains in its dedicated stylesheet.");
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const foundationIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialogFoundation.css";');
+  const headerIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialogHeader.css";');
+  const contentIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialog.css";');
+  assert(workspaceIndex >= 0 && foundationIndex > workspaceIndex && headerIndex > foundationIndex && contentIndex > headerIndex, "Swap dialog foundation must load after the main Schedule cascade and before its header/content refinements.");
+  assertBalancedCss(foundationCss, "ScheduleWorkspace-SwapDialogFoundation.css");
 });

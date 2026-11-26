@@ -1,0 +1,11 @@
+/* Shared Swap dialog shell and form-control foundation. Loaded after the
+   main Schedule cascade and before the dialog-specific header/content layers. */
+.swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:14px}
+
+.swap-modal label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}
+
+.swap-modal select,.swap-modal textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit}
+
+.swap-modal textarea{min-height:78px;resize:vertical}
+
+@media(max-width:540px){.swap-modal .modal-actions button{flex:1}}
