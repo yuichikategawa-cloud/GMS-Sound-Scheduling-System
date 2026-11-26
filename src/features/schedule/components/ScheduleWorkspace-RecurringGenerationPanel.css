@@ -1,0 +1,70 @@
+/* Recurring-generation panel shell, disclosure layout, and guidance presentation.
+   Loaded after ScheduleWorkspace.css so the original override precedence is retained. */
+.generate-panel{margin-top:23px;padding:17px;background:#f0f2ff;border:1px solid #dfe3ff;border-radius:13px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.generate-panel b{font-size:13px}
+@media(max-width:760px){.generate-panel{align-items:flex-start;flex-direction:column}}
+
+.generate-heading{display:flex;justify-content:space-between;gap:12px}
+.generate-panel{display:block}
+.generate-panel{padding:16px;border-radius:14px}
+.generate-heading{margin-bottom:14px}
+.generate-heading b{font-size:14px}
+.generate-heading p{margin:5px 0 0;line-height:1.5;font-size:12px}
+.generate-note{font-size:10px;color:var(--muted);margin:11px 0 0;line-height:1.5}
+.generate-note{margin:14px 0 0;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:520px){.generate-note{font-size:11px}}
+
+.generate-panel.generate-panel-collapsible{display:block;padding:16px}
+.generate-panel-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none}
+.generate-panel-summary::-webkit-details-marker{display:none}
+.generate-panel-summary::marker{content:""}
+.generate-panel-summary .generate-heading{margin:0;min-width:0}
+.generate-panel-summary .generate-heading p{margin:5px 0 0}
+.generate-toggle-hint{flex:0 0 auto;color:var(--muted);font-size:11px;font-weight:700;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.generate-panel-collapsible[open] .generate-toggle-hint::after{content:"  ↑"}
+.generate-panel-collapsible:not([open]) .generate-toggle-hint::after{content:"  ↓"}
+.generate-panel-content{display:block;margin-top:14px}
+.generate-note{display:grid;gap:5px}
+.generate-note p{margin:0;line-height:1.6}
+@media(max-width:600px){.generate-panel-summary{align-items:flex-start}.generate-toggle-hint{font-size:10px;white-space:nowrap}}
+
+.generate-panel.generate-panel-collapsible{display:block}
+.generate-panel-summary{min-height:42px}
+.generate-panel-summary>svg{flex:none;color:var(--muted);transition:transform .18s ease}
+.generate-panel-summary:focus-visible{outline:3px solid var(--focus-border,#818cf8);outline-offset:-3px}
+.generate-chevron{flex:none;transition:transform .18s ease}
+.generate-panel-collapsible[open] .generate-chevron{transform:rotate(180deg)}
+.generate-toggle-hint{display:none}
+@media(max-width:760px){
+  .generate-panel.generate-panel-collapsible{padding:14px}
+  .generate-panel-summary{align-items:center}
+  .generate-panel-summary .generate-heading p{line-height:1.5;max-width:38ch}
+}
+
+.generate-note{
+  display:grid;gap:9px;margin:14px 0 0;padding:14px 15px;
+  border:1px solid var(--line);border-radius:12px;background:#fbfcff;
+  color:var(--ink);font-size:12px;line-height:1.5
+}
+.generate-note-title{display:flex;align-items:center;gap:8px;font-size:13px;color:#30245b}
+.generate-note-title svg{color:var(--brand);flex:0 0 auto}
+.generate-note p{display:grid;gap:2px;margin:0}
+.generate-note p b{font-size:12px;color:var(--ink)}
+.generate-note p span{color:var(--muted)}
+@media(max-width:600px){.generate-note{padding:13px;gap:10px}.generate-note p{gap:3px}}
+
+:root[data-theme="dark"] .generate-toggle-hint{background:#26324a;color:#e0e7f6;border-color:#3b4862}
+:root[data-theme="dark"] .generate-panel{background:#202644;border-color:#39416c}
+:root[data-theme="dark"] .generate-note{background:#202c42;border-color:#394660;color:#d9e2f2}
+:root[data-theme="dark"] .generate-note p span{color:#a3aec3}
+
+/* Keep recurring-generation guidance readable in dark mode whether the theme
+   is applied at the document root or directly to the application shell. */
+:root[data-theme="dark"] .generate-panel .generate-note-title,
+.app-shell[data-theme="dark"] .generate-panel .generate-note-title{color:var(--text-primary)!important}
+:root[data-theme="dark"] .generate-panel .generate-note-title svg,
+.app-shell[data-theme="dark"] .generate-panel .generate-note-title svg{color:var(--accent-primary)!important}
+:root[data-theme="dark"] .generate-panel .generate-note p b,
+.app-shell[data-theme="dark"] .generate-panel .generate-note p b{color:var(--text-primary)!important}
+:root[data-theme="dark"] .generate-panel .generate-note p span,
+.app-shell[data-theme="dark"] .generate-panel .generate-note p span{color:var(--text-secondary)!important}
