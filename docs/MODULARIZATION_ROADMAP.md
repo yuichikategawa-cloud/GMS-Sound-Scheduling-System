@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `2c440df9bd8d814039e7849d4de1049a216338fe`  
+**Current integration commit:** `487d826f112b71fc47b96777325efb75e6989495`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -213,7 +213,7 @@ Acceptance criteria:
 **Squash merge:** `93f06912a06b7f1e46c262f027fd35a858c84c7a`  
 The `.filters` and `.collapsible-panel` rules were moved to `src/features/schedule/components/ScheduleWorkspace-Controls.css`. `ScheduleWorkspace.tsx` imports this stylesheet before `ScheduleWorkspace.css`; declarations were moved without changing values. Schedule ownership tests now treat both stylesheets as one feature-owned style surface. All applicable PR checks passed: frontend, frontend build, build, Deno, Deno tests, SQL staging, SQL regression source, and browser visual smoke. The isolated staging AI Worker deployment job was skipped by workflow conditions; no deployment was performed.
 
-PR #163 is the second completed, bounded extraction in M2.1. The foundational `.daily-service-cards`, `.daily-service-card`, heading, role-grid, and role-cell rules—including their foundational dark-theme rules—now live in `ScheduleWorkspace-DailyServiceCards.css`. The responsive refinements and later visual overrides remain in `ScheduleWorkspace.css` pending a separate cascade-mapped pass. M2.1 remains partially complete.
+PR #163 is the second completed, bounded extraction in M2.1. The foundational `.daily-service-cards`, `.daily-service-card`, heading, role-grid, and role-cell rules—including their foundational dark-theme rules—now live in `ScheduleWorkspace-DailyServiceCards.css`. PR #166 is the third completed extraction: the `.bulk-servant-select-wrap` and `.bulk-servant-select-display` foundation plus existing dark-theme option/display rules now live in `ScheduleWorkspace-BulkAssignmentSelect.css`. Bulk matrix column sizing, table-specific constraints, warning placement, responsive refinements, and later visual overrides remain in `ScheduleWorkspace.css` for separately mapped passes. M2.1 remains partially complete.
 
 Principles:
 - Split by component/visual responsibility, not by arbitrary line count.
@@ -228,7 +228,8 @@ Work sequence:
 - [ ] **M2.1 Schedule Workspace:** split layout, filters, daily overview, schedule/calendar cards, bulk assignment, recurring templates, servant schedule, dialogs, responsive rules, and theme rules according to component ownership.
   - [x] Extract filter controls (`.filters`) and generic disclosure panel (`.collapsible-panel`) into `ScheduleWorkspace-Controls.css`; preserve import order and update ownership tests (PR #161).
   - [x] Extract the foundational daily service card and role-cell rules plus foundational dark-theme rules into `ScheduleWorkspace-DailyServiceCards.css`; update imports and style-ownership coverage (PR #163).\n  - [ ] Map and extract remaining daily service card responsive refinements and later visual overrides from `ScheduleWorkspace.css` without changing the existing cascade or visual behavior.
-  - [ ] Continue with bulk assignment, recurring template/generation controls, personal schedule, and dialog styles as separately verified slices.
+  - [ ] Map and extract bulk assignment matrix/table refinements and warning placement only after documenting their cascade dependencies.
+  - [ ] Continue with recurring template/generation controls, personal schedule, and dialog styles as separately verified slices.
 - [ ] **M2.2 Availability:** separate entry forms, overview/list, recurring restrictions, serving preferences, deadline, responsive, and theme styles.
 - [ ] **M2.3 Servant Information:** separate overview/statistics, directory/records, qualification editor, account linking, merge/delete dialogs, responsive, and theme styles.
 - [ ] **M2.4 Monthly Smart Scheduler:** separate planner controls, preview/calendar, workload summaries, special-service composer, AI explanation, responsive, and theme styles.
@@ -378,7 +379,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | **Complete** | Static review at `b75061ca604e11241e156d2b1e3d1c742d5f8b93` | 26 Nov 2026 |
 | M1 | Dependency, CSS, and visual regression guardrails | **Complete** | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158) — squash merge `aeab105046f23aa9df2fceaffe5fce1349205f5c` | 26 Nov 2026 |
-| M2 | CSS architecture modularization | **In progress** | [M2.1 PR #161](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/161) and [PR #163](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/163) — Schedule Workspace controls and daily service card foundations | 26 Nov 2026 |
+| M2 | CSS architecture modularization | **In progress** | [M2.1 PR #161](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/161), [PR #163](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/163), and [PR #166](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/166) — controls, daily-card foundations, and bulk selector foundation | 26 Nov 2026 |
 | M3 | Feature component and state decomposition | Not started | — | 26 Nov 2026 |
 | M4 | Application composition and root orchestration | Not started | — | 26 Nov 2026 |
 | M5 | Scheduling domain and Smart Scheduler modularization | Not started | — | 26 Nov 2026 |
@@ -386,7 +387,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 ### Current next action
 
-**M1 is complete.** PR #158 was squash-merged as `aeab105046f23aa9df2fceaffe5fce1349205f5c`. **Two bounded M2.1 slices are complete:** PR #161 (`93f06912a06b7f1e46c262f027fd35a858c84c7a`) extracted Schedule filters/disclosure controls; PR #163 (`2c440df9bd8d814039e7849d4de1049a216338fe`) extracted foundational daily service card/role styles and their foundational dark-theme rules. All applicable checks passed for both PRs. M2.1 remains in progress: the next task is to map and extract the remaining responsive and later visual overrides for daily service cards, then continue with bulk assignment, recurring templates, personal schedule, and dialog styles as separately verified slices. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity/environment is available.
+**M1 is complete.** PR #158 was squash-merged as `aeab105046f23aa9df2fceaffe5fce1349205f5c`. **Three bounded M2.1 slices are complete:** PR #161 (`93f06912a06b7f1e46c262f027fd35a858c84c7a`) extracted Schedule filters/disclosure controls; PR #163 (`2c440df9bd8d814039e7849d4de1049a216338fe`) extracted foundational daily service card/role styles and foundational dark-theme rules; PR #166 (`487d826f112b71fc47b96777325efb75e6989495`) extracted the bulk servant selector wrapper/display foundation and existing dark-theme rules. PR #166 passed frontend, frontend build, build, Deno, Deno tests, SQL staging, SQL regression source, and browser visual smoke checks. The isolated staging AI Worker job was skipped by workflow conditions; no deployment occurred. M2.1 remains in progress: map the remaining daily-card responsive/later overrides and bulk matrix/table refinements before further extraction, then continue with recurring templates, personal schedule, and dialogs. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity/environment is available. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity/environment is available.
 
 ## 8. Change log
 
@@ -415,3 +416,6 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 **Rule:** Future modularity work must refer to this roadmap and update its milestone status/evidence as part of the same PR that changes implementation. This document must remain current as milestones progress.
 
 | 26 Nov 2026 | Squash-merged M2.1 PR #163 after all required checks passed (frontend, frontend build, build, Deno, Deno tests, SQL staging, SQL regression source, and browser visual smoke). The isolated staging AI Worker job was skipped by workflow conditions; no deployment occurred. Foundational daily service card/role styles and foundational dark-theme rules are now in `ScheduleWorkspace-DailyServiceCards.css`; responsive and later visual refinements remain in the main stylesheet for a separate pass. | [PR #163](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/163); merge commit `2c440df9bd8d814039e7849d4de1049a216338fe` |
+
+
+| 26 Nov 2026 | Squash-merged M2.1 PR #166 after all required checks passed (frontend, frontend build, build, Deno, Deno tests, SQL staging, SQL regression source, and browser visual smoke). The isolated staging AI Worker job was skipped by workflow conditions; no deployment occurred. The bulk servant selector wrapper/display foundation and existing dark-theme rules are now in `ScheduleWorkspace-BulkAssignmentSelect.css`; bulk matrix/table refinements and responsive/later overrides remain for separate cascade-mapped work. | [PR #166](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/166); merge commit `487d826f112b71fc47b96777325efb75e6989495` |
