@@ -46,7 +46,7 @@ export async function readScheduleStyles(): Promise<string> {
   }
   modules[managementInsertion] = modules[managementInsertion].replace(
     managementCascadeAnchor,
-    managementPanels + managementCascadeAnchor,
+    "\n" + managementPanels + managementCascadeAnchor,
   );
   return modules.join("") + dialogs;
 }
