@@ -4,6 +4,8 @@
 
 .bulk-matrix-toolbar .link-btn{padding:4px 0}
 
+/* ScheduleManagementMatrix mobile toolbar rule follows. */
+@media(max-width:700px){.bulk-matrix-toolbar{align-items:flex-start;flex-direction:column}}
 /* ScheduleManagementMatrix heading base rules follow. */
 .bulk-matrix-heading-copy{display:grid;gap:3px;min-width:0}
 

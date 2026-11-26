@@ -187,7 +187,7 @@ Deno.test("ScheduleManagementPanels owns the matrix toolbar and heading responsi
   const layout = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/08-schedule-workspace-and-matrix.css");
   const dark = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/11-assignment-dark-theme.css");
   if (!component.includes('import "./ScheduleManagementMatrix.css";')) throw new Error("ScheduleManagementPanels.tsx must import its matrix stylesheet.");
-  for (const selector of [".bulk-matrix-toolbar{", ".bulk-matrix-heading-copy{", "@media(max-width:760px){.bulk-matrix-toolbar{gap:10px}", ':root[data-theme="dark"] .bulk-matrix-heading-copy small{']) {
+  for (const selector of [".bulk-matrix-toolbar{", "@media(max-width:700px){.bulk-matrix-toolbar{align-items:flex-start;flex-direction:column}}", ".bulk-matrix-heading-copy{", "@media(max-width:760px){.bulk-matrix-toolbar{gap:10px}", ':root[data-theme="dark"] .bulk-matrix-heading-copy small{']) {
     if (!stylesheet.includes(selector)) throw new Error("ScheduleManagementMatrix.css must own " + selector);
   }
   if (base.includes(".bulk-matrix-toolbar{") || layout.includes(".bulk-matrix-heading-copy{") || dark.includes(".bulk-matrix-heading-copy small{")) throw new Error("Matrix header rules must be removed from transitional modules.");

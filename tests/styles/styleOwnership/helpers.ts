@@ -45,15 +45,18 @@ export async function readScheduleStyles(): Promise<string> {
   const managementGroupActions = await readRepoFile("src/features/schedule/components/ScheduleManagementGroupActions.css");
   const managementMatrixStatus = await readRepoFile("src/features/schedule/components/ScheduleManagementMatrixStatus.css");
   const managementMatrix = await readRepoFile("src/features/schedule/components/ScheduleManagementMatrix.css");
+  const matrixMobileToolbarSplit = "/* ScheduleManagementMatrix mobile toolbar rule follows. */\n";
   const matrixHeadingSplit = "/* ScheduleManagementMatrix heading base rules follow. */\n";
   const matrixResponsiveSplit = "/* ScheduleManagementMatrix responsive rules follow. */\n";
   const matrixDarkSplit = "/* ScheduleManagementMatrix dark heading rules follow. */\n";
-  const matrixPartsA = managementMatrix.split(matrixHeadingSplit);
-  if (matrixPartsA.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its toolbar/heading split marker.");
-  const matrixPartsB = matrixPartsA[1].split(matrixResponsiveSplit);
-  if (matrixPartsB.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its responsive split marker.");
-  const matrixPartsC = matrixPartsB[1].split(matrixDarkSplit);
-  if (matrixPartsC.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its dark-theme split marker.");
+  const matrixPartsA = managementMatrix.split(matrixMobileToolbarSplit);
+  if (matrixPartsA.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its toolbar/mobile split marker.");
+  const matrixPartsB = matrixPartsA[1].split(matrixHeadingSplit);
+  if (matrixPartsB.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its heading split marker.");
+  const matrixPartsC = matrixPartsB[1].split(matrixResponsiveSplit);
+  if (matrixPartsC.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its responsive split marker.");
+  const matrixPartsD = matrixPartsC[1].split(matrixDarkSplit);
+  if (matrixPartsD.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its dark-theme split marker.");
   const matrixStatusSplit = "/* ScheduleManagementPanels dark status variants follow. */\n";
   const matrixPendingBaseSplit = "/* ScheduleManagementPanels pending base rules follow. */\n";
   const matrixPendingDarkSplit = "/* ScheduleManagementPanels pending dark variants follow. */\n";
@@ -114,9 +117,12 @@ export async function readScheduleStyles(): Promise<string> {
   if (matrixToolbarModule < 0 || matrixHeadingModule < 0 || matrixDarkModule < 0 || !modules[matrixToolbarModule].includes(matrixToolbarAnchor) || !modules[matrixHeadingModule].includes(matrixHeadingAnchor) || !modules[matrixHeadingModule].includes(matrixResponsiveAnchor) || !modules[matrixDarkModule].includes(matrixDarkHeadingAnchor)) {
     throw new Error("Schedule matrix header reconstruction anchors moved; refusing to alter the legacy cascade.");
   }
+  const matrixToolbarMobileAnchor = ".bulk-copy-controls .btn{grid-column:1/-1;width:100%}";
+  if (!modules[matrixToolbarModule].includes(matrixToolbarMobileAnchor)) throw new Error("Schedule matrix mobile toolbar reconstruction anchor moved.");
   modules[matrixToolbarModule] = modules[matrixToolbarModule].replace(matrixToolbarAnchor, matrixPartsA[0] + matrixToolbarAnchor);
-  modules[matrixHeadingModule] = modules[matrixHeadingModule].replace(matrixHeadingAnchor, matrixPartsB[0] + matrixHeadingAnchor);
-  modules[matrixHeadingModule] = modules[matrixHeadingModule].replace(matrixResponsiveAnchor, matrixPartsC[0] + matrixResponsiveAnchor);
-  modules[matrixDarkModule] = modules[matrixDarkModule].replace(matrixDarkHeadingAnchor, matrixPartsC[1] + matrixDarkHeadingAnchor);
+  modules[matrixToolbarModule] = modules[matrixToolbarModule].replace(matrixToolbarMobileAnchor, matrixToolbarMobileAnchor + matrixPartsB[0]);
+  modules[matrixHeadingModule] = modules[matrixHeadingModule].replace(matrixHeadingAnchor, matrixPartsC[0] + matrixHeadingAnchor);
+  modules[matrixHeadingModule] = modules[matrixHeadingModule].replace(matrixResponsiveAnchor, matrixPartsD[0] + matrixResponsiveAnchor);
+  modules[matrixDarkModule] = modules[matrixDarkModule].replace(matrixDarkHeadingAnchor, matrixPartsD[1] + matrixDarkHeadingAnchor);
   return modules.join("") + dialogs;
 }

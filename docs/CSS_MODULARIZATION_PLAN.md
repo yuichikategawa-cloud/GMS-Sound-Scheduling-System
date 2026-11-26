@@ -402,3 +402,8 @@ Already extracted to component-owned stylesheets: `.bulk-group-selection-actions
 Moved the Bulk Assignment Matrix toolbar, heading-copy and tablet responsive rules from transitional modules 06 and 08, plus the dark-theme heading-copy rule from module 11, into `ScheduleManagementMatrix.css`, imported by `ScheduleManagementPanels.tsx`. The JSX boundary was verified in the `BulkAssignmentCenter` matrix toolbar. The extraction deliberately leaves the matrix table body, sticky columns, servant selector controls, and other dark-theme table rules in the transitional modules for a later cohesive move. The Deno reader reinserts the three source slices at guarded anchors; the browser fixture loads the component stylesheet after the matrix status stylesheet. Ownership regression tests cover the import and all moved variants.
 
 No selector declarations, responsive breakpoints, values, or business behavior were changed. Full five-workflow validation and exact Git blob reconstruction are required.
+
+
+### Matrix header responsive ownership correction — 26 November 2026
+
+The first ownership test found an additional `max-width:700px` `.bulk-matrix-toolbar` alignment rule nested inside the broader transitional bulk-assignment media query. The rule is now moved into `ScheduleManagementMatrix.css` with the other matrix toolbar/header variants. The Deno reader reinserts it immediately after the existing mobile bulk-copy button rule inside the original media block, preserving exact source reconstruction. The test now checks that this 700px rule is present in the component stylesheet and absent from module 06; no acceptance assertion was relaxed.
