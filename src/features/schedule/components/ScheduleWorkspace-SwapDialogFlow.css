@@ -1,0 +1,38 @@
+/* Swap dialog destination/flow fields.
+   The validation message and exchange preview stay in ScheduleWorkspace.css
+   because their later declarations intentionally refine the final cascade. */
+.swap-modal .swap-flow-fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.swap-modal .swap-flow-fields label{
+  display:grid;
+  align-content:start;
+  gap:7px;
+  min-width:0;
+}
+.swap-modal .swap-flow-fields select{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+}
+.swap-modal .swap-flow-service,
+.swap-modal .swap-flow-servant{
+  grid-column:1/-1;
+}
+.swap-modal .swap-empty-state{
+  margin:-4px 0 0;
+  font-size:12px;
+  line-height:1.45;
+}
+@media(max-width:600px){
+  .swap-modal .swap-flow-fields{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .swap-modal .swap-flow-service,
+  .swap-modal .swap-flow-servant{
+    grid-column:auto;
+  }
+}
