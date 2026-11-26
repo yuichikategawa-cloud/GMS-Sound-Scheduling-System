@@ -507,8 +507,9 @@ Deno.test("Recurring template selection list and removal controls have a dedicat
 });
 
 Deno.test("Recurring service-template creation form has a dedicated Schedule stylesheet", async () => {
-  const [formCss, workspaceCss, managementPanels, scheduleComponent] = await Promise.all([
+  const [formCss, controlsCss, workspaceCss, managementPanels, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-NewTemplateForm.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-NewTemplateFormControls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
@@ -526,15 +527,24 @@ Deno.test("Recurring service-template creation form has a dedicated Schedule sty
   }
   assert(formCss.includes(".new-template-help{grid-column:1/-1;"), "The extracted form stylesheet must own the helper copy base layout.");
   assert(managementPanels.includes('className="new-template-form"') && managementPanels.includes('className="new-template-help"'), "The recurring-template panel must retain its matching form and helper DOM.");
-  assert(workspaceCss.includes(".new-template-form input:not([type=\"checkbox\"]):focus"), "Form focus treatment must remain in the main cascade.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .new-template-form input:not([type="checkbox"])'), "Dark-theme input treatment must remain in the main cascade.");
-  assert(workspaceCss.includes(".new-template-form .schedule-error"), "Validation error layout must remain in the main cascade.");
-  assert(workspaceCss.includes("@media(max-width:760px){") && workspaceCss.includes(".new-template-help{grid-column:1/-1;text-align:center}"), "Later mobile helper alignment must remain in the main cascade.");
+  for (const declaration of [
+    ".new-template-form input:not([type=\\\"checkbox\\\"]):focus",
+    ".new-template-form .schedule-error",
+    ".new-template-form>button{display:flex",
+    ".new-template-help{grid-column:1/-1;text-align:center}",
+    ':root[data-theme="dark"] .new-template-form input:not([type="checkbox"])',
+    ':root[data-theme="dark"] .new-template-form input:not([type="checkbox"]):focus',
+  ]) {
+    assert(controlsCss.includes(declaration), "New template form controls stylesheet must own " + declaration);
+    assert(!workspaceCss.includes(declaration), "Extracted new template form control rule must not remain in ScheduleWorkspace.css: " + declaration);
+  }
+  assert(workspaceCss.includes(':root[data-theme="dark"] .new-template-form{'), "The form container's dark-theme surface remains in the main Schedule cascade.");
   const optionsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-TemplatePickerOptions.css";');
   const formIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-NewTemplateForm.css";');
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(optionsIndex >= 0 && formIndex > optionsIndex && workspaceIndex > formIndex, "New template form foundation must load after template selection options and before the main cascade.");
-  assertBalancedCss(formCss, "ScheduleWorkspace-NewTemplateForm.css");
+  const controlsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-NewTemplateFormControls.css";');
+  assert(optionsIndex >= 0 && formIndex > optionsIndex && workspaceIndex > formIndex && controlsIndex > workspaceIndex, "New template form control refinements must load after the main Schedule cascade to preserve precedence.");
+  assertBalancedCss(controlsCss, "ScheduleWorkspace-NewTemplateFormControls.css");
 });
 
 Deno.test("Schedule recurring-generation guidance retains readable semantic contrast", async () => {
