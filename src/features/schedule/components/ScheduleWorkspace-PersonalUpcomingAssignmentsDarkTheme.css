@@ -1,0 +1,28 @@
+/* Personal upcoming-assignment dark-theme surface and text overrides.
+   Loaded immediately after the workspace cascade and before category accents. */
+:root[data-theme="dark"] .my-upcoming-panel,:root[data-theme="dark"] .my-upcoming-item{
+  background:#1b2437!important;
+  border-color:#354059!important;
+  color:#e8edf7;
+  box-shadow:0 4px 18px rgba(0,0,0,.16);
+}
+:root[data-theme="dark"] .my-upcoming-item{
+  background:#202c42!important;
+  border-color:#394660!important;
+  color:#e8edf7;
+}
+:root[data-theme="dark"] .my-upcoming-info b,:root[data-theme="dark"] .my-upcoming-location h4{
+  color:#edf2fb!important;
+}
+:root[data-theme="dark"] .my-upcoming-item{
+  background:#202c42!important;
+  border-color:#394660!important;
+}
+:root[data-theme="dark"] .my-upcoming-item{
+  background:#202f46!important;
+  border-color:#40516d!important;
+  color:#ecf1fa!important;
+}
+:root[data-theme="dark"] .my-upcoming-info b,:root[data-theme="dark"] .my-upcoming-location h4{
+  color:#f0f4fb!important;
+}
