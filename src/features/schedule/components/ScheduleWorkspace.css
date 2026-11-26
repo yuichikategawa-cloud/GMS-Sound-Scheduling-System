@@ -439,9 +439,9 @@
 .church-schedule-group .schedule-grid{padding-top:0}
 
 /* Personal assignment cards and church-wide admin actions */
-.church-bulk-actions,.my-upcoming-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
+.church-bulk-actions{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
 
-.church-bulk-actions>div:first-child p,.my-upcoming-panel-head p{margin:4px 0 0}
+.church-bulk-actions>div:first-child p{margin:4px 0 0}
 
 .church-bulk-controls{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;margin-top:12px}
 
@@ -473,7 +473,7 @@
 
 .my-upcoming-empty{font-size:13px;color:var(--muted);margin:12px 0 2px}
 
-@media(max-width:720px){.church-bulk-controls{align-items:stretch}.church-bulk-controls label{min-width:100%;flex-basis:100%}.my-upcoming-item{align-items:flex-start;flex-direction:column}.my-upcoming-actions{justify-content:flex-start}}
+@media(max-width:720px){.church-bulk-controls{align-items:stretch}.church-bulk-controls label{min-width:100%;flex-basis:100%}}
 
 /* Refined service cards and servant request inbox */
 .daily-location-name{font-size:17px!important;font-weight:800!important;letter-spacing:.01em;padding:10px 12px!important;border-radius:10px;background:#f1efff;color:#34265f;margin:4px 0 10px}
