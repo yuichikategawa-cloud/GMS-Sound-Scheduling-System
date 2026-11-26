@@ -232,7 +232,7 @@ Work sequence:
   - [ ] Continue with recurring template/generation controls, personal schedule, and dialog styles as separately verified slices.
   - [x] Extract the recurring-template creation form foundation and 800px/520px responsive grid into `ScheduleWorkspace-NewTemplateForm.css` (PR #247).
   - [x] Extract the recurring-generation footer foundation and 700px mobile stacking into `ScheduleWorkspace-RecurringGenerationFooter.css` (PR #250); retain later spacing and dark-theme refinements in the main stylesheet.
-    - [x] Extract the recurring template selection list, per-location groups, and per-template removal controls into `ScheduleWorkspace-TemplatePickerOptions.css` (PR #244).
+  - [x] Extract the recurring template selection list, per-location groups, and per-template removal controls into `ScheduleWorkspace-TemplatePickerOptions.css` (PR #244).
 - [ ] **M2.2 Availability:** separate entry forms, overview/list, recurring restrictions, serving preferences, deadline, responsive, and theme styles.
 - [ ] **M2.3 Servant Information:** separate overview/statistics, directory/records, qualification editor, account linking, merge/delete dialogs, responsive, and theme styles.
 - [ ] **M2.4 Monthly Smart Scheduler:** separate planner controls, preview/calendar, workload summaries, special-service composer, AI explanation, responsive, and theme styles.
