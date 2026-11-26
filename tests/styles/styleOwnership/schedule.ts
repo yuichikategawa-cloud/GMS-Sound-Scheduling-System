@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -13,8 +13,9 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkApplyFooter.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleGrid.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleCellTypography.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss;
 }
 
 Deno.test("Daily Overview mobile header styles are isolated after the workspace cascade", async () => {
@@ -53,6 +54,26 @@ Deno.test("Daily Overview mobile role-grid structure is isolated after the works
     "Role-grid structural refinements must load after the main workspace stylesheet.",
   );
   assertBalancedCss(roleGridCss, "ScheduleWorkspace-DailyOverviewRoleGrid.css");
+});
+
+Deno.test("Daily Overview mobile assignee typography is isolated after role-grid styles", async () => {
+  const [typographyCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleCellTypography.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  assert(typographyCss.includes("@media (max-width: 760px)"), "Assignee typography must retain its 760px mobile breakpoint.");
+  assert(typographyCss.includes("font-size: 9px !important;"), "Role labels must retain the compact 9px size.");
+  assert(typographyCss.includes("font-size: 10px !important;"), "Assignee names must retain the 10px size.");
+  assert(typographyCss.includes("white-space: nowrap !important;"), "Role labels must remain on one line.");
+  assert(typographyCss.includes("overflow-wrap: anywhere !important;"), "Long servant names must still wrap safely.");
+  assert(workspaceCss.includes("color: #53647d !important;"), "Light-theme role-label colors remain in the main stylesheet.");
+  assert(workspaceCss.includes(":root[data-theme=\"dark\"] .daily-service-row .daily-assignee-cell > small"), "Dark-theme role-label colors remain in the main stylesheet.");
+  assert(
+    scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";') < scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewRoleCellTypography.css";'),
+    "Assignee typography must load after the mobile role-grid structure.",
+  );
+  assertBalancedCss(typographyCss, "ScheduleWorkspace-DailyOverviewRoleCellTypography.css");
 });
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
