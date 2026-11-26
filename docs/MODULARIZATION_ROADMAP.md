@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `01daf7af648138c8e36740ebeefc3fbefa1c9ead`  
+**Current integration commit:** `53d03d6ba5b795fe2d9871449cd5fbee9499b332`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -475,4 +475,5 @@ PR #202 completed the seventeenth bounded slice: the final contiguous Direct Swa
 
 | 26 Nov 2026 | Opened M2.1 PR #202 to extract the final contiguous Direct Swap dialog responsive/presentation block into `ScheduleWorkspace-SwapDialog.css`. The stylesheet loads after the existing swap dialog header stylesheet. Schedule style aggregation and focused ownership, responsive breakpoint, dark-theme, import-order, and CSS-balance assertions were added. Initial Deno validation found the existing swap modal responsive test still read only the main stylesheet; that test was updated to read the combined main and extracted dialog styles. Updated CI pending. | [PR #202](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/202); replacement branch `feature/m2-1-swap-dialog-polish-css-v2` |
 
+| 26 Nov 2026 | Closed PR #201 without merging because PR #202 superseded its isolated Swap flow-field extraction and included the same rules in the broader Direct Swap dialog stylesheet. PR #201's Deno failure was caused by a stale assertion that searched only `ScheduleWorkspace.css`; PR #202 updated the responsive test to read the combined stylesheet surface and passed the full Deno suite. No code from PR #201 was merged separately. | [PR #201](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/201) (closed, not merged) |
 | 26 Nov 2026 | Squash-merged M2.1 PR #202 after all required checks passed on the corrected head. The initial Deno run exposed an outdated responsive test that read only the main Schedule stylesheet; the test was updated to read the combined main and extracted dialog styles, and the full validation rerun passed. The grouped Direct Swap dialog's responsive destination fields, exchange preview, validation message, and dark-theme presentation now live in `ScheduleWorkspace-SwapDialog.css`; no dialog behavior or assignment rules changed. The isolated Staging AI Worker job was skipped; no deployment occurred. | [PR #202](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/202); merge commit `53d03d6ba5b795fe2d9871449cd5fbee9499b332` |
