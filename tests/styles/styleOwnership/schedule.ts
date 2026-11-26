@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -16,9 +16,28 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleGrid.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixStickyActions.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixResponsive.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + bulkAssignmentMatrixSizingCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + bulkAssignmentMatrixSizingCss;
 }
+
+Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
+  const [responsiveCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixResponsive.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  assert(responsiveCss.includes("@media (max-width: 760px){.bulk-church-group .bulk-matrix-wrap{"), "Grouped matrix mobile overflow must retain its 760px breakpoint.");
+  assert(responsiveCss.includes("max-width: 100% !important;"), "Grouped matrix must fit its mobile container.");
+  assert(responsiveCss.includes("overflow-x: auto !important;"), "Grouped matrix must preserve horizontal scrolling on mobile.");
+  assert(responsiveCss.includes("-webkit-overflow-scrolling: touch;"), "Grouped matrix must preserve touch scrolling momentum.");
+  assert(!workspaceCss.includes("@media (max-width: 760px){.bulk-church-group .bulk-matrix-wrap{"), "The extracted mobile overflow rule must not remain duplicated in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "The more-specific church-group matrix minimum width must remain in the main cascade.");
+  const responsiveStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentMatrixResponsive.css";');
+  const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  assert(responsiveStylesIndex >= 0 && workspaceStylesIndex > responsiveStylesIndex, "Mobile overflow must load before the main workspace cascade.");
+  assertBalancedCss(responsiveCss, "ScheduleWorkspace-BulkAssignmentMatrixResponsive.css");
+});
 
 Deno.test("Bulk Assignment sticky Actions column positioning has a dedicated Schedule stylesheet", async () => {
   const [stickyCss, workspaceCss, scheduleComponent] = await Promise.all([
