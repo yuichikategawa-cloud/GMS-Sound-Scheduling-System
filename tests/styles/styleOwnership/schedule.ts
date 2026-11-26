@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewHeaderCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -12,8 +12,9 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePicker.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkApplyFooter.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleGrid.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss;
 }
 
 Deno.test("Daily Overview mobile header styles are isolated after the workspace cascade", async () => {
@@ -31,6 +32,27 @@ Deno.test("Daily Overview mobile header styles are isolated after the workspace 
     "Daily Overview header refinements must load after the main workspace stylesheet to preserve cascade order.",
   );
   assertBalancedCss(headerCss, "ScheduleWorkspace-DailyOverviewHeader.css");
+});
+
+Deno.test("Daily Overview mobile role-grid structure is isolated after the workspace cascade", async () => {
+  const [roleGridCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleGrid.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  assert(roleGridCss.includes(".daily-role-cells{ display: contents; }"), "Role-cell wrapper must preserve its display-contents structure.");
+  assert(roleGridCss.includes("@media (max-width: 760px)"), "Role-grid layout must retain its 760px mobile breakpoint.");
+  assert(roleGridCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;"), "Three-role services must retain three equal mobile columns.");
+  assert(roleGridCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"), "Two-role services must retain two equal mobile columns.");
+  assert(roleGridCss.includes("grid-column: 1 !important;"), "Service identity must remain above the role cells.");
+  assert(!workspaceCss.includes("FINAL MOBILE / DARK-MODE REGRESSION PASS (2026-11-03)"), "Extracted role-grid structure must not remain duplicated in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(".daily-service-row .daily-assignee-cell{"), "Assignee-cell presentation remains in the main stylesheet.");
+  assert(workspaceCss.includes(":root[data-theme=\"dark\"] .daily-service-row .daily-assignee-cell"), "Dark-theme assignee-cell refinements remain in the main stylesheet.");
+  assert(
+    scheduleComponent.indexOf('import "./ScheduleWorkspace.css";') < scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";'),
+    "Role-grid structural refinements must load after the main workspace stylesheet.",
+  );
+  assertBalancedCss(roleGridCss, "ScheduleWorkspace-DailyOverviewRoleGrid.css");
 });
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
