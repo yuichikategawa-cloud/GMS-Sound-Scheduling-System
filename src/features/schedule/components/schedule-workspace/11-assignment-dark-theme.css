@@ -37,7 +37,7 @@
 :root[data-theme="dark"] .generate-note{background:#202c42;border-color:#394660;color:#d9e2f2}
 :root[data-theme="dark"] .my-days-card strong,:root[data-theme="dark"] .my-next-date{color:#e4e7ff}
 :root[data-theme="dark"] .bulk-matrix th:last-child,:root[data-theme="dark"] .bulk-matrix td:last-child{background:#202c42!important;box-shadow:-5px 0 8px rgba(0,0,0,.22)}
-:root[data-theme="dark"] .bulk-matrix-heading-copy small{color:#a3aec3}:root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-preview-list,:root[data-theme="dark"] .swap-source{
+:root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-preview-list,:root[data-theme="dark"] .swap-source{
   background:#1b2437!important;
   border-color:#354059!important;
   color:#e8edf7!important;

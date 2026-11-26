@@ -395,3 +395,10 @@ The next cohesive ownership candidate is the Bulk Assignment Matrix rendered by 
 | `15-schedule-typography.css` | Matrix column widths, typography, cell spacing and nested assignment controls | Retain the final typography override order and avoid moving non-matrix selectors from grouped rules. |
 
 Already extracted to component-owned stylesheets: `.bulk-group-selection-actions` (`ScheduleManagementGroupActions.css`), `.bulk-matrix-status` and `.bulk-matrix-pending` including dark variants (`ScheduleManagementMatrixStatus.css`). The matrix extraction should therefore focus on the remaining table layout, sticky columns, responsive refinements, dark-theme selectors and child controls. The CSS ownership scan and JSX inspection are evidence for the component boundary; they do not authorize moving whole mixed selector groups. The next change should use selector-level splits, guarded source anchors in every affected module, byte-for-byte Git blob reconstruction, and the full five-workflow validation.
+
+
+### Component-owned CSS extraction 06 — ScheduleManagementPanels matrix header — 26 November 2026
+
+Moved the Bulk Assignment Matrix toolbar, heading-copy and tablet responsive rules from transitional modules 06 and 08, plus the dark-theme heading-copy rule from module 11, into `ScheduleManagementMatrix.css`, imported by `ScheduleManagementPanels.tsx`. The JSX boundary was verified in the `BulkAssignmentCenter` matrix toolbar. The extraction deliberately leaves the matrix table body, sticky columns, servant selector controls, and other dark-theme table rules in the transitional modules for a later cohesive move. The Deno reader reinserts the three source slices at guarded anchors; the browser fixture loads the component stylesheet after the matrix status stylesheet. Ownership regression tests cover the import and all moved variants.
+
+No selector declarations, responsive breakpoints, values, or business behavior were changed. Full five-workflow validation and exact Git blob reconstruction are required.

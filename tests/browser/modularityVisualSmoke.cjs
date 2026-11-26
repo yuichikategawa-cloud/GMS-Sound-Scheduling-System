@@ -38,13 +38,15 @@ const scheduleDialogsCss = path.join(root, "src/features/schedule/components/Sch
 const scheduleManagementCss = path.join(root, "src/features/schedule/components/ScheduleManagementPanels.css");
 const scheduleManagementGroupActionsCss = path.join(root, "src/features/schedule/components/ScheduleManagementGroupActions.css");
 const scheduleManagementMatrixStatusCss = path.join(root, "src/features/schedule/components/ScheduleManagementMatrixStatus.css");
-const componentOwnedScheduleCss = new Set([scheduleWorkspaceComponentCss, scheduleDialogsCss, scheduleManagementCss, scheduleManagementGroupActionsCss, scheduleManagementMatrixStatusCss].map((file) => path.resolve(file)));
+const scheduleManagementMatrixCss = path.join(root, "src/features/schedule/components/ScheduleManagementMatrix.css");
+const componentOwnedScheduleCss = new Set([scheduleWorkspaceComponentCss, scheduleDialogsCss, scheduleManagementCss, scheduleManagementGroupActionsCss, scheduleManagementMatrixStatusCss, scheduleManagementMatrixCss].map((file) => path.resolve(file)));
 const uniqueCssPaths = [
   ...new Set(cssPaths.filter((file) => !componentOwnedScheduleCss.has(path.resolve(file)))),
   ...(fs.existsSync(scheduleWorkspaceComponentCss) ? [scheduleWorkspaceComponentCss] : []),
   ...(fs.existsSync(scheduleManagementCss) ? [scheduleManagementCss] : []),
   ...(fs.existsSync(scheduleManagementGroupActionsCss) ? [scheduleManagementGroupActionsCss] : []),
   ...(fs.existsSync(scheduleManagementMatrixStatusCss) ? [scheduleManagementMatrixStatusCss] : []),
+  ...(fs.existsSync(scheduleManagementMatrixCss) ? [scheduleManagementMatrixCss] : []),
   ...(fs.existsSync(scheduleDialogsCss) ? [scheduleDialogsCss] : []),
 ];
 if (uniqueCssPaths.length < 8) throw new Error("Expected global shell and four feature stylesheet groups; found only " + uniqueCssPaths.length + " CSS files.");

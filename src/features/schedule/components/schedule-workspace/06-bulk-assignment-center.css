@@ -21,12 +21,6 @@
 
 .bulk-copy-controls input,.bulk-matrix select{border:1px solid #d9e0ef;border-radius:9px;background:#fff;padding:10px 11px;min-height:40px;color:#17233d;font:inherit}
 
-.bulk-matrix-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 10px}
-
-.bulk-matrix-toolbar>div{display:flex;gap:14px;flex-wrap:wrap}
-
-.bulk-matrix-toolbar .link-btn{padding:4px 0}
-
 .bulk-matrix-wrap{width:100%;overflow-x:auto;border:1px solid #e2e7f1;border-radius:12px}
 
 .bulk-matrix{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}

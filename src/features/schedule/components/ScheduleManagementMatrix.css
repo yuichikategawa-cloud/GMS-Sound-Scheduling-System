@@ -1,0 +1,16 @@
+.bulk-matrix-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 10px}
+
+.bulk-matrix-toolbar>div{display:flex;gap:14px;flex-wrap:wrap}
+
+.bulk-matrix-toolbar .link-btn{padding:4px 0}
+
+/* ScheduleManagementMatrix heading base rules follow. */
+.bulk-matrix-heading-copy{display:grid;gap:3px;min-width:0}
+
+.bulk-matrix-heading-copy small{font-size:11px;color:var(--muted);line-height:1.4}
+
+/* ScheduleManagementMatrix responsive rules follow. */
+@media(max-width:760px){.bulk-matrix-toolbar{gap:10px}.bulk-matrix-heading-copy small{max-width:55ch}}
+
+/* ScheduleManagementMatrix dark heading rules follow. */
+:root[data-theme="dark"] .bulk-matrix-heading-copy small{color:#a3aec3}

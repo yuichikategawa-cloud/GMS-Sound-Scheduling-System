@@ -268,6 +268,13 @@ Deno.test("ScheduleManagementPanels component owns its matrix status stylesheet"
   assert(stylesheet.includes(".bulk-matrix-status{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-status.is-published{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-status.is-draft{") && stylesheet.includes(".bulk-matrix-pending{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-pending{"), "The matrix status stylesheet must retain base and dark-theme variants.");
 });
 
+Deno.test("ScheduleManagementPanels component owns its matrix header stylesheet", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx");
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementMatrix.css");
+  assert(component.includes('import "./ScheduleManagementMatrix.css";'), "ScheduleManagementPanels.tsx must import its matrix stylesheet.");
+  assert(stylesheet.includes(".bulk-matrix-toolbar{") && stylesheet.includes(".bulk-matrix-heading-copy{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-heading-copy small{"), "The component matrix stylesheet must retain toolbar, heading and dark-theme styles.");
+});
+
 Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte", async () => {
   const source = await readScheduleStyles();
   const encoder = new TextEncoder();

@@ -44,6 +44,16 @@ export async function readScheduleStyles(): Promise<string> {
   }
   const managementGroupActions = await readRepoFile("src/features/schedule/components/ScheduleManagementGroupActions.css");
   const managementMatrixStatus = await readRepoFile("src/features/schedule/components/ScheduleManagementMatrixStatus.css");
+  const managementMatrix = await readRepoFile("src/features/schedule/components/ScheduleManagementMatrix.css");
+  const matrixHeadingSplit = "/* ScheduleManagementMatrix heading base rules follow. */\n";
+  const matrixResponsiveSplit = "/* ScheduleManagementMatrix responsive rules follow. */\n";
+  const matrixDarkSplit = "/* ScheduleManagementMatrix dark heading rules follow. */\n";
+  const matrixPartsA = managementMatrix.split(matrixHeadingSplit);
+  if (matrixPartsA.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its toolbar/heading split marker.");
+  const matrixPartsB = matrixPartsA[1].split(matrixResponsiveSplit);
+  if (matrixPartsB.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its responsive split marker.");
+  const matrixPartsC = matrixPartsB[1].split(matrixDarkSplit);
+  if (matrixPartsC.length !== 2) throw new Error("ScheduleManagementMatrix.css must retain its dark-theme split marker.");
   const matrixStatusSplit = "/* ScheduleManagementPanels dark status variants follow. */\n";
   const matrixPendingBaseSplit = "/* ScheduleManagementPanels pending base rules follow. */\n";
   const matrixPendingDarkSplit = "/* ScheduleManagementPanels pending dark variants follow. */\n";
@@ -94,5 +104,19 @@ export async function readScheduleStyles(): Promise<string> {
   modules[matrixThemeModule] = modules[matrixThemeModule].replace(matrixThemeAnchor, matrixPendingParts[0] + matrixThemeAnchor);
   modules[pendingBaseModule] = modules[pendingBaseModule].replace(pendingBaseAnchor, matrixPendingThemeParts[0] + pendingBaseAnchor);
   modules[matrixThemeModule] = modules[matrixThemeModule].replace(pendingDarkAnchor, matrixPendingThemeParts[1] + pendingDarkAnchor);
+  const matrixToolbarAnchor = ".bulk-matrix-wrap{";
+  const matrixHeadingAnchor = ".bulk-row-actions{position:sticky;right:0}";
+  const matrixResponsiveAnchor = "/* Immediate servant feedback beside each assignment selector. */";
+  const matrixDarkHeadingAnchor = ":root[data-theme=\"dark\"] .assignment-overview-card";
+  const matrixToolbarModule = imports.findIndex(specifier => specifier.includes("06-bulk-assignment-center.css"));
+  const matrixHeadingModule = imports.findIndex(specifier => specifier.includes("08-schedule-workspace-and-matrix.css"));
+  const matrixDarkModule = imports.findIndex(specifier => specifier.includes("11-assignment-dark-theme.css"));
+  if (matrixToolbarModule < 0 || matrixHeadingModule < 0 || matrixDarkModule < 0 || !modules[matrixToolbarModule].includes(matrixToolbarAnchor) || !modules[matrixHeadingModule].includes(matrixHeadingAnchor) || !modules[matrixHeadingModule].includes(matrixResponsiveAnchor) || !modules[matrixDarkModule].includes(matrixDarkHeadingAnchor)) {
+    throw new Error("Schedule matrix header reconstruction anchors moved; refusing to alter the legacy cascade.");
+  }
+  modules[matrixToolbarModule] = modules[matrixToolbarModule].replace(matrixToolbarAnchor, matrixPartsA[0] + matrixToolbarAnchor);
+  modules[matrixHeadingModule] = modules[matrixHeadingModule].replace(matrixHeadingAnchor, matrixPartsB[0] + matrixHeadingAnchor);
+  modules[matrixHeadingModule] = modules[matrixHeadingModule].replace(matrixResponsiveAnchor, matrixPartsC[0] + matrixResponsiveAnchor);
+  modules[matrixDarkModule] = modules[matrixDarkModule].replace(matrixDarkHeadingAnchor, matrixPartsC[1] + matrixDarkHeadingAnchor);
   return modules.join("") + dialogs;
 }

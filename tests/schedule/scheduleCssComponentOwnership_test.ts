@@ -179,6 +179,20 @@ Deno.test("ScheduleManagementPanels owns bulk matrix status styles in light and 
   if (daily.includes(".bulk-matrix-pending{")) throw new Error("Pending matrix status base rules must be removed from transitional module 10.");
 });
 
+
+Deno.test("ScheduleManagementPanels owns the matrix toolbar and heading responsive/theme styles", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx");
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementMatrix.css");
+  const base = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/06-bulk-assignment-center.css");
+  const layout = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/08-schedule-workspace-and-matrix.css");
+  const dark = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/11-assignment-dark-theme.css");
+  if (!component.includes('import "./ScheduleManagementMatrix.css";')) throw new Error("ScheduleManagementPanels.tsx must import its matrix stylesheet.");
+  for (const selector of [".bulk-matrix-toolbar{", ".bulk-matrix-heading-copy{", "@media(max-width:760px){.bulk-matrix-toolbar{gap:10px}", ':root[data-theme="dark"] .bulk-matrix-heading-copy small{']) {
+    if (!stylesheet.includes(selector)) throw new Error("ScheduleManagementMatrix.css must own " + selector);
+  }
+  if (base.includes(".bulk-matrix-toolbar{") || layout.includes(".bulk-matrix-heading-copy{") || dark.includes(".bulk-matrix-heading-copy small{")) throw new Error("Matrix header rules must be removed from transitional modules.");
+});
+
 Deno.test("Schedule CSS selector-to-JSX inventory covers nested feature components", async () => {
   const css = (await readScheduleStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");
   const globalCss = (await readGlobalStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");

@@ -129,18 +129,12 @@
 
 @media(max-width:760px){.bulk-row-actions{min-width:108px}}
 
-.bulk-matrix-heading-copy{display:grid;gap:3px;min-width:0}
-
-.bulk-matrix-heading-copy small{font-size:11px;color:var(--muted);line-height:1.4}
-
 .bulk-row-actions{position:sticky;right:0}
 
 .bulk-matrix th:last-child,.bulk-matrix td:last-child{position:sticky;right:0;background:#fff;z-index:1;box-shadow:-5px 0 8px rgba(20,32,58,.04)}
 
 .bulk-matrix th:last-child{background:#f8f9fc;z-index:2}
 
-
-@media(max-width:760px){.bulk-matrix-toolbar{gap:10px}.bulk-matrix-heading-copy small{max-width:55ch}}
 
 /* Immediate servant feedback beside each assignment selector. */
 .bulk-assignment-cell{
