@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingAccentsCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -23,8 +23,9 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + personalUpcomingAccentsCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -579,3 +580,54 @@ Deno.test("Personal upcoming assignments foundation has a dedicated Schedule sty
   assertBalancedCss(upcomingCss, "ScheduleWorkspace-PersonalUpcomingAssignments.css");
 });
 
+
+Deno.test("Personal upcoming assignment category and church-accent refinements have a dedicated Schedule stylesheet", async () => {
+  const [accentsCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ".my-upcoming-location{border-left:4px solid var(--church-band",
+    ".my-upcoming-location h4{display:flex;",
+    ".my-upcoming-location h4:before{content:",
+    ".my-upcoming-item{border-left:4px solid var(--church-band",
+    ':root[data-theme="dark"] .my-upcoming-location h4{',
+    ':root[data-theme="dark"] .my-upcoming-item{background:color-mix',
+    ".my-upcoming-item.category-vss{box-shadow:",
+    ".my-upcoming-item.category-regular{box-shadow:",
+    ".my-upcoming-item.category-aog{box-shadow:",
+    ".my-upcoming-item.category-vss{background:#e4f1fa}",
+    ".my-upcoming-item.category-regular{background:#e4f2e9}",
+    ".my-upcoming-item.category-aog{background:#f0e7f7}",
+    ':root[data-theme="dark"] .my-upcoming-item.category-vss{background:#203b52',
+    ':root[data-theme="dark"] .my-upcoming-item.category-regular{background:#214536',
+    ':root[data-theme="dark"] .my-upcoming-item.category-aog{background:#3b2d4d',
+    ".my-upcoming-item.category-special{background:#fff1cd",
+    ".my-upcoming-item.category-special .my-upcoming-info b{color:#704b08}",
+    ':root[data-theme="dark"] .my-upcoming-item.category-special{background:#493a20',
+    ':root[data-theme="dark"] .my-upcoming-item.category-special .my-upcoming-info b{color:#ffedbd}',
+    ':root[data-theme="dark"] .my-upcoming-location{border-left:5px',
+    ':root[data-theme="dark"] .my-upcoming-item{border-left:5px',
+    ".my-upcoming-item.category-vss{--assignment-accent:#287fb8",
+    ".my-upcoming-item.category-aog{--assignment-accent:#8062c7",
+    ".my-upcoming-item.category-regular{--assignment-accent:#39865d",
+    ".my-upcoming-item.category-special{--assignment-accent:#c18a24",
+    ':root[data-theme="dark"] .my-upcoming-item.category-vss{background:color-mix',
+    ':root[data-theme="dark"] .my-upcoming-item.category-aog{background:color-mix',
+    ':root[data-theme="dark"] .my-upcoming-item.category-regular{background:color-mix',
+    ':root[data-theme="dark"] .my-upcoming-item.category-special{background:#493a20',
+  ]) {
+    assert(accentsCss.includes(selector), "Upcoming assignment accents stylesheet must own " + selector);
+  }
+  assert(!workspaceCss.includes(".my-upcoming-location{border-left:4px solid var(--church-band,#64748b);padding-left:12px}"), "The extracted church-accent location rail must not remain in the main stylesheet.");
+  assert(!workspaceCss.includes(".my-upcoming-item.category-vss{--assignment-accent:#287fb8"), "The extracted VSS accent rule must not remain in the main stylesheet.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss{background:color-mix'), "The extracted dark VSS category treatment must not remain in the main stylesheet.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic upcoming panel dark-theme surface styling must remain in the main cascade.");
+  assert(workspaceCss.includes(".my-upcoming-info b{\n    font-size:16px;"), "Upcoming assignment typography refinements must remain in the main cascade for a separate extraction.");
+  const baseStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
+  const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const accentsStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
+  assert(baseStylesIndex >= 0 && workspaceStylesIndex > baseStylesIndex && accentsStylesIndex > workspaceStylesIndex, "Upcoming assignment refinements must load after the personal foundation and main workspace cascade.");
+  assertBalancedCss(accentsCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css");
+});
