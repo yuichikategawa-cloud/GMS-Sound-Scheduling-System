@@ -1721,7 +1721,7 @@
   border-color:#354059!important;
   color:#e8edf7;
   box-shadow:0 4px 18px rgba(0,0,0,.16);
-}:root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker,:root[data-theme="dark"] .my-upcoming-item,:root[data-theme="dark"] .bulk-matrix th{
+}:root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker,:root[data-theme="dark"] .my-upcoming-item{
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7;
@@ -1798,7 +1798,6 @@
   color:var(--text-primary)!important;
   border-color:var(--border-strong)!important;
 }
-:root[data-theme="dark"] .bulk-matrix th{background:#293951!important;color:#d4deed!important;border-color:#40516d!important}
 :root[data-theme="dark"] .bulk-matrix td{color:#e2e9f4!important;border-color:#3a4a64!important}
 :root[data-theme="dark"] .bulk-matrix th:last-child,:root[data-theme="dark"] .bulk-matrix td:last-child{background:#202f46!important}
 :root[data-theme="dark"] .bulk-matrix-status.is-published{color:#8be0b5!important}
@@ -1872,11 +1871,6 @@
 :root[data-theme="dark"] .bulk-church-group > summary .link-btn:hover{
   background: #354764 !important;
 }
-:root[data-theme="dark"] .bulk-matrix th,:root[data-theme="dark"] .bulk-matrix th:last-child{
-  background: #293951 !important;
-  color: #d4deed !important;
-  border-color: #40516d !important;
-}
 
 :root[data-theme="dark"] .bulk-church-group > summary .link-btn{
   background: #33435d !important;
@@ -1886,18 +1880,6 @@
 :root[data-theme="dark"] .bulk-church-group > summary .link-btn:hover{
   background: #405371 !important;
   color: #ffffff !important;
-}
-:root[data-theme="dark"] .bulk-matrix th,:root[data-theme="dark"] .bulk-matrix th:last-child{
-  background: #33445f !important;
-  color: #f4f7fc !important;
-  border-color: #5b6d88 !important;
-  font-weight: 850 !important;
-}
-:root[data-theme="dark"] .bulk-matrix th{
-  background: #293951 !important;
-  color: #edf3fc !important;
-  border-color: #4c607d !important;
-  font-weight: 850 !important;
 }
 :root[data-theme="dark"] .bulk-matrix-pending{
   color: #ffd08a !important;

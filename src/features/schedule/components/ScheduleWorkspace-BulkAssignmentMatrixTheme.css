@@ -1,0 +1,30 @@
+/* Dark-theme Bulk Assignment matrix heading overrides.
+   Loaded after ScheduleWorkspace.css and matrix sizing to preserve the final
+   light/dark cascade, including the stronger sticky Actions header surface. */
+:root[data-theme="dark"] .bulk-matrix th{
+  background:#202c42!important;
+  border-color:#394660!important;
+  color:#e8edf7;
+}
+:root[data-theme="dark"] .bulk-matrix th{
+  background:#293951!important;
+  color:#d4deed!important;
+  border-color:#40516d!important;
+}
+:root[data-theme="dark"] .bulk-matrix th,:root[data-theme="dark"] .bulk-matrix th:last-child{
+  background: #293951 !important;
+  color: #d4deed !important;
+  border-color: #40516d !important;
+}
+:root[data-theme="dark"] .bulk-matrix th,:root[data-theme="dark"] .bulk-matrix th:last-child{
+  background: #33445f !important;
+  color: #f4f7fc !important;
+  border-color: #5b6d88 !important;
+  font-weight: 850 !important;
+}
+:root[data-theme="dark"] .bulk-matrix th{
+  background: #293951 !important;
+  color: #edf3fc !important;
+  border-color: #4c607d !important;
+  font-weight: 850 !important;
+}
