@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `b82aa5183ec5dda725d5e1deb58d6963891eb71b`  
+**Current integration commit:** `16ca7f2a9245c96cd4200e712c9b8eca8657a64b`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -425,4 +425,5 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 | 26 Nov 2026 | Squash-merged M2.1 PR #170 after all required checks passed (Deno, frontend, frontend build, build, Deno tests, SQL staging, SQL regression source, and browser visual smoke). The isolated staging AI Worker job was skipped by workflow conditions; no deployment occurred. The foundational Bulk Assignment Center presentation block, including mobile foundation, now lives in `ScheduleWorkspace-BulkAssignmentCenter.css`; dark-theme, tablet/responsive, matrix sizing, church-group, and later overrides remain in the main stylesheet to preserve cascade order. | [PR #170](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/170); merge commit `b82aa5183ec5dda725d5e1deb58d6963891eb71b` |
 
+| 26 Nov 2026 | Merged documentation-only PR #171, recording PR #170 and updating the roadmap integration baseline. No application code or deployment changes. | [PR #171](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/171); merge commit `16ca7f2a9245c96cd4200e712c9b8eca8657a64b` |
 | 26 Nov 2026 | Opened M2.1 PR #172 to move the desktop recurring-generation guidance layout into `ScheduleWorkspace-GenerationGuidance.css`. The new stylesheet is imported immediately before `ScheduleWorkspace.css` to preserve the original top-of-file cascade position; the mobile stacked layout and later dark-theme refinements remain unchanged. Schedule style-surface aggregation and a dedicated ownership/balance test were added. CI pending. | [PR #172](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/172); branch `feature/m2-1-generation-guidance-css` |
