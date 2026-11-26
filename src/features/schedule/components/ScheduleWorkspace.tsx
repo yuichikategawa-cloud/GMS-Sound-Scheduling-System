@@ -12,6 +12,7 @@ import "./ScheduleWorkspace-DailyOverviewCellPresentation.css";
 import "./ScheduleWorkspace.css";
 import "./ScheduleWorkspace-DailyOverviewHeader.css";
 import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";
+import "./ScheduleWorkspace-BulkAssignmentMatrixSizing.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
 import type { MonthlyPlanApplyInput } from "../services/schedulePersistence";

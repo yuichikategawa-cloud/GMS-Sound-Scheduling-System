@@ -1,0 +1,36 @@
+/* Bulk Assignment matrix minimum width, fixed column layout, and cell sizing.
+   Loaded after the workspace and Daily Overview styles; no theme colors or sticky-column rules are moved. */
+.bulk-matrix{min-width:1010px}
+
+/* Keep the bulk assignment role columns evenly distributed. Auto table layout
+   allowed long option labels in one church to push later role columns away. */
+.bulk-matrix{
+  width:100%;
+  table-layout:fixed!important;
+}
+.bulk-matrix col.bulk-col-select{width:3%}
+.bulk-matrix col.bulk-col-service{width:13%}
+.bulk-matrix col.bulk-col-date{width:11%}
+.bulk-matrix col.bulk-col-role{width:18%}
+.bulk-matrix col.bulk-col-role:nth-of-type(5){width:19.5%}
+.bulk-matrix col.bulk-col-role:nth-of-type(6){width:19%}
+.bulk-matrix col.bulk-col-actions{width:16.5%}
+.bulk-matrix th,
+.bulk-matrix td{
+  min-width:0;
+}
+.bulk-matrix td .bulk-assignment-cell{
+  width:100%;
+  max-width:356px;
+  min-width:0;
+}
+.bulk-matrix td .bulk-servant-select-wrap,
+.bulk-matrix td .bulk-servant-select-display{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+.bulk-matrix td .bulk-assignment-cell>.assignment-field-feedback{
+  max-width:100%;
+  box-sizing:border-box;
+}

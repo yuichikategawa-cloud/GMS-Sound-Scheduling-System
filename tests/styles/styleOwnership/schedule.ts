@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, bulkAssignmentMatrixSizingCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -14,9 +14,38 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewCellPresentation.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleGrid.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + bulkAssignmentMatrixSizingCss;
 }
+
+Deno.test("Bulk Assignment matrix sizing has a dedicated Schedule stylesheet", async () => {
+  const [matrixCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const declaration of [
+    ".bulk-matrix{min-width:1010px}",
+    "table-layout:fixed!important",
+    ".bulk-matrix col.bulk-col-select{width:3%}",
+    ".bulk-matrix col.bulk-col-actions{width:16.5%}",
+    "max-width:356px",
+    ".bulk-matrix td .bulk-servant-select-display",
+  ]) {
+    assert(matrixCss.includes(declaration), "Matrix sizing stylesheet must own " + declaration);
+  }
+  assert(!workspaceCss.includes(".bulk-matrix{min-width:1010px}"), "Matrix minimum width must not remain duplicated.");
+  assert(!workspaceCss.includes("table-layout:fixed!important"), "Fixed table layout must not remain duplicated.");
+  assert(!workspaceCss.includes(".bulk-matrix col.bulk-col-select{width:3%}"), "Matrix column sizing must not remain duplicated.");
+  assert(workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "The more-specific church-group minimum width must remain in the main cascade.");
+  assert(workspaceCss.includes(".bulk-matrix th:last-child,.bulk-matrix td:last-child{position:sticky"), "Sticky Actions-column positioning must remain in the main stylesheet.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .bulk-matrix th{'), "Dark-theme matrix heading colors must remain in the main stylesheet.");
+  const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const matrixStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentMatrixSizing.css";');
+  assert(workspaceStylesIndex >= 0 && matrixStylesIndex > workspaceStylesIndex, "Matrix sizing must load after the workspace cascade.");
+  assertBalancedCss(matrixCss, "ScheduleWorkspace-BulkAssignmentMatrixSizing.css");
+});
 
 Deno.test("Daily Overview cell presentation has a dedicated Schedule stylesheet", async () => {
   const [cellCss, workspaceCss, scheduleComponent] = await Promise.all([
@@ -331,9 +360,10 @@ Deno.test("Daily service category foundation has a dedicated Schedule stylesheet
 });
 
 Deno.test("Bulk Assignment Center foundation has a dedicated Schedule stylesheet", async () => {
-  const [bulkCss, workspaceCss] = await Promise.all([
+  const [bulkCss, workspaceCss, matrixSizingCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentCenter.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
   ]);
   for (const selector of [".bulk-assignment-center{", ".bulk-assignment-heading,", ".bulk-copy-panel{", ".bulk-copy-controls{", ".bulk-matrix-toolbar{", ".bulk-matrix-wrap{", ".bulk-matrix{", ".bulk-preview-panel{"]) {
     assert(bulkCss.includes(selector), "Bulk Assignment Center foundation must own " + selector);
@@ -341,6 +371,6 @@ Deno.test("Bulk Assignment Center foundation has a dedicated Schedule stylesheet
   assert(bulkCss.includes("@media(max-width:700px)"), "Bulk Assignment Center mobile foundation must be extracted with its base styles.");
   assert(!workspaceCss.includes("/* Bulk Assignment Center */"), "The extracted foundational block must not remain duplicated in ScheduleWorkspace.css.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-center'), "Later dark-theme refinements must remain in their original ScheduleWorkspace.css cascade position.");
-  assert(workspaceCss.includes(".bulk-matrix{min-width:1010px}"), "Later bulk matrix sizing refinements must remain in ScheduleWorkspace.css.");
+  assert(matrixSizingCss.includes(".bulk-matrix{min-width:1010px}"), "Bulk matrix minimum width must be owned by its dedicated sizing stylesheet.");
   assertBalancedCss(bulkCss, "ScheduleWorkspace-BulkAssignmentCenter.css");
 });
