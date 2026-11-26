@@ -58,14 +58,14 @@ const owners: Record<string, ComponentOwner> = {
 
 function staticClassNames(source: string): Set<string> {
   const classes = new Set<string>();
-  const directPattern = /className\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g;
-  const expressionPattern = /className\\s*=\\s*\\{([^}]*)\\}/gs;
+  const directPattern = /className\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  const expressionPattern = /className\s*=\s*\{([^}]*)\\}/gs;
   const tick = String.fromCharCode(96);
 
   const addValues = (values: string[]) => {
     for (const value of values) {
-      for (const token of value.split(/\\s+/)) {
-        if (/^[A-Za-z_][\\w-]*$/.test(token)) classes.add(token);
+      for (const token of value.split(/\s+/)) {
+        if (/^[A-Za-z_][\w-]*$/.test(token)) classes.add(token);
       }
     }
   };
