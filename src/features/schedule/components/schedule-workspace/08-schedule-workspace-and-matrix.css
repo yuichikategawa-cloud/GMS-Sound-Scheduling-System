@@ -123,12 +123,6 @@
 
 .bulk-row-action.danger:hover{background:#ffe7e7}
 
-.bulk-matrix-status{font-size:10px!important;font-weight:750;letter-spacing:.02em}
-
-.bulk-matrix-status.is-published{color:#168252!important}
-
-.bulk-matrix-status.is-draft{color:#9b6b13!important}
-
 .bulk-matrix{min-width:1010px}
 
 

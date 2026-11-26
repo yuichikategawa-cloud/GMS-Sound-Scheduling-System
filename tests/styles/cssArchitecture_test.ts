@@ -261,6 +261,13 @@ Deno.test("ScheduleWorkspace component owns its calendar grouping stylesheet", a
   assert(stylesheet.includes(".servant-calendar-switch{") && stylesheet.includes("@media (max-width: 600px){.servant-calendar-switch{") && stylesheet.includes(':root[data-theme="dark"] .calendar-switch{background:#202c42'), "ScheduleWorkspaceComponent.css must retain calendar grouping base, responsive and dark-theme variants.");
 });
 
+Deno.test("ScheduleManagementPanels component owns its matrix status stylesheet", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx");
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementMatrixStatus.css");
+  assert(component.includes('import "./ScheduleManagementMatrixStatus.css";'), "ScheduleManagementPanels.tsx must import its matrix status stylesheet.");
+  assert(stylesheet.includes(".bulk-matrix-status{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-status.is-published{") && stylesheet.includes(":root[data-theme=\"dark\"] .bulk-matrix-status.is-draft{"), "The matrix status stylesheet must retain base and dark-theme variants.");
+});
+
 Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte", async () => {
   const source = await readScheduleStyles();
   const encoder = new TextEncoder();

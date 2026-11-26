@@ -164,6 +164,19 @@ Deno.test("ScheduleWorkspace owns its calendar grouping base, responsive and dar
   }
 });
 
+
+Deno.test("ScheduleManagementPanels owns bulk matrix status styles in light and dark themes", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx");
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementMatrixStatus.css");
+  const base = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/08-schedule-workspace-and-matrix.css");
+  const dark = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/11-assignment-dark-theme.css");
+  if (!component.includes('import "./ScheduleManagementMatrixStatus.css";')) throw new Error("ScheduleManagementPanels.tsx must import its matrix status stylesheet.");
+  for (const selector of [".bulk-matrix-status{", ".bulk-matrix-status.is-published{", ".bulk-matrix-status.is-draft{", ':root[data-theme="dark"] .bulk-matrix-status.is-published{', ':root[data-theme="dark"] .bulk-matrix-status.is-draft{']) {
+    if (!stylesheet.includes(selector)) throw new Error("ScheduleManagementMatrixStatus.css must own " + selector);
+  }
+  if (base.includes(".bulk-matrix-status{") || dark.includes(".bulk-matrix-status.is-published{")) throw new Error("Matrix status rules must be removed from transitional modules.");
+});
+
 Deno.test("Schedule CSS selector-to-JSX inventory covers nested feature components", async () => {
   const css = (await readScheduleStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");
   const globalCss = (await readGlobalStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");

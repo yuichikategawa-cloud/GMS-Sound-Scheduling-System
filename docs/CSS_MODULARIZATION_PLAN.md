@@ -335,3 +335,10 @@ Validated implementation head: `2394f5e00cd4fd712aa478f1a24f0e0b9e2a17c0`.
 - [Production branch validation — 45768542143](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45768542143): passed.
 
 The first CI attempt correctly rejected a stale reconstruction anchor after the dark-theme selector was extracted. The helper was updated to use the stable next-section comment, and the original hash assertion was retained. The corrected head passed all five workflows. M2.1 remains in progress; no merge, Vercel Preview, Production deployment, Production database change, migration, secret, Edge Function or configuration change occurred.
+
+
+### Component-owned CSS extraction 04 — ScheduleManagementPanels matrix status — 26 November 2026
+
+Moved the compact `.bulk-matrix-status` label rules for draft/published states and their dark-theme color variants from transitional modules 08 and 11 into `ScheduleManagementMatrixStatus.css`, imported by `ScheduleManagementPanels.tsx`. JSX inspection confirmed the class is emitted by the bulk assignment matrix in ScheduleManagementPanels. The Deno reader reinserts the base and dark slices at guarded original anchors for byte-for-byte reconstruction; the browser smoke fixture loads the stylesheet in component import order. Ownership tests check both theme variants and ensure they no longer remain in transitional modules.
+
+No status values, semantic behavior, business logic, or color declarations were changed. Full five-workflow validation is required before another extraction.

@@ -1,0 +1,9 @@
+.bulk-matrix-status{font-size:10px!important;font-weight:750;letter-spacing:.02em}
+
+.bulk-matrix-status.is-published{color:#168252!important}
+
+.bulk-matrix-status.is-draft{color:#9b6b13!important}
+
+/* ScheduleManagementPanels dark status variants follow. */
+:root[data-theme="dark"] .bulk-matrix-status.is-published{color:#8be0b5!important}
+:root[data-theme="dark"] .bulk-matrix-status.is-draft{color:#ffd38c!important}
