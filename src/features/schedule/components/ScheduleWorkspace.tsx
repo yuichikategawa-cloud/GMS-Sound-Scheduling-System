@@ -15,6 +15,7 @@ import "./ScheduleWorkspace-BulkAssignmentMatrixStickyActions.css";
 import "./ScheduleWorkspace-BulkAssignmentMatrixResponsive.css";
 import "./ScheduleWorkspace-PersonalScheduleSummary.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";
+import "./ScheduleWorkspace-RecurringGenerationFooter.css";
 import "./ScheduleWorkspace.css";
 import "./ScheduleWorkspace-DailyServiceCardTypography.css";
 import "./ScheduleWorkspace-MonthlyChurchDateHeader.css";

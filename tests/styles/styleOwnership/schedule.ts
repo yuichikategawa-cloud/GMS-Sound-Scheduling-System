@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss] = await Promise.all([
+  const [workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css"),
@@ -18,6 +18,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePickerOptions.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-NewTemplateForm.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkApplyFooter.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-RecurringGenerationFooter.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewCellPresentation.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleGrid.css"),
@@ -35,7 +36,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePickerResponsive.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -397,6 +398,28 @@ Deno.test("Bulk assignment apply footer has a dedicated Schedule stylesheet", as
   assert(!workspaceCss.includes(".bulk-apply-footer{display:flex;"), "Extracted footer foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .bulk-apply-footer{'), "The later dark-theme footer refinement must remain in the main stylesheet.");
   assertBalancedCss(footerCss, "ScheduleWorkspace-BulkApplyFooter.css");
+});
+
+Deno.test("Recurring-generation footer foundation has a dedicated Schedule stylesheet", async () => {
+  const [footerCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-RecurringGenerationFooter.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  assert(footerCss.includes(".generate-footer{display:flex;align-items:end;"), "Recurring-generation footer base layout must live in its dedicated stylesheet.");
+  assert(footerCss.includes(".generate-footer label{display:grid;"), "Recurring-generation footer field labels must live with the footer foundation.");
+  assert(footerCss.includes(".generate-footer input,.generate-footer select{min-height:39px;"), "Recurring-generation footer controls must retain their foundational control styling.");
+  assert(footerCss.includes("@media(max-width:700px)"), "Recurring-generation footer mobile stacking must stay with its foundation.");
+  assert(footerCss.includes(".generate-footer label,.generate-footer input,.generate-footer select,.generate-footer button{width:100%}"), "Mobile generation footer controls must remain full-width.");
+  assert(!workspaceCss.includes(".generate-footer{display:flex;align-items:end;"), "Extracted footer foundation must not remain duplicated in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(".generate-footer label{display:grid;gap:5px;"), "Extracted footer label foundation must not remain duplicated in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes("@media(max-width:700px){.template-options{grid-template-columns:1fr}.generate-footer"), "Extracted footer mobile rules must not remain in the main stylesheet.");
+  assert(workspaceCss.includes(".generate-footer{gap:13px 14px;margin-top:17px;padding:2px 0 5px}"), "Later generation footer spacing refinements must remain in the main cascade.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .generate-footer input'), "Later dark-theme generation footer control refinements must remain in the main cascade.");
+  const footerIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-RecurringGenerationFooter.css";');
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  assert(footerIndex >= 0 && workspaceIndex > footerIndex, "Generation footer foundation must load immediately before the main Schedule cascade.");
+  assertBalancedCss(footerCss, "ScheduleWorkspace-RecurringGenerationFooter.css");
 });
 
 Deno.test("Template picker responsive and theme refinements have a dedicated Schedule stylesheet", async () => {
