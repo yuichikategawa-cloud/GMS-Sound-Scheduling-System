@@ -298,6 +298,7 @@ These are approved product decisions and operational requirements. Preserve them
 
 - Keep this handbook as the durable source for implementation and release rules.
 - Keep the parity reference as the dated record of observed Production/Staging state, exact SHAs, catalog results, and outstanding differences.
+- For application modularity work, follow [the Modularity Roadmap and Milestone Log](./MODULARIZATION_ROADMAP.md). Read it before refactoring and update its milestone status, PR/merge evidence, and change log as part of the same PR as the implementation.
 - Update the dated parity audit only after a new read-only comparison establishes the actual state.
 - When a task changes an approved rule, document the decision and the reason in the appropriate project document.
 - Record exact branch names, commit SHAs, PR numbers, migration names/versions, and workflow run IDs when they matter to future work.
