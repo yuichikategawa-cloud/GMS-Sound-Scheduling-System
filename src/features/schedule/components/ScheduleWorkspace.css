@@ -974,54 +974,10 @@
 
 @media(max-width:760px){.bulk-matrix-toolbar{gap:10px}.bulk-matrix-heading-copy small{max-width:55ch}}
 
-/* Immediate servant feedback beside each assignment selector. */
-.bulk-assignment-cell{
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.assignment-field-feedback{
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
+/* Selector control sizing remains with the Bulk Assignment selector styles. */
+.bulk-assignment-cell > select{
   width: 100%;
-  max-width: 100%;
-  padding: 6px 7px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.35;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.assignment-field-feedback svg{
-  flex: 0 0 12px;
-  margin-top: 1px;
-}
-
-.assignment-field-feedback.blocked{
-  background: #fff1f2;
-  border-color: #fecdd3;
-  color: #9f1239;
-}
-
-.assignment-field-feedback.warning{
-  background: #fff7ed;
-  border-color: #fed7aa;
-  color: #9a3412;
-}
-
-.assignment-field-feedback.clear{
-  background: #ecfdf3;
-  border-color: #bbf7d0;
-  color: var(--status-success-text);
-}
-
-.role-assignment-field > .assignment-field-feedback{
-  margin-top: 2px;
+  min-width: 160px;
 }
 
 @media (max-width: 760px){.bulk-assignment-cell > select{
