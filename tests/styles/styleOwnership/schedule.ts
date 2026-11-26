@@ -221,7 +221,7 @@ Deno.test("Bulk Assignment Center foundation has a dedicated Schedule stylesheet
   }
   assert(bulkCss.includes("@media(max-width:700px)"), "Bulk Assignment Center mobile foundation must be extracted with its base styles.");
   assert(!workspaceCss.includes("/* Bulk Assignment Center */"), "The extracted foundational block must not remain duplicated in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(":root[data-theme=\\"dark\\"] .bulk-assignment-center"), "Later dark-theme refinements must remain in their original ScheduleWorkspace.css cascade position.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-center'), "Later dark-theme refinements must remain in their original ScheduleWorkspace.css cascade position.");
   assert(workspaceCss.includes(".bulk-matrix{min-width:1010px}"), "Later bulk matrix sizing refinements must remain in ScheduleWorkspace.css.");
   assertBalancedCss(bulkCss, "ScheduleWorkspace-BulkAssignmentCenter.css");
 });
