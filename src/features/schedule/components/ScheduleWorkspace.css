@@ -1,19 +1,22 @@
 /*
  * ScheduleWorkspace CSS entry point.
  * Keep this import order unchanged: it preserves the original cascade order.
- * Modules are contiguous extractions from the pre-split stylesheet; consolidate
- * overrides only after computed-style and visual parity have been demonstrated.
+ * Modules are transitional component/visual boundaries; consolidate overrides
+ * only after computed-style and visual parity have been demonstrated.
  */
 @import "./schedule-workspace/01-workspace-controls.css";
 @import "./schedule-workspace/02-dark-theme-overrides.css";
 @import "./schedule-workspace/03-daily-overview-foundation.css";
 @import "./schedule-workspace/04-calendar-and-personal-schedule.css";
 @import "./schedule-workspace/05-generation-and-location-controls.css";
-@import "./schedule-workspace/06-assignment-management.css";
-@import "./schedule-workspace/07-assignment-matrix-refinements.css";
-@import "./schedule-workspace/08-daily-overview-and-schedule-cards.css";
-@import "./schedule-workspace/09-assignment-dark-theme.css";
-@import "./schedule-workspace/10-responsive-controls-and-manual-tools.css";
-@import "./schedule-workspace/11-calendar-agenda-and-church-identity.css";
-@import "./schedule-workspace/12-assignment-selectors-and-feedback.css";
-@import "./schedule-workspace/13-typography-and-swap-dialogs.css";
+@import "./schedule-workspace/06-bulk-assignment-center.css";
+@import "./schedule-workspace/07-assignment-overview.css";
+@import "./schedule-workspace/08-schedule-workspace-and-matrix.css";
+@import "./schedule-workspace/09-assignment-matrix-refinements.css";
+@import "./schedule-workspace/10-daily-overview-and-schedule-cards.css";
+@import "./schedule-workspace/11-assignment-dark-theme.css";
+@import "./schedule-workspace/12-responsive-controls-and-manual-tools.css";
+@import "./schedule-workspace/13-calendar-agenda-and-church-identity.css";
+@import "./schedule-workspace/14-assignment-selectors-and-feedback.css";
+@import "./schedule-workspace/15-schedule-typography.css";
+@import "./schedule-workspace/16-swap-dialogs.css";

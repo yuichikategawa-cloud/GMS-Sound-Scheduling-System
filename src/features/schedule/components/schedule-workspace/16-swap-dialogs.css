@@ -1,0 +1,94 @@
+/* Direct swap flow: make the destination hierarchy explicit and responsive. */
+.swap-modal .swap-flow-fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.swap-modal .swap-flow-fields label{
+  display:grid;
+  align-content:start;
+  gap:7px;
+  min-width:0;
+}
+.swap-modal .swap-flow-fields select{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+}
+.swap-modal .swap-flow-service,
+.swap-modal .swap-flow-servant{
+  grid-column:1/-1;
+}
+.swap-modal .swap-empty-state{
+  margin:-4px 0 0;
+  font-size:12px;
+  line-height:1.45;
+}
+.swap-modal .swap-validation-message{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:11px 13px;
+  border:1px solid #e6a4a4;
+  border-radius:10px;
+  background:#fff1f1;
+  color:#9b2c2c;
+  font-size:13px;
+  font-weight:650;
+  line-height:1.45;
+}
+.swap-modal .swap-validation-message svg{
+  flex:0 0 auto;
+  margin-top:1px;
+}
+:root[data-theme="dark"] .swap-modal .swap-validation-message{
+  background:#3a2029;
+  border-color:#8b4857;
+  color:#ffd9df;
+}
+@media(max-width:600px){
+  .swap-modal .swap-flow-fields{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .swap-modal .swap-flow-service,
+  .swap-modal .swap-flow-servant{
+    grid-column:auto;
+  }
+}
+
+
+
+/* Grouped swap modal: compact, consistent typography and a trading-style exchange. */
+.swap-modal,.swap-modal *{font-family:inherit}
+.swap-modal .modal-head p.subtle{font-size:12px;line-height:1.45;max-width:58ch;margin-top:5px}
+.swap-modal .swap-source{display:grid;gap:10px;padding:14px;border:1px solid var(--line,#dfe4ee);border-radius:13px;background:var(--surface,#fff);color:var(--ink,#263248)}
+.swap-modal .swap-source-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.swap-modal .swap-source-heading>b{font-size:14px;font-weight:800}
+.swap-modal .swap-source-heading>span{font-size:11px;color:var(--muted)}
+.swap-modal .swap-source-options{display:grid;gap:7px}
+.swap-modal .swap-source-primary,.swap-modal .swap-source-option{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-muted,#f7f8fb)}
+.swap-modal .swap-source-primary{display:grid;gap:3px;border-left:3px solid #6b63d9}
+.swap-modal .swap-source-option{cursor:pointer}
+.swap-modal .swap-source-option:has(input:disabled){opacity:.55;cursor:not-allowed}
+.swap-modal .swap-source-option input[type=checkbox]{width:16px;height:16px;min-width:16px;flex:0 0 16px;margin:0;accent-color:#5148d9}
+.swap-modal .swap-source-primary strong,.swap-modal .swap-source-option strong{font-size:13px;font-weight:750;line-height:1.3}
+.swap-modal .swap-source-primary small,.swap-modal .swap-source-option small{font-size:11px;color:var(--muted);line-height:1.35}
+.swap-modal .swap-exchange-preview{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:stretch;gap:9px}
+.swap-modal .swap-exchange-side{display:grid;align-content:start;gap:7px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)}
+.swap-modal .swap-exchange-side>b{font-size:12px;font-weight:850}
+.swap-modal .swap-exchange-side>strong{font-size:18px;line-height:1.2;font-weight:850}
+.swap-modal .swap-exchange-side>small{font-size:10px;color:var(--muted);line-height:1.35}
+.swap-modal .swap-exchange-side>span{font-size:11px;line-height:1.35;padding-top:6px;border-top:1px solid var(--line)}
+.swap-modal .swap-exchange-arrow{display:grid;place-items:center;color:var(--focus-border,#635bdb)}
+.swap-modal .swap-validation-message{margin:0;padding:9px 11px;border-color:#e6a0a0;background:#fff0f0;color:#a12626;font-size:12px}
+.swap-modal .modal-actions{font-family:inherit}
+:root[data-theme="dark"] .swap-modal .swap-source,
+:root[data-theme="dark"] .swap-modal .swap-exchange-side{background:#202f46;border-color:#40516d;color:#f1f5fb}
+:root[data-theme="dark"] .swap-modal .swap-source-primary,
+:root[data-theme="dark"] .swap-modal .swap-source-option{background:#263953;border-color:#405675;color:#f1f5fb}
+:root[data-theme="dark"] .swap-modal .swap-source-primary small,
+:root[data-theme="dark"] .swap-modal .swap-source-option small,
+:root[data-theme="dark"] .swap-modal .swap-exchange-side>small{color:#c4d1e3}
+:root[data-theme="dark"] .swap-modal .swap-exchange-side>span{border-color:#40516d}
+@media(max-width:520px){.swap-modal .swap-exchange-preview{grid-template-columns:minmax(0,1fr)}.swap-modal .swap-exchange-arrow{transform:rotate(90deg);min-height:24px}.swap-modal .swap-exchange-side>strong{font-size:16px}}
