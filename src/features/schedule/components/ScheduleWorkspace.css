@@ -547,18 +547,6 @@
 
 .template-picker-head .clear-btn{margin-left:auto}
 
-.template-location{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
-
-.template-location> b{font-size:12px}
-
-.template-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin-top:8px}
-
-.template-options label{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink);min-width:0}
-
-.template-options input{width:15px;height:15px;accent-color:#5145e5;flex:0 0 auto}
-
-.template-options span{overflow-wrap:anywhere}
-
 .generate-footer{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:13px}
 
 .generate-footer label{display:grid;gap:5px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase}
@@ -731,14 +719,6 @@
 .generate-toggle-hint{display:none}
 
 .template-options{grid-template-columns:1fr;gap:7px}
-
-.template-option-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-
-.template-option-row>label{flex:1;min-width:0}
-
-.template-delete-btn{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--status-danger-bg);border-radius:8px;background:#fff7f7;color:#be123c;cursor:pointer}
-
-.template-delete-btn:hover{background:#ffe4e6}
 
 @media(max-width:760px){.serving-toolbar-actions.admin-toolbar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;justify-content:stretch}.serving-toolbar-actions.admin-toolbar-actions>.btn{width:100%;min-width:0;min-height:44px;white-space:normal;text-align:center;line-height:1.25;padding:9px 8px}.serving-toolbar-actions.admin-toolbar-actions>.btn:first-child{grid-column:1/-1}.filter-panel-collapsible>.filter-title{padding:14px}.filter-panel-collapsible>.filters{padding:12px 14px 0}.filter-panel-collapsible>.clear-btn{margin:0 14px 13px}.generate-panel.generate-panel-collapsible{padding:14px}.generate-panel-summary{align-items:center}.generate-panel-summary .generate-heading p{line-height:1.5;max-width:38ch}.template-options{grid-template-columns:minmax(0,1fr)}
 }
