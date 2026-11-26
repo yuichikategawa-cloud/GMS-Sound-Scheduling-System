@@ -752,13 +752,7 @@
 
 .availability-guidance p{margin:0;color:var(--muted)}
 
-.my-days-card{display:grid;grid-template-columns:1fr;align-content:center;gap:3px}
-
-.my-days-card strong{margin:0;font-size:34px;line-height:1.1}
-
-.my-days-card small{line-height:1.45}
-
-@media(max-width:600px){.availability-guidance{padding:13px;gap:8px}.my-days-card{grid-template-columns:1fr}.my-days-card .my-schedule-label{grid-column:auto}.my-days-card strong{grid-row:auto;font-size:30px}}
+@media(max-width:600px){.availability-guidance{padding:13px;gap:8px}}
 
 /* GMS follow-up polish: generation note and modal-safe navigation */
 .generate-note{
@@ -1669,7 +1663,7 @@
   color:#e8edf7;
 }:root[data-theme="dark"] .assignment-workload-detail b,:root[data-theme="dark"] .bulk-assignment-heading h2,:root[data-theme="dark"] .bulk-preview-heading h3,:root[data-theme="dark"] .bulk-copy-panel b,:root[data-theme="dark"] .bulk-matrix td b{
   color:#edf2fb!important;
-}:root[data-theme="dark"] .my-next-empty,:root[data-theme="dark"] .my-next-detail,:root[data-theme="dark"] .my-days-card small,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .workload-copy span,:root[data-theme="dark"] .workload-status{
+}:root[data-theme="dark"] .my-next-empty,:root[data-theme="dark"] .my-next-detail,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .workload-copy span,:root[data-theme="dark"] .workload-status{
   color:#a3aec3!important;
 }
 
@@ -1690,7 +1684,7 @@
 :root[data-theme="dark"] .bulk-church-group>summary{background:#202c42;color:#edf2fb}
 :root[data-theme="dark"] .generate-panel{background:#202644;border-color:#39416c}
 :root[data-theme="dark"] .generate-note{background:#202c42;border-color:#394660;color:#d9e2f2}
-:root[data-theme="dark"] .my-days-card strong,:root[data-theme="dark"] .my-next-date{color:#e4e7ff}
+:root[data-theme="dark"] .my-next-date{color:#e4e7ff}
 :root[data-theme="dark"] .bulk-matrix th:last-child,:root[data-theme="dark"] .bulk-matrix td:last-child{background:#202c42!important;box-shadow:-5px 0 8px rgba(0,0,0,.22)}
 :root[data-theme="dark"] .bulk-matrix-heading-copy small{color:#a3aec3}:root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-preview-list,:root[data-theme="dark"] .swap-source{
   background:#1b2437!important;
@@ -2469,10 +2463,6 @@
    so the next serving date and each service can be scanned at a glance. */
 @media(max-width:600px){
   .my-schedule-summary{gap:14px;margin-bottom:20px}
-  .my-days-card{padding:18px!important;gap:5px!important;min-height:132px}
-  .my-days-card .my-schedule-label{font-size:12px!important;line-height:1.25;letter-spacing:.1em}
-  .my-days-card strong{font-size:48px!important;line-height:1!important;font-weight:900!important}
-  .my-days-card small{font-size:14px!important;line-height:1.5;font-weight:650}
   .my-next-card{padding:17px 18px!important}
   .my-next-heading b{font-size:18px!important;line-height:1.35}
   .my-next-date{font-size:22px!important;line-height:1.3}
