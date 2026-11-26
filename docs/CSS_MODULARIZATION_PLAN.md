@@ -238,3 +238,18 @@ Latest implementation head validated: `ba52fcf5f04fe97c42e6f73e3d03eebdd7b834c6`
 - Replace broad generic selectors with explicit Schedule-scoped selectors where safe.
 - Reduce duplicate selectors, hard-coded colors, and `!important` only after computed-style and visual parity evidence.
 - Keep authenticated live-app and pixel-diff baselines deferred until a dedicated non-Production identity/environment exists.
+
+
+### Latest M2.1 validation — 26 November 2026
+
+Validated implementation head: `c3d9b871457cc1565acc608725b1f16d62a6d1b1` on PR #159.
+
+- [Phase 1 full validation — 45765016699](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765016699): passed (frontend TypeScript/Vite, full Deno suite, rollback-only Staging SQL suite).
+- [Modularity visual guardrails — 45765016750](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765016750): passed (browser smoke matrix and screenshot artifact upload).
+- [Staging QA — 45765016648](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765016648): passed.
+- [Monthly Smart Scheduler — 45765016586](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765016586): passed.
+- [Production branch validation — 45765016636](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765016636): passed.
+
+The selector inventory now recognizes dynamic class prefixes and JSX expression boundaries; the Schedule CSS ownership/inventory test passed in the Phase 1 Deno suite. These checks remain a conservative source-level aid, not an exhaustive JSX parser or runtime ownership proof. Continue to review each candidate against nested descendants and global shared primitives before moving rules.
+
+**Do not close M2.1 yet.** The 16 modules are still transitional source-order slices. The next implementation step remains a small, unambiguous component-owned rule-group extraction, preserving source/cascade order and moving the relevant light/dark/responsive variants together. The representative-DOM browser fixture is not authenticated live-app or pixel-diff evidence; that remains deferred pending a dedicated non-Production test identity/environment. No merge or deployment is authorized by this validation update.
