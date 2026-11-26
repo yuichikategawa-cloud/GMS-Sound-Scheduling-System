@@ -29,6 +29,7 @@ const owners: Record<string, ComponentOwner> = {
       "template-picker",
       "church-bulk-actions",
       "bulk-servant-select-wrap",
+      "bulk-group-selection-actions",
     ],
   },
   display: {

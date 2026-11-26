@@ -314,3 +314,18 @@ Deno.test("CSS structure scanner ignores braces inside comments and strings", ()
   assert(cssStructureErrors(invalid).some(error => error.includes("Unterminated CSS string.")),
     "Unterminated CSS strings must be reported.");
 });
+
+Deno.test("Schedule church-group selection actions are owned by ScheduleManagementPanels", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx");
+  assert(
+    component.includes('import "./ScheduleManagementGroupActions.css";'),
+    "ScheduleManagementPanels.tsx must import its church-group action stylesheet.",
+  );
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementGroupActions.css");
+  assert(
+    stylesheet.includes(".bulk-group-selection-actions{") &&
+      stylesheet.includes(".bulk-group-selection-actions .link-btn:disabled{") &&
+      stylesheet.includes("@media (max-width: 520px)"),
+    "The component-owned stylesheet must retain desktop, disabled and mobile church-group selection rules.",
+  );
+});

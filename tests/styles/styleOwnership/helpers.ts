@@ -36,10 +36,19 @@ export async function readScheduleStyles(): Promise<string> {
   ));
   const managementPanels = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels.css");
   const dialogs = await readRepoFile("src/features/schedule/components/ScheduleDialogs.css");
+  const managementGroupActions = await readRepoFile("src/features/schedule/components/ScheduleManagementGroupActions.css");
   const managementInsertion = imports.findIndex(specifier => specifier.includes("10-daily-overview-and-schedule-cards.css"));
   if (managementInsertion < 0) {
     throw new Error("ScheduleWorkspace.css must retain the daily overview module used as the management CSS reconstruction anchor.");
   }
+  const managementGroupAnchor = "/* The mobile daily overview date stays on one clear line beside its coverage pill. */";
+  if (!modules[managementInsertion].includes(managementGroupAnchor)) {
+    throw new Error("Schedule management group-actions extraction anchor moved; refusing to reconstruct an altered CSS cascade.");
+  }
+  modules[managementInsertion] = modules[managementInsertion].replace(
+    managementGroupAnchor,
+    managementGroupActions + managementGroupAnchor,
+  );
   const managementCascadeAnchor = '\n\n\n:root[data-theme="dark"] .calendar-switch{background:#202c42';
   if (!modules[managementInsertion].includes(managementCascadeAnchor)) {
     throw new Error("Schedule management pagination extraction anchor moved; refusing to reconstruct an altered CSS cascade.");
