@@ -1,4 +1,4 @@
-import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
+import { assert, assertBalancedCss, readGlobalStyles, readRepoFile, readScheduleStyles } from "./helpers.ts";
 
 Deno.test("extracted presentation stylesheets are imported by their owning components", async () => {
   const ownership = [
@@ -27,9 +27,12 @@ Deno.test("extracted presentation stylesheets are imported by their owning compo
       readRepoFile(item.component),
       readRepoFile(item.stylesheet),
     ]);
+    const ownedStyles = item.stylesheet === "src/features/schedule/components/ScheduleWorkspace.css"
+      ? await readScheduleStyles()
+      : stylesheet;
     assert(component.includes(item.importLine), item.component + " must import " + item.stylesheet + ".");
-    assert(stylesheet.includes(item.marker), item.stylesheet + " must contain its owned selector " + item.marker + ".");
-    assertBalancedCss(stylesheet, item.stylesheet);
+    assert(ownedStyles.includes(item.marker), item.stylesheet + " must contain its owned selector " + item.marker + ".");
+    assertBalancedCss(ownedStyles, item.stylesheet);
   }
 });
 
