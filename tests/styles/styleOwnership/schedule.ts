@@ -1,8 +1,9 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
+  const [workspaceCss, myNextServiceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-MyNextServiceCards.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardCategories.css"),
@@ -27,7 +28,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + myNextServiceCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -696,4 +697,36 @@ Deno.test("Personal upcoming assignment dark-theme surface overrides have a dedi
   const accentsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
   assert(workspaceIndex >= 0 && themeIndex > workspaceIndex && accentsIndex > themeIndex, "Upcoming dark-theme overrides must load after workspace rules and before category accent refinements.");
   assertBalancedCss(themeCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css");
+});
+
+
+Deno.test("My next serving service cards have a dedicated Schedule stylesheet", async () => {
+  const [serviceCss, workspaceCss, scheduleComponent, displayComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-MyNextServiceCards.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+  ]);
+  for (const selector of [
+    ".my-next-day-group{",
+    ".my-next-service{",
+    ".my-next-service.category-vss{",
+    ".my-next-service.category-aog{",
+    ".my-next-service.category-regular{",
+    ".my-next-service.category-special{",
+    ':root[data-theme="dark"] .my-next-service{',
+    "@media(max-width:520px){",
+    "@media(max-width:600px){",
+    "font-size:20px!important",
+  ]) {
+    assert(serviceCss.includes(selector), "My next service stylesheet must own " + selector);
+  }
+  assert(!workspaceCss.includes(".my-next-service"), "My next service card rules must not remain in the shared workspace stylesheet.");
+  assert(!workspaceCss.includes(".my-next-day-group"), "My next day grouping rules must not remain in the shared workspace stylesheet.");
+  assert(displayComponent.includes('className="my-next-day-group"') && displayComponent.includes("my-next-service category-"), "Schedule display must continue rendering the My Next service card structure.");
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const serviceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
+  assert(workspaceIndex >= 0 && serviceIndex > workspaceIndex, "My Next service card refinements must load after the shared Schedule workspace cascade.");
+  assert(serviceCss.indexOf("font-size:13px") < serviceCss.indexOf("font-size:16px") && serviceCss.indexOf("font-size:16px") < serviceCss.indexOf("font-size:17px") && serviceCss.indexOf("font-size:17px") < serviceCss.indexOf("font-size:20px!important"), "Original service title typography override order must be preserved.");
+  assertBalancedCss(serviceCss, "ScheduleWorkspace-MyNextServiceCards.css");
 });
