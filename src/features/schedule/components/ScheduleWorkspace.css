@@ -622,7 +622,7 @@
 
 @media(max-width:800px){.new-template-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-@media(max-width:520px){.new-template-form{grid-template-columns:1fr}.new-template-form button{width:100%}.template-picker-head{align-items:flex-start}.template-add-btn{width:100%}.generate-note{font-size:11px}}
+@media(max-width:520px){.new-template-form{grid-template-columns:1fr}.new-template-form button{width:100%}.generate-note{font-size:11px}}
 
 /* Match the church-wide location selector to the stacked filter controls. */
 .church-bulk-controls .church-location-picker{
@@ -774,10 +774,6 @@
 @media(max-width:600px){.generate-note{padding:13px;gap:10px}.generate-note p{gap:3px}
 }
 
-.template-picker-head .clear-btn:disabled{opacity:.4;cursor:not-allowed}
-
-.template-picker-head .clear-btn{white-space:nowrap}
-
 @media(min-width:761px) and (max-width:1100px){.serving-toolbar-actions.admin-toolbar-actions{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
     gap:10px;width:100%;align-items:stretch
@@ -787,21 +783,8 @@
   }.serving-toolbar-actions.admin-toolbar-actions>.btn:first-child{grid-column:1/-1}
 }
 
-@media(max-width:760px){.template-picker-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.template-picker-head>b{grid-column:1;align-self:center}.template-picker-head>span{grid-column:2;justify-self:end;align-self:center}.template-picker-head .clear-btn{margin:0;justify-self:stretch;text-align:center;min-height:38px}.template-picker-head .template-add-btn{grid-column:1/-1;width:100%;min-height:42px}
-}
-
 /* GMS Sound Scheduling horizontal sidebar identity — Option 4. */
 /* Give the desktop login heading more separation from the system label. */
-/* Keep bulk-template selection actions together; reserve the far edge for Add new service. */
-.template-picker-head .clear-btn{
-  margin-left: 0;
-  white-space: nowrap;
-}
-
-.template-picker-head .template-add-btn{
-  margin-left: auto;
-}
-
 .bulk-preview-card{border:1px solid #dfe3ff;background:#fafaff;border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
 
 .bulk-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1758,25 +1741,6 @@
 }
 :root[data-theme="dark"] .bulk-church-group > summary .link-btn{
   color: #c4bcff !important;
-}/* Template selection actions must look like the rest of the dark secondary controls. */
-:root[data-theme="dark"] .template-picker-head > .clear-btn{
-  background: #283750 !important;
-  color: #e7edf7 !important;
-  border: 1px solid #465873 !important;
-  border-radius: 8px;
-  box-shadow: none !important;
-  text-decoration: none;
-}
-:root[data-theme="dark"] .template-picker-head > .clear-btn:hover:not(:disabled){
-  background: #354762 !important;
-  border-color: #7485a2 !important;
-  color: #ffffff !important;
-}
-:root[data-theme="dark"] .template-picker-head > .clear-btn:disabled{
-  background: #222f45 !important;
-  color: #9eacc2 !important;
-  border-color: #3b4b63 !important;
-  opacity: .72 !important;
 }/* Servant's upcoming assignment heading was retaining its light-theme purple. */
 :root[data-theme="dark"] .bulk-assignment-cell > select{
   background: #111c2e !important;
@@ -1889,71 +1853,10 @@
   }
 }
 
-/* Mobile template controls: centered, full-width actions and readable helper copy. */
+/* Mobile template controls: helper copy and recurring-form button presentation. */
 @media(max-width:760px){
-  .template-picker-head{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    align-items:stretch;
-    justify-items:stretch;
-    gap:10px;
-    text-align:center;
-  }
-  .template-picker-head>b{grid-column:1/-1;text-align:center}
-  .template-picker-head>span{grid-column:1/-1;text-align:center;margin:0}
-  .template-picker-head>.clear-btn{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    min-height:44px;
-    margin:0;
-    text-align:center;
-  }
-  .template-picker-head>.template-add-btn{
-    grid-column:1/-1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    min-height:44px;
-    margin:0;
-    text-align:center;
-  }
   .new-template-form>button{display:flex;align-items:center;justify-content:center;text-align:center}
   .new-template-help{grid-column:1/-1;text-align:center}
-}
-
-/* Mobile QA correction: keep template actions as a centered group rather than
-   distributing the selection count and actions across opposing grid columns. */
-@media (max-width: 760px) {
-  .template-picker-head {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    width: 100%;
-    text-align: center !important;
-  }
-  .template-picker-head > b,
-  .template-picker-head > span {
-    display: block;
-    width: 100%;
-    margin: 0 !important;
-    text-align: center !important;
-  }
-  .template-picker-head > .clear-btn,
-  .template-picker-head > .template-add-btn {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: min(100%, 320px) !important;
-    min-height: 46px !important;
-    margin: 0 auto !important;
-    text-align: center !important;
-    box-sizing: border-box;
-  }
 }
 
 /* Strong, theme-aware control boundaries for the recurring service form.
@@ -1997,77 +1900,6 @@
 :root[data-theme="dark"] .new-template-form select:focus {
   border-color: #a5b4fc !important;
   box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.2);
-}
-
-/* Mobile light-theme correction: selection actions retain visible button
-   boundaries even though their desktop control rule is breakpoint-scoped. */
-@media (max-width: 760px) {
-  .template-picker-head > .clear-btn {
-    border: 1px solid #d5d9e5 !important;
-    border-radius: 9px !important;
-    background: #ffffff !important;
-    color: #4d54c8 !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
-    text-decoration: none !important;
-  }
-  .template-picker-head > .clear-btn:hover:not(:disabled) {
-    border-color: #aeb3e8 !important;
-    background: #f7f7ff !important;
-  }
-  .template-picker-head > .clear-btn:disabled {
-    border-color: #e1e4ec !important;
-    background: #f8f9fc !important;
-  }
-}
-
-/* Final mobile layout: keep the two selection actions side by side,
-   with each label centered inside a clearly outlined button. */
-@media (max-width: 760px) {
-  .template-picker-head {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-items: stretch !important;
-    justify-items: stretch !important;
-    gap: 10px !important;
-  }
-  .template-picker-head > b,
-  .template-picker-head > span,
-  .template-picker-head > .template-add-btn {
-    grid-column: 1 / -1 !important;
-  }
-  .template-picker-head > .clear-btn {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 48px !important;
-    margin: 0 !important;
-    padding: 8px 10px !important;
-    box-sizing: border-box !important;
-    border: 1px solid #cbd2e2 !important;
-    border-radius: 9px !important;
-    background: #ffffff !important;
-    color: #4d54c8 !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07) !important;
-    text-align: center !important;
-    white-space: normal !important;
-    line-height: 1.25 !important;
-  }
-  .template-picker-head > .clear-btn:hover:not(:disabled) {
-    border-color: #aeb6dc !important;
-    background: #f7f8ff !important;
-  }
-  :root[data-theme="dark"] .template-picker-head > .clear-btn {
-    border-color: #566783 !important;
-    background: #26364f !important;
-    color: #e7edff !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
-  }
-  :root[data-theme="dark"] .template-picker-head > .clear-btn:hover:not(:disabled) {
-    border-color: #8092b3 !important;
-    background: #30415e !important;
-  }
 }
 
 /* Independent Manual assignment accordion; Automatic is the Monthly Smart Scheduler disclosure. */
@@ -2141,20 +1973,6 @@
 }
 :root[data-theme="dark"] .assignment-tools-manual .bulk-assignment-summary h2{color:#f7f9ff}
 :root[data-theme="dark"] .assignment-tools-manual .bulk-assignment-summary .subtle{color:#d4e0ef}
-
-/* The selected template count is a status chip, not muted body copy. */
-:root[data-theme="dark"] .template-picker-head>span{
-  color:#ffffff!important;
-  background:#354675!important;
-  border:1px solid #7186c0!important;
-  border-radius:999px!important;
-  padding:6px 11px!important;
-  font-size:12px!important;
-  font-weight:800!important;
-  line-height:1.35!important;
-  opacity:1!important;
-  text-shadow:none!important;
-}
 
 @media(max-width:760px){
   .assignment-tools-summary{align-items:flex-start;padding:15px}
