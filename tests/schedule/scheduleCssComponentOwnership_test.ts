@@ -58,17 +58,30 @@ const owners: Record<string, ComponentOwner> = {
 
 function staticClassNames(source: string): Set<string> {
   const classes = new Set<string>();
-  const pattern = /className\s*=\s*\{([^}]*)\}/gs;
+  const directPattern = /className\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g;
+  const expressionPattern = /className\\s*=\\s*\\{([^}]*)\\}/gs;
+  const tick = String.fromCharCode(96);
 
-  for (const match of source.matchAll(pattern)) {
-    const direct = match[1] ?? match[2];
-    const values = direct ? [direct] : [...(match[3] ?? "").matchAll(/["'`]([^"'`]+)["'`]/g)].map(item => item[1]);
+  const addValues = (values: string[]) => {
     for (const value of values) {
-      for (const token of value.split(/\s+/)) {
-        if (/^[A-Za-z_][\w-]*$/.test(token)) classes.add(token);
+      for (const token of value.split(/\\s+/)) {
+        if (/^[A-Za-z_][\\w-]*$/.test(token)) classes.add(token);
       }
     }
+  };
+
+  for (const match of source.matchAll(directPattern)) {
+    addValues([match[1] ?? match[2] ?? ""]);
   }
+
+  for (const match of source.matchAll(expressionPattern)) {
+    const expression = match[1];
+    const values = [...expression.matchAll(/["']([^"']+)["']/g)].map(item => item[1]);
+    const templateStart = expression.indexOf(tick);
+    if (templateStart >= 0) values.push(expression.slice(templateStart + 1).split("${")[0]);
+    addValues(values);
+  }
+
   return classes;
 }
 
