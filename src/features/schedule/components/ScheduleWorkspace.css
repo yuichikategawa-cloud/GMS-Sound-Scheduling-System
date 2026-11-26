@@ -1,27 +1,6 @@
 /* Schedule Workspace feature presentation. Control styles are loaded first from ScheduleWorkspaceControls.css to preserve the original cascade order. */
-/* Schedule-owned generation guidance, template controls and bulk action footer.
+/* Schedule-owned template controls and bulk action footer.
    Extracted from shared-components.css; later Schedule rules preserve the established cascade. */
-/* Requested desktop-only recurring generation guidance layout.
-   Mobile keeps its existing stacked presentation unchanged. */
-@media (min-width: 701px){
-  .generate-note{
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 24px;
-    row-gap: 9px;
-    align-items: start;
-  }
-  .generate-note-title{
-    grid-column: 1 / -1;
-  }
-  .generate-note p{
-    display: grid;
-    gap: 4px;
-    align-content: start;
-    min-width: 0;
-    margin: 0;
-  }
-}
 
 /* Desktop: make the template heading and its actions read as one toolbar. */
 @media (min-width: 761px){
