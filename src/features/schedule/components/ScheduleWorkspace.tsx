@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
 import "./ScheduleWorkspace-Controls.css";
 import "./ScheduleWorkspace-DailyServiceCards.css";
+import "./ScheduleWorkspace-BulkAssignmentSelect.css";
 import "./ScheduleWorkspace.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";

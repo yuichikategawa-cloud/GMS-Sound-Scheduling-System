@@ -1,0 +1,71 @@
+/* Bulk Assignment Center servant selector: the native select remains interactive while a crisp display layer shows the selected value. */
+/* The native select remains fully interactive and keeps detailed option
+   labels, but its own selected text is never painted. The visible value is a
+   single, crisp text layer above it, avoiding doubled/blurred glyphs. */
+.bulk-servant-select-wrap{
+ position:relative;
+ display:block;
+ min-width:0;
+ width:100%;
+}
+.bulk-servant-select-wrap>select{
+ position:absolute!important;
+ inset:0;
+ z-index:2;
+ width:100%!important;
+ height:100%;
+ min-height:40px;
+ margin:0;
+ opacity:0;
+ cursor:pointer;
+}
+.bulk-servant-select-wrap>select option{
+ color:var(--text-primary,#172033);
+}
+.bulk-servant-select-display{
+ position:relative;
+ z-index:1;
+ display:flex;
+ align-items:center;
+ box-sizing:border-box;
+ width:100%;
+ min-width:0;
+ min-height:40px;
+ overflow:hidden;
+ padding:9px 34px 9px 11px;
+ border:1px solid #d9e0ef;
+ border-radius:9px;
+ background:var(--surface-control,#fff);
+ color:var(--text-primary,#17233d);
+ font:inherit;
+ font-size:12px;
+ line-height:1.25;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+ pointer-events:none;
+}
+.bulk-servant-select-display::after{
+ content:"";
+ position:absolute;
+ right:13px;
+ top:50%;
+ width:7px;
+ height:7px;
+ border-right:2px solid currentColor;
+ border-bottom:2px solid currentColor;
+ transform:translateY(-70%) rotate(45deg);
+ opacity:.8;
+}
+.bulk-servant-select-wrap:focus-within .bulk-servant-select-display{
+ outline:2px solid var(--focus-border,#7886ef);
+ outline-offset:1px;
+}
+:root[data-theme="dark"] .bulk-servant-select-display{
+ background:var(--surface-control)!important;
+ color:var(--text-primary)!important;
+ border-color:var(--border-strong)!important;
+}
+:root[data-theme="dark"] .bulk-servant-select-wrap>select option{
+ background:#17243a;
+ color:#f2f5fb;
+}
