@@ -1158,33 +1158,6 @@
   background: #f8f9fc !important;
 }
 
-/* The swap dialog's close control belongs in the header's top-right corner. */
-.swap-modal .modal-head{
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-}
-
-.swap-modal .modal-head > div{
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.swap-modal .modal-head > button{
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  margin: 0;
-  align-self: flex-start;
-}
-
-@media (max-width: 760px){.swap-modal .modal-head{
-    align-items: flex-start;
-  }
-}
-
 /* --------------------------------------------------------------------------
    GMS 2026-11-03 final review: matrix selection, calendar, availability forms
    -------------------------------------------------------------------------- */
