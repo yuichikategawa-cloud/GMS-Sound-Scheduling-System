@@ -545,7 +545,7 @@ Deno.test("Personal upcoming assignments foundation has a dedicated Schedule sty
     assert(upcomingCss.includes(selector), "Personal upcoming assignments stylesheet must own " + selector);
   }
   assert(upcomingCss.includes("@media(max-width:720px){.my-upcoming-item"), "Upcoming assignment cards must retain their stacked mobile layout.");
-  assert(!workspaceCss.includes(".my-upcoming-panel{"), "The extracted upcoming panel foundation must not remain duplicated in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(".my-upcoming-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}"), "The extracted upcoming panel base declaration must not remain duplicated in ScheduleWorkspace.css; later mobile refinements are intentionally retained.");
   assert(!workspaceCss.includes(".my-upcoming-item{display:flex;"), "The extracted upcoming item foundation must not remain duplicated.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Dark-theme upcoming panel overrides must remain in the main cascade.");
   assert(workspaceCss.includes(".my-upcoming-item.category-vss"), "Later category-specific upcoming assignment refinements must remain in the main cascade.");
