@@ -322,3 +322,16 @@ No business logic, schedule behavior, theme values, selector declarations, or re
 ### Reconstruction anchor correction — ScheduleWorkspace calendar grouping — 26 November 2026
 
 The first CI run after extraction correctly failed because the management-pagination reconstruction helper still expected the dark calendar-switch selector that had just been moved into `ScheduleWorkspaceComponent.css`. Updated the management stylesheet insertion anchor to the stable following section comment, then reinserted the extracted dark-theme rules immediately before that comment. This preserves the original order: management pagination, calendar-switch dark rules, then daily schedule presentation. The byte-for-byte reconstruction test remains unchanged and must pass; no test was weakened.
+
+
+### Final validation — ScheduleWorkspace calendar grouping extraction — 26 November 2026
+
+Validated implementation head: `2394f5e00cd4fd712aa478f1a24f0e0b9e2a17c0`.
+
+- [Phase 1 full validation — 45768542184](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45768542184): passed; frontend, full Deno suite and rollback-only Staging SQL all green. The byte-for-byte legacy CSS Git blob reconstruction test passed, as did the new ScheduleWorkspace calendar ownership test.
+- [Modularity visual guardrails — 45768542211](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45768542211): passed; 64 layout checks, 16 screenshots, zero failures, 20 CSS files loaded. Evidence artifact: [15093475728](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45768542211/artifacts/15093475728).
+- [Staging QA — 45768542138](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45768542138): passed.
+- [Monthly Smart Scheduler — 45768542134](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45768542134): passed; isolated AI Worker deployment skipped.
+- [Production branch validation — 45768542143](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45768542143): passed.
+
+The first CI attempt correctly rejected a stale reconstruction anchor after the dark-theme selector was extracted. The helper was updated to use the stable next-section comment, and the original hash assertion was retained. The corrected head passed all five workflows. M2.1 remains in progress; no merge, Vercel Preview, Production deployment, Production database change, migration, secret, Edge Function or configuration change occurred.
