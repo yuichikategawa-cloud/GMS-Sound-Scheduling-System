@@ -232,7 +232,7 @@ Deno.test("ScheduleWorkspace CSS manifest preserves the legacy cascade import or
 Deno.test("Schedule dialog styles are owned by the ScheduleDialogs component", async () => {
   const component = await Deno.readTextFile("src/features/schedule/components/ScheduleDialogs.tsx");
   assert(
-    /import\\s+["']\\.\\/ScheduleDialogs\\.css["']/.test(component),
+    component.includes('import "./ScheduleDialogs.css";'),
     "ScheduleDialogs.tsx must import its component-owned stylesheet.",
   );
   const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleDialogs.css");
