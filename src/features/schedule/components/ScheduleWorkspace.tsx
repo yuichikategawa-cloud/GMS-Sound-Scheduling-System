@@ -15,6 +15,7 @@ import "./ScheduleWorkspace-PersonalScheduleSummary.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";
 import "./ScheduleWorkspace.css";
 import "./ScheduleWorkspace-MyNextServiceCards.css";
+import "./ScheduleWorkspace-PersonalMyDaysCardResponsive.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css";

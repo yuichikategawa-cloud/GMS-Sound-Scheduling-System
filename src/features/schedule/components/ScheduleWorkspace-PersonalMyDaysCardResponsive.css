@@ -1,0 +1,18 @@
+/* My Days summary-card layout and typography refinements.
+   Shared light/dark card surfaces remain in the Schedule theme cascade. */
+.my-days-card{display:grid;grid-template-columns:1fr;align-content:center;gap:3px}
+.my-days-card strong{margin:0;font-size:34px;line-height:1.1}
+.my-days-card small{line-height:1.45}
+@media(max-width:600px){
+  .my-days-card{grid-template-columns:1fr}
+  .my-days-card .my-schedule-label{grid-column:auto}
+  .my-days-card strong{grid-row:auto;font-size:30px}
+}
+:root[data-theme="dark"] .my-days-card small{color:#a3aec3!important}
+:root[data-theme="dark"] .my-days-card strong{color:#e4e7ff}
+@media(max-width:600px){
+  .my-days-card{padding:18px!important;gap:5px!important;min-height:132px}
+  .my-days-card .my-schedule-label{font-size:12px!important;line-height:1.25;letter-spacing:.1em}
+  .my-days-card strong{font-size:48px!important;line-height:1!important;font-weight:900!important}
+  .my-days-card small{font-size:14px!important;line-height:1.5;font-weight:650}
+}
