@@ -528,7 +528,10 @@ Deno.test("Recurring service-template creation form has a dedicated Schedule sty
   assert(formCss.includes(".new-template-help{grid-column:1/-1;"), "The extracted form stylesheet must own the helper copy base layout.");
   assert(managementPanels.includes('className="new-template-form"') && managementPanels.includes('className="new-template-help"'), "The recurring-template panel must retain its matching form and helper DOM.");
   for (const declaration of [
-    ".new-template-form input:not([type=\\\"checkbox\\\"]):focus",
+    ".new-template-form input:not([type=\"checkbox\"]),",
+    ".new-template-form select {",
+    ".new-template-form label {",
+    ".new-template-form input:not([type=\"checkbox\"]):focus",
     ".new-template-form .schedule-error",
     ".new-template-form>button{display:flex",
     ".new-template-help{grid-column:1/-1;text-align:center}",
