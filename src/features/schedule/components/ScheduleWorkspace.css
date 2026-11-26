@@ -1536,11 +1536,6 @@
 }
 :root[data-theme="dark"] .bulk-church-group > summary .link-btn{
   color: #c4bcff !important;
-}/* Servant's upcoming assignment heading was retaining its light-theme purple. */
-:root[data-theme="dark"] .bulk-assignment-cell > select{
-  background: #111c2e !important;
-  border-color: #465873 !important;
-  color: #f0f4fb !important;
 }
 :root[data-theme="dark"] .bulk-church-group > summary .link-btn{
   background: #283750 !important;
