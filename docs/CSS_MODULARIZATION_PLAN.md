@@ -412,3 +412,16 @@ The first ownership test found an additional `max-width:700px` `.bulk-matrix-too
 ### Reconstruction correction — matrix mobile media wrapper — 26 November 2026
 
 The first byte-for-byte reconstruction run after moving the 700px matrix toolbar rule found that the helper reinserted the component stylesheet's complete `@media(max-width:700px)` wrapper inside the original module's existing 700px media block. The component stylesheet correctly keeps a standalone media wrapper; the reconstruction helper now validates and strips that wrapper before inserting only the inner selector rule at the original position. The original Git blob hash assertion remains unchanged.
+
+
+### Final validation — Bulk Assignment Matrix header extraction — 26 November 2026
+
+Validated implementation head: `1b43bdfb50b28221de152b11aec3ad9c635e607c`.
+
+- [Phase 1 full validation — 45770975094](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45770975094): passed; frontend, full Deno suite and rollback-only Staging SQL all green. The byte-for-byte legacy CSS Git blob reconstruction and component matrix header ownership tests passed.
+- [Modularity visual guardrails — 45770975155](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45770975155): passed; 64 layout checks, 16 screenshots, zero failures, 22 CSS files loaded. Evidence artifact: [15093878651](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45770975155/artifacts/15093878651).
+- [Staging QA — 45770975157](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45770975157): passed.
+- [Monthly Smart Scheduler — 45770975110](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45770975110): passed; isolated AI Worker deployment skipped.
+- [Production branch validation — 45770975119](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45770975119): passed.
+
+The first ownership test found the 700px matrix-toolbar alignment rule still embedded in the transitional media block; it was moved into the component stylesheet. The subsequent byte-for-byte test caught a nested media wrapper in the reconstruction helper; the helper now reinserts only the inner rule into the original media block. The unchanged original Git blob hash assertion passed on the validated head. No test was weakened. No Vercel Preview or Production deployment occurred. M2.1 remains in progress.
