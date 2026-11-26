@@ -1,0 +1,5 @@
+/* Structural sticky positioning for the Bulk Assignment Actions column.
+   Loaded before ScheduleWorkspace.css; surface colors and shadows stay in the main cascade. */
+.bulk-row-actions{position:sticky;right:0}
+.bulk-matrix th:last-child,.bulk-matrix td:last-child{position:sticky;right:0;z-index:1}
+.bulk-matrix th:last-child{z-index:2}
