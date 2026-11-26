@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -14,6 +14,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewCellPresentation.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleGrid.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleCellTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixStickyActions.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixResponsive.css"),
@@ -21,7 +22,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -490,3 +491,24 @@ Deno.test("Grouped swap dialog polish has a dedicated Schedule stylesheet", asyn
   assertBalancedCss(swapCss, "ScheduleWorkspace-SwapDialog.css");
 });
 
+
+Deno.test("Daily Overview role-cell typography has a dedicated Schedule stylesheet", async () => {
+  const [typographyCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleCellTypography.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  assert(typographyCss.includes("@media (max-width: 760px)"), "Role-cell typography must retain its 760px mobile breakpoint.");
+  assert(typographyCss.includes(".daily-service-row .daily-assignee-cell > small{"), "The mobile role label selector must be owned by the typography stylesheet.");
+  assert(typographyCss.includes("font-size: 9px !important;"), "The role label font size must remain unchanged.");
+  assert(typographyCss.includes("white-space: nowrap !important;"), "The role label must retain its single-line behavior.");
+  assert(typographyCss.includes(".daily-service-row .daily-assignee-cell > span{"), "The mobile assignee value selector must be owned by the typography stylesheet.");
+  assert(typographyCss.includes("font-size: 10px !important;"), "The assignee value font size must remain unchanged.");
+  assert(typographyCss.includes("overflow-wrap: anywhere !important;"), "Long assignee names must remain able to wrap.");
+  assert(!workspaceCss.includes(".daily-service-row .daily-assignee-cell > small{\n    font-size: 9px !important;"), "Extracted label typography must not remain duplicated in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes(".daily-service-row .daily-assignee-cell > span{\n    font-size: 10px !important;"), "Extracted value typography must not remain duplicated in ScheduleWorkspace.css.");
+  const roleGridIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";');
+  const typographyIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewRoleCellTypography.css";');
+  assert(roleGridIndex >= 0 && typographyIndex > roleGridIndex, "Role-cell typography must load after the role-grid structure.");
+  assertBalancedCss(typographyCss, "ScheduleWorkspace-DailyOverviewRoleCellTypography.css");
+});
