@@ -3,15 +3,18 @@
 **Last verified:** 26 November 2026 (Asia/Jakarta)  
 **Purpose:** Reuse this record before future releases so that the same Production–Staging investigation is not repeated unnecessarily. Update the dated audit section only when a new read-only comparison establishes a changed state.
 
+**Read the [GMS Implementation and Release Rules](../IMPLEMENTATION_AND_RELEASE_RULES.md) before starting work.** That handbook is the durable authority for implementation, Git workflow, approval gates, testing, product behavior, and deployment rules. This file remains the dated record of observed Production/Staging parity.
+
 ## Protected release rules
 
 1. **Drift-only promotion.** Promote only a verified Production requirement that is genuinely absent from Production. Before proposing SQL, prove that no equivalent object or behavior already exists under another migration name/version.
 2. **Never promote Staging-only SQL or data into Production.** Staging may contain experiments, test support, additional overloads, bootstrap scripts, or branch-specific migrations.
 3. **Do not compare migration counts as a parity test.** Migration filenames, version timestamps, and names may differ even when the resulting objects are equivalent.
-4. **Do not wholesale-merge `develop` into `main`.** The histories have diverged. Compare exact file contents and reconcile selected paths; commit-count ahead/behind values are not an application-parity measure in this repository.
-5. **Production requires a separate release gate.** The Vercel project is Git-connected. A merge to `main` may trigger a Production deployment. Confirm the PR head, base, checks, and deployment implications before merging. Do not run Production migrations, change Production functions/secrets/cron, or deploy Production without explicit approval.
-6. **Keep Production's narrower privileges.** A broader Staging GRANT is not a missing Production capability when the application only needs a narrower column-level privilege. Never copy broad Staging grants into Production for convenience.
-7. **No data parity operation by default.** This audit compared database catalogs and selected configuration metadata, not application rows or user data. Do not copy Staging business data to Production.
+4. **Do not wholesale-merge `develop` into `main` or `main` into `develop`.** Their histories are intentionally divergent from selective reconciliation and squash-merge release practices. Ahead/behind counts are expected historical metadata, not an application-parity measurement or a reason to merge branches wholesale.
+5. **Reconcile by evidence, not commit ancestry.** Compare exact source files/blob identities, tests, workflow definitions, migration provenance, live database catalogs, and runtime behavior as separate layers. Promote only selected, reviewed changes that are required by the target environment. A squash merge creates a new commit identity; do not try to reconstruct feature ancestry from commit counts.
+6. **Production requires a separate release gate.** The Vercel project is Git-connected. A merge to `main` may trigger a Production deployment. Confirm the PR head, base, checks, and deployment implications before merging. Do not run Production migrations, change Production functions/secrets/cron, or deploy Production without explicit approval.
+7. **Keep Production's narrower privileges.** A broader Staging GRANT is not a missing Production capability when the application only needs a narrower column-level privilege. Never copy broad Staging grants into Production for convenience.
+8. **No data parity operation by default.** This audit compared database catalogs and selected configuration metadata, not application rows or user data. Do not copy Staging business data to Production.
 
 ## Environment identifiers
 
@@ -27,9 +30,10 @@ Vercel project: `gms-sound-scheduling-system`, project ID `prj_mKARDl6G5oR5jEF0x
 ### Git
 
 - `main`: `8014df20d3f0641869151f446734254bcd062487` (Production release).
-- `develop`: `5cac9c3a3475c59cbfc510d84034f30121a4a6bf` at audit time.
-- The two branch histories are divergent. The GitHub compare endpoint reported 634/15 commit differences because the release history has been selectively reconciled and squash-merged. Do not interpret that as 634 missing source changes.
-- At audit time, all 34 application source paths surfaced by the two-way compare had identical blob SHAs on `main` and `develop`.
+- `develop`: `5cac9c3a3475c59cbfc510d84034f30121a4a6bf` at the initial audit time, before the later documentation/CI PR #155 integration.
+- The two branch histories are divergent. The GitHub compare endpoint reported 634/15 commit differences at the initial audit snapshot because the release history has been selectively reconciled and squash-merged. After PR #155 was squash-merged into `develop`, the compare report was 635 ahead / 15 behind. These values are historical graph metadata, not missing source-change counts.
+- At the initial audit time, all 34 application source paths surfaced by the two-way compare had identical blob SHAs on `main` and `develop`.
+- **Permanent interpretation:** this divergence is expected and intentional. Do not launch another wholesale merge, history rewrite, reset, or force-push to make the graph appear aligned. For future releases, record the current branch SHAs and compare the actual changed paths and behavior. A commit-count change alone does not establish drift.
 
 ### Live database catalog
 
@@ -120,8 +124,8 @@ Keep these Staging-specific assertions; reconcile CI execution rather than repla
 
 Perform these checks before each Production release:
 
-1. Read this file first. Record the latest verified `main` and `develop` SHAs and identify what has changed since this baseline.
-2. Compare current branch file contents in both directions. Treat source, tests, workflow configuration, migrations, and environment settings as separate categories.
+1. Read the [Implementation and Release Rules](../IMPLEMENTATION_AND_RELEASE_RULES.md) and this file first. Record the latest verified `main` and `develop` SHAs and identify what has changed since this baseline.
+2. Compare current branch file contents in both directions. Treat source, tests, workflow configuration, migrations, and environment settings as separate categories. Do not use ahead/behind counts as a reason for wholesale merging.
 3. Compare live Production and Staging catalogs read-only: tables/columns, constraints, indexes, RLS policies, grants, functions and signatures, triggers, enums, and relevant extension placement.
 4. Compare cron job names/schedules/active flags and inspect command definitions. Separate app behavior from environment-specific schedules.
 5. Compare Edge Function source and version metadata. Compare only secret names unless an explicit secret audit is approved; never print secret values.
@@ -137,4 +141,5 @@ Perform these checks before each Production release:
 - Production: untouched by that cleanup.
 - Current approved array-based grouped-swap API: preserved.
 - Remaining Staging-only weekend replacement RPC: not removed; provenance/callers still require review.
+- The main/develop divergence remains expected; no wholesale merge or history rewrite is required to address it.
 - This file is the persistent starting point for future parity audits. Add a new dated status section rather than redoing the entire baseline investigation.
