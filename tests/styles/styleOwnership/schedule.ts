@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewHeaderCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewResponsiveCss, dailyOverviewHeaderCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -11,10 +11,40 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-GenerationGuidance.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePicker.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkApplyFooter.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewResponsiveCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss;
 }
+
+Deno.test("Daily overview responsive refinements have a dedicated Schedule stylesheet", async () => {
+  const [responsiveCss, workspaceCss] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewResponsive.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+  ]);
+  for (const selector of [
+    ".daily-card > .daily-head",
+    ".daily-head-right",
+    ".daily-locations",
+    ".daily-location-name",
+    ".daily-service-table-head",
+    ".daily-service-row",
+    ".daily-service-identity",
+    ".daily-assignee-cell",
+    ".daily-service-row.role-count-3",
+    ".daily-service-row.role-count-2",
+    ".app-shell[data-theme=\"dark\"] .daily-service-row .daily-assignee-cell",
+  ]) {
+    assert(responsiveCss.includes(selector), "Daily overview responsive stylesheet must own " + selector);
+  }
+  assert(responsiveCss.includes("@media (max-width: 760px)"), "Daily overview phone/tablet refinements must retain the 760px breakpoint.");
+  assert(responsiveCss.includes("var(--church-band, #405a78)"), "Church identity tint must remain in the daily overview refinement layer.");
+  assert(!workspaceCss.includes("padding: 13px 14px !important;"), "The extracted daily-card mobile header padding must not remain duplicated.");
+  assert(!workspaceCss.includes("@media (max-width: 760px){.daily-service-row.role-count-3{"), "The moved daily role-count mobile rule must not remain duplicated.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .daily-service-row{'), "Later daily overview dark-theme refinements must remain in the main cascade.");
+  assert(workspaceCss.includes(".daily-role-cells{ display: contents; }"), "Later role-cell structure refinements must remain in their original cascade position.");
+  assertBalancedCss(responsiveCss, "ScheduleWorkspace-DailyOverviewResponsive.css");
+});
 
 Deno.test("Daily Overview mobile header styles are isolated after the workspace cascade", async () => {
   const [headerCss, workspaceCss, scheduleComponent] = await Promise.all([
