@@ -138,7 +138,7 @@ Re-run relevant measurements from the latest `develop` before each implementatio
 | ID | Milestone | Priority | Initial status | Primary output |
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | Foundation | **Complete** | This inventory and measured baseline |
-| M1 | Strengthen modularity and visual regression guardrails | High | Not started | Automated dependency, CSS, and visual validation |
+| M1 | Strengthen modularity and visual regression guardrails | High | In progress | Automated dependency, CSS, and visual validation |
 | M2 | CSS architecture modularization | Highest implementation priority | Not started | Smaller, owned, scoped feature styles; consistent tokens and cascade |
 | M3 | Feature component and state decomposition | High | Not started | Smaller cohesive components and feature hooks |
 | M4 | Application composition and root orchestration | High | Not started | Thin `App.tsx`, clear session/navigation/dashboard controllers |
@@ -167,22 +167,28 @@ M0 is the only milestone completed at initial publication. Existing architecture
 
 ### M1 — Strengthen modularity and visual regression guardrails
 
-**Status: Not started**
+**Status: In progress**
 
 Purpose: establish adequate automated checks before changing high-risk CSS and shared components.
 
+**M1.1 implementation note — 26 November 2026**
+
+This first implementation slice strengthens static architecture and CSS regression checks without changing application runtime code or visual styling. The import scanner now covers static/type imports, side-effect imports, re-exports, literal dynamic imports, and TypeScript path mappings. The CSS guard scans every stylesheet under `src`, checks structural delimiter/string/comment integrity and disallows cross-feature CSS imports, and emits advisory counts for repeated selector groups, `!important`, and hard-coded hex color values. Existing Vite build CI continues to parse the actual CSS grammar.
+
+**Still outstanding before M1 can be complete:** split the existing 97 KB CSS ownership test into smaller suites while preserving all assertions; add a repeatable browser-level smoke/visual suite for the critical screens and theme/viewport matrix; and verify visual baselines only through a non-Production environment. No browser framework or Preview deployment was added in this slice.
+
 Work items:
-- [ ] Review and preserve the current feature dependency graph test. Extend it only where it misses real boundaries (including alias imports or new module conventions if introduced).
-- [ ] Define and enforce the intended dependency direction: shared contracts/primitives at the bottom, feature internals within their own feature, app composition at the top.
-- [ ] Split the large CSS ownership test into maintainable suites (global tokens/base, shared primitives, feature ownership, theme behavior, responsive behavior).
-- [ ] Add CSS parsing/lint validation and a report for duplicate selector groups, unnecessary `!important`, and hard-coded color literals. Allow documented exceptions for dynamic or brand-specific values.
+- [x] Extend the feature dependency graph guard to recognize side-effect/static imports, type imports, re-exports, literal dynamic imports, and configured TypeScript `paths` aliases.
+- [x] Enforce the dependency direction in CI: feature internals stay within their feature and may use shared contracts; shared modules may not depend on app or feature implementations; app composition may depend on features.
+- [ ] Split the existing large CSS ownership suite into smaller responsibility-based suites (global foundation, shared primitives, feature ownership, theme behavior, and responsive behavior) without losing its current assertions.
+- [x] Add a CI CSS structure guard for comments, strings, braces, parentheses, brackets, and cross-feature CSS imports. Emit an advisory diagnostic count for repeated selector groups, `!important`, and hard-coded hex color values. Vite's production build remains the CSS grammar parser; legacy diagnostic counts are not blocking thresholds until visual baselines and exceptions are established.
 - [ ] Establish browser-level smoke/visual checks for Schedule, Availability, Servant Information, Requests/Inbox, light theme, dark theme, and mobile viewport widths.
 - [ ] Ensure baseline screenshots or equivalent visual references are captured only from a verified non-Production environment.
 - [ ] Document how the visual checks are run and what is considered an intentional visual change.
 
 Acceptance criteria:
 - [ ] Architecture tests detect forbidden cross-feature imports and cycles.
-- [ ] CSS is parsed/validated in CI; exceptions are explicit and reviewable.
+- [x] CSS is parsed by the Vite production build and its structure/feature ownership is checked by dedicated CI tests. Legacy selector/color/`!important` diagnostics remain advisory pending visual baselines.
 - [ ] CSS ownership tests are split into understandable suites without losing existing assertions.
 - [ ] At least the critical mobile and dark-mode screens have repeatable browser verification.
 - [ ] CI is green on the milestone PR head.
@@ -351,7 +357,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 | ID | Milestone | Status | PR / merge evidence | Last updated |
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | **Complete** | Static review at `b75061ca604e11241e156d2b1e3d1c742d5f8b93` | 26 Nov 2026 |
-| M1 | Dependency, CSS, and visual regression guardrails | Not started | — | 26 Nov 2026 |
+| M1 | Dependency, CSS, and visual regression guardrails | **In progress** | `feature/m1-architecture-css-guardrails` (PR pending) | 26 Nov 2026 |
 | M2 | CSS architecture modularization | Not started | — | 26 Nov 2026 |
 | M3 | Feature component and state decomposition | Not started | — | 26 Nov 2026 |
 | M4 | Application composition and root orchestration | Not started | — | 26 Nov 2026 |
@@ -360,13 +366,14 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 ### Current next action
 
-Start with **M1 — Strengthen modularity and visual regression guardrails**. Its first deliverable should be a small review/PR plan for CSS validation and browser checks, without restructuring production code. Once the guardrails are available, begin **M2.1 — Schedule Workspace CSS**, the largest and highest-impact stylesheet.
+Continue **M1 — Strengthen modularity and visual regression guardrails**. The dependency graph and CSS structure guardrails are now implemented on `feature/m1-architecture-css-guardrails`. Remaining M1 work is to split the existing CSS ownership suite into smaller files and establish repeatable browser-level visual checks using a verified non-Production environment. Do not start **M2.1 — Schedule Workspace CSS** until M1's remaining acceptance criteria are met or a deliberate re-sequencing decision is recorded.
 
 ## 8. Change log
 
 | Date (Asia/Jakarta) | Update | Evidence |
 |---|---|---|
 | 26 Nov 2026 | Created roadmap; completed static baseline review; measured CSS/source structure; established M0–M6 milestones. No application code changed. | Baseline `develop` commit `b75061ca604e11241e156d2b1e3d1c742d5f8b93` |
+| 26 Nov 2026 | Started M1.1 on `feature/m1-architecture-css-guardrails`: expanded import graph coverage, added CSS structure/ownership guardrails and advisory CSS diagnostics, and wired both into the existing regression workflow. M1 remains in progress; CSS suite decomposition and browser visual checks are outstanding. | Based on `develop` `8f1654f9cbd6391c2cff61bff2dc07f2b72fb143`; PR pending |
 
 ---
 
