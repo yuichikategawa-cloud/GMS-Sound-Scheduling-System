@@ -386,7 +386,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 ### Current next action
 
-**M1 is complete.** PR #158 was squash-merged into `develop` as `aeab105046f23aa9df2fceaffe5fce1349205f5c`. **M2.1 is underway in PR #161.** The first extraction isolates filter and disclosure controls into `ScheduleWorkspace-Controls.css`, retains original cascade order, and updates the style ownership tests. Await CI/browser evidence before considering merge; continue with the next cohesive Schedule CSS group only after this slice is verified. Keep the authenticated live-app and pixel-diff suite deferred until a dedicated non-Production test identity/environment is available.
+**M1 is complete.** PR #158 was squash-merged into `develop` as `aeab105046f23aa9df2fceaffe5fce1349205f5c`. **The first M2.1 slice is complete.** PR #161 was squash-merged as `93f06912a06b7f1e46c262f027fd35a858c84c7a`; the Schedule filter and disclosure styles now have a dedicated stylesheet and all applicable CI/browser checks passed. Continue M2.1 with a responsibility map and carefully scoped extraction of the daily service card styles. Keep the authenticated live-app and pixel-diff suite deferred until a dedicated non-Production test identity/environment is available.
 
 ## 8. Change log
 
@@ -398,6 +398,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 | 26 Nov 2026 | Verified all five M1 workflows on head `b2a0a76a4d838c0a317ec0dd39fc621341931dfd`: Modularity visual guardrails (64 layout checks, 16 screenshots), Staging QA, Monthly Smart Scheduler, Production branch validation, and full Phase 1 validation all passed. | Workflow runs `45746955531`, `45746955519`, `45746955520`, `45746955535`, `45746955543` |
 | 26 Nov 2026 | Squash-merged PR #158 into `develop`; M1 completed. Began M2.1 Schedule Workspace CSS decomposition. No Production deployment, database migration, or runtime business-rule change is authorized by this milestone. | Merge commit `aeab105046f23aa9df2fceaffe5fce1349205f5c` |
 | 26 Nov 2026 | Opened M2.1 PR #161 to extract Schedule filter/disclosure controls into a dedicated stylesheet, preserving cascade order and updating style ownership tests. CI and browser checks are pending. | [PR #161](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/161), head `289ead5b51a07f1a6589acdea86d8c33dcd0c62e` |
+| 26 Nov 2026 | Merged PR #160 to correct the milestone overview (M1 Complete, M2 In progress), then merged PR #161. The Schedule filter/disclosure CSS extraction passed all applicable CI and browser checks; the remaining M2.1 work stays open. | `880d48e45bc9002303af12f8ee81ccb05034f5ce`; `93f06912a06b7f1e46c262f027fd35a858c84c7a` |
 
 ---
 
@@ -409,6 +410,3 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 - [CSS style ownership test](../tests/styles/styleOwnership_test.ts) — current CSS ownership and source-level regression assertions.
 
 **Rule:** Future modularity work must refer to this roadmap and update its milestone status/evidence as part of the same PR that changes implementation. This document must remain current as milestones progress.
-
-| 26 Nov 2026 | PR #160 merged; roadmap documentation reconciled so M1 is Complete and M2 is In progress. | `880d48e45bc9002303af12f8ee81ccb05034f5ce` |
-| 26 Nov 2026 | PR #161 merged; M2.1 first slice extracted Schedule filters and disclosure controls into `ScheduleWorkspace-Controls.css`. All applicable CI and browser visual checks passed. M2.1 remains partially complete. | `93f06912a06b7f1e46c262f027fd35a858c84c7a` |
