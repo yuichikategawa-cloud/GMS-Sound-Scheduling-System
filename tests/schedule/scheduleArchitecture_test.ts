@@ -1,5 +1,7 @@
 /// <reference lib="deno.ns" />
 
+import { readScheduleStyles } from "../styles/styleOwnership/helpers.ts";
+
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
@@ -274,7 +276,7 @@ Deno.test("Monthly scheduler delegates role rendering to a presentation module",
 Deno.test("Bulk assignment matrix columns and monthly workload editor keep balanced desktop layouts", async () => {
   const [panels, scheduleCss, servantPanel, servantCss] = await Promise.all([
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url)),
-    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+    readScheduleStyles(),
     Deno.readTextFile(new URL("../../src/features/servants/components/ServantInformationPanel.tsx", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/servants/components/ServantInformationPanel.css", import.meta.url)),
   ]);
@@ -316,7 +318,7 @@ Deno.test("Schedule calendar filters reset when the authenticated account or rol
 });
 
 Deno.test("Servant-facing mobile schedule typography is prominent and readable", async () => {
-  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+  const styles = await readScheduleStyles();
 
   assert(styles.includes("@media(max-width:600px)") &&
     styles.includes(".my-days-card strong{font-size:48px!important") &&
@@ -329,7 +331,7 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
 });
 
 Deno.test("Calendar date headers stay distinct and next-service titles are prominent at every breakpoint", async () => {
-  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+  const styles = await readScheduleStyles();
 
   const dateStyle = styles.slice(styles.lastIndexOf("/* Calendar date headers should read as distinct day markers"));
   assert(dateStyle.includes(".monthly-church-date>h4,") &&
@@ -347,7 +349,7 @@ Deno.test("Calendar date headers stay distinct and next-service titles are promi
 
 
 Deno.test("Calendar date headers have clear visual hierarchy in both themes", async () => {
-  const styles = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url));
+  const styles = await readScheduleStyles();
   assert(styles.includes(".monthly-church-date>h4{\n  font-size:18px!important;") &&
     styles.includes(".daily-card>.daily-head .daily-date,") &&
     styles.includes("font-size:18px!important;"),
