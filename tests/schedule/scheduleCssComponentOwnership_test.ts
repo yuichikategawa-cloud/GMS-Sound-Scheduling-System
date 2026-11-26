@@ -75,7 +75,7 @@ function staticClassNames(source: string): Set<string> {
 
 function dynamicClassNamePrefixes(source: string): Set<string> {
   const prefixes = new Set<string>();
-  const pattern = /className\s*=\s*\{([^}]*)\\}/gs;
+  const pattern = /className\s*=\s*\{([^}]*)\}/gs;
   const tick = String.fromCharCode(96);
   for (const match of source.matchAll(pattern)) {
     const templateStart = match[1].indexOf(tick);
