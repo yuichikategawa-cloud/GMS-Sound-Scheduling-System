@@ -360,9 +360,10 @@ Deno.test("Daily service category foundation has a dedicated Schedule stylesheet
 });
 
 Deno.test("Bulk Assignment Center foundation has a dedicated Schedule stylesheet", async () => {
-  const [bulkCss, workspaceCss] = await Promise.all([
+  const [bulkCss, workspaceCss, matrixSizingCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentCenter.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
   ]);
   for (const selector of [".bulk-assignment-center{", ".bulk-assignment-heading,", ".bulk-copy-panel{", ".bulk-copy-controls{", ".bulk-matrix-toolbar{", ".bulk-matrix-wrap{", ".bulk-matrix{", ".bulk-preview-panel{"]) {
     assert(bulkCss.includes(selector), "Bulk Assignment Center foundation must own " + selector);
@@ -370,6 +371,6 @@ Deno.test("Bulk Assignment Center foundation has a dedicated Schedule stylesheet
   assert(bulkCss.includes("@media(max-width:700px)"), "Bulk Assignment Center mobile foundation must be extracted with its base styles.");
   assert(!workspaceCss.includes("/* Bulk Assignment Center */"), "The extracted foundational block must not remain duplicated in ScheduleWorkspace.css.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-center'), "Later dark-theme refinements must remain in their original ScheduleWorkspace.css cascade position.");
-  assert(workspaceCss.includes(".bulk-matrix{min-width:1010px}"), "Later bulk matrix sizing refinements must remain in ScheduleWorkspace.css.");
+  assert(matrixSizingCss.includes(".bulk-matrix{min-width:1010px}"), "Bulk matrix minimum width must be owned by its dedicated sizing stylesheet.");
   assertBalancedCss(bulkCss, "ScheduleWorkspace-BulkAssignmentCenter.css");
 });
