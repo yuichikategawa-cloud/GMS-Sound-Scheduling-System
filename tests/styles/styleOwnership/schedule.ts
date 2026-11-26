@@ -716,6 +716,8 @@ Deno.test("Personal next-serving schedule service rows have a dedicated Schedule
     ':root[data-theme="dark"] .my-next-service{',
     ".my-next-service>b{",
     "@media(max-width:520px){",
+    ".my-next-service{gap:5px;padding:13px 14px}",
+    ".my-next-service>span{font-size:14px!important;line-height:1.45}",
     "@media(max-width:600px){",
   ]) {
     assert(nextServiceCss.includes(selector), "Personal next-service stylesheet must own " + selector);
