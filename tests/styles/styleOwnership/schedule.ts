@@ -1,13 +1,14 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardCategories.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentSelect.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentCenter.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-GenerationGuidance.css"),
   ]);
   return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + workspaceCss;
 }
@@ -166,6 +167,19 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
   assert(scheduleCss.includes("@media (max-width: 430px)"), "Schedule compact-phone overrides must retain the 430px breakpoint.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
   assertBalancedCss(globalCss, "src/styles/dark-theme.css");
+});
+
+Deno.test("Recurring-generation desktop guidance has a dedicated Schedule stylesheet", async () => {
+  const [guidanceCss, workspaceCss] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-GenerationGuidance.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+  ]);
+  assert(guidanceCss.includes("@media (min-width: 701px)"), "Generation guidance desktop layout must retain its original breakpoint.");
+  assert(guidanceCss.includes(".generate-note{"), "The generation guidance container layout must be owned by its dedicated stylesheet.");
+  assert(guidanceCss.includes(".generate-note-title{"), "The guidance title must span both desktop columns.");
+  assert(guidanceCss.includes(".generate-note p{"), "Guidance paragraphs must retain their compact desktop grid layout.");
+  assert(!workspaceCss.includes("/* Requested desktop-only recurring generation guidance layout."), "The extracted desktop guidance block must not remain duplicated in ScheduleWorkspace.css.");
+  assertBalancedCss(guidanceCss, "ScheduleWorkspace-GenerationGuidance.css");
 });
 
 Deno.test("Schedule recurring-generation guidance retains readable semantic contrast", async () => {
