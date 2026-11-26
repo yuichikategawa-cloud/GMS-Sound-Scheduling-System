@@ -547,15 +547,9 @@
 
 .template-picker-head .clear-btn{margin-left:auto}
 
-.generate-footer{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:13px}
-
-.generate-footer label{display:grid;gap:5px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase}
-
-.generate-footer input,.generate-footer select{min-height:39px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);font:inherit;text-transform:none}
-
 .generate-note{font-size:10px;color:var(--muted);margin:11px 0 0;line-height:1.5}
 
-@media(max-width:700px){.template-options{grid-template-columns:1fr}.generate-footer{align-items:stretch;flex-direction:column}.generate-footer label,.generate-footer input,.generate-footer select,.generate-footer button{width:100%}.schedule-location-group{padding:10px}}
+@media(max-width:700px){.template-options{grid-template-columns:1fr}.schedule-location-group{padding:10px}}
 
 /* Readability refinements: workload, recurring generator, and schedule filters */
 .workload-preview{display:grid;gap:9px;margin-top:16px;padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}
