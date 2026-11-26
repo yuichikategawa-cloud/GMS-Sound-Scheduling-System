@@ -63,21 +63,6 @@
 :root[data-theme="dark"] .filter-panel-collapsible[open] > .filter-title{
   border-bottom: 0 !important;
 }
-:root[data-theme="dark"] .assignment-field-feedback.blocked{
-  background: #492b36 !important;
-  border-color: #784452 !important;
-  color: #ffc6cf !important;
-}
-:root[data-theme="dark"] .assignment-field-feedback.warning{
-  background: #493a25 !important;
-  border-color: #755c37 !important;
-  color: #ffe0a8 !important;
-}
-:root[data-theme="dark"] .assignment-field-feedback.clear{
-  background: #193d34 !important;
-  border-color: #326a58 !important;
-  color: #a9ebcc !important;
-}
 :root[data-theme="dark"] .role-assignment-field{
   color: #e4ebf5 !important;
 }
@@ -996,11 +981,6 @@
   min-width: 0;
 }
 
-.bulk-assignment-cell > select{
-  width: 100%;
-  min-width: 160px;
-}
-
 .assignment-field-feedback{
   display: flex;
   align-items: flex-start;
@@ -1046,9 +1026,6 @@
 
 @media (max-width: 760px){.bulk-assignment-cell > select{
     min-width: 155px;
-  }.assignment-field-feedback{
-    min-width: 150px;
-    font-size: 10px;
   }
 }
 
@@ -1099,10 +1076,6 @@
   text-shadow: none !important;
 }
 
-/* Same-church, same-day non-overlapping assignments are normal and need no amber note. */
-.assignment-field-feedback.warning{
-  margin-top: 5px;
-}
 
 /* Daily overview rebuilt as a compact church-grouped matrix, matching Assignments. */
 .daily-card{
@@ -2076,23 +2049,7 @@
 .daily-service-role>b{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}
 @media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-role>b{font-size:12px;}}
 
-/* Warning/status glyphs should remain subordinate to the message text. */
-.assignment-field-feedback svg{
- width:10px!important;
- height:10px!important;
- min-width:10px;
- flex:0 0 10px!important;
- margin-top:2px;
-}
 
-/* Keep workload warnings as short content-sized chips instead of full-width
-   bars, and improve service-name / role / servant readability. */
-.bulk-assignment-cell>.assignment-field-feedback.warning{
-  width:fit-content;
-  max-width:100%;
-  justify-self:start;
-  box-sizing:border-box;
-}
 .daily-service-role>span{
   font-size:11px;
   line-height:1.25;
@@ -2105,24 +2062,10 @@
   .daily-service-role>b{font-size:13px}
 }
 
-/* Bulk Assignment Center: keep the selector aligned to the compact warning
-   beneath it instead of filling the entire wide matrix column. */
-.bulk-assignment-cell{
-  width:min(100%,356px);
-  max-width:356px;
-  min-width:0;
-  grid-template-columns:minmax(0,1fr);
-}
 .bulk-assignment-cell>.bulk-servant-select-wrap{
   width:100%;
   max-width:356px;
   min-width:0;
-}
-.bulk-assignment-cell>.assignment-field-feedback.warning{
-  width:fit-content!important;
-  max-width:100%;
-  justify-self:start;
-  box-sizing:border-box;
 }
 
 /* Larger service names make the service block identifiable at a glance. */
