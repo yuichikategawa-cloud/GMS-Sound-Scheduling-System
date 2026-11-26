@@ -2694,42 +2694,12 @@
 .daily-church-tabs button.selected{border-color:#7770e6;background:#eeedff;box-shadow:inset 0 0 0 1px #7770e6}
 .daily-church-tabs button b{font-size:12px;line-height:1.3}
 .daily-church-tabs button span{font-size:10px;color:var(--muted,#68758b);white-space:nowrap}
-.daily-service-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
-.daily-service-card{
-  min-width:0;padding:12px;border:1px solid var(--line,#dce3ee);
-  border-radius:12px;background:var(--card,#fff);box-shadow:0 2px 8px rgba(17,31,57,.035);
-}
-.daily-service-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
-.daily-service-card-heading>div{display:grid;gap:4px;min-width:0}
-.daily-service-card-heading>div>b{font-size:13px;color:var(--ink,#243047);line-height:1.35;overflow-wrap:anywhere}
-.daily-service-card-heading>div>span{font-size:11px;color:var(--muted,#68758b);font-variant-numeric:tabular-nums}
-.daily-service-card-heading>small{flex:none;padding:4px 7px;border-radius:999px;font-size:9px;font-weight:800;white-space:nowrap}
-.daily-service-card-heading>small.service-ready{background:#e9f7ef;color:#18794e}
-.daily-service-card-heading>small.service-pending{background:#fff4df;color:#8c5b17}
-.daily-service-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.daily-service-role{display:grid;gap:4px;min-width:0;padding:9px;border:1px solid var(--line,#e4e9f0);border-radius:9px;background:var(--surface,#f8fafc)}
-.daily-service-role>span{font-size:9px;font-weight:850;color:var(--muted,#68758b);letter-spacing:.04em;text-transform:uppercase}
-.daily-service-role>b{font-size:11px;line-height:1.35;color:var(--ink,#26354d);overflow-wrap:anywhere}
-.daily-service-role.missing{border-color:#e7c8c4;background:#fff7f5}
-.daily-service-role.missing>b{color:#a33d32}
-.daily-service-role.optional{border-style:dashed}
-.daily-service-role-grid.roles-3 .daily-service-role:last-child{grid-column:1/-1}
 :root[data-theme="dark"] .calendar-period-accordion{background:#1b263a;border-color:#3a4963}
 :root[data-theme="dark"] .calendar-period-accordion>summary{color:#edf3fb}
 :root[data-theme="dark"] .calendar-period-accordion>summary>small{color:#bdcbe0}
 :root[data-theme="dark"] .daily-church-tabs button{background:#202e44;border-color:#40516d;color:#eef3fb}
 :root[data-theme="dark"] .daily-church-tabs button.selected{background:#34335c;border-color:#9991ff;box-shadow:inset 0 0 0 1px #9991ff}
 :root[data-theme="dark"] .daily-church-tabs button span{color:#c0cce0}
-:root[data-theme="dark"] .daily-service-card{background:#1b263a;border-color:#40516d;box-shadow:0 2px 8px rgba(0,0,0,.13)}
-:root[data-theme="dark"] .daily-service-card-heading>div>b{color:#f0f4fb}
-:root[data-theme="dark"] .daily-service-card-heading>div>span{color:#c2cee0}
-:root[data-theme="dark"] .daily-service-card-heading>small.service-ready{background:#194534;color:#a4ebc7}
-:root[data-theme="dark"] .daily-service-card-heading>small.service-pending{background:#4a3823;color:#ffdda1}
-:root[data-theme="dark"] .daily-service-role{background:#202e44;border-color:#40516d}
-:root[data-theme="dark"] .daily-service-role>span{color:#bdcbe0}
-:root[data-theme="dark"] .daily-service-role>b{color:#f0f4fb}
-:root[data-theme="dark"] .daily-service-role.missing{background:#422d35;border-color:#80505a}
-:root[data-theme="dark"] .daily-service-role.missing>b{color:#ffd0d0}
 @media(max-width:760px){
   .schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .calendar-period-accordion>summary{align-items:flex-start;flex-wrap:wrap}
