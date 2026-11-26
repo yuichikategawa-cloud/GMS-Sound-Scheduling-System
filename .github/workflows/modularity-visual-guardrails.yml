@@ -1,0 +1,52 @@
+name: Modularity visual guardrails
+
+on:
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - "src/**/*.css"
+      - "src/App.css"
+      - "tests/browser/**"
+      - "tests/styles/**"
+      - ".github/workflows/modularity-visual-guardrails.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-visual-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser smoke script syntax
+        run: node --check tests/browser/modularityVisualSmoke.cjs
+
+      - name: Install isolated Playwright runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/gms-modularity-playwright" --no-audit --no-fund playwright
+          "$RUNNER_TEMP/gms-modularity-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run feature CSS browser smoke matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT_MODULE_PATH="$RUNNER_TEMP/gms-modularity-playwright/node_modules/playwright"
+          export VISUAL_ARTIFACT_DIR="$RUNNER_TEMP/gms-modularity-visual-evidence"
+          node tests/browser/modularityVisualSmoke.cjs
+      - name: Upload browser screenshots as review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gms-modularity-visual-evidence
+          path: ${{ runner.temp }}/gms-modularity-visual-evidence/
+          if-no-files-found: warn
+          retention-days: 7

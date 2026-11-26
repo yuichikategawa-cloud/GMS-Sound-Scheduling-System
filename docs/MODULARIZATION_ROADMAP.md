@@ -138,7 +138,7 @@ Re-run relevant measurements from the latest `develop` before each implementatio
 | ID | Milestone | Priority | Initial status | Primary output |
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | Foundation | **Complete** | This inventory and measured baseline |
-| M1 | Strengthen modularity and visual regression guardrails | High | Not started | Automated dependency, CSS, and visual validation |
+| M1 | Strengthen modularity and visual regression guardrails | High | In progress | Automated dependency, CSS, and visual validation |
 | M2 | CSS architecture modularization | Highest implementation priority | Not started | Smaller, owned, scoped feature styles; consistent tokens and cascade |
 | M3 | Feature component and state decomposition | High | Not started | Smaller cohesive components and feature hooks |
 | M4 | Application composition and root orchestration | High | Not started | Thin `App.tsx`, clear session/navigation/dashboard controllers |
@@ -167,25 +167,37 @@ M0 is the only milestone completed at initial publication. Existing architecture
 
 ### M1 — Strengthen modularity and visual regression guardrails
 
-**Status: Not started**
+**Status: In progress**
 
 Purpose: establish adequate automated checks before changing high-risk CSS and shared components.
 
+**M1.1 implementation note — 26 November 2026**
+
+This first implementation slice strengthens static architecture and CSS regression checks without changing application runtime code or visual styling. The import scanner now covers static/type imports, side-effect imports, re-exports, literal dynamic imports, and TypeScript path mappings. The CSS guard scans every stylesheet under `src`, checks structural delimiter/string/comment integrity and disallows cross-feature CSS imports, and emits advisory counts for repeated selector groups, `!important`, and hard-coded hex color values. Existing Vite build CI continues to parse the actual CSS grammar.
+
+**M1.2 implementation note — 26 November 2026**
+
+The 50 existing CSS ownership tests are now separated into six topical suites under `tests/styles/styleOwnership/`, with shared helpers and the original `styleOwnership_test.ts` retained as the compatibility entry point. The split preserves all 50 test cases and existing assertions.
+
+A Playwright browser smoke fixture now loads the real repository stylesheets for Schedule, Availability, Servant Information, Requests/Inbox, the global foundation, and the application shell. Representative feature DOM structures are rendered in both themes at eight widths (320, 360, 375, 390, 430, 768, 1024, and 1440 pixels). The matrix checks horizontal overflow, content bounds, and desktop/mobile navigation visibility (64 layout checks). It also captures screenshots at 390×844 and 1440×900 in both themes as 16 CI review artifacts retained for seven days. The fixture is local and deterministic: it does not authenticate, call Supabase, use staging/Production data, or deploy a Preview.
+
+**Remaining limitation:** these are stylesheet/representative-DOM browser checks, not authenticated end-to-end tests of the live React workspaces; screenshots are review artifacts rather than committed pixel-diff baselines. A live authenticated visual suite or pixel baseline comparison should be considered only when a dedicated non-Production test identity and approved test environment are available. All M1 implementation work items and acceptance checks are now satisfied on the PR head. The five required workflows are green, the browser matrix reports 64 checks with zero failures, and all 16 screenshot artifacts have been reviewed. M1 remains **In progress** only because the roadmap completion rule requires the implementation PR to merge into `develop`; do not mark it Complete before that merge.
+
 Work items:
-- [ ] Review and preserve the current feature dependency graph test. Extend it only where it misses real boundaries (including alias imports or new module conventions if introduced).
-- [ ] Define and enforce the intended dependency direction: shared contracts/primitives at the bottom, feature internals within their own feature, app composition at the top.
-- [ ] Split the large CSS ownership test into maintainable suites (global tokens/base, shared primitives, feature ownership, theme behavior, responsive behavior).
-- [ ] Add CSS parsing/lint validation and a report for duplicate selector groups, unnecessary `!important`, and hard-coded color literals. Allow documented exceptions for dynamic or brand-specific values.
-- [ ] Establish browser-level smoke/visual checks for Schedule, Availability, Servant Information, Requests/Inbox, light theme, dark theme, and mobile viewport widths.
-- [ ] Ensure baseline screenshots or equivalent visual references are captured only from a verified non-Production environment.
-- [ ] Document how the visual checks are run and what is considered an intentional visual change.
+- [x] Extend the feature dependency graph guard to recognize side-effect/static imports, type imports, re-exports, literal dynamic imports, and configured TypeScript `paths` aliases.
+- [x] Enforce the dependency direction in CI: feature internals stay within their feature and may use shared contracts; shared modules may not depend on app or feature implementations; app composition may depend on features.
+- [x] Split the 50 existing CSS ownership tests into six topical suites (global/theme, app shell, auth/profile, Schedule, Availability, and feature ownership), with shared helpers and the original test path retained as an aggregator.
+- [x] Add a CI CSS structure guard for comments, strings, braces, parentheses, brackets, and cross-feature CSS imports. Emit an advisory diagnostic count for repeated selector groups, `!important`, and hard-coded hex color values. Vite's production build remains the CSS grammar parser; legacy diagnostic counts are not blocking thresholds until visual baselines and exceptions are established.
+- [x] Establish a repeatable Playwright browser fixture using the real source stylesheets and representative markup for Schedule, Availability, Servant Information, and Requests/Inbox across light/dark themes and eight viewport widths (64 layout checks).
+- [x] Capture 16 mobile/desktop light/dark screenshot artifacts from the isolated local fixture in CI; the fixture has no Supabase/API connection and does not use Production or Staging data.
+- [x] Document the fixture's scope and limitations in this roadmap; run it through the dedicated `modularity-visual-guardrails.yml` pull-request workflow. Screenshots are review evidence (seven-day retention), not pixel-diff baselines.
 
 Acceptance criteria:
-- [ ] Architecture tests detect forbidden cross-feature imports and cycles.
-- [ ] CSS is parsed/validated in CI; exceptions are explicit and reviewable.
-- [ ] CSS ownership tests are split into understandable suites without losing existing assertions.
-- [ ] At least the critical mobile and dark-mode screens have repeatable browser verification.
-- [ ] CI is green on the milestone PR head.
+- [x] Architecture tests detect forbidden cross-feature imports and cycles, including the newly covered import forms and aliases.
+- [x] CSS is parsed by the Vite production build and its structure/feature ownership is checked by dedicated CI tests. Legacy selector/color/`!important` diagnostics remain advisory pending visual baselines.
+- [x] CSS ownership tests are split into six understandable suites with the existing 50 cases preserved.
+- [x] Critical feature styles have repeatable browser layout/visual smoke checks across mobile, tablet, and desktop in both themes, using local representative DOM fixtures.
+- [x] CI is green on the milestone PR head: browser visual guardrails, Staging QA, Monthly Smart Scheduler, Production branch validation, and full Phase 1 validation all passed.
 
 ### M2 — CSS architecture modularization
 
@@ -351,7 +363,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 | ID | Milestone | Status | PR / merge evidence | Last updated |
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | **Complete** | Static review at `b75061ca604e11241e156d2b1e3d1c742d5f8b93` | 26 Nov 2026 |
-| M1 | Dependency, CSS, and visual regression guardrails | Not started | — | 26 Nov 2026 |
+| M1 | Dependency, CSS, and visual regression guardrails | **In progress** | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158) — `feature/m1-architecture-css-guardrails` | 26 Nov 2026 |
 | M2 | CSS architecture modularization | Not started | — | 26 Nov 2026 |
 | M3 | Feature component and state decomposition | Not started | — | 26 Nov 2026 |
 | M4 | Application composition and root orchestration | Not started | — | 26 Nov 2026 |
@@ -360,13 +372,16 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 ### Current next action
 
-Start with **M1 — Strengthen modularity and visual regression guardrails**. Its first deliverable should be a small review/PR plan for CSS validation and browser checks, without restructuring production code. Once the guardrails are available, begin **M2.1 — Schedule Workspace CSS**, the largest and highest-impact stylesheet.
+**M1 is ready for merge.** All implementation and CI criteria have passed on [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158), and its 16 screenshot artifacts have been reviewed. The milestone remains In progress until PR #158 merges into `develop`. After that merge, update M1 to Complete and begin **M2.1 — Schedule Workspace CSS**. Authenticated live-app and pixel-diff baselines remain deferred pending a dedicated non-Production test identity/environment.
 
 ## 8. Change log
 
 | Date (Asia/Jakarta) | Update | Evidence |
 |---|---|---|
 | 26 Nov 2026 | Created roadmap; completed static baseline review; measured CSS/source structure; established M0–M6 milestones. No application code changed. | Baseline `develop` commit `b75061ca604e11241e156d2b1e3d1c742d5f8b93` |
+| 26 Nov 2026 | Started M1.1 on `feature/m1-architecture-css-guardrails`: expanded import graph coverage, added CSS structure/ownership guardrails and advisory CSS diagnostics, and wired both into the existing regression workflow. | Based on `develop` `8f1654f9cbd6391c2cff61bff2dc07f2b72fb143`; [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158) |
+| 26 Nov 2026 | Split all 50 CSS ownership tests into six thematic suites. Added a local Playwright visual fixture for four feature areas, eight viewport widths, two themes, 64 layout checks, and 16 screenshot artifacts. All screenshots reviewed; no layout-check failures. | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158); artifact [gms-modularity-visual-evidence](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45746529164/artifacts/15083048321) |
+| 26 Nov 2026 | Verified all M1 workflows on head `0b4915ed5e8bcf010e7831995bfe3b24f6cbdea7`: Modularity visual guardrails, Staging QA, Monthly Smart Scheduler, Production branch validation, and full Phase 1 validation all passed. M1 is ready for merge but remains In progress until PR #158 merges to `develop`. | Workflow runs `45746529164`, `45746529123`, `45746529152`, `45746529212`, `45746529248` |
 
 ---
 

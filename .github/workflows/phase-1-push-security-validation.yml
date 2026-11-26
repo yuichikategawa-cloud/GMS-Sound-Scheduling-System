@@ -82,7 +82,9 @@ jobs:
       - name: Test mobile navigation keyboard accessibility
         run: deno test --no-lock --allow-read=src,tests tests/app/mobileNavigation_test.ts
       - name: Test repository-wide feature dependency direction
-        run: deno test --no-lock --allow-read=src,tests tests/architecture/featureDependencyGraph_test.ts
+        run: deno test --no-lock --allow-read=src,tests,tsconfig.app.json tests/architecture/featureDependencyGraph_test.ts
+      - name: Test CSS architecture and structure guardrails
+        run: deno test --no-lock --allow-read=src,tests tests/styles/cssArchitecture_test.ts
       - name: Test App browser lifecycle behavior
         run: deno test --no-lock tests/app/browserLifecycle_test.ts
       - name: Test App browser lifecycle architecture boundaries
