@@ -454,3 +454,5 @@ The initial test run correctly caught the stale 16-module manifest assertion and
 
 
 | 26 Nov 2026 | M2.1 component-owned extraction 02: moved the isolated `.bulk-pagination` desktop and mobile rule group from mixed transitional module 10 into `ScheduleManagementPanels.css`, imported by `ScheduleManagementPanels.tsx`. Updated exact-source reconstruction ordering, browser smoke CSS collection, and a component ownership regression test. Remaining mixed selectors in module 10 were intentionally retained. | PR #159; full CI validation pending on new head |
+
+| 26 Nov 2026 | Expanded the Schedule selector-to-JSX inventory to recursively scan all TSX components under the Schedule component tree and distinguish selectors also declared in global styles from genuine multi-component intersections. This is diagnostic only; unmatched selectors remain manual-review candidates, not deletion approvals. | PR #159; validation pending |

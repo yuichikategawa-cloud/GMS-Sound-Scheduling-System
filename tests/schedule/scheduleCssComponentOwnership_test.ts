@@ -1,6 +1,6 @@
 /// <reference lib="deno.ns" />
 
-import { readScheduleStyles } from "../styles/styleOwnership/helpers.ts";
+import { readGlobalStyles, readScheduleStyles } from "../styles/styleOwnership/helpers.ts";
 
 type ComponentOwner = {
   path: string;
@@ -55,6 +55,19 @@ const owners: Record<string, ComponentOwner> = {
     ],
   },
 };
+
+async function collectScheduleComponentFiles(directory: string): Promise<string[]> {
+  const files: string[] = [];
+  for await (const entry of Deno.readDir(directory)) {
+    const path = directory + "/" + entry.name;
+    if (entry.isDirectory) {
+      files.push(...await collectScheduleComponentFiles(path));
+    } else if (entry.isFile && entry.name.endsWith(".tsx")) {
+      files.push(path);
+    }
+  }
+  return files.sort();
+}
 
 function staticClassNames(source: string): Set<string> {
   const classes = new Set<string>();
@@ -134,16 +147,20 @@ Deno.test("shared Schedule assignment feedback remains declared by both owning c
   }
 });
 
-Deno.test("Schedule CSS selector-to-JSX inventory reports component ownership", async () => {
+Deno.test("Schedule CSS selector-to-JSX inventory covers nested feature components", async () => {
   const css = (await readScheduleStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");
+  const globalCss = (await readGlobalStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");
   const cssSelectors = new Set(
     [...css.matchAll(/\.([A-Za-z_][\w-]*)/g)].map(match => match[1]),
   );
-  const componentNames = Object.keys(owners);
+  const globalSelectors = new Set(
+    [...globalCss.matchAll(/\.([A-Za-z_][\w-]*)/g)].map(match => match[1]),
+  );
+  const componentFiles = await collectScheduleComponentFiles("src/features/schedule/components");
   const ownersBySelector = new Map<string, string[]>();
 
-  for (const ownerName of componentNames) {
-    const source = await Deno.readTextFile(owners[ownerName].path);
+  for (const componentPath of componentFiles) {
+    const source = await Deno.readTextFile(componentPath);
     const componentClasses = staticClassNames(source);
     const dynamicPrefixes = dynamicClassNamePrefixes(source);
     for (const className of cssSelectors) {
@@ -152,30 +169,40 @@ Deno.test("Schedule CSS selector-to-JSX inventory reports component ownership", 
         ![...dynamicPrefixes].some(prefix => className.startsWith(prefix))
       ) continue;
       const current = ownersBySelector.get(className) ?? [];
-      current.push(ownerName);
+      current.push(componentPath);
       ownersBySelector.set(className, current);
     }
   }
 
   const mapped = [...ownersBySelector.keys()];
-  const shared = [...ownersBySelector.entries()]
-    .filter(([, ownerNames]) => ownerNames.length > 1)
-    .map(([className, ownerNames]) => className + " => " + ownerNames.join(", "));
+  const sharedAcrossComponents = [...ownersBySelector.entries()]
+    .filter(([, paths]) => paths.length > 1 && !globalSelectors.has(paths[0] ? paths[0].split("/").pop() ?? "" : ""));
+  const sharedEntries = [...ownersBySelector.entries()]
+    .filter(([, paths]) => paths.length > 1);
+  const globalUtilityIntersections = sharedEntries
+    .filter(([className]) => globalSelectors.has(className))
+    .map(([className, paths]) => className + " => " + paths.map(path => path.split("/").pop()).join(", "));
+  const multiComponentSelectors = sharedEntries
+    .filter(([className]) => !globalSelectors.has(className))
+    .map(([className, paths]) => className + " => " + paths.map(path => path.split("/").pop()).join(", "));
   const unmappedScheduleSelectors = [...cssSelectors]
     .filter(className => /^(?:schedule|bulk|daily|my-|swap|assignment|church|generate|template|workload|role|calendar|filter|collapsible)/.test(className))
     .filter(className => !ownersBySelector.has(className))
     .sort();
 
   console.info(
-    "[schedule-css-inventory] " + cssSelectors.size + " CSS class selectors; " +
-      mapped.length + " mapped to component JSX; " +
-      shared.length + " shared class selectors; " +
-      unmappedScheduleSelectors.length + " schedule-family selectors need manual review.",
+    "[schedule-css-inventory] " + componentFiles.length + " Schedule TSX components; " +
+      cssSelectors.size + " CSS class selectors; " + mapped.length +
+      " mapped; " + multiComponentSelectors.length +
+      " multi-component selectors; " + globalUtilityIntersections.length +
+      " global-utility intersections; " + unmappedScheduleSelectors.length +
+      " Schedule-family selectors need manual review.",
   );
-  console.info("[schedule-css-inventory] shared selectors: " + shared.sort().join("; "));
-  console.info("[schedule-css-inventory] unmapped schedule-family selectors: " + unmappedScheduleSelectors.join(", "));
+  console.info("[schedule-css-inventory] multi-component selectors: " + multiComponentSelectors.sort().join("; "));
+  console.info("[schedule-css-inventory] global utility intersections: " + globalUtilityIntersections.sort().join("; "));
+  console.info("[schedule-css-inventory] unmapped Schedule-family selectors: " + unmappedScheduleSelectors.join(", "));
 
-  if (mapped.length === 0) {
-    throw new Error("Schedule CSS selector inventory did not map any CSS classes to React component JSX.");
+  if (mapped.length === 0 || componentFiles.length < 1) {
+    throw new Error("Schedule CSS selector inventory did not scan and map any Schedule component JSX.");
   }
 });

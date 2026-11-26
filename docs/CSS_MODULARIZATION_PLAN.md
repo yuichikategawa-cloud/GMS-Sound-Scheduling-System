@@ -286,3 +286,10 @@ Added a CSS ownership regression test for the component import and both desktop/
 The first full Phase 1 run after extraction caught a source-order reconstruction mismatch: the extracted pagination rules had originally appeared inside module 10, before the dark calendar overrides, not at the end of module 10. The browser fixture and all other validation workflows passed, but the byte-for-byte Git blob test failed with hash `846f5801187b5a9b92a592c008104eea016cf3b7` instead of the expected `a1456a13c19c5be9bb08853a2e8208df1d830b61`.
 
 Corrected `readScheduleStyles()` to reinsert the extracted component stylesheet at the exact in-module cascade anchor before the dark calendar overrides. The helper now fails closed if that anchor moves. This restores the original source order for reconstruction and aggregate diagnostics; the actual component stylesheet remains imported by `ScheduleManagementPanels.tsx`. Full CI revalidation is pending.
+
+
+### Expanded Schedule selector inventory — 26 November 2026
+
+Expanded the source-level selector inventory from four primary owner files to every `.tsx` component discovered recursively under `src/features/schedule/components`. The scan records the owning component file for each matched selector, recognizes static literals and supported dynamic template prefixes, and compares multi-component intersections against global CSS selectors so shared global utilities are reported separately from component-to-component overlap.
+
+The inventory remains diagnostic rather than a JSX compiler or runtime ownership proof. Unmatched selectors are manual-review candidates only and must not be deleted or moved based on absence from this scan. Before each subsequent extraction, inspect nested rendered components, CSS selector ancestry, theme variants, media queries, and global primitives.
