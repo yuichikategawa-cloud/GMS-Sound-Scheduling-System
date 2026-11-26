@@ -169,6 +169,20 @@ jobs:
         run: deno test --no-lock --allow-read=src,tests tests/audit/auditArchitecture_test.ts
       - name: Test stylesheet ownership and decomposition
         run: deno test --no-lock --allow-read=src,tests tests/styles/styleOwnership_test.ts
+      - name: Test availability removal workflow and Inbox filtering
+        run: deno test --no-lock --allow-read=src,supabase/migrations tests/availability/removalApprovalAndInboxFilters_test.ts
+      - name: Test admin availability notification pipeline and history filters
+        run: deno test --no-lock --allow-read=src,supabase/migrations tests/notifications/adminAvailabilityNotification_test.ts
+      - name: Test monthly serving-day soft limit and migration idempotency
+        run: deno test --no-lock --allow-read=src,supabase/migrations tests/servants/monthlyServingDaySoftLimit_test.ts
+      - name: Test grouped-swap migration security and ordering
+        run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
+      - name: Test approved whole-bundle grouped-swap recipient behavior
+        run: deno test --no-lock --allow-read=src tests/requests/groupedSwapRecipientSelection_test.ts
+      - name: Test removal of obsolete grouped-swap RPC overloads
+        run: deno test --no-lock --allow-read=src,supabase/migrations tests/requests/legacyGroupedSwapRpcRemoval_test.ts
+      - name: Test responsive direct-swap modal
+        run: deno test --no-lock --allow-read=src tests/schedule/swapModalResponsive_test.ts
       - name: Type-check push dispatcher
         run: >-
           deno check --no-lock --config supabase/functions/dispatch-push/deno.json
