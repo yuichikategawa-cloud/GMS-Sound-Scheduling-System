@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewHeaderCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -11,9 +11,27 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-GenerationGuidance.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePicker.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkApplyFooter.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + workspaceCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + workspaceCss + "\n" + dailyOverviewHeaderCss;
 }
+
+Deno.test("Daily Overview mobile header styles are isolated after the workspace cascade", async () => {
+  const [headerCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewHeader.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  assert(headerCss.includes("@media (max-width: 760px)"), "Daily Overview header must retain its 760px mobile breakpoint.");
+  assert(headerCss.includes(".daily-date-compact{"), "Compact mobile date presentation must be owned by the dedicated stylesheet.");
+  assert(headerCss.includes(".daily-head-right .coverage-pill{"), "Coverage indicator sizing must remain with the mobile header layout.");
+  assert(!workspaceCss.includes("The mobile daily overview date stays on one clear line beside its coverage pill."), "The extracted header block must not remain duplicated in ScheduleWorkspace.css.");
+  assert(
+    scheduleComponent.indexOf('import "./ScheduleWorkspace.css";') < scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewHeader.css";'),
+    "Daily Overview header refinements must load after the main workspace stylesheet to preserve cascade order.",
+  );
+  assertBalancedCss(headerCss, "ScheduleWorkspace-DailyOverviewHeader.css");
+});
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
   const [globalCss, scheduleCss] = await Promise.all([
