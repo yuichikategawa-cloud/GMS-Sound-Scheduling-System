@@ -495,13 +495,13 @@ Deno.test("Recurring service-template creation form has a dedicated Schedule sty
     ".new-template-form label{display:grid;",
     ".new-template-form input,.new-template-form select{width:100%;",
     ".new-template-form button{min-height:39px;",
-    ".new-template-help{grid-column:1/-1;",
     "@media(max-width:800px){.new-template-form{grid-template-columns:repeat(2,minmax(0,1fr))}}",
     "@media(max-width:520px){.new-template-form{grid-template-columns:1fr}.new-template-form button{width:100%}}",
   ]) {
     assert(formCss.includes(declaration), "New template form stylesheet must own " + declaration);
     assert(!workspaceCss.includes(declaration), "Extracted new template form foundation must not remain in ScheduleWorkspace.css: " + declaration);
   }
+  assert(formCss.includes(".new-template-help{grid-column:1/-1;"), "The extracted form stylesheet must own the helper copy base layout.");
   assert(managementPanels.includes('className="new-template-form"') && managementPanels.includes('className="new-template-help"'), "The recurring-template panel must retain its matching form and helper DOM.");
   assert(workspaceCss.includes(".new-template-form input:not([type=\"checkbox\"]):focus"), "Form focus treatment must remain in the main cascade.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .new-template-form input:not([type="checkbox"])'), "Dark-theme input treatment must remain in the main cascade.");
