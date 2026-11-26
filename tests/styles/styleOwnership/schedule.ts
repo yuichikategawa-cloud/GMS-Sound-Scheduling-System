@@ -451,15 +451,21 @@ Deno.test("Recurring template selection list and removal controls have a dedicat
   ]) {
     assert(optionsCss.includes(selector), "Template selection stylesheet must own " + selector);
   }
-  for (const selector of [
-    ".template-location{",
-    ".template-options label{",
-    ".template-options input{",
-    ".template-option-row{",
-    ".template-delete-btn{",
+  for (const declaration of [
+    ".template-location{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}",
+    ".template-location> b{font-size:12px}",
+    ".template-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin-top:8px}",
+    ".template-options label{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink);min-width:0}",
+    ".template-options input{width:15px;height:15px;accent-color:#5145e5;flex:0 0 auto}",
+    ".template-options span{overflow-wrap:anywhere}",
+    ".template-option-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}",
+    ".template-option-row>label{flex:1;min-width:0}",
+    ".template-delete-btn{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--status-danger-bg);border-radius:8px;background:#fff7f7;color:#be123c;cursor:pointer}",
+    ".template-delete-btn:hover{background:#ffe4e6}",
   ]) {
-    assert(!workspaceCss.includes(selector), "Extracted template selection rule must not remain in ScheduleWorkspace.css: " + selector);
+    assert(!workspaceCss.includes(declaration), "Extracted template selection declaration must not remain in ScheduleWorkspace.css: " + declaration);
   }
+  assert(workspaceCss.includes(':root[data-theme="dark"] .template-delete-btn{'), "The existing dark-theme delete-action override must remain in the main theme cascade.");
   assert(workspaceCss.includes(".template-location{padding-top:13px;margin-top:13px}"), "Later template location spacing refinement must retain its original position in the main cascade.");
   assert(workspaceCss.includes(".template-options{row-gap:10px;column-gap:18px;padding:10px 2px 2px}"), "Later template options spacing refinement must remain in the main cascade.");
   assert(workspaceCss.includes(".template-options{grid-template-columns:1fr;gap:7px}"), "The narrow template options layout must remain in the main responsive cascade.");
