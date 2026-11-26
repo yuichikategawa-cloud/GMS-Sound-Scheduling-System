@@ -1,0 +1,36 @@
+/* Personal upcoming-assignment typography and responsive refinements.
+   These view-specific rules are kept together in their original cascade order. */
+.my-upcoming-info b{
+  font-size:16px;
+  line-height:1.35;
+}
+.my-upcoming-info span,
+.my-upcoming-info small{
+  font-size:13px;
+  line-height:1.4;
+}
+@media(max-width:520px){
+  .my-upcoming-info b{font-size:15px}
+}
+.my-upcoming-info b{
+  font-size:17px;
+  line-height:1.35;
+}
+@media(max-width:520px){
+  .my-upcoming-info b{font-size:16px}
+}
+@media(max-width:600px){
+  .my-upcoming-panel{padding:17px!important}
+  .my-upcoming-panel-head{gap:8px}
+  .my-upcoming-panel-head h3{font-size:19px!important;line-height:1.3}
+  .my-upcoming-panel-head p{font-size:14px!important;line-height:1.5}
+  .my-upcoming-panel-head>span{font-size:14px!important}
+  .my-upcoming-location{margin-top:16px}
+  .my-upcoming-location h4{font-size:17px!important;line-height:1.35}
+  .my-upcoming-item{gap:11px;padding:14px!important}
+  .my-upcoming-info{gap:5px}
+  .my-upcoming-info b{font-size:18px!important;line-height:1.4}
+  .my-upcoming-info span,.my-upcoming-info small{font-size:14px!important;line-height:1.45}
+  .my-upcoming-actions{gap:8px}
+  .my-upcoming-actions .btn{min-height:40px;padding:9px 12px;font-size:13px}
+}
