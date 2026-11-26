@@ -429,3 +429,25 @@ This entry supersedes the earlier pending/older-head validation notes above. Lat
 The dynamic class-prefix and JSX expression-boundary scanner corrections are included in this head; the Schedule CSS ownership test passed in the full Phase 1 Deno job. The PR remains open and unmerged. Current target/base is `develop` at `aeab105046f23aa9df2fceaffe5fce1349205f5c`; `main` remains `8014df20d3f0641869151f446734254bcd062487`. No Production deployment, Vercel Preview deployment, database change, or Production configuration change was performed.
 
 **Status remains M2.1 in progress.** The 16-file source-order manifest is transitional. Component-owned stylesheet extraction, co-location of light/dark/responsive rule groups, and authenticated live-app visual parity (blocked on a dedicated non-Production test identity/environment) remain outstanding. Passing CI validates the current structural/test state; it does not close the milestone.
+
+
+### M2.1 component-owned extraction 01 — Schedule dialogs — 26 November 2026
+
+The first rule group has moved from the transitional manifest into a stylesheet owned by its React component:
+
+- Moved `schedule-workspace/16-swap-dialogs.css` to `src/features/schedule/components/ScheduleDialogs.css`.
+- Added the stylesheet import to `ScheduleDialogs.tsx`, which is lazy-loaded by the application when schedule dialogs are needed.
+- Removed the dialog stylesheet from the `ScheduleWorkspace.css` manifest. The manifest now contains 15 ordered transitional modules.
+- Updated `readScheduleStyles()` so source-level selector/ownership checks include the component-owned dialog stylesheet after the manifest modules.
+- Updated the Playwright fixture to append `ScheduleDialogs.css` after the Schedule manifest styles, matching the intended override order for the representative DOM.
+- Updated CSS architecture tests to assert the 15-module manifest order and separately assert that `ScheduleDialogs.tsx` imports its own stylesheet.
+
+**Validation on extraction head** `caa7de46a706e971970401a27b01e13ffb3d7ac5`:
+
+- Phase 1 full validation: **passed** — [45765715359](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715359).
+- Modularity visual guardrails: **passed** — [45765715264](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715264).
+- Staging QA: **passed** — [45765715322](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715322).
+- Monthly Smart Scheduler: **passed** — [45765715278](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715278).
+- Production branch validation: **passed** — [45765715269](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715269).
+
+The initial test run correctly caught the stale 16-module manifest assertion and an invalid regex in the new component-import assertion; both were corrected before the passing head above. No application business logic or schedule behavior changed. This is one isolated ownership move, not completion of M2.1. Remaining work includes mapping and extracting the next unambiguous rule groups, co-locating responsive and theme variants, and validating cascade/visual behavior. Authenticated live-app pixel-diff evidence remains deferred until a dedicated non-Production identity/environment exists.
