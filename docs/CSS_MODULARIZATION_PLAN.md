@@ -176,6 +176,33 @@ The current 16 files preserve source order and are transitional. The next pass s
 
 Do not simply move all dark-mode rules into one theme file. Co-locate a component's light, dark and responsive rules only after the final selector owner and cascade relationship are established. Generic selectors such as `.filters` and `.collapsible-panel` should be scoped only after all usage sites are verified.
 
+### Transitional 16-module ownership crosswalk
+
+The module names describe source-order slices, not exclusive component ownership. The following inventory was checked against the selectors in each CSS file and the Schedule React component boundaries. It is intended to prevent moving a whole transitional file into the wrong owner.
+
+| Transitional module | Dominant selector families found in source | Ownership to resolve before moving |
+|---|---|---|
+| 01 — workspace controls | `.filters`, `.collapsible-panel`, `.template-picker-head`, `.bulk-apply-footer` | Workspace filters/disclosures; Management template and bulk actions |
+| 02 — dark theme overrides | `.bulk-servant-list`, dark daily-location/service selectors, `.generate-controls` | Cross-owner theme rules; split by the underlying light-rule owner, not into one global dark file |
+| 03 — daily overview foundation | `.daily-overview`, `.daily-card`, `.schedule-card`, `.role-grid`, `.generate-panel` | Display daily cards and role grid; Management generation panel |
+| 04 — calendar and personal schedule | `.calendar-switch`, `.calendar-period`, `.my-schedule-summary`, `.my-upcoming-panel`, `.church-bulk-actions`, `.swap-modal` | Workspace calendar controls; Display personal schedule; Management church actions; Dialog swap modal |
+| 05 — generation and location controls | `.schedule-location-group`, `.generate-panel`, `.template-options`, `.workload-preview`, `.new-template-form`, `.filter-panel-collapsible`, `.bulk-preview-card` | Management generation/templates/workload; Workspace filter disclosure; preserve any shared display guidance |
+| 06 — bulk assignment center | `.bulk-assignment-center`, `.bulk-matrix`, `.bulk-preview-panel`, `.workload-warning` | Management |
+| 07 — assignment overview | `.assignment-overview-*`, `.bulk-assignment-collapsible`, `.bulk-church-group` | Management |
+| 08 — workspace and matrix | `.schedule-workspace-tabs`, `.schedule-page-heading`, `.assignment-overview-ops`, `.bulk-matrix`, `.assignment-field-feedback`, swap modal header | Workspace tabs/headings; Management assignment matrix; Dialog modal header |
+| 09 — assignment matrix refinements | bulk matrix headers, bulk group actions, assignment feedback | Management |
+| 10 — daily overview and schedule cards | `.daily-service-row`, `.daily-service-identity`, `.daily-assignee-cell`, `.church-schedule-group`, plus bulk selection/pagination | Display daily services and church groups; Management bulk matrix selection/pagination |
+| 11 — assignment dark theme | dark `.generate-panel` and `.generate-note` selectors | Management; co-locate with generation panel light and responsive rules |
+| 12 — responsive controls and manual tools | `.assignment-tools-section`, `.assignment-tools-summary`, `.bulk-row-actions`, template form and responsive service rows | Primarily Management; responsive rules must follow each control's eventual owner |
+| 13 — calendar agenda and church identity | `.calendar-period-accordion`, `.daily-church-tabs`, `.daily-service-card`, `.monthly-church-overview`, `.my-upcoming-item`, `.bulk-church-group`, special-service controls | Display calendar and personal schedule; Management bulk groups/locations; monthly special-service composer where the JSX confirms ownership |
+| 14 — assignment selectors and feedback | `.bulk-servant-select-wrap`, `.assignment-field-feedback`, `.my-next-service`, daily service-card labels | Management assignment selectors/feedback; Display personal and daily service presentation |
+| 15 — schedule typography | schedule-card titles, bulk matrix columns, daily service-card headings, personal upcoming schedule | Display and Management; keep typography with the owning component rather than a global Schedule typography bucket |
+| 16 — swap dialogs | `.swap-modal`, `.swap-flow-fields`, `.swap-source-options`, `.swap-exchange-preview` | Dialogs; only genuinely shared modal primitives stay global |
+
+**Observed coupling:** the most obvious cross-owner collisions are `.generate-panel` (Management) also present in the early daily foundation, `.church-bulk-actions` (Management) mixed with personal schedule rules, `.bulk-matrix` (Management) repeated in daily and responsive slices, `.swap-modal` (Dialogs) embedded in calendar/workspace slices, and `.my-upcoming-*` (Display) mixed into calendar, church-identity and typography slices. These are not safe whole-file moves.
+
+**Required next operation:** build a selector-to-JSX usage inventory and split by individual rule groups, including their dark and media-query variants. Retain the manifest as the compatibility entry point until all moved rules have a stable owner and actual rendered-component visual evidence. The current representative-DOM Playwright fixture is a layout smoke test only; it does not authorize a broad component stylesheet move or establish authenticated live-app pixel parity.
+
 ### M2.1 remaining work after the structural extraction
 
 - Map every selector group to the owning component above; identify selectors shared by multiple owners.
