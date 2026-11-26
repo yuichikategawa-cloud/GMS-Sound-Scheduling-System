@@ -210,9 +210,9 @@ Acceptance criteria:
 
 **M2.1 implementation note — 26 November 2026**
 
-Started `feature/m2.1-schedule-workspace-css` from the post-M1 `develop` commit `aeab105046f23aa9df2fceaffe5fce1349205f5c`. The current Schedule stylesheet is 3,408 lines and 146,791 characters and mixes workspace controls, daily/monthly calendar, assignment matrix, recurring templates, personal schedules, theme overrides, responsive corrections, and swap dialogs. The first extraction is deliberately cascade-preserving: contiguous source sections will be moved into ordered feature-owned modules, with `ScheduleWorkspace.css` retained as the component's import manifest. Duplicate selectors, `!important`, colors, and visual values will not be normalized merely because files are being split. The local browser fixture and Deno ownership tests must resolve the manifest in the same order as the Vite build.
+Started `feature/m2.1-schedule-workspace-css` from the post-M1 `develop` commit `aeab105046f23aa9df2fceaffe5fce1349205f5c`. The current Schedule stylesheet is 3,408 lines and 146,791 characters and mixes workspace controls, daily/monthly calendar, assignment matrix, recurring templates, personal schedules, theme overrides, responsive corrections, and swap dialogs. The first extraction is deliberately cascade-preserving: the original 3,408-line source has been moved into 13 ordered feature-owned modules, with `ScheduleWorkspace.css` retained as the component's import manifest. The modules are contiguous source sections and reconstruct the original Git blob byte-for-byte. Duplicate selectors, `!important`, colors, and visual values have not been normalized. The local browser fixture and Deno ownership tests resolve the manifest in the same order as the Vite build.
 
-**M2.1 branch:** `feature/m2.1-schedule-workspace-css` (PR to be opened after implementation and CI validation).
+**M2.1 branch:** `feature/m2.1-schedule-workspace-css`. **PR #159** is open against `develop`; CI validation is in progress.
 
 Principles:
 - Split by component/visual responsibility, not by arbitrary line count.
@@ -374,7 +374,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 |---|---|---|---|---|
 | M0 | Baseline architecture and modularity review | **Complete** | Static review at `b75061ca604e11241e156d2b1e3d1c742d5f8b93` | 26 Nov 2026 |
 | M1 | Dependency, CSS, and visual regression guardrails | **Complete** | [PR #158](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/158), merged as `aeab105046f23aa9df2fceaffe5fce1349205f5c` | 26 Nov 2026 |
-| M2 | CSS architecture modularization | **In progress** | M2.1 branch `feature/m2.1-schedule-workspace-css` | 26 Nov 2026 |
+| M2 | CSS architecture modularization | **In progress** | [PR #159](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/159) — `feature/m2.1-schedule-workspace-css` | 26 Nov 2026 |
 | M3 | Feature component and state decomposition | Not started | — | 26 Nov 2026 |
 | M4 | Application composition and root orchestration | Not started | — | 26 Nov 2026 |
 | M5 | Scheduling domain and Smart Scheduler modularization | Not started | — | 26 Nov 2026 |
@@ -382,7 +382,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 ### Current next action
 
-**M2.1 — Schedule Workspace CSS** is in progress on `feature/m2.1-schedule-workspace-css`, based on the M1 merge commit `aeab105046f23aa9df2fceaffe5fce1349205f5c`. Preserve the existing stylesheet cascade while splitting by component/visual responsibility. Authenticated live-app and pixel-diff baselines remain deferred pending a dedicated non-Production test identity/environment.
+**M2.1 — Schedule Workspace CSS** is in progress in [PR #159](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/159) on `feature/m2.1-schedule-workspace-css`. The initial 13-module, source-order-preserving extraction is implemented; CI and visual smoke validation are pending. Authenticated live-app and pixel-diff baselines remain deferred pending a dedicated non-Production test identity/environment.
 
 ## 8. Change log
 
@@ -403,3 +403,5 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 - [CSS style ownership test](../tests/styles/styleOwnership_test.ts) — current CSS ownership and source-level regression assertions.
 
 **Rule:** Future modularity work must refer to this roadmap and update its milestone status/evidence as part of the same PR that changes implementation. This document must remain current as milestones progress.
+
+| 26 Nov 2026 | Implemented the first M2.1 Schedule CSS extraction: replaced the 3,408-line stylesheet with a 13-import manifest and created 13 contiguous modules in original cascade order. Updated Deno ownership tests and Playwright CSS loading to expand the manifest; added an exact Git blob SHA regression check. PR #159 is open and CI is pending. | [PR #159](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/159); implementation commit `92d290e4ebf48d4033bf2c30b02f01a408613a8f` |

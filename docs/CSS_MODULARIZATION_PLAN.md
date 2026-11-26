@@ -152,11 +152,11 @@ Inspected on `develop` immediately after M1 merge commit `aeab105046f23aa9df2fce
 - `src/style.css`: 353 bytes / 7 lines; it is an import manifest for tokens, base, shared primitives, and dark theme.
 - `src/features/schedule/components/ScheduleWorkspace.css`: 146797 UTF-8 bytes / 3,408 lines.
 - `src/features/schedule/components/MonthlySmartScheduler.css`: 36,871 characters / 888 lines.
-- `ScheduleWorkspace.css` retains 768 `!important` occurrences, 107 media-query blocks, and approximately 957 hard-coded color occurrences. These are diagnostics, not automatic removal targets.
+- The pre-extraction Schedule stylesheet contained 768 `!important` occurrences, 107 media-query blocks, and approximately 957 hard-coded color occurrences. These are diagnostics, not automatic removal targets; the structural split does not remove or normalize them.
 - `ScheduleWorkspace.tsx` imports `ScheduleWorkspace.css`; its related presentation is shared across `ScheduleManagementPanels.tsx`, `ScheduleDisplayComponents.tsx`, and `ScheduleDialogs.tsx`. The Monthly Smart Scheduler already has its own stylesheet import.
 
 ### M2.1 first extraction boundary
 
-The initial decomposition retains `ScheduleWorkspace.css` as the single import entry point and moves contiguous sections into ordered modules under `src/features/schedule/components/schedule-workspace/`. The order is intentionally the same as the original file so that later selectors continue to win exactly as before. This is a structural split only; selector consolidation, token replacement, specificity changes, and removal of `!important` are separate reviewable tasks after computed-style and visual parity evidence exists.
+The initial decomposition is implemented in [PR #159](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/159): `ScheduleWorkspace.css` remains the single import entry point and imports 13 contiguous modules under `src/features/schedule/components/schedule-workspace/`. The manifest preserves the original source order. A Deno regression test reconstructs the original Git blob SHA (`a1456a13c19c5be9bb08853a2e8208df1d830b61`) from the module contents, proving byte-for-byte extraction. This is a structural split only; selector consolidation, token replacement, specificity changes, and removal of `!important` remain separate reviewable tasks after computed-style and visual parity evidence exists.
 
 The CSS ownership Deno tests and local Playwright fixture must expand the manifest imports in their declared order. Do not treat the representative-DOM screenshot fixture as an authenticated application baseline or pixel-diff test.

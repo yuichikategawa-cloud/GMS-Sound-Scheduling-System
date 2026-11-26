@@ -34,5 +34,5 @@ export async function readScheduleStyles(): Promise<string> {
   const modules = await Promise.all(imports.map(specifier =>
     readRepoFile("src/features/schedule/components/" + specifier.replace(/^\.\//, ""))
   ));
-  return modules.join("\n");
+  return modules.join("");
 }

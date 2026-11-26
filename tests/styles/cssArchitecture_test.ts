@@ -1,3 +1,5 @@
+import { readScheduleStyles } from "./styleOwnership/helpers.ts";
+
 /// <reference lib="deno.ns" />
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -208,6 +210,22 @@ Deno.test("ScheduleWorkspace CSS manifest preserves the legacy cascade import or
     const source = await Deno.readTextFile(path);
     assert(source.trim().length > 0, "Schedule CSS module must exist and contain styles: " + path);
   }
+});
+
+Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte", async () => {
+  const source = await readScheduleStyles();
+  const encoder = new TextEncoder();
+  const content = encoder.encode(source);
+  const header = encoder.encode("blob " + content.length + "\0");
+  const blob = new Uint8Array(header.length + content.length);
+  blob.set(header, 0);
+  blob.set(content, header.length);
+  const digest = await crypto.subtle.digest("SHA-1", blob);
+  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  assert(
+    hash === "a1456a13c19c5be9bb08853a2e8208df1d830b61",
+    "The 13 Schedule CSS modules must reconstruct the pre-split stylesheet exactly; received Git blob " + hash,
+  );
 });
 
 Deno.test("feature stylesheets do not import another feature's stylesheet", async () => {
