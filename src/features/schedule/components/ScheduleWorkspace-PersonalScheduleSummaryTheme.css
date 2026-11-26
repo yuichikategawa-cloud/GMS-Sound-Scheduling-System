@@ -1,0 +1,15 @@
+/* Personal Schedule summary card dark-theme surfaces.
+   Extracted from the shared Schedule theme groups without changing their
+   selector specificity, declarations, or original relative precedence. */
+:root[data-theme="dark"] .my-next-card,:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .my-schedule-summary>div{
+  background:#1b2437!important;
+  border-color:#354059!important;
+  color:#e8edf7;
+  box-shadow:0 4px 18px rgba(0,0,0,.16);
+}
+
+:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .my-next-card{
+  background:#202f46!important;
+  border-color:#40516d!important;
+  color:#ecf1fa!important;
+}
