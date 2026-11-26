@@ -158,6 +158,10 @@ Deno.test("all application stylesheets have balanced CSS structure", async () =>
   let important = 0;
   let hardCodedHexColors = 0;
   let duplicateSelectorGroups = 0;
+  const scheduleManifest = await Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const scheduleModules = new Set(importedCssPaths(scheduleManifest).map(specifier =>
+    normalizeRepoPath("src/features/schedule/components/" + specifier)
+  ));
 
   for (const path of files) {
     const source = await Deno.readTextFile(path);
@@ -167,8 +171,12 @@ Deno.test("all application stylesheets have balanced CSS structure", async () =>
     const metrics = cssDiagnostics(source);
     important += metrics.important;
     hardCodedHexColors += metrics.hardCodedHexColors;
-    duplicateSelectorGroups += metrics.duplicateSelectorGroups;
+    if (!scheduleModules.has(path)) duplicateSelectorGroups += metrics.duplicateSelectorGroups;
   }
+
+  // Count repeated Schedule selectors across the entire manifest, not only within
+  // each transitional file, so splitting the stylesheet cannot hide duplicates.
+  duplicateSelectorGroups += cssDiagnostics(await readScheduleStyles()).duplicateSelectorGroups;
 
   console.info(
     "[css-architecture] " + files.length + " stylesheets; " +
@@ -225,6 +233,14 @@ Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte"
   assert(
     hash === "a1456a13c19c5be9bb08853a2e8208df1d830b61",
     "The 13 Schedule CSS modules must reconstruct the pre-split stylesheet exactly; received Git blob " + hash,
+  );
+});
+
+Deno.test("Schedule selector diagnostics aggregate across the complete CSS manifest", async () => {
+  const metrics = cssDiagnostics(await readScheduleStyles());
+  assert(
+    metrics.duplicateSelectorGroups > 0,
+    "The aggregate Schedule stylesheet must report repeated selector groups across the full import graph.",
   );
 });
 
