@@ -61,10 +61,18 @@
 /* Keep recurring-generation guidance readable in dark mode whether the theme
    is applied at the document root or directly to the application shell. */
 :root[data-theme="dark"] .generate-panel .generate-note-title,
-.app-shell[data-theme="dark"] .generate-panel .generate-note-title{color:var(--text-primary)!important}
+.app-shell[data-theme="dark"] .generate-panel .generate-note-title{
+  color: var(--text-primary) !important;
+}
 :root[data-theme="dark"] .generate-panel .generate-note-title svg,
-.app-shell[data-theme="dark"] .generate-panel .generate-note-title svg{color:var(--accent-primary)!important}
+.app-shell[data-theme="dark"] .generate-panel .generate-note-title svg{
+  color: var(--accent-primary) !important;
+}
 :root[data-theme="dark"] .generate-panel .generate-note p b,
-.app-shell[data-theme="dark"] .generate-panel .generate-note p b{color:var(--text-primary)!important}
+.app-shell[data-theme="dark"] .generate-panel .generate-note p b{
+  color: var(--text-primary) !important;
+}
 :root[data-theme="dark"] .generate-panel .generate-note p span,
-.app-shell[data-theme="dark"] .generate-panel .generate-note p span{color:var(--text-secondary)!important}
+.app-shell[data-theme="dark"] .generate-panel .generate-note p span{
+  color: var(--text-secondary) !important;
+}
