@@ -1003,9 +1003,10 @@ Deno.test("Monthly church date headers have a dedicated presentation stylesheet"
 
 
 Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule stylesheet", async () => {
-  const [feedbackCss, workspaceCss, scheduleComponent] = await Promise.all([
+  const [feedbackCss, workspaceCss, matrixSizingCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentFeedback.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
@@ -1027,8 +1028,11 @@ Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule styles
   assert(workspaceCss.includes(".bulk-assignment-cell > select{"), "Selector sizing remains in the main Schedule cascade.");
   assert(workspaceCss.includes(":root[data-theme=\"dark\"] .bulk-assignment-cell > select{"), "Dark selector-control styling remains outside feedback ownership.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const matrixSizingIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentMatrixSizing.css";');
   const feedbackIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentFeedback.css";');
-  assert(workspaceIndex >= 0 && feedbackIndex > workspaceIndex, "Bulk Assignment feedback must load after the main Schedule cascade.");
+  assert(workspaceIndex >= 0 && matrixSizingIndex > workspaceIndex && feedbackIndex > matrixSizingIndex, "Bulk Assignment feedback must load after the main Schedule and matrix sizing cascades.");
+  assert(matrixSizingCss.includes(".bulk-matrix td .bulk-assignment-cell{"), "Matrix-specific cell width ownership remains in the matrix sizing stylesheet.");
+  assert(matrixSizingCss.includes(".bulk-matrix td .bulk-assignment-cell>.assignment-field-feedback{"), "Matrix-specific feedback width constraints remain in the matrix sizing stylesheet.");
   assert(feedbackCss.indexOf("flex: 0 0 12px") < feedbackCss.indexOf("flex:0 0 10px!important"), "The original feedback icon refinement order must be preserved.");
   assert(feedbackCss.indexOf("width:fit-content;") < feedbackCss.indexOf("width:fit-content!important"), "The final warning-chip width override must retain its original precedence.");
   assertBalancedCss(feedbackCss, "ScheduleWorkspace-BulkAssignmentFeedback.css");
