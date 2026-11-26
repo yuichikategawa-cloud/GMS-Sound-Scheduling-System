@@ -1,8 +1,9 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
+  const [workspaceCss, dailyServiceCardTypographyCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MyNextServiceCards.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyDaysCardResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css"),
@@ -30,7 +31,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + dailyServiceCardTypographyCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -802,4 +803,34 @@ Deno.test("Personal My Next panel hierarchy and church identity rail have a dedi
   const upcomingThemeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";');
   assert(workspaceIndex >= 0 && serviceIndex > workspaceIndex && daysIndex > serviceIndex && panelIndex > daysIndex && upcomingThemeIndex > panelIndex, "My Next panel styles must load after the shared Schedule and card styles, before upcoming-assignment theme refinements.");
   assertBalancedCss(panelCss, "ScheduleWorkspace-PersonalMyNextPanel.css");
+});
+
+
+Deno.test("Daily service-card heading typography has a dedicated Schedule stylesheet", async () => {
+  const [typographyCss, workspaceCss, foundationCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    ".daily-service-card-heading>div>b{",
+    ".daily-service-card-heading>div>span{",
+    ".daily-service-card-heading>small{font-size:10px;}",
+    ":root[data-theme=\"dark\"] .daily-service-card-heading>div>b{",
+    ".daily-service-card.category-vss .daily-service-card-heading>div>b",
+    ".daily-service-card.category-regular .daily-service-card-heading>div>span",
+    "@media(max-width:760px){",
+    "@media(max-width:520px){",
+    "@media(max-width:600px){",
+  ]) {
+    assert(typographyCss.includes(selector), "Daily service-card typography stylesheet must own " + selector);
+  }
+  assert(!workspaceCss.includes("daily-service-card-heading"), "Daily service-card heading typography must not remain in ScheduleWorkspace.css.");
+  assert(foundationCss.includes(".daily-service-card-heading>div>b{font-size:13px"), "The base Daily Service card foundation remains in its existing stylesheet.");
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const typographyIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyServiceCardTypography.css";');
+  const nextServiceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
+  assert(workspaceIndex >= 0 && typographyIndex > workspaceIndex && nextServiceIndex > typographyIndex, "Daily service-card typography must load after the main Schedule cascade and before unrelated personal card styles.");
+  assertBalancedCss(typographyCss, "ScheduleWorkspace-DailyServiceCardTypography.css");
 });
