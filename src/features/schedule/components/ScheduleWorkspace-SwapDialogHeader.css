@@ -1,0 +1,28 @@
+/* Swap dialog header layout.
+   Loaded after ScheduleWorkspace.css so the existing header layout wins over
+   generic modal header styling without changing dialog behavior. */
+.swap-modal .modal-head{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.swap-modal .modal-head > div{
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.swap-modal .modal-head > button{
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  align-self: flex-start;
+}
+
+@media (max-width: 760px){.swap-modal .modal-head{
+    align-items: flex-start;
+  }
+}
