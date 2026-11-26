@@ -2247,22 +2247,13 @@
 .monthly-church-tabs button span{font-size:10px;color:var(--muted,#68758b);white-space:nowrap}
 .monthly-church-content{display:grid;gap:14px;min-width:0}
 .monthly-church-date{display:grid;gap:9px;min-width:0}
-.monthly-church-date>h4{
- display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0;padding:10px 12px;
- border:1px solid var(--line,#dce3ee);border-radius:9px;background:var(--surface,#f8fafc);
- color:var(--ink,#27354d);font-size:12px;
-}
-.monthly-church-date>h4 span{color:var(--muted,#68758b);font-size:10px;font-weight:600}
 :root[data-theme="dark"] .monthly-church-tabs button{background:#202e44;border-color:#40516d;color:#eef3fb}
 :root[data-theme="dark"] .monthly-church-tabs button.selected{background:#34335c;border-color:#9991ff;box-shadow:inset 0 0 0 1px #9991ff}
 :root[data-theme="dark"] .monthly-church-tabs button span{color:#c0cce0}
-:root[data-theme="dark"] .monthly-church-date>h4{background:#202e44;border-color:#40516d;color:#f0f4fb}
-:root[data-theme="dark"] .monthly-church-date>h4 span{color:#c2cee0}
 @media(max-width:600px){
  .monthly-church-tabs{display:grid;grid-template-columns:1fr}
  .monthly-church-tabs button{width:100%;min-height:44px}
  .monthly-church-content{gap:12px}
- .monthly-church-date>h4{padding:9px 10px}
 }
 
 /* Local-church identity system: the same accent follows a church through every schedule view. */
@@ -2351,8 +2342,6 @@
 .daily-service-role{padding:9px 10px;}
 .daily-service-role>span{font-size:10px;}
 .daily-service-role>b{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}
-.monthly-church-date>h4{padding:12px 14px;font-size:14px;line-height:1.4;}
-.monthly-church-date>h4 span{font-size:11px;}
 @media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-role>b{font-size:12px;}}
 
 /* Warning/status glyphs should remain subordinate to the message text. */
@@ -2425,14 +2414,11 @@
   .daily-service-role{padding:10px!important;gap:5px}
   .daily-service-role>span{font-size:11px!important;line-height:1.25}
   .daily-service-role>b{font-size:15px!important;line-height:1.4}
-  .monthly-church-date>h4{font-size:16px!important;line-height:1.4;padding:13px 14px!important}
-  .monthly-church-date>h4 span{font-size:13px!important}
 }
 
 /* Calendar date headers should read as distinct day markers, not blend into
    the schedule canvas or the service-type cards. Shared by weekly/monthly and
    desktop/mobile calendar layouts. */
-.monthly-church-date>h4,
 .daily-card>.daily-head{
   background:#eef0ff!important;
   border:1px solid #c6c8f4!important;
@@ -2441,10 +2427,6 @@
   color:#25284f!important;
   box-shadow:0 3px 10px rgba(42,45,105,.09)!important;
 }
-.monthly-church-date>h4 span{
-  color:#555a91!important;
-}
-:root[data-theme="dark"] .monthly-church-date>h4,
 :root[data-theme="dark"] .daily-card>.daily-head{
   background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important;
   border-color:#59658a!important;
@@ -2452,23 +2434,9 @@
   color:#f7f6ff!important;
   box-shadow:0 3px 12px rgba(0,0,0,.2)!important;
 }
-:root[data-theme="dark"] .monthly-church-date>h4 span{
-  color:#d7d4ff!important;
-}
 
 
 /* Make calendar dates the primary scan target while keeping service counts secondary. */
-.monthly-church-date>h4{
-  font-size:18px!important;
-  font-weight:850!important;
-  line-height:1.35!important;
-  letter-spacing:.01em;
-  padding:13px 15px!important;
-}
-.monthly-church-date>h4 span{
-  font-size:12px!important;
-  font-weight:650!important;
-}
 .daily-card>.daily-head .daily-date,
 .daily-card>.daily-head .daily-date-compact{
   font-size:18px!important;
@@ -2479,18 +2447,14 @@
   font-size:12px!important;
   font-weight:650!important;
 }
-:root[data-theme="dark"] .monthly-church-date>h4,
 :root[data-theme="dark"] .daily-card>.daily-head .daily-date,
 :root[data-theme="dark"] .daily-card>.daily-head .daily-date-compact{
   color:#f4d58a!important;
 }
-:root[data-theme="dark"] .monthly-church-date>h4 span,
 :root[data-theme="dark"] .daily-card>.daily-head .daily-subtitle{
   color:#cbd8eb!important;
 }
 @media(max-width:600px){
-  .monthly-church-date>h4{font-size:18px!important;padding:12px 13px!important}
-  .monthly-church-date>h4 span{font-size:12px!important}
   .daily-card>.daily-head .daily-date,
   .daily-card>.daily-head .daily-date-compact{font-size:17px!important}
 }
