@@ -308,3 +308,12 @@ All five required workflows passed:
 Schedule diagnostics remain at 768 `!important` declarations, 797 hard-coded hex color values, and 211 repeated selector groups. These are tracked diagnostics, not cleanup targets until each selector's ownership and visual impact are understood.
 
 No Vercel Preview or Production deployment occurred. No Production database, migration, secret, Edge Function, or configuration was changed. PR #159 remains open and unmerged.
+
+
+### Component-owned CSS extraction 03 — ScheduleWorkspace calendar grouping — 26 November 2026
+
+Moved the servant calendar grouping base/responsive rules and shared calendar switch dark-theme variants from transitional module `10-daily-overview-and-schedule-cards.css` into `ScheduleWorkspaceComponent.css`, imported directly by `ScheduleWorkspace.tsx`. Source inspection confirmed both calendar-switch instances are rendered by ScheduleWorkspace and no other Schedule TSX component declares these classes.
+
+The browser visual fixture loads this component stylesheet immediately after the ordered Schedule manifest and before the independently owned Management Panels, group actions and Dialogs stylesheets. The Deno Schedule reader reinserts the two extracted slices at guarded original source anchors so the pre-split Git blob reconstruction remains byte-for-byte exact. Ownership tests verify the component import, base/responsive/dark selectors, and removal from the transitional module.
+
+No business logic, schedule behavior, theme values, selector declarations, or responsive breakpoints were changed. This is an isolated ownership move; further Schedule CSS extraction remains subject to exact reconstruction and full five-workflow validation.

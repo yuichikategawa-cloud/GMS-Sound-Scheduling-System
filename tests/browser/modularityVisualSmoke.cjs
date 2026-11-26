@@ -33,12 +33,14 @@ const cssPaths = [
   if (entry.endsWith(".css")) return fs.existsSync(fullPath) ? [fullPath] : [];
   return collectCss(fullPath);
 });
+const scheduleWorkspaceComponentCss = path.join(root, "src/features/schedule/components/ScheduleWorkspaceComponent.css");
 const scheduleDialogsCss = path.join(root, "src/features/schedule/components/ScheduleDialogs.css");
 const scheduleManagementCss = path.join(root, "src/features/schedule/components/ScheduleManagementPanels.css");
 const scheduleManagementGroupActionsCss = path.join(root, "src/features/schedule/components/ScheduleManagementGroupActions.css");
-const componentOwnedScheduleCss = new Set([scheduleDialogsCss, scheduleManagementCss, scheduleManagementGroupActionsCss].map((file) => path.resolve(file)));
+const componentOwnedScheduleCss = new Set([scheduleWorkspaceComponentCss, scheduleDialogsCss, scheduleManagementCss, scheduleManagementGroupActionsCss].map((file) => path.resolve(file)));
 const uniqueCssPaths = [
   ...new Set(cssPaths.filter((file) => !componentOwnedScheduleCss.has(path.resolve(file)))),
+  ...(fs.existsSync(scheduleWorkspaceComponentCss) ? [scheduleWorkspaceComponentCss] : []),
   ...(fs.existsSync(scheduleManagementCss) ? [scheduleManagementCss] : []),
   ...(fs.existsSync(scheduleManagementGroupActionsCss) ? [scheduleManagementGroupActionsCss] : []),
   ...(fs.existsSync(scheduleDialogsCss) ? [scheduleDialogsCss] : []),

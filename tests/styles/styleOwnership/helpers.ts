@@ -36,6 +36,12 @@ export async function readScheduleStyles(): Promise<string> {
   ));
   const managementPanels = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels.css");
   const dialogs = await readRepoFile("src/features/schedule/components/ScheduleDialogs.css");
+  const workspaceComponent = await readRepoFile("src/features/schedule/components/ScheduleWorkspaceComponent.css");
+  const workspaceSplit = "/* ScheduleWorkspace component theme variants follow. */\n";
+  const workspaceParts = workspaceComponent.split(workspaceSplit);
+  if (workspaceParts.length !== 2) {
+    throw new Error("ScheduleWorkspaceComponent.css must retain its explicit base/theme split marker.");
+  }
   const managementGroupActions = await readRepoFile("src/features/schedule/components/ScheduleManagementGroupActions.css");
   const managementInsertion = imports.findIndex(specifier => specifier.includes("10-daily-overview-and-schedule-cards.css"));
   if (managementInsertion < 0) {
@@ -57,5 +63,12 @@ export async function readScheduleStyles(): Promise<string> {
     managementCascadeAnchor,
     "\n" + managementPanels + managementCascadeAnchor.slice(1),
   );
+  const workspaceBaseAnchor = "/* Stronger assignment matrix column headings in both light and dark themes. */";
+  const workspaceThemeAnchor = "/* Daily schedule base and church grouping styles moved from the shared module. */";
+  if (!modules[managementInsertion].includes(workspaceBaseAnchor) || !modules[managementInsertion].includes(workspaceThemeAnchor)) {
+    throw new Error("ScheduleWorkspace calendar style reconstruction anchors moved; refusing to alter the legacy cascade.");
+  }
+  modules[managementInsertion] = modules[managementInsertion].replace(workspaceBaseAnchor, workspaceParts[0] + workspaceBaseAnchor);
+  modules[managementInsertion] = modules[managementInsertion].replace(workspaceThemeAnchor, workspaceParts[1] + workspaceThemeAnchor);
   return modules.join("") + dialogs;
 }

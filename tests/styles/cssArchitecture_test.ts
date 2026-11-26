@@ -254,6 +254,13 @@ Deno.test("Schedule management pagination styles are owned by ScheduleManagement
   );
 });
 
+Deno.test("ScheduleWorkspace component owns its calendar grouping stylesheet", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace.tsx");
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleWorkspaceComponent.css");
+  assert(component.includes('import "./ScheduleWorkspaceComponent.css";'), "ScheduleWorkspace.tsx must import its component-owned calendar stylesheet.");
+  assert(stylesheet.includes(".servant-calendar-switch{") && stylesheet.includes("@media (max-width: 600px){.servant-calendar-switch{") && stylesheet.includes(':root[data-theme="dark"] .calendar-switch{background:#202c42'), "ScheduleWorkspaceComponent.css must retain calendar grouping base, responsive and dark-theme variants.");
+});
+
 Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte", async () => {
   const source = await readScheduleStyles();
   const encoder = new TextEncoder();
@@ -266,7 +273,7 @@ Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte"
   const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   assert(
     hash === "a1456a13c19c5be9bb08853a2e8208df1d830b61",
-    "The 16 ordered Schedule CSS modules must reconstruct the pre-split stylesheet exactly; received Git blob " + hash,
+    "The Schedule CSS modules and component-owned stylesheets must reconstruct the pre-split stylesheet exactly; received Git blob " + hash,
   );
 });
 

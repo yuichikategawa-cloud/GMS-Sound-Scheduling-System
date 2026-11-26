@@ -148,6 +148,22 @@ Deno.test("shared Schedule assignment feedback remains declared by both owning c
   }
 });
 
+
+Deno.test("ScheduleWorkspace owns its calendar grouping base, responsive and dark-theme styles", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace.tsx");
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleWorkspaceComponent.css");
+  const transitional = await Deno.readTextFile("src/features/schedule/components/schedule-workspace/10-daily-overview-and-schedule-cards.css");
+  if (!component.includes('import "./ScheduleWorkspaceComponent.css";')) {
+    throw new Error("ScheduleWorkspace.tsx must import its component-owned calendar stylesheet.");
+  }
+  for (const selector of [".servant-calendar-switch{", "@media (max-width: 600px){.servant-calendar-switch{", ':root[data-theme="dark"] .calendar-switch{background:#202c42', ':root[data-theme="dark"] .calendar-switch button.selected{']) {
+    if (!stylesheet.includes(selector)) throw new Error("ScheduleWorkspaceComponent.css must own " + selector);
+  }
+  if (transitional.includes(".servant-calendar-switch{") || transitional.includes(':root[data-theme="dark"] .calendar-switch{background:#202c42')) {
+    throw new Error("Calendar grouping styles must no longer remain in the transitional Schedule module.");
+  }
+});
+
 Deno.test("Schedule CSS selector-to-JSX inventory covers nested feature components", async () => {
   const css = (await readScheduleStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");
   const globalCss = (await readGlobalStyles()).replace(/\/\*[\s\S]*?\*\//g, " ");
