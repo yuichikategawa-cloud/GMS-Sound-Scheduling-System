@@ -434,6 +434,8 @@ PR #212 is the nineteenth bounded slice, pending validation: the existing 760px 
 
 | 26 Nov 2026 | Opened M2.1 PR #212 to extract the existing 760px mobile Daily Overview assignee-cell label/value typography into `ScheduleWorkspace-DailyOverviewRoleCellTypography.css`. Exact font sizes, line heights, nowrap/wrapping declarations, and cascade order are preserved; cell surfaces, borders, and theme colors remain in the main stylesheet. Schedule style aggregation and focused ownership/import-order/breakpoint/CSS-balance assertions were added. CI pending. | [PR #212](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/212); branch `feature/m2-1-daily-role-cell-typography-css-v4` |
 
+| 26 Nov 2026 | Closed historical PR #159 without merging. Its 16-module source-order decomposition was based on an obsolete `aeab105` baseline and is superseded by the active bounded, cascade-mapped M2.1 extraction process. The 64-commit branch was not merged; any useful remaining component extraction must be reapplied as a focused PR against current `develop`. | [PR #159](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/159) (closed, not merged) |
+
 ## 9. Related project rules and references
 
 - [Implementation and Release Rules](./IMPLEMENTATION_AND_RELEASE_RULES.md) — authoritative Production, Git, migration, CI, product behavior, and deployment guardrails.
