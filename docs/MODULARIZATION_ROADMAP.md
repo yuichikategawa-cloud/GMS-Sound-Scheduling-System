@@ -399,9 +399,9 @@ PR #198 completed the sixteenth bounded slice: the Swap dialog header layout, co
 
 PR #202 completed the seventeenth bounded slice: the final contiguous Direct Swap dialog presentation block (responsive destination fields, exchange preview, validation message, and dark-theme treatment) now lives unchanged in `ScheduleWorkspace-SwapDialog.css`, imported after the existing swap dialog header stylesheet. The initial Deno run exposed an outdated responsive test that read only `ScheduleWorkspace.css`; the test was updated to read the combined main and extracted dialog styles. All checks passed on the corrected PR head: Deno, frontend, frontend build, build, SQL staging, SQL regression source, browser visual smoke, Monthly Smart Scheduler, Production branch validation, Staging QA, and full Phase 1 validation. The isolated Staging AI Worker job was skipped; no deployment occurred.
 
-PR #205 is the eighteenth bounded slice, pending validation: the existing mobile Daily Overview assignee label/value typography rules (font sizes, line heights, nowrap/wrapping behavior at 760px) move unchanged into `ScheduleWorkspace-DailyOverviewRoleCellTypography.css`, loaded after the role-grid structure. Cell surfaces, borders, missing-state styling, and light/dark colors remain in `ScheduleWorkspace.css`.
+PR #207 is the eighteenth bounded slice, pending validation: the existing mobile Daily Overview assignee label/value typography rules (font sizes, line heights, nowrap/wrapping behavior at 760px) move unchanged into `ScheduleWorkspace-DailyOverviewRoleCellTypography.css`, loaded after the role-grid structure. Cell surfaces, borders, missing-state styling, and light/dark colors remain in `ScheduleWorkspace.css`.
 
-**Next:** validate PR #205, then assess personal schedule styles for a similarly cohesive extraction. Keep sticky-header behavior as a separate product decision; do not introduce it as part of CSS modularization. M2.1 remains in progress; do not mark it complete until its remaining scoped work and acceptance criteria are satisfied. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity and approved environment are available.
+**Next:** validate PR #207, then assess personal schedule styles for a similarly cohesive extraction. Keep sticky-header behavior as a separate product decision; do not introduce it as part of CSS modularization. M2.1 remains in progress; do not mark it complete until its remaining scoped work and acceptance criteria are satisfied. Keep authenticated live-app and pixel-diff testing deferred until a dedicated non-Production test identity and approved environment are available.
 ## 8. Change log
 
 | Date (Asia/Jakarta) | Update | Evidence |
@@ -430,7 +430,7 @@ PR #205 is the eighteenth bounded slice, pending validation: the existing mobile
 
 ---
 
-| 26 Nov 2026 | Opened M2.1 PR #205 to extract the existing 760px mobile Daily Overview assignee-cell label/value typography into `ScheduleWorkspace-DailyOverviewRoleCellTypography.css`. Exact font sizes, line heights, nowrap/wrapping declarations, and cascade order are preserved; cell surfaces, borders, and theme colors remain in the main stylesheet. Schedule style aggregation and focused ownership/import-order/breakpoint/CSS-balance assertions were added. CI pending. | [PR #205](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/205); branch `feature/m2-1-daily-role-cell-typography-css-v2` |
+| 26 Nov 2026 | Opened M2.1 PR #207 to extract the existing 760px mobile Daily Overview assignee-cell label/value typography into `ScheduleWorkspace-DailyOverviewRoleCellTypography.css`. Exact font sizes, line heights, nowrap/wrapping declarations, and cascade order are preserved; cell surfaces, borders, and theme colors remain in the main stylesheet. Schedule style aggregation and focused ownership/import-order/breakpoint/CSS-balance assertions were added. CI pending. | [PR #205](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/207); branch `feature/m2-1-daily-role-cell-typography-css-v2` |
 
 ## 9. Related project rules and references
 
