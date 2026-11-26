@@ -3,7 +3,7 @@ import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./hel
 async function readScheduleStyles() {
   const [workspaceCss, controlsCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspaceControls.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
   ]);
   return workspaceCss + "\n" + controlsCss;
 }
