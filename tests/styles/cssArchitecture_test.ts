@@ -215,7 +215,6 @@ Deno.test("ScheduleWorkspace CSS manifest preserves the legacy cascade import or
     "./schedule-workspace/13-calendar-agenda-and-church-identity.css",
     "./schedule-workspace/14-assignment-selectors-and-feedback.css",
     "./schedule-workspace/15-schedule-typography.css",
-    "./schedule-workspace/16-swap-dialogs.css",
   ];
   const actual = importedCssPaths(manifest);
   assert(
@@ -227,6 +226,17 @@ Deno.test("ScheduleWorkspace CSS manifest preserves the legacy cascade import or
     const source = await Deno.readTextFile(path);
     assert(source.trim().length > 0, "Schedule CSS module must exist and contain styles: " + path);
   }
+});
+
+
+Deno.test("Schedule dialog styles are owned by the ScheduleDialogs component", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleDialogs.tsx");
+  assert(
+    /import\\s+["']\\.\\/ScheduleDialogs\\.css["']/.test(component),
+    "ScheduleDialogs.tsx must import its component-owned stylesheet.",
+  );
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleDialogs.css");
+  assert(stylesheet.trim().length > 0, "ScheduleDialogs.css must contain the extracted dialog rules.");
 });
 
 Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte", async () => {
