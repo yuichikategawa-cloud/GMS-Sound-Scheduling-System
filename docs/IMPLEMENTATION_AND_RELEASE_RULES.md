@@ -229,7 +229,48 @@ The monthly Smart Scheduler is an admin planning tool. It is separate from ordin
 - Notification delivery failure must not corrupt the underlying schedule/request state.
 - Keep retention behavior aligned with the approved environment configuration; do not change retention periods or cleanup schedules as unrelated housekeeping.
 
-## 9. UI, accessibility, and product consistency
+## 9. Authentication, scheduling operations, and servant workflows
+
+These are approved product decisions and operational requirements. Preserve them when changing implementation details.
+
+### Authentication and account handling
+
+- The application uses **username-based login**, not email-as-the-login-identifier.
+- Preserve the currently approved registration fields and validation contract; do not change account identity semantics as an incidental UI refactor.
+- Do not allow public registration or profile editing to grant administrator privileges. Administrator provisioning is a controlled administrative/database operation.
+- Keep authentication, session handling, RLS, and server-side authorization aligned. A hidden UI control is not an authorization boundary.
+
+### Schedule configuration and administration
+
+- Keep normal scheduling coordinator/admin-managed and manual; Smart Scheduler remains a separate admin planning tool.
+- Service schedules must support the approved church-specific recurring templates and changes in weekly patterns. Do not hardcode a single immutable set of service slots where a template or one-off service is required.
+- Support one-off/special services and configurable recurrence patterns within the existing schedule model.
+- Provide bulk scheduling and bulk servant/availability input where that is the approved workflow; avoid restoring redundant per-service actions on the servant profile page.
+- Admin schedule publishing is per church and admin-only. The approved admin controls include publish-all/unpublish-all for a selected church.
+- Destructive bulk deletion must use an explicit confirmation step requiring the exact acknowledgement phrase **“I do understand”**. Do not replace this with a single accidental-click action.
+- Schedule completeness, eligibility, fairness, and conflicts should be visible to administrators before publishing.
+- The daily dashboard overview should remain collapsible and should provide a useful high-level schedule summary.
+
+### Servant directory, statistics, and history
+
+- Use the term **“Servant”** rather than “Member” in the product's servant-management context.
+- The servant directory should distinguish linked accounts from unlinked servant records.
+- Servants may see the schedule information needed to coordinate swaps, subject to the approved privacy and authorization rules.
+- Servants manage their own availability, confirmations, and requests; administrators retain central scheduling and publishing authority.
+- Serving statistics and schedule-completeness tools should not disclose admin-only leadership statistics to servants.
+- Past schedules should not appear as upcoming work. Historical schedule exports and leadership reporting are admin-only.
+
+### Inbox, push notifications, and PWA
+
+- Keep swap and replacement events discoverable in the in-app Inbox; push delivery supplements the Inbox and is not the sole record of a request or decision.
+- Coordinate push notifications and Inbox entries to reduce duplicate or excessive notifications.
+- Keep notification delivery failures from corrupting swap, assignment, or schedule state.
+- The app is intended to be an installable PWA with a splash experience and offline-friendly loading.
+- Cache static application resources for offline loading. Do not imply that a schedule mutation was saved while offline unless a deliberate, tested synchronization queue exists.
+- Keep VAPID and push-dispatch credentials in the appropriate environment secret store; never hardcode or expose them.
+- The current parity baseline records notification/push retention of 30 days and audit-log retention of 14 days. Treat retention as an explicit operational setting; do not shorten or lengthen it without a deliberate, approved change and verification.
+
+## 10. UI, accessibility, and product consistency
 
 - Use the full product name **GMS Sound Scheduling System** where the app identity is displayed.
 - Use **“Welcome home”** rather than “Welcome back”.
@@ -242,7 +283,7 @@ The monthly Smart Scheduler is an admin planning tool. It is separate from ordin
 - Preserve the approved whole-bundle swap interaction and existing confirmation/publishing boundaries.
 - When UI changes touch a flow with an existing mobile QA checklist, repeat the affected checks on a preview or test environment before calling it verified.
 
-## 10. Deployment, Vercel, and cost controls
+## 11. Deployment, Vercel, and cost controls
 
 - The Vercel project is Git-connected. A merge to `main` may automatically trigger a Production deployment.
 - Merges to `develop` are for integration and do not, by themselves, authorize a Production release.
@@ -253,7 +294,7 @@ The monthly Smart Scheduler is an admin planning tool. It is separate from ordin
 - For AI features, use free-tier services only under the approved cost constraint. Do not introduce a paid provider, paid usage path, or surprise billing dependency.
 - AI is optional to core scheduling reliability. When the free AI service is unavailable or disabled, provide a clear unavailable/degraded state and preserve deterministic non-AI workflows. Never let AI availability silently block essential schedule operations.
 
-## 11. Documentation and audit trail
+## 12. Documentation and audit trail
 
 - Keep this handbook as the durable source for implementation and release rules.
 - Keep the parity reference as the dated record of observed Production/Staging state, exact SHAs, catalog results, and outstanding differences.
@@ -263,7 +304,7 @@ The monthly Smart Scheduler is an admin planning tool. It is separate from ordin
 - Distinguish a rule from an observed environment fact: rules remain until changed by an explicit decision; environment facts must be re-verified.
 - Do not document secret values, personal data, or unnecessary operationally sensitive details.
 
-## 12. Release readiness checklist
+## 13. Release readiness checklist
 
 Before any release proposal, verify all applicable items:
 
