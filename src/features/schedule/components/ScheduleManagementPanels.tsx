@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./ScheduleManagementPanels.css";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { findSameDaySwapGroup } from "../services/sameDaySwapGroup";
 import { Pencil, Trash2, X, ChevronDown, AlertTriangle, Info, EyeOff, Send, CheckCircle2, CalendarDays, Save, ArrowLeftRight } from "lucide-react";

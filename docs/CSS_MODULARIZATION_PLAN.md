@@ -268,3 +268,14 @@ Validated extraction head: `caa7de46a706e971970401a27b01e13ffb3d7ac5`.
 - [Production branch validation — 45765715269](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715269): passed.
 
 This extraction preserves the original dialog stylesheet content and its late cascade position in the smoke fixture. It does not yet prove authenticated live-app pixel parity. Continue with small rule groups only; do not move mixed-owner modules wholesale or normalize selector values during ownership extraction.
+
+
+### Component-owned CSS extraction 02 — ScheduleManagementPanels pagination — 26 November 2026
+
+Moved the isolated `.bulk-pagination` rule group (desktop layout, button sizing, and the max-width 520px mobile variant) out of transitional module `10-daily-overview-and-schedule-cards.css` into `src/features/schedule/components/ScheduleManagementPanels.css`, imported directly by `ScheduleManagementPanels.tsx`.
+
+Ownership was verified against the JSX: `.bulk-pagination` is rendered by the management panels component around the upcoming-services pagination control. The group has no Schedule-specific dark-theme override; its responsive rule travels with the base group. The remaining module-10 selectors stay in the compatibility manifest because it contains mixed Display and Management ownership.
+
+The Deno style reader inserts the extracted stylesheet immediately after module 10 when reconstructing the original pre-split CSS blob, preserving byte-for-byte source reconstruction. The browser smoke fixture loads the new component stylesheet after the Schedule manifest and before the dialog stylesheet. The extracted selectors are unique to this pagination group, so this later component stylesheet load does not supersede another matching Schedule rule group.
+
+Added a CSS ownership regression test for the component import and both desktop/mobile rule anchors. No business logic, assignment rules, schedule behavior, theme tokens, or production configuration changed. Full five-workflow validation is required on this commit before proceeding.

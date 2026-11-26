@@ -451,3 +451,6 @@ The first rule group has moved from the transitional manifest into a stylesheet 
 - Production branch validation: **passed** — [45765715269](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45765715269).
 
 The initial test run correctly caught the stale 16-module manifest assertion and an invalid regex in the new component-import assertion; both were corrected before the passing head above. No application business logic or schedule behavior changed. This is one isolated ownership move, not completion of M2.1. Remaining work includes mapping and extracting the next unambiguous rule groups, co-locating responsive and theme variants, and validating cascade/visual behavior. Authenticated live-app pixel-diff evidence remains deferred until a dedicated non-Production identity/environment exists.
+
+
+| 26 Nov 2026 | M2.1 component-owned extraction 02: moved the isolated `.bulk-pagination` desktop and mobile rule group from mixed transitional module 10 into `ScheduleManagementPanels.css`, imported by `ScheduleManagementPanels.tsx`. Updated exact-source reconstruction ordering, browser smoke CSS collection, and a component ownership regression test. Remaining mixed selectors in module 10 were intentionally retained. | PR #159; full CI validation pending on new head |

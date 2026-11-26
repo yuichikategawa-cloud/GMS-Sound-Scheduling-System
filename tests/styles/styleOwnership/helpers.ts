@@ -34,6 +34,12 @@ export async function readScheduleStyles(): Promise<string> {
   const modules = await Promise.all(imports.map(specifier =>
     readRepoFile("src/features/schedule/components/" + specifier.replace(/^\.\//, ""))
   ));
+  const managementPanels = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels.css");
   const dialogs = await readRepoFile("src/features/schedule/components/ScheduleDialogs.css");
+  const managementInsertion = imports.findIndex(specifier => specifier.includes("10-daily-overview-and-schedule-cards.css"));
+  if (managementInsertion < 0) {
+    throw new Error("ScheduleWorkspace.css must retain the daily overview module used as the management CSS reconstruction anchor.");
+  }
+  modules.splice(managementInsertion + 1, 0, managementPanels);
   return modules.join("") + dialogs;
 }

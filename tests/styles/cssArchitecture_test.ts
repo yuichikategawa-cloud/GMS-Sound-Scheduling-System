@@ -239,6 +239,21 @@ Deno.test("Schedule dialog styles are owned by the ScheduleDialogs component", a
   assert(stylesheet.trim().length > 0, "ScheduleDialogs.css must contain the extracted dialog rules.");
 });
 
+Deno.test("Schedule management pagination styles are owned by ScheduleManagementPanels", async () => {
+  const component = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx");
+  assert(
+    component.includes('import "./ScheduleManagementPanels.css";'),
+    "ScheduleManagementPanels.tsx must import its component-owned stylesheet.",
+  );
+  const stylesheet = await Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.css");
+  assert(
+    stylesheet.includes(".bulk-pagination{") &&
+      stylesheet.includes("@media(max-width:520px)") &&
+      stylesheet.includes(".bulk-pagination .btn{"),
+    "ScheduleManagementPanels.css must retain the desktop and mobile pagination rule group.",
+  );
+});
+
 Deno.test("Schedule CSS modules reconstruct the original Git blob byte-for-byte", async () => {
   const source = await readScheduleStyles();
   const encoder = new TextEncoder();
