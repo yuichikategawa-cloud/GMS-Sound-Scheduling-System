@@ -365,3 +365,16 @@ Extended `ScheduleManagementMatrixStatus.css` to own the `.bulk-matrix-pending` 
 ### Pre-validation helper review correction — pending matrix status — 26 November 2026
 
 A final source review caught an incorrect intermediate array reference in the new reconstruction helper before the CI result was accepted. Corrected the mapping so the matrix dark status slice is reinserted into module 11, the pending indicator base slice into module 10, and the pending indicator dark slice into module 11. The byte-for-byte Git blob assertion remains unchanged and is the acceptance gate.
+
+
+### Final validation — ScheduleManagementPanels pending matrix status extraction — 26 November 2026
+
+Validated implementation head: `49f138450626e797651c714fc0b1229914842656`.
+
+- [Phase 1 full validation — 45769731276](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769731276): passed; frontend, full Deno suite and rollback-only Staging SQL all green. The byte-for-byte legacy CSS Git blob reconstruction test and expanded matrix-status ownership test passed.
+- [Modularity visual guardrails — 45769731311](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769731311): passed; 64 layout checks, 16 screenshots, zero failures, 21 CSS files loaded. Evidence artifact: [15093621770](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769731311/artifacts/15093621770).
+- [Staging QA — 45769731333](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769731333): passed.
+- [Monthly Smart Scheduler — 45769731336](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769731336): passed; isolated AI Worker deployment skipped.
+- [Production branch validation — 45769731296](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769731296): passed.
+
+The first helper attempt was rejected by TypeScript because of an incorrect intermediate array reference. The correction was committed separately and the complete five-workflow set passed on the validated head above. No tests were weakened. Aggregate Schedule diagnostics remain 768 `!important` declarations, 797 hard-coded hex values, and 211 repeated selector groups. No Vercel Preview or Production deployment occurred. M2.1 remains in progress and PR #159 remains open and unmerged.
