@@ -1579,14 +1579,6 @@
     border: 1px solid #435872 !important;
     border-radius: 8px !important;
     overflow: hidden !important;
-  }.daily-service-row .daily-assignee-cell > small{
-    font-size: 9px !important;
-    line-height: 1.1 !important;
-    white-space: nowrap !important;
-  }.daily-service-row .daily-assignee-cell > span{
-    font-size: 10px !important;
-    line-height: 1.2 !important;
-    overflow-wrap: anywhere !important;
   }
 }
 
