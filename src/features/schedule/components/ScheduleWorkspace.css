@@ -1446,12 +1446,7 @@
   background: var(--foh-team-tint, transparent) !important;
 }
 /* Schedule workspace, assignment management, and personal schedule dark theme. */
-:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .my-next-card,:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .assignment-overview,:root[data-theme="dark"] .bulk-assignment-center,:root[data-theme="dark"] .my-schedule-summary>div{
-  background:#1b2437!important;
-  border-color:#354059!important;
-  color:#e8edf7;
-  box-shadow:0 4px 18px rgba(0,0,0,.16);
-}:root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
+:root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7;
@@ -1504,10 +1499,6 @@
 :root[data-theme="dark"] .assignment-overview-locations b{color:#f4f6fc!important}
 :root[data-theme="dark"] .assignment-overview-ops .attention-number{color:#ffbd72!important}:root[data-theme="dark"] .calendar-workspace-heading .subtle,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .bulk-copy-controls label{
   color:#b9c6da!important;
-}:root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .bulk-matrix-wrap,:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .my-next-card,:root[data-theme="dark"] .template-picker,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-church-group>summary{
-  background:#202f46!important;
-  border-color:#40516d!important;
-  color:#ecf1fa!important;
 }
 :root[data-theme="dark"] .schedule-workspace-tabs button{color:#cbd6e8!important}
 :root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#484582!important;color:#fff!important;border-color:#8982e9!important}:root[data-theme="dark"] .bulk-copy-controls input,:root[data-theme="dark"] .bulk-matrix select,:root[data-theme="dark"] .generate-footer input,:root[data-theme="dark"] .generate-footer select{
