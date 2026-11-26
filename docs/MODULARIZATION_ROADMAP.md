@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `93f06912a06b7f1e46c262f027fd35a858c84c7a`  
+**Current integration commit:** `9019e8874fcc05b5ab1aee5381a9f1647849e11a`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -213,7 +213,7 @@ Acceptance criteria:
 **Squash merge:** `93f06912a06b7f1e46c262f027fd35a858c84c7a`  
 The `.filters` and `.collapsible-panel` rules were moved to `src/features/schedule/components/ScheduleWorkspace-Controls.css`. `ScheduleWorkspace.tsx` imports this stylesheet before `ScheduleWorkspace.css`; declarations were moved without changing values. Schedule ownership tests now treat both stylesheets as one feature-owned style surface. All applicable PR checks passed: frontend, frontend build, build, Deno, Deno tests, SQL staging, SQL regression source, and browser visual smoke. The isolated staging AI Worker deployment job was skipped by workflow conditions; no deployment was performed.
 
-This closes only the first cohesive slice of M2.1. The remaining Schedule Workspace CSS responsibilities still need to be mapped and extracted in small groups. The milestone must not be marked complete until the remaining ownership boundaries and visual checks are satisfied.
+This closes only the first cohesive slice of M2.1. The remaining Schedule Workspace CSS responsibilities still need to be mapped and extracted in small groups. PR #163 is a second, limited extraction; its checks are pending and it does not complete M2.1.
 
 Principles:
 - Split by component/visual responsibility, not by arbitrary line count.
@@ -386,7 +386,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 ### Current next action
 
-**M1 is complete.** PR #158 was squash-merged into `develop` as `aeab105046f23aa9df2fceaffe5fce1349205f5c`. **The first M2.1 slice is complete.** PR #161 was squash-merged as `93f06912a06b7f1e46c262f027fd35a858c84c7a`; the Schedule filter and disclosure styles now have a dedicated stylesheet and all applicable CI/browser checks passed. Continue M2.1 with a responsibility map and carefully scoped extraction of the daily service card styles. Keep the authenticated live-app and pixel-diff suite deferred until a dedicated non-Production test identity/environment is available.
+**M1 is complete.** PR #158 was squash-merged into `develop` as `aeab105046f23aa9df2fceaffe5fce1349205f5c`. **The first M2.1 slice is complete.** PR #161 was squash-merged as `93f06912a06b7f1e46c262f027fd35a858c84c7a`; the Schedule filter and disclosure styles now have a dedicated stylesheet and all applicable CI/browser checks passed. M2.1's next slice is open in [PR #163](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/163): extracting the foundational daily service card and role-cell styles while leaving later responsive refinements in the main stylesheet for a separate cascade-verified pass. CI and browser checks are running. Keep the authenticated live-app and pixel-diff suite deferred until a dedicated non-Production test identity/environment is available.
 
 ## 8. Change log
 
@@ -399,6 +399,9 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 | 26 Nov 2026 | Squash-merged PR #158 into `develop`; M1 completed. Began M2.1 Schedule Workspace CSS decomposition. No Production deployment, database migration, or runtime business-rule change is authorized by this milestone. | Merge commit `aeab105046f23aa9df2fceaffe5fce1349205f5c` |
 | 26 Nov 2026 | Opened M2.1 PR #161 to extract Schedule filter/disclosure controls into a dedicated stylesheet, preserving cascade order and updating style ownership tests. CI and browser checks are pending. | [PR #161](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/161), head `289ead5b51a07f1a6589acdea86d8c33dcd0c62e` |
 | 26 Nov 2026 | Merged PR #160 to correct the milestone overview (M1 Complete, M2 In progress), then merged PR #161. The Schedule filter/disclosure CSS extraction passed all applicable CI and browser checks; the remaining M2.1 work stays open. | `880d48e45bc9002303af12f8ee81ccb05034f5ce`; `93f06912a06b7f1e46c262f027fd35a858c84c7a` |
+| 26 Nov 2026 | Merged PR #162 to reconcile the roadmap overview and change log; M1 is now correctly shown as Complete and M2 as In progress. | `9019e8874fcc05b5ab1aee5381a9f1647849e11a` |
+| 26 Nov 2026 | Opened PR #163 for the next M2.1 slice: foundational daily service card/role styles and dark-theme foundations moved into a dedicated stylesheet; responsive refinements remain for later verification. CI/browser checks pending. | [PR #163](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/163), head `a0a49ce563be69c1efdd79e1d19d66196f9cc669` |
+
 
 ---
 
