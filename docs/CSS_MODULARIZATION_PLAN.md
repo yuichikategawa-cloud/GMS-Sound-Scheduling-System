@@ -378,3 +378,20 @@ Validated implementation head: `49f138450626e797651c714fc0b1229914842656`.
 - [Production branch validation — 45769731296](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/actions/runs/45769731296): passed.
 
 The first helper attempt was rejected by TypeScript because of an incorrect intermediate array reference. The correction was committed separately and the complete five-workflow set passed on the validated head above. No tests were weakened. Aggregate Schedule diagnostics remain 768 `!important` declarations, 797 hard-coded hex values, and 211 repeated selector groups. No Vercel Preview or Production deployment occurred. M2.1 remains in progress and PR #159 remains open and unmerged.
+
+
+### Bulk Assignment Matrix ownership crosswalk — 26 November 2026
+
+The next cohesive ownership candidate is the Bulk Assignment Matrix rendered by `ScheduleManagementPanels.tsx` (the matrix toolbar and grouped table are in the `BulkAssignmentCenter` JSX around lines 247–248 at this plan revision). The class family is owned by ScheduleManagementPanels, but its styles are distributed across multiple transitional source-order modules:
+
+| Source module | Current matrix-related responsibility | Extraction caution |
+|---|---|---|
+| `06-bulk-assignment-center.css` | Table base, cells, checkboxes, select controls, toolbar, horizontal overflow wrapper, responsive bulk-assignment layout | Some selector lists are shared with `.bulk-copy-panel`; split only the matrix selector from the grouped rule where necessary. |
+| `07-assignment-overview.css` | Church-group wrapper and nested matrix wrapper/table sizing | Keep church-group summary styling with the matrix only where the same component owns it; do not move unrelated overview-card rules. |
+| `08-schedule-workspace-and-matrix.css` | Dark table surfaces, sticky final action column, heading copy, assignment-cell controls, responsive toolbar and sticky-header refinements | Several blocks combine matrix and non-matrix selectors; preserve non-matrix declarations in place. |
+| `09-assignment-matrix-refinements.css` | Later sticky header/action-column refinement | Preserve its late source order relative to earlier matrix rules. |
+| `11-assignment-dark-theme.css` | Dark table header/cell/select/sticky-column styles and muted matrix copy | Several comma-separated rules combine matrix selectors with copy panels, workload and other management components. Split selector lists without changing declarations or specificity. |
+| `14-assignment-selectors-and-feedback.css` | Servant selector wrapper, assignment cell and feedback controls | Confirm whether each descendant is exclusive to the matrix or shared elsewhere before moving. |
+| `15-schedule-typography.css` | Matrix column widths, typography, cell spacing and nested assignment controls | Retain the final typography override order and avoid moving non-matrix selectors from grouped rules. |
+
+Already extracted to component-owned stylesheets: `.bulk-group-selection-actions` (`ScheduleManagementGroupActions.css`), `.bulk-matrix-status` and `.bulk-matrix-pending` including dark variants (`ScheduleManagementMatrixStatus.css`). The matrix extraction should therefore focus on the remaining table layout, sticky columns, responsive refinements, dark-theme selectors and child controls. The CSS ownership scan and JSX inspection are evidence for the component boundary; they do not authorize moving whole mixed selector groups. The next change should use selector-level splits, guarded source anchors in every affected module, byte-for-byte Git blob reconstruction, and the full five-workflow validation.
