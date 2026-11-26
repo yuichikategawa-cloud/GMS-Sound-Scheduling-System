@@ -1,0 +1,6 @@
+/* Bulk assignment apply footer foundation and mobile stacking. */
+.bulk-apply-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;color:#68748d;font-size:12px}
+@media(max-width:700px){
+ .bulk-apply-footer{align-items:stretch;flex-direction:column}
+ .bulk-apply-footer .btn{width:100%}
+}

@@ -7,6 +7,7 @@ import "./ScheduleWorkspace-BulkAssignmentSelect.css";
 import "./ScheduleWorkspace-BulkAssignmentCenter.css";
 import "./ScheduleWorkspace-GenerationGuidance.css";
 import "./ScheduleWorkspace-TemplatePicker.css";
+import "./ScheduleWorkspace-BulkApplyFooter.css";
 import "./ScheduleWorkspace.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";

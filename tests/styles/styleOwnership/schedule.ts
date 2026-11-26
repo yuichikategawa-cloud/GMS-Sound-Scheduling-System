@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss] = await Promise.all([
+  const [workspaceCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, bulkApplyFooterCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
@@ -10,8 +10,9 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentCenter.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-GenerationGuidance.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-TemplatePicker.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkApplyFooter.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + workspaceCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + bulkApplyFooterCss + "\n" + workspaceCss;
 }
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
@@ -181,6 +182,19 @@ Deno.test("Recurring-generation desktop guidance has a dedicated Schedule styles
   assert(guidanceCss.includes(".generate-note p{"), "Guidance paragraphs must retain their compact desktop grid layout.");
   assert(!workspaceCss.includes("/* Requested desktop-only recurring generation guidance layout."), "The extracted desktop guidance block must not remain duplicated in ScheduleWorkspace.css.");
   assertBalancedCss(guidanceCss, "ScheduleWorkspace-GenerationGuidance.css");
+});
+
+Deno.test("Bulk assignment apply footer has a dedicated Schedule stylesheet", async () => {
+  const [footerCss, workspaceCss] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkApplyFooter.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+  ]);
+  assert(footerCss.includes(".bulk-apply-footer{"), "Bulk apply footer base layout must live in its dedicated stylesheet.");
+  assert(footerCss.includes("@media(max-width:700px)"), "Bulk apply footer mobile stacking must stay with its foundation.");
+  assert(footerCss.includes(".bulk-apply-footer .btn{width:100%}"), "Mobile apply action must remain full-width.");
+  assert(!workspaceCss.includes(".bulk-apply-footer{display:flex;"), "Extracted footer foundation must not remain duplicated in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .bulk-apply-footer{'), "The later dark-theme footer refinement must remain in the main stylesheet.");
+  assertBalancedCss(footerCss, "ScheduleWorkspace-BulkApplyFooter.css");
 });
 
 Deno.test("Template picker desktop toolbar has a dedicated Schedule stylesheet", async () => {
