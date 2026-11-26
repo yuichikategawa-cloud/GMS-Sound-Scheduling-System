@@ -1,8 +1,14 @@
 /// <reference lib="deno.ns" />
 
-const css = await Deno.readTextFile(
-  new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url),
-);
+const [workspaceCss, swapDialogCss] = await Promise.all([
+  Deno.readTextFile(
+    new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url),
+  ),
+  Deno.readTextFile(
+    new URL("../../src/features/schedule/components/ScheduleWorkspace-SwapDialog.css", import.meta.url),
+  ),
+]);
+const css = workspaceCss + "\\n" + swapDialogCss;
 
 Deno.test("direct swap modal styles its destination flow and validation state responsively", () => {
   for (const fragment of [
