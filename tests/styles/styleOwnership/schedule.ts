@@ -1720,3 +1720,29 @@ Deno.test("Dark church-tab selected state keeps only its independent inset indic
   );
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
+
+Deno.test("Develop dark surface selector groups retain only their active owners", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+
+  assert(
+    !scheduleCss.includes(':root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{'),
+    "The earlier bulk-church-group surface declaration must not compete with its later canonical container surface.",
+  );
+  assert(
+    scheduleCss.includes(':root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker'),
+    "Bulk preview panel, workload detail, and template picker must retain their still-active shared surface rule.",
+  );
+  assert(
+    !scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-preview-list,:root[data-theme="dark"] .swap-source{'),
+    "The assignment overview card must not remain in the earlier surface group after its later canonical rule.",
+  );
+  assert(
+    scheduleCss.includes(':root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-preview-list,:root[data-theme="dark"] .swap-source{'),
+    "Bulk church group, preview list, and swap source must retain their active shared dark surface.",
+  );
+  assert(
+    scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .bulk-assignment-center{'),
+    "Assignment overview card must remain covered by its later canonical dark surface.",
+  );
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
