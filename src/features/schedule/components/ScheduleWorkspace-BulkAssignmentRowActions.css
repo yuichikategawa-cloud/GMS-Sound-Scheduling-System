@@ -1,0 +1,20 @@
+/* Per-service action controls in the church-grouped Bulk Assignment matrix.
+   Imported after ScheduleWorkspace.css so the original base and late responsive
+   declarations retain their effective cascade precedence. */
+/* Per-service actions moved into the church-grouped assignment matrix. */
+.bulk-row-actions{display:flex;align-items:center;gap:5px;min-width:108px}
+
+.bulk-row-action{width:30px;height:30px;display:grid;place-items:center;border:1px solid #dfe5ef;border-radius:8px;background:#fff;color:#536078;cursor:pointer;flex:0 0 auto}
+
+.bulk-row-action:hover{background:#f2f3ff;color:#5145e8;border-color:#c9c7ff}
+
+.bulk-row-action.danger{background:#fff7f7;border-color:var(--status-danger-bg);color:#be123c}
+
+.bulk-row-action.danger:hover{background:#ffe7e7}
+
+@media(max-width:760px){.bulk-row-actions{min-width:108px}}
+
+.bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}
+
+
+@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}
