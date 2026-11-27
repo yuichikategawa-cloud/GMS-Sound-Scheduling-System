@@ -1695,7 +1695,6 @@
 .calendar-period>h3{display:block;margin:12px 2px 14px;padding:10px 13px;border-left:4px solid var(--focus-border,#7775df);border-radius:8px;background:var(--surface-muted,#f3f5fa);font-size:15px;line-height:1.35;font-weight:850;letter-spacing:.01em;}
 /* Improve scanability while keeping the existing card hierarchy and spacing. */
 .daily-service-card{padding:14px;}
-.daily-service-role{padding:9px 10px;}
 @media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}}
 
 .bulk-assignment-cell>.bulk-servant-select-wrap{
