@@ -2831,7 +2831,7 @@
 :root[data-theme="dark"] .my-upcoming-item{background:color-mix(in srgb,var(--church-band,#64748b) 18%,#202f46)!important;border-color:color-mix(in srgb,var(--church-band,#64748b) 58%,#40516d)!important;border-left-color:var(--church-band,#64748b)!important}
 :root[data-theme="dark"] .my-next-card{border-top-color:var(--church-band,#64748b)}
 :root[data-theme="dark"] .church-identity-label{background:color-mix(in srgb,var(--church-band,#64748b) 28%,#202f46);color:#f3f6fc;border-left-color:var(--church-band,#64748b)}
-:root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band,#64748b) 32%,#202e44)!important;border-color:var(--church-band,#64748b)!important;box-shadow:inset 0 0 0 1px var(--church-band,#64748b)}
+:root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{box-shadow:inset 0 0 0 1px var(--church-band,#64748b)}
 :root[data-theme="dark"] .daily-service-card{border-left-color:var(--church-band,#718096)}
 .my-upcoming-item.category-vss{box-shadow:inset 0 0 0 1px #287fb822}
 .my-upcoming-item.category-regular{box-shadow:inset 0 0 0 1px #2d805c22}
