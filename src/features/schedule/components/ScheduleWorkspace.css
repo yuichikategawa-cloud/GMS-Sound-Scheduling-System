@@ -94,10 +94,6 @@
     padding: 11px !important;
     gap: 11px !important;
   }}
-@media (max-width: 760px)
-@media (max-width: 760px)
-@media (max-width: 760px)
-@media (max-width: 760px)
 :root[data-theme="dark"] .bulk-group-selection-actions .link-btn{
   background: #293951 !important;
   border-color: #4c607d !important;
@@ -106,9 +102,6 @@
 :root[data-theme="dark"] .bulk-group-selection-actions .link-btn:disabled{
   color: #9eabc0 !important;
 }
-@media (max-width: 760px)
-@media (max-width: 760px)
-@media (max-width: 760px)
 .generate-controls input{border:1px solid var(--border-strong);border-radius:8px;padding:9px 10px;color:#293448;background:white;min-width:0;font-size:12px;outline:none}
 
 .daily-overview{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:24px}
@@ -854,8 +847,6 @@
     flex: 1 1 calc(50% - 5px) !important;
   }
 }
-
-@media (max-width: 760px)
 /* Bulk assignment pagination: keep the count and next-page action clear on desktop and phones. */
 .bulk-pagination{
   display:flex;
@@ -982,7 +973,7 @@
 :root[data-theme="dark"] .daily-location{
   background: #1b263a !important;
   border-color: #465a77 !important;
-}@media (max-width: 760px)@media (max-width: 760px)
+}
 /* Schedule workspace, assignment management, and personal schedule dark theme. */
 :root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
   background:#202c42!important;
@@ -1140,9 +1131,6 @@
 
 /* Schedule-only card action surface and dark-mode divider. */
 :root[data-theme="dark"] .card-actions{border-color:#3b4b65!important;}
-
-
-@media (max-width: 760px) 
 
 
 /* Independent Manual assignment accordion; Automatic is the Monthly Smart Scheduler disclosure. */
