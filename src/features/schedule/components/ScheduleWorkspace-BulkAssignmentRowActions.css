@@ -16,6 +16,5 @@
 
 .bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}
 
-:root[data-theme="dark"] .bulk-swap-action{background:#34345f;border-color:#7773c8;color:#eeecff}
 
 @media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}
