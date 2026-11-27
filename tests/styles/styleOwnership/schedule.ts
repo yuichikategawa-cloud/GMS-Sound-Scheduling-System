@@ -1052,8 +1052,8 @@ Deno.test("Daily Service card responsive layout has a dedicated Schedule stylesh
     "The superseded 520px card padding must not remain as an ineffective override.");
   assert(!workspaceCss.includes(".daily-service-card{padding:14px!important}"),
     "The effective responsive card shell padding must not remain in the main workspace stylesheet.");
-  assert(workspaceCss.includes(".daily-service-role{padding:10px!important;gap:5px}"),
-    "Role-cell spacing remains in the main calendar/mobile cascade.");
+  assert(!workspaceCss.includes(".daily-service-role"),
+    "Daily Service role typography must be owned by its dedicated stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const responsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyServiceCardsResponsive.css";');
   assert(workspaceIndex >= 0 && responsiveIndex > workspaceIndex && responsiveIndex > scheduleComponent.indexOf('import "./ScheduleWorkspace-TemplatePickerResponsive.css";'),
