@@ -1457,3 +1457,16 @@ Deno.test("Schedule dark-theme coverage pills retain only their canonical palett
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
 });
+
+
+Deno.test("Schedule workspace panel dark theme keeps its canonical transparent shell", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const panelRuleCount = workspaceCss.split(':root[data-theme="dark"] .schedule-workspace-panel{').length - 1;
+
+  assert(panelRuleCount === 1, "The schedule workspace panel must have one canonical dark-theme rule.");
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .schedule-workspace-panel{\n  background: transparent !important;\n  border: 0 !important;\n  box-shadow: none !important;\n  color: #eaf0fa !important;\n}'),
+    "The canonical transparent panel shell must remain unchanged.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
