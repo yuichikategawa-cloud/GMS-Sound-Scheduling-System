@@ -1510,3 +1510,29 @@ Deno.test("Special service cards use one canonical light and dark category palet
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
 });
+
+
+Deno.test("Special-service toggle keeps only semantic base declarations before its canonical control layout", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(
+    workspaceCss.includes(".special-service-toggle{margin:16px 0 0;color:#60470f}"),
+    "The special-service control must retain its top spacing and light-theme text color.",
+  );
+  assert(
+    workspaceCss.includes(".special-service-toggle input{accent-color:#b7811d}"),
+    "The checkbox must retain its amber accent color.",
+  );
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .special-service-toggle{color:#ffedbd}'),
+    "The dark-theme control text color must remain independently defined.",
+  );
+  assert(
+    workspaceCss.includes(".special-service-toggle{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;"),
+    "The later canonical control rule must continue to own layout, alignment, spacing and surface.",
+  );
+  assert(
+    !workspaceCss.includes(".special-service-toggle{display:flex;align-items:center;gap:11px;"),
+    "The superseded base layout declaration must not be reintroduced.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
