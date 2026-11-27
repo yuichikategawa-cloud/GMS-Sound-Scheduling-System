@@ -296,7 +296,7 @@ Deno.test("Legacy Daily Overview grid selectors are removed while active card pr
     "church-schedule-groups", "church-schedule-group", "church-schedule-heading",
     "daily-date-divider", "daily-service",
   ]) {
-    const selector = new RegExp("(^|[^A-Za-z0-9_-])\\." + obsoleteClass + "(?![A-Za-z0-9_-])");
+    const selector = new RegExp("(^|[^A-Za-z0-9_-])\." + obsoleteClass + "(?![A-Za-z0-9_-])");
     assert(!selector.test(workspaceCss), "Obsolete Daily Overview selector must be removed: ." + obsoleteClass);
   }
   assert(displayComponents.includes('className="daily-card"'), "The active Daily Overview disclosure card must remain.");
@@ -330,7 +330,7 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
     ".filters",
     ".collapsible-panel",
   ]) {
-    const escaped = selector.split(".").join("\\.");
+    const escaped = selector.split(".").join("\.");
     const pattern = new RegExp("(^|[\\n}])\\s*" + escaped + "\\s*\\{");
     assert(!pattern.test(globalCss), selector + " base presentation must be owned by ScheduleWorkspace.css.");
   }
@@ -1491,8 +1491,8 @@ Deno.test("Schedule daily subtitle dark theme retains only its final text color 
 
 Deno.test("Special service cards use one canonical light and dark category palette", async () => {
   const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  const lightRuleCount = workspaceCss.match(/^\\.daily-service-card\\.category-special\\{/gm)?.length ?? 0;
-  const darkRuleCount = workspaceCss.match(/:root\\[data-theme="dark"\\] \\.daily-service-card\\.category-special\\{/g)?.length ?? 0;
+  const lightRuleCount = workspaceCss.match(/^\.daily-service-card\.category-special\\{/gm)?.length ?? 0;
+  const darkRuleCount = workspaceCss.match(/:root\[data-theme="dark"\] \.daily-service-card\.category-special\\{/g)?.length ?? 0;
 
   assert(lightRuleCount === 1, "Special service cards must have one canonical light-theme category palette.");
   assert(
