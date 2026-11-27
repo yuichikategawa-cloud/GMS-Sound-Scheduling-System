@@ -1,9 +1,10 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [assignmentOverviewCss, workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, recurringGenerationPanelCss, dailyOverviewHeaderCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentGroupResponsiveCss, bulkAssignmentMatrixThemeCss, bulkAssignmentCellThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss, dailyServiceCardsResponsiveCss, dailyServiceRoleTypographyCss, bulkAssignmentFeedbackCss, swapDialogFoundationCss, personalScheduleSummaryResponsiveCss] = await Promise.all([
+  const [assignmentOverviewCss, workspaceCss, workspaceTabsCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, recurringGenerationPanelCss, dailyOverviewHeaderCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentGroupResponsiveCss, bulkAssignmentMatrixThemeCss, bulkAssignmentCellThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss, dailyServiceCardsResponsiveCss, dailyServiceRoleTypographyCss, bulkAssignmentFeedbackCss, swapDialogFoundationCss, personalScheduleSummaryResponsiveCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MyNextServiceCards.css"),
@@ -42,7 +43,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogFoundation.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryResponsive.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + bulkAssignmentGroupResponsiveCss + "\n" + assignmentOverviewCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + bulkAssignmentCellThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + dailyServiceRoleTypographyCss + "\n" + bulkAssignmentFeedbackCss + "\n" + swapDialogFoundationCss + personalScheduleSummaryResponsiveCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + bulkAssignmentGroupResponsiveCss + "\n" + assignmentOverviewCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + bulkAssignmentCellThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + dailyServiceRoleTypographyCss + "\n" + bulkAssignmentFeedbackCss + "\n" + swapDialogFoundationCss + personalScheduleSummaryResponsiveCss + "\n" + workspaceTabsCss;
 }
 
 Deno.test("Assignment Overview component foundation has dedicated Schedule management stylesheet ownership", async () => {
@@ -1261,4 +1262,38 @@ Deno.test("Daily Service role typography has a dedicated Schedule stylesheet", a
   const roleIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyServiceRoleTypography.css";');
   assert(responsiveIndex >= 0 && roleIndex > responsiveIndex, "Daily Service role typography must load after the existing Daily Service responsive stylesheet.");
   assertBalancedCss(roleCss, "ScheduleWorkspace-DailyServiceRoleTypography.css");
+});
+
+
+Deno.test("Schedule workspace navigation tabs have a dedicated stylesheet owner", async () => {
+  const [tabsCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const declaration of [
+    ".schedule-workspace-tabs{display:grid;",
+    ".schedule-workspace-tabs button{display:flex;",
+    ".schedule-workspace-tabs button.selected{",
+    ".schedule-workspace-tabs button:focus-visible{",
+    ".schedule-workspace-panel[hidden]{display:none!important}",
+    "@media(max-width:760px){.schedule-workspace-tabs{gap:3px;",
+    ':root[data-theme="dark"] .schedule-workspace-tabs{background:#1b2437;',
+    ':root[data-theme="dark"] .schedule-workspace-tabs button{color:#b7c1d5}',
+    ':root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#393b72;',
+    ':root[data-theme="dark"] .schedule-workspace-tabs button{color:#cbd6e8!important}',
+    ':root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#484582!important;',
+    ".schedule-workspace-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}",
+    ".schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}",
+  ]) {
+    assert(tabsCss.includes(declaration), "Workspace tabs stylesheet must retain " + declaration);
+    assert(!workspaceCss.includes(declaration), "Moved workspace tabs declaration must not remain in ScheduleWorkspace.css: " + declaration);
+  }
+  assert(scheduleComponent.includes('className="schedule-workspace-tabs"') &&
+    scheduleComponent.includes('className="schedule-workspace-panel"'),
+    "The tabs stylesheet must correspond to active navigation and panel markup.");
+  assert(scheduleComponent.indexOf('import "./ScheduleWorkspace-Tabs.css";') >
+    scheduleComponent.indexOf('import "./ScheduleWorkspace.css";'),
+    "Workspace tabs must load after the main stylesheet to retain late responsive and theme precedence.");
+  assertBalancedCss(tabsCss, "ScheduleWorkspace-Tabs.css");
 });
