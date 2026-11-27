@@ -3,7 +3,9 @@
 **Last verified:** 26 November 2026 (Asia/Jakarta)  
 **Purpose:** Reuse this record before future releases so that the same Production–Staging investigation is not repeated unnecessarily. Update the dated audit section only when a new read-only comparison establishes a changed state.
 
-**Read the [GMS Implementation and Release Rules](../IMPLEMENTATION_AND_RELEASE_RULES.md) before starting work.** That handbook is the durable authority for implementation, Git workflow, approval gates, testing, product behavior, and deployment rules. This file remains the dated record of observed Production/Staging parity.
+**Read the [GMS Implementation and Release Rules](../IMPLEMENTATION_AND_RELEASE_RULES.md) before starting work.**
+
+**Current branch inventory:** The [Main / develop release inventory dated 27 November 2026](./MAIN_DEVELOP_RELEASE_INVENTORY_2026-11-27.md) records the current Git tree comparison, Production-only migration files, already completed Production reconciliation, and the release-snapshot preservation rule. That handbook is the durable authority for implementation, Git workflow, approval gates, testing, product behavior, and deployment rules. This file remains the dated record of observed Production/Staging parity.
 
 ## Protected release rules
 

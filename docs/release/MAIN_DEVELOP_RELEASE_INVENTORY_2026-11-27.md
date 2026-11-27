@@ -1,0 +1,237 @@
+# Main / develop release inventory — 2026-11-27
+
+## Status and purpose
+
+**Status:** Read-only GitHub repository audit snapshot. This document is a release-planning input, not a Production deployment approval.
+
+**Repository:** `yuichikategawa-cloud/GMS-Sound-Scheduling-System`  
+**Audit date:** 27 November 2026 (Asia/Jakarta)
+
+The purpose is to preserve what is already implemented on Production `main`, distinguish it from the ongoing `develop` implementation, and prevent a future release snapshot from deleting Production-only migration history or release evidence.
+
+Read this together with:
+- [Implementation and Release Rules](../IMPLEMENTATION_AND_RELEASE_RULES.md)
+- [Production–Staging parity reference](./PRODUCTION_STAGING_PARITY_REFERENCE_2026-11-26.md)
+- [Release Process](./RELEASE_PROCESS.md)
+- [Production drift-only release review (25 November)](./PRODUCTION_DRIFT_ONLY_RELEASE_REVIEW_2026-11-25.md)
+- [Develop reconciliation review (25 November)](./DEVELOP_RECONCILIATION_REVIEW_2026-11-25.md)
+
+## 1. Exact Git baseline
+
+| Item | `main` | `develop` |
+|---|---|---|
+| Branch HEAD | `8ac0e305baa56092cffb436ba8d052cc76e96658` | `e973f5afd89d83e20c9c24b2402998a1ce7c6120` |
+| Tree SHA | `5bd6caea8f97ff25d0fad92e200f214498804ea6` | `d529e262275b510cce9a09f98b3cc3b4e2f15c39` |
+| Tracked file blobs | 382 | 433 |
+| Branch role | Production release line | Development / integration source of truth |
+
+This inventory's tree counts are a point-in-time snapshot taken at the recorded `develop` SHA. After the audit, PR #301 was merged into `develop` as `9e3155ef2f62e7d0111d9b71c70f5db681cb4316`; the current branch has therefore advanced. Re-run the tree and migration inventory from fresh SHAs before constructing a release candidate.
+
+The Git compare API reports intentional history divergence (771 commits on the develop side and 25 on the main side relative to the shared merge base `9f252f1df74a1beb283d4626611176460ba72fb6`). These are ancestry counts, not counts of missing features or files.
+
+### Actual tree comparison
+
+A recursive Git tree comparison was performed using the exact branch tree SHAs, rather than inferring parity from commit counts.
+
+| Tree relationship | Count |
+|---|---:|
+| Same path and identical blob SHA | 352 |
+| Same path, different blob SHA | 14 |
+| Present only on `main` | 16 |
+| Present only on `develop` | 67 |
+
+The 67 develop-only paths are largely the Schedule CSS extraction, split style-ownership suites, development governance/roadmap documents, browser visual smoke fixture, and Staging-specific migration/test artifacts. They are not 67 missing Production features.
+
+The 16 main-only paths are:
+- 13 Production migration files listed in section 4.
+- 2 historical Production release review documents.
+- 1 Production-specific availability-removal migration test.
+
+The 14 same-path/different-blob files are:
+
+- `.github/workflows/phase-1-push-security-validation.yml`
+- `.github/workflows/staging-qa-validation.yml`
+- `src/features/schedule/components/ScheduleWorkspace.css`
+- `src/features/schedule/components/ScheduleWorkspace.tsx`
+- `tests/architecture/featureDependencyGraph_test.ts`
+- `tests/availability/recurringWeekPatternsMigration_test.ts`
+- `tests/availability/removalApprovalAndInboxFilters_test.ts`
+- `tests/requests/groupedSwapOfferMigration_test.ts`
+- `tests/requests/groupedSwapRecipientSelection_test.ts`
+- `tests/schedule/scheduleArchitecture_test.ts`
+- `tests/schedule/specificDateOverrideMigration_test.ts`
+- `tests/schedule/swapModalResponsive_test.ts`
+- `tests/servants/monthlyServingDaySoftLimit_test.ts`
+- `tests/styles/styleOwnership_test.ts`
+
+Interpret these paths by purpose. In particular, the Schedule CSS difference is an architectural split on `develop`, while several test differences reflect different migration names and environment expectations.
+
+## 2. What is already implemented on Production main
+
+The following merged work is part of the current `main` history.
+
+### November 25 selective Production reconciliation
+
+| PR / commit | State | Implemented scope |
+|---|---|---|
+| [#149](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/149) | Merged | Availability creator tracking, removal requests, administrator approval/decline, and notification database workflow |
+| [#150](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/150) | Merged | Availability and Requests/Inbox application workflows, recurring availability patterns, grouped cross-date swap application flow |
+| [#152](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/152) | Merged | Authenticated availability creator provenance hardening |
+| [#153](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/153) | Merged | Reviewed Production drift-only database promotion and release evidence |
+| [#154](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/154) | Merged | Selective application reconciliation from reviewed develop, including approved whole-bundle grouped-swap recipient UX |
+
+These were selective reconciliations from reviewed source, not wholesale branch merges.
+
+### Production database promotion already recorded as completed
+
+PR #153 records that the user-confirmed Production backup was created and that the following two migrations were applied successfully to Production on 25 November 2026, in this order:
+
+1. `20261125180000_gms_enforce_availability_creator_identity.sql` — Supabase ledger version `20261125164934`.
+2. `20261125220000_gms_production_drift_only_promotion_20261125.sql` — Supabase ledger version `20261125164956`.
+
+The recorded postflight confirmed:
+- The `created_by` column and `auth.users` foreign key exist.
+- All 236 historical availability rows were preserved with `created_by = NULL`; historical creators were not guessed.
+- Availability-removal and grouped-swap workflow tables, policies, triggers, and indexes exist.
+- The creator-scoped availability DELETE policy replaced the legacy broad servant DELETE policy.
+- Grouped-swap recipient request visibility and the approved RPC permissions were installed.
+- Anonymous execution was false for the five promoted workflow RPCs.
+- The recurrence constraint includes `first_week`, `third_week`, `last_week`, and `weekend_occurrence`.
+- The recorded business row counts were unchanged; no Staging data was copied.
+
+Do not replay either migration as part of a future release. Do not edit Supabase's internal migration ledger. The recorded ledger versions differ from the canonical migration filename prefixes.
+
+### Production deployment already recorded
+
+PR #153 records a successful Vercel Production deployment for commit `d4d4ca1aaa12d828d91491c3f00cf9f4594e46a3`:
+- Deployment: `dpl_FgUcuVurEcaYzVRBvK3LsRfFVGXB`
+- State: `READY`
+- Build: `tsc -b && vite build`
+- The three Production aliases were verified against that deployment at the time.
+
+This is historical evidence for the 25 November release, not proof that the current `main` HEAD (`8ac0e305`) is the currently deployed Production commit. Verify the live Vercel Production deployment and alias targets immediately before any future release. This audit did not inspect or change live Vercel state.
+
+### Approved application behavior already reconciled to main
+
+PR #154 explicitly reconciled the approved grouped-swap recipient design:
+- Accept the complete offered bundle or decline the complete bundle.
+- No per-service checkboxes or partial recipient selection.
+- Accept sends the complete offered target assignment ID list; decline sends an empty list.
+- The administrator still reviews and executes the swap.
+- Rows without a loaded schedule and assignment are omitted from the displayed group.
+
+PR #154 also reconciled Team Leader / Coach / CG Leader registration behavior and responsive direct-swap modal styling. Its description states that no new migration was needed for the grouped-swap UI alignment because the Production RPC already accepted the complete offered ID list.
+
+## 3. Main-only CSS cleanup PRs #288–#297
+
+All PRs #288–#297 were merged into `main` before the audited HEAD `8ac0e305`. They are implemented on the Production branch, but the original diffs target the monolithic `ScheduleWorkspace.css` and the consolidated style-ownership test.
+
+| PR | Main implementation | Develop reconciliation status at this audit |
+|---|---|---|
+| [#288](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/288) | Remove duplicate dark assignment-overview tile surface rule | Candidate: relevant declarations remain in the develop Schedule cascade; verify extracted ownership and later overrides before port |
+| [#289](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/289) | Remove legacy monthly church-tab selected palettes | Candidate: legacy selected-state declarations remain in the develop Schedule cascade |
+| [#290](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/290) | Remove superseded assignment-location dark surface selector | Candidate: inspect current selector groups and preserve unrelated bulk-preview styling |
+| [#291](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/291) | Remove superseded assignment-location dark text selectors | Candidate: preserve the dedicated location text rules and unrelated grouped selectors |
+| [#292](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/292) | Remove overridden dark selected-tab background/border while retaining the independent inset indicator | Candidate: retain the independent shadow/indicator declaration |
+| [#293](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/293) | Trim overridden selectors from dark surface groups | Requires property-by-property review; preserve schedule tabs, matrix headers, bulk preview, swap source, and other independently owned surfaces |
+| [#294](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/294) | Remove standalone upcoming-item dark surface rule while preserving independent shadow and church/category accents | Candidate: the related declarations are now in extracted Personal Upcoming Assignments theme/accent stylesheets |
+| [#295](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/295) | Remove superseded dark error, workspace-panel, and selected-count palettes | No obvious port required: the current develop workspace stylesheet already contains the final canonical rules without the removed earlier palettes; retain regression coverage |
+| [#296](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/296) | Remove redundant narrow search-field span at <=520px | Reimplemented in [PR #301](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/301) and merged into develop as `9e3155ef` after all five PR workflows passed |
+| [#297](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/297) | Remove generic narrow bulk-group action layout superseded by the more-specific church-group mobile grid | Candidate: the generic <=520px rule remains in develop's workspace stylesheet while the canonical mobile rule is in the extracted group-responsive stylesheet |
+
+These are not instructions to cherry-pick or copy the old PRs. For every candidate, inspect current JSX usage, stylesheet imports/order, specificity, media queries, theme overrides, and the split ownership test. Reimplement only the declarations that are still redundant in the current `develop` tree.
+
+PR #298 was closed unmerged and must remain a reference only. Its intended bulk-group cleanup was independently reimplemented against the extracted develop stylesheet in PR #299, which is merged. PR #300 then reconciled the M2.1 roadmap. Neither #298 nor its main-based branch is a release source.
+
+## 4. Migration inventory and environment-specific provenance
+
+The repository contains 81 migration files on `main` and 77 on `develop`. A path-by-path inventory found:
+- 68 migration paths are shared with identical blob SHAs.
+- 13 migration paths exist only on `main`.
+- 9 migration paths exist only on `develop`.
+- There are no shared migration paths with different blob contents at this snapshot.
+
+Migration filename counts are not a live database parity test. Several main-only and develop-only files are alternate names, timestamp orders, or consolidated/split forms of related functionality. The live catalog and migration ledger must be checked independently before any database release.
+
+### Main-only migration files — preserve as Production history
+
+| Production migration | Release handling |
+|---|---|
+| `20261124130000_optimize_auth_rls_initplans_production.sql` | Production-specific RLS performance hardening; preserve and verify current catalog state |
+| `20261124145003_promote_monthly_serving_day_soft_limit.sql` | Production canonical monthly soft-limit promotion; do not replay develop's equivalent sequence by filename |
+| `20261124145016_reconcile_production_foreign_key_indexes.sql` | Production FK-index reconciliation; preserve |
+| `20261124160000_consolidate_permissive_rls_policies_production.sql` | Production-named RLS consolidation; compare resulting policies, not migration names |
+| `20261124170906_recurring_availability_service_scope.sql` | Production recurring service-scope history; crosswalk to develop's differently timestamped migration |
+| `20261124174128_recurring_availability_service_scope_db_guard.sql` | Production recurring service-scope DB guard; crosswalk to develop |
+| `20261125011247_harden_recurring_service_scope_names.sql` | Production-specific follow-up hardening; preserve and inspect live definitions |
+| `20261125180000_gms_enforce_availability_creator_identity.sql` | Already applied to Production; ledger version recorded as `20261125164934`; do not replay |
+| `20261125220000_gms_production_drift_only_promotion_20261125.sql` | Already applied to Production; ledger version recorded as `20261125164956`; do not replay |
+| `20261127093000_gms_block_invalid_grouped_swap_creation.sql` | Production grouped-swap migration ordering/name differs from develop; compare SQL and live RPC behavior |
+| `20261127094000_gms_notify_multi_service_swap_recipient.sql` | Production grouped-swap migration ordering/name differs from develop; compare SQL and live trigger behavior |
+| `20261127094500_gms_validate_grouped_swap_destination_dates.sql` | Production grouped-swap migration ordering/name differs from develop; compare SQL and live validation behavior |
+| `20261127114000_gms_grouped_swap_offer_creation_guard_and_notification.sql` | Production-only later grouped-swap guard/notification migration at this snapshot; verify equivalent behavior before any future migration proposal |
+
+### Develop-only migration files — Staging/develop history, not a Production replay list
+
+- `20261124150000_consolidate_permissive_rls_policies.sql`
+- `20261124173000_recurring_availability_service_scope.sql`
+- `20261124180000_servant_monthly_serving_day_soft_limit.sql`
+- `20261124190000_recurring_availability_service_scope_db_guard.sql`
+- `20261124191000_servant_monthly_serving_day_soft_limit_max_10.sql`
+- `20261126010341_gms_remove_legacy_single_assignment_grouped_swap_rpc.sql`
+- `20261127093000_gms_notify_multi_service_swap_recipient.sql`
+- `20261127094000_gms_validate_grouped_swap_destination_dates.sql`
+- `20261127094500_gms_block_invalid_grouped_swap_creation.sql`
+
+Important distinctions:
+- The monthly serving-day limit is represented by one Production promotion file versus a two-migration develop sequence. Do not apply both sequences.
+- RLS consolidation and recurring service-scope migrations use different names/timestamps between branches. Compare exact policies, function definitions, grants, and live state.
+- The availability creator/removal and grouped-swap Production promotion was consolidated into the 25 November Production drift bundle, while develop tracks related work through separate Staging-oriented migrations.
+- The three grouped-swap migrations dated 27 November use different names/order between the branches. Do not infer dependency order from timestamp alone.
+- The obsolete scalar grouped-swap RPC removal migration is develop/Staging-only in this inventory. The prior Production release review explicitly excluded legacy scalar overload cleanup from the Production drift bundle. Do not promote this migration without a fresh Production signature/caller audit and explicit approval.
+- The 27 November Production grouped-swap guard/notification migration has no same-path counterpart in develop at this snapshot. It must be checked against current live Production definitions and develop's latest grouped-swap implementation before deciding whether any reconciliation is needed.
+
+## 5. CI and test differences
+
+At this snapshot:
+- `main` has five workflow files; `develop` has six.
+- `develop` adds `.github/workflows/modularity-visual-guardrails.yml`, which is absent from `main`.
+- The Phase 1 and Staging QA workflow files differ between branches.
+- Main's workflow invokes Production-specific migration tests and names; develop's workflow invokes Staging/develop-specific tests, CSS architecture checks, legacy grouped-swap RPC removal coverage, and responsive swap-modal coverage.
+- Main contains `tests/availability/availabilityRemovalMigration_test.ts`, which is absent from develop. Develop contains `tests/requests/legacyGroupedSwapRpcRemoval_test.ts`, which is absent from main.
+- The split `tests/styles/styleOwnership/*.ts` suites and browser visual smoke fixture are develop-only; main still has the consolidated style-ownership suite.
+
+Do not copy workflow files or migration-source tests from one branch to the other wholesale. Keep environment-specific migration assertions aligned with the migration sequence that actually exists in that branch. For a future release candidate, run the develop visual guardrails and all applicable frontend, Deno, SQL-source, rollback-only Staging, and preview checks on the exact candidate SHA.
+
+## 6. Critical correction to the release snapshot procedure
+
+The existing release-process wording that says to copy the exact `develop` tree onto a `main`-based snapshot and verify that the entire snapshot tree matches `develop` is unsafe if interpreted literally.
+
+The 27 November tree audit proves that `main` has 16 files absent from `develop`, including 13 Production migration files, two historical release review documents, and one Production-specific regression test. Replacing the entire `main` tree with the `develop` tree would delete these Production artifacts. Some migrations have already been applied to Production and must remain in repository history; deleting their source files is not an acceptable way to make branch trees match.
+
+For future releases:
+1. Create a release candidate from the exact current `main` SHA.
+2. Create an explicit release manifest from the selected `develop` SHA. Classify each changed path as application source, test, workflow, migration, documentation, or environment/configuration.
+3. Copy/reconcile approved application source and tests from `develop` selectively. Verify the resulting behavior and imports, especially where CSS has been extracted into multiple files.
+4. Preserve all applied Production migration files and historical Production release evidence unless a separately reviewed archival policy says otherwise. Never delete an applied migration merely because it is absent from develop.
+5. For each migration candidate, map it to live Production schema objects and the actual Supabase ledger. Mark already-applied, equivalent, Production-only, Staging-only, and genuine-gap cases. Do not replay a migration based on filename or timestamp.
+6. Preserve Production-specific workflow/test expectations where needed, while adding validated develop guardrails. Do not replace the whole workflow set blindly.
+7. Verify the release candidate against the manifest, not against an unconditional full-tree equality check with develop. Every main-only file must have an explicit keep, supersede, archive, or approved-remove disposition; applied migrations are keep-only in the normal release process.
+8. Run the full release gate on the exact candidate SHA, including Staging QA, visual/browser checks, migration crosswalk, Preview smoke, and current Production preflight.
+9. Obtain explicit approval for the exact main PR, any Production migration, and any Production deployment. These are separate approval gates.
+
+This correction is necessary to preserve the agreed branch model: `develop` is the source of truth for ongoing application development; `main` remains the Production release line and retains its Production-specific migration provenance and release records.
+
+## 7. Release readiness and outstanding work
+
+This audit does not authorize a release. Before any future promotion:
+- Complete M2.1 CSS cascade/ownership audit and visual acceptance on develop.
+- Reconcile the remaining main CSS cleanup candidates against extracted develop stylesheets.
+- Confirm all required workflows and test suites pass on the exact release candidate SHA.
+- Review every same-path/different-blob file and every main-only file through the release manifest.
+- Re-run the Production/Staging live catalog, migration ledger, grants/RLS, routine, trigger, cron, Edge Function metadata, and Vercel deployment preflight.
+- Verify the current Production deployment commit and alias targets; the 25 November deployment record is historical.
+- Confirm a current restorable Production backup before any database migration.
+- Obtain explicit approval before merging to `main`, applying Production SQL, or initiating a Production deployment.
+
+No Production database, Vercel, Edge Function, cron, secret, or data operation was performed for this audit. This document records repository evidence only.
