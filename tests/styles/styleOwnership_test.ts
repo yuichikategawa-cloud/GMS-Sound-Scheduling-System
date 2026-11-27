@@ -1572,3 +1572,14 @@ Deno.test("Schedule dark surface groups omit selectors covered by later canonica
     "Assignment overview card must remain covered by its later canonical surface rule.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
+
+Deno.test("My upcoming dark surface uses the later canonical theme and church-accent rules", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(!scheduleCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202c42!important;\n  border-color:#394660!important;\n}'),
+    "The standalone dark upcoming-item surface rule must not remain ahead of later canonical rules.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .bulk-matrix-wrap,:root[data-theme="dark"] .my-upcoming-item,:root[data-theme="dark"] .my-days-card'),
+    "The shared dark upcoming-item surface must remain in the canonical grouped rule.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .my-upcoming-item{background:color-mix(in srgb,var(--church-band,#64748b) 18%,#202f46)!important;border-color:color-mix(in srgb,var(--church-band,#64748b) 58%,#40516d)!important;border-left-color:var(--church-band,#64748b)!important}'),
+    "The later church-accent upcoming-item surface must remain authoritative.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
