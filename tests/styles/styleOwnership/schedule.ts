@@ -1420,3 +1420,22 @@ Deno.test("Schedule Workspace dark-theme cascade excludes superseded calendar an
     "The final church action hover palette must remain.");
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
 });
+
+
+Deno.test("Schedule dark-theme cascade retains one canonical error and selected-count rule", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const errorRuleCount = workspaceCss.split(':root[data-theme="dark"] .schedule-error{').length - 1;
+  const selectedCountRuleCount = workspaceCss.split(':root[data-theme="dark"] .bulk-selected-count{').length - 1;
+
+  assert(errorRuleCount === 1, "Schedule errors must have one canonical dark-theme rule.");
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .schedule-error{\n  background:#443625!important;border-color:#705638!important;color:#ffe0ad!important;\n}'),
+    "The canonical dark-theme error palette must remain unchanged.",
+  );
+  assert(selectedCountRuleCount === 1, "The bulk selected-count badge must have one canonical dark-theme rule.");
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .bulk-selected-count{background:#39366c!important;color:#e0dcff!important}'),
+    "The canonical dark-theme selected-count palette must remain unchanged.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});

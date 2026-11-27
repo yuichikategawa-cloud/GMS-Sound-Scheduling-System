@@ -14,13 +14,6 @@
   color:#e8edf7;
   box-shadow:0 4px 18px rgba(0,0,0,.16);
 }
-:root[data-theme="dark"] .schedule-error{
-  background:#3a2d2c!important;
-  border-color:#704744!important;
-  color:#ffd2c7!important;
-}
-:root[data-theme="dark"] .bulk-selected-count{background:#34315f;color:#d1ccff}
-:root[data-theme="dark"] .schedule-error{background:#3b282f!important;border-color:#72414d!important;color:#ffc0c8!important}
 :root[data-theme="dark"] .schedule-workspace-panel{
   background:#1b263a!important;
   border-color:#3a4963!important;
