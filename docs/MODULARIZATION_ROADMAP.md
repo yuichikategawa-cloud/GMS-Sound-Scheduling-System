@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `ea21e46ac3ed9914e579b611e52b6572181bb4bd`  
+**Current integration commit:** `f2211554b6b349f4c47b96d0bc253365d86c1a0b`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -615,3 +615,9 @@ At `develop` after PR #286, `ScheduleWorkspace.css` measures 54,096 characters /
 
 | 27 Nov 2026 | Squash-merged M2.1 roadmap reconciliation PR #285 as `266945e69360c56d75ec493c9fa8c66e4085c34c`; documentation-only update recording PRs #283 and #284 and their source metrics. | [PR #285](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/285) |
 | 27 Nov 2026 | Squash-merged M2.1 optional-role palette cascade cleanup PR #286 after all five required workflows passed. Removed two superseded early light-theme declarations, retained canonical light and dark palette rules, and added focused regression coverage. Merge commit `ea21e46ac3ed9914e579b611e52b6572181bb4bd`. Cleanup only; M2.1 remains at 40 merged extractions. | [PR #286](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/286) |
+
+**Latest reconciliation — 27 Nov 2026 (after PR #299):** The bulk church-group mobile cascade cleanup originally reviewed in main-based PR #298 was reimplemented against the current `develop` ownership boundaries. PR #298 was closed unmerged; its implementation was not retargeted or merged. PR #299 removes the superseded descendant flex action-container and button rules, the obsolete SVG flex sizing, and overridden summary layout declarations from `ScheduleWorkspace-BulkAssignmentGroupResponsive.css`; the canonical direct-child two-column action grid, button sizing, chevron placement, and surviving summary alignment remain. A focused regression test was added to the split Schedule style-ownership suite. The extracted stylesheet decreased from 4,052 characters / 119 lines to 2,865 characters / 85 lines (1,187 characters / 34 lines removed). `ScheduleWorkspace.css` remains 54,096 characters / 1,183 lines; the 40-extraction count is unchanged. All 10 executable PR checks passed; the isolated Staging AI Worker job was skipped as expected. No runtime behavior, database, migration, AI Worker deployment, Vercel configuration, or Production changes occurred.
+
+**Branch reconciliation note:** The `main`-only cleanup PRs #288–#297 are not being bulk-ported. Each candidate must be re-evaluated against the extracted `develop` stylesheet owner, JSX usage, selector specificity, import order, and split regression tests. The intentional main/develop history divergence remains unchanged; no wholesale branch merge is planned.
+
+| 27 Nov 2026 | Squash-merged M2.1 cascade cleanup PR #299 into `develop` after all 10 executable checks passed; the isolated Staging AI Worker deployment was skipped. Reimplemented the superseded bulk church-group mobile declarations cleanup in the extracted responsive stylesheet and added focused ownership regression coverage. Merge commit `f2211554b6b349f4c47b96d0bc253365d86c1a0b`. Cleanup only; M2.1 remains at 40 merged extractions. | [PR #299](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/299) |
