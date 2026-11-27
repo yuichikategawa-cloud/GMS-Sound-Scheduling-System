@@ -580,17 +580,6 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 520px){.bulk-group-selection-actions{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    margin: 10px 0 0;
-    width: 100%;
-  }.bulk-group-selection-actions .link-btn{
-    width: 100%;
-    padding: 8px 6px;
-  }
-}
 
 /* Dirty matrix rows are explicit: row publish/unpublish also commits staged role changes first. */
 .bulk-matrix-pending{
