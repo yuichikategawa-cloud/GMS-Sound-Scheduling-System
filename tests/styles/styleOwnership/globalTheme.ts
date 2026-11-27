@@ -143,7 +143,10 @@ Deno.test("C3 status, focus, border and muted-surface colors use semantic tokens
   const [globalCss, availabilityCss, scheduleCss, feedbackCss, servantCss, tokensCss] = await Promise.all([
     readGlobalStyles(),
     readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    Promise.all([
+      readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+      readRepoFile("src/features/schedule/components/ScheduleWorkspace-ChurchBulkActions.css"),
+    ]).then((styles) => styles.join("\\n")),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentFeedback.css"),
     readRepoFile("src/features/servants/components/ServantInformationPanel.css"),
     readRepoFile("src/styles/tokens.css"),
