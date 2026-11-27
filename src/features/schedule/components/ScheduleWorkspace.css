@@ -8,18 +8,6 @@
 /* Application-wide theme tokens and shared controls remain in src/styles/*.css. */
 
 /* Schedule-owned theme and responsive overrides extracted from dark-theme.css. */
-:root[data-theme="dark"] .schedule-workspace-panel{
-  background:#1b2437!important;
-  border-color:#354059!important;
-  color:#e8edf7;
-  box-shadow:0 4px 18px rgba(0,0,0,.16);
-}
-:root[data-theme="dark"] .schedule-workspace-panel{
-  background:#1b263a!important;
-  border-color:#3a4963!important;
-  color:#edf2fa!important;
-  box-shadow:0 5px 18px rgba(0,0,0,.16);
-}
 :root[data-theme="dark"] .bulk-apply-footer{
   color:#c0cbe0!important;
 }
