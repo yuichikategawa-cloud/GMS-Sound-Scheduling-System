@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `6765eca425c087ab4781786bc6c528666e988eba`  
+**Current integration commit:** `a54918d3ed558d17018962331e653ffd615f363a`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -586,8 +586,13 @@ PR #273 and PR #274 are both merged into `develop`: #273 (`af328d08debd87d73bf89
 
 **Latest reconciliation — 27 Nov 2026 (after PR #278):** PR #278 is squash-merged as `6765eca425c087ab4781786bc6c528666e988eba`. It removes two superseded dark-theme `.schedule-workspace-panel` surface rules while preserving the canonical transparent shell and adds a regression test asserting one canonical rule. All five required workflows passed on final head `a95b39a699d507b5ae724c01b490a03b67514d57`: Staging QA, Monthly Smart Scheduler, Production branch validation, Modularity visual guardrails, and Phase 1 validation with the full test set. This is cascade cleanup, not a new extraction; M2.1 remains at 40 merged extractions. No Production deployment, database change, migration, AI Worker deployment, or Vercel configuration change occurred.
 
-At `develop` after PR #278, `ScheduleWorkspace.css` measures 54,964 characters / 1,195 lines, with 256 `!important` occurrences and 39 media-query blocks. These are source metrics, not a measure of visual correctness.
+At `develop` after PR #280, `ScheduleWorkspace.css` measures 54,780 characters / 1,188 lines, with 254 `!important` occurrences and 39 media-query blocks. These are source metrics, not a measure of visual correctness.
 
 **Next M2.1 audit sequence:** (1) continue selector-to-markup and cascade audit, distinguishing truly obsolete rules from dynamic class usage and responsive/theme layering; (2) run the full M2.1 ownership, responsive, light/dark, and build acceptance suite; (3) complete authenticated live-app/pixel-diff acceptance only after a dedicated non-Production test identity and approved environment are available. Keep M2.1 open. No Production deployment, Production DB changes, migrations, AI Worker deployment, or Vercel configuration changes are authorized or performed.
 
 | 27 Nov 2026 | Squash-merged M2.1 cleanup PR #278 after all five required workflows passed on final head `a95b39a699d507b5ae724c01b490a03b67514d57`. Removed two superseded dark-theme `.schedule-workspace-panel` surface rules, preserved the canonical transparent shell, and added a regression assertion for the single canonical rule. Merge commit `6765eca425c087ab4781786bc6c528666e988eba`. Cleanup only; the M2.1 extraction count remains 40. | [PR #278](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/278) |
+
+
+**Latest reconciliation — 27 Nov 2026 (after PR #280):** PR #280 is squash-merged as `a54918d3ed558d17018962331e653ffd615f363a`. It removes two superseded dark-theme `.daily-subtitle` declarations, preserves the final canonical `#bdcbe0` subtitle color and independent `.role-box small` rule, and adds regression coverage. All 10 executable checks passed; the isolated staging AI Worker deployment was skipped as expected. Cleanup only; M2.1 remains at 40 merged extractions. No Production deployment, database change, migration, AI Worker deployment, or Vercel configuration change occurred.
+
+| 27 Nov 2026 | Squash-merged M2.1 dark-theme cleanup PR #280 after all executable checks passed on head `bbffde902f2a19cdf95fb8e721d79f60a275e4e9`; isolated staging AI Worker deployment was skipped. Removed two superseded `.daily-subtitle` declarations, preserved canonical subtitle and role-label styling, and added regression coverage. Merge commit `a54918d3ed558d17018962331e653ffd615f363a`. Cleanup only; the M2.1 extraction count remains 40. | [PR #280](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/280) |
