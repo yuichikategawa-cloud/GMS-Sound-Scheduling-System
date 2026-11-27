@@ -1585,6 +1585,19 @@ Deno.test("My upcoming dark surface uses the later canonical theme and church-ac
 });
 
 
+Deno.test("Schedule filter search field uses one responsive spanning rule", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const spanningRule = ".filters .search-field{grid-column:1/-1;}";
+  assert(scheduleCss.split(spanningRule).length - 1 === 1,
+    "The search field must span the two-column tablet filter grid exactly once.");
+  assert(scheduleCss.includes("@media(max-width:760px){.filters{grid-template-columns:repeat(2,minmax(0,1fr));}.filters .search-field{grid-column:1/-1;}}"),
+    "The search field must keep its spanning layout at the two-column breakpoint.");
+  assert(scheduleCss.includes("@media(max-width:520px){.filters{grid-template-columns:minmax(0,1fr);gap:11px;}"),
+    "The narrow filter breakpoint must retain its single-column layout.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
+
+
 Deno.test("Schedule dark error and workspace panel use only their final canonical surfaces", async () => {
   const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
   assert(!scheduleCss.includes(':root[data-theme="dark"] .schedule-error{\n  background:#3a2d2c!important;'),
