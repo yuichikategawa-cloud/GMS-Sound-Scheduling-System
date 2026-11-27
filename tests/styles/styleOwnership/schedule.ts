@@ -916,7 +916,14 @@ Deno.test("Personal upcoming assignment dark-theme surface overrides have a dedi
   }
   assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Upcoming dark-theme panel surfaces must not remain in the shared workspace stylesheet.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-item'), "Upcoming dark-theme card surfaces must not remain in the shared workspace stylesheet.");
-  assert(themeCss.indexOf("background:#1b2437") < themeCss.indexOf("background:#202c42") && themeCss.indexOf("background:#202c42") < themeCss.indexOf("background:#202f46"), "Original repeated dark-theme override order must be preserved.");
+  assert(themeCss.split(':root[data-theme="dark"] .my-upcoming-panel{').length - 1 === 1 &&
+    themeCss.split(':root[data-theme="dark"] .my-upcoming-item{').length - 1 === 1,
+    "Upcoming panel and item dark surfaces must each have one canonical rule.");
+  assert(themeCss.includes('background:#202f46!important;') &&
+    themeCss.includes('border-color:#40516d!important;') &&
+    themeCss.includes('color:#ecf1fa!important;') &&
+    themeCss.includes('box-shadow:0 4px 18px rgba(0,0,0,.16);'),
+    "The canonical upcoming-item rule must preserve its final surface, text, and shadow.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const themeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";');
   const accentsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
@@ -1759,12 +1766,16 @@ Deno.test("Personal upcoming dark theme keeps only canonical shared surfaces", a
     "The duplicate no-color #202c42 upcoming-item surface block must not remain.",
   );
   assert(
-    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202c42!important;\n  border-color:#394660!important;\n  color:#e8edf7;\n}'),
-    "The earlier dark upcoming-item text color must remain intact.",
+    darkThemeCss.split(':root[data-theme="dark"] .my-upcoming-item{').length - 1 === 1,
+    "Upcoming item dark styling must be consolidated into one canonical rule.",
   );
   assert(
-    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202f46!important;\n  border-color:#40516d!important;\n  color:#ecf1fa!important;\n}'),
-    "The final dark upcoming-item fallback palette must remain.",
+    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202f46!important;\n  border-color:#40516d!important;\n  color:#ecf1fa!important;\n  box-shadow:0 4px 18px rgba(0,0,0,.16);\n}'),
+    "The canonical dark upcoming-item rule must preserve the final fallback palette and shadow.",
+  );
+  assert(
+    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-info b,:root[data-theme="dark"] .my-upcoming-location h4{\n  color:#f0f4fb!important;\n}'),
+    "Upcoming headings must retain their final dark-theme contrast.",
   );
   assert(
     accentCss.includes(':root[data-theme="dark"] .my-upcoming-item{background:color-mix(in srgb,var(--church-band,#64748b) 18%,#202f46)!important;'),
