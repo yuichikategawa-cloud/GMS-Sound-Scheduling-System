@@ -164,12 +164,15 @@ Deno.test("Bulk Assignment matrix dark-theme headings have a dedicated Schedule 
   ]) {
     assert(themeCss.includes(declaration), "Dark-theme matrix heading stylesheet must preserve the final computed declaration " + declaration);
   }
+  const stickyHeaderStart = themeCss.indexOf(lastHeaderRule);
+  const stickyHeaderEnd = themeCss.indexOf("}", stickyHeaderStart);
+  const stickyHeaderCss = themeCss.slice(stickyHeaderStart, stickyHeaderEnd + 1);
   for (const declaration of [
     'background: #33445f !important;',
     'color: #f4f7fc !important;',
     'border-color: #5b6d88 !important;',
   ]) {
-    assert(themeCss.includes(lastHeaderRule + "\n  " + declaration),
+    assert(stickyHeaderCss.includes(declaration),
       "The sticky Actions heading must preserve its stronger final surface declaration " + declaration);
   }
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-matrix th{'), "Dark-theme matrix heading rules must be owned by the dedicated stylesheet.");
