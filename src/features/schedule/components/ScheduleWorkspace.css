@@ -1071,13 +1071,10 @@
 :root[data-theme="dark"] .daily-service-card.category-special .service-category-label{background:#60491f;border-color:#d5a641;color:#ffedbd}
 :root[data-theme="dark"] .schedule-card .service-title.category-special .service-category-label{background:#60491f;border-color:#d5a641;color:#ffedbd}
 
-/* Explicit special-service control in the schedule editor. */
-.special-service-toggle{display:flex;align-items:center;gap:11px;margin:16px 0 0;padding:12px 14px;border:1px solid #d7b66e;border-radius:12px;background:#fff4d8;color:#60470f}
-.special-service-toggle input{width:18px;height:18px;accent-color:#b7811d;flex:0 0 auto}
-.special-service-toggle span{display:grid;gap:3px}
-.special-service-toggle small{font-size:12px;color:#80652b}
-:root[data-theme="dark"] .special-service-toggle{background:#493a20;border-color:#8d6b2d;color:#ffedbd}
-:root[data-theme="dark"] .special-service-toggle small{color:#e2c98f}
+/* Retain semantic spacing and text/accent colors; the final control rules below own layout and surface. */
+.special-service-toggle{margin:16px 0 0;color:#60470f}
+.special-service-toggle input{accent-color:#b7811d}
+:root[data-theme="dark"] .special-service-toggle{color:#ffedbd}
 
 /* Preview feedback: stronger, readable church identity and clearer service hierarchy. */
 :root[data-theme="dark"] .church-identity-label{background:color-mix(in srgb,var(--church-band) 38%,#17243a)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--church-band) 88%,#fff)!important;border-left:5px solid var(--church-band)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--church-band) 30%,transparent)}
