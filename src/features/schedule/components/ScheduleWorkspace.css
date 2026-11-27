@@ -1696,20 +1696,8 @@
 /* Improve scanability while keeping the existing card hierarchy and spacing. */
 .daily-service-card{padding:14px;}
 .daily-service-role{padding:9px 10px;}
-.daily-service-role>span{font-size:10px;}
-.daily-service-role>b{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}
-@media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}.daily-service-role>b{font-size:12px;}}
-.daily-service-role>span{
-  font-size:11px;
-  line-height:1.25;
-}
-.daily-service-role>b{
-  font-size:14px;
-  line-height:1.35;
-}
-@media(max-width:520px){
-  .daily-service-role>b{font-size:13px}
-}
+@media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}}
+
 .bulk-assignment-cell>.bulk-servant-select-wrap{
   width:100%;
   max-width:356px;
@@ -1727,15 +1715,10 @@
 
 
 
-/* Servant mobile schedule: increase the hierarchy and assignment typography
-   so the next serving date and each service can be scanned at a glance. */
+/* Servant mobile schedule: increase date hierarchy so the next serving date can be scanned at a glance. */
 @media(max-width:600px){
   .daily-head .daily-date{font-size:17px!important;line-height:1.35}
   .daily-head .daily-subtitle{font-size:13px!important;line-height:1.35}
-
-  .daily-service-role{padding:10px!important;gap:5px}
-  .daily-service-role>span{font-size:11px!important;line-height:1.25}
-  .daily-service-role>b{font-size:15px!important;line-height:1.4}
 }
 
 /* Calendar date headers should read as distinct day markers, not blend into
