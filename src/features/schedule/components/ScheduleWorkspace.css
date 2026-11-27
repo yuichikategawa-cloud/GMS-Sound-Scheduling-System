@@ -695,8 +695,6 @@
   background:#202c42!important;
   border-color:#394660!important;
 }
-:root[data-theme="dark"] .coverage-pill.complete{background:var(--status-success-bg);color:#8fe0b7}
-:root[data-theme="dark"] .coverage-pill.pending{background:#49351f;color:var(--status-warning-text)}
 :root[data-theme="dark"] .daily-subtitle,:root[data-theme="dark"] .role-box small
 {
   color:#b9c6da!important;
