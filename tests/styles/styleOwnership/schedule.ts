@@ -1429,7 +1429,7 @@ Deno.test("Schedule dark-theme cascade retains one canonical error and selected-
 
   assert(errorRuleCount === 1, "Schedule errors must have one canonical dark-theme rule.");
   assert(
-    workspaceCss.includes(':root[data-theme="dark"] .schedule-error{\n  background:#443625!important;\n  border-color:#705638!important;\n  color:#ffe0ad!important;\n}'),
+    workspaceCss.includes(':root[data-theme="dark"] .schedule-error{\n  background:#443625!important;border-color:#705638!important;color:#ffe0ad!important;\n}'),
     "The canonical dark-theme error palette must remain unchanged.",
   );
   assert(selectedCountRuleCount === 1, "The bulk selected-count badge must have one canonical dark-theme rule.");
