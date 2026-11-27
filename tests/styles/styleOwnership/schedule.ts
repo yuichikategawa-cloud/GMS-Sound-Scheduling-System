@@ -1793,6 +1793,6 @@ Deno.test("Personal upcoming dark theme keeps only canonical shared surfaces", a
 
 Deno.test("Schedule workspace stylesheet contains no empty media-query blocks", async () => {
   const css = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  assert(!/@media\\s*[^{}]+\\{\\s*\\}/.test(css),
+  assert(!/@media\s*[^{}]+\{\s*\}/.test(css),
     "Empty media-query blocks must be removed instead of retained as dead responsive rules.");
 });
