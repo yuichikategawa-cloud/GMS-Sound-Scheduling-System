@@ -1375,3 +1375,22 @@ Deno.test("Church-wide schedule actions have a dedicated responsive stylesheet o
     "Church-wide action styles must load after the main workspace cascade.");
   assertBalancedCss(actionsCss, "ScheduleWorkspace-ChurchBulkActions.css");
 });
+
+Deno.test("Schedule Workspace dark-theme cascade excludes superseded calendar and church-action rules", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .calendar-switch{background:#202c42;border-color:#354059}'),
+    "The superseded calendar-switch surface must not remain in the main cascade.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .calendar-switch button.selected{background:#393b72;color:#fff}'),
+    "The superseded selected calendar palette must not remain in the main cascade.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .calendar-switch button.selected{background:#49458a!important;color:#fff!important;border-color:#8179e8!important}'),
+    "The intermediate selected calendar palette must not remain ahead of the canonical rule.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-church-group > summary .link-btn:hover{\n  background: #354764 !important;\n}'),
+    "The superseded church action hover background must not remain in the main cascade.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .calendar-switch{\n  display: inline-flex;'),
+    "The canonical compact calendar-switch surface and layout must remain.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .calendar-switch button.selected{\n  background: #49458a !important;'),
+    "The canonical selected calendar palette must remain.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .bulk-church-group > summary .link-btn:hover{\n  background: #405371 !important;\n  color: #ffffff !important;\n}'),
+    "The final church action hover palette must remain.");
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
