@@ -1796,3 +1796,24 @@ Deno.test("Schedule workspace stylesheet contains no empty media-query blocks", 
   assert(!/@media\s*[^{}]+\{\s*\}/.test(css),
     "Empty media-query blocks must be removed instead of retained as dead responsive rules.");
 });
+
+
+Deno.test("Schedule workspace tabs use four desktop columns and two mobile columns", async () => {
+  const [tabsCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  assert(
+    tabsCss.includes(".schedule-workspace-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));"),
+    "The four Schedule workspace tabs must use four columns by default.",
+  );
+  assert(
+    tabsCss.includes("@media(max-width:760px){.schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr));"),
+    "The Schedule workspace tabs must switch to two columns on narrow screens.",
+  );
+  assert(
+    (scheduleComponent.match(/role="tab"/g) ?? []).length === 4,
+    "The tab grid must continue to match the four rendered workspace tabs.",
+  );
+  assertBalancedCss(tabsCss, "ScheduleWorkspace-Tabs.css");
+});
