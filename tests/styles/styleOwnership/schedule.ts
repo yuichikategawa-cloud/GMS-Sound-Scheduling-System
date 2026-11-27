@@ -1536,3 +1536,26 @@ Deno.test("Special-service toggle keeps only semantic base declarations before i
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
 });
+
+
+Deno.test("Optional schedule roles use the later canonical light-theme palette", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const optionalRoleBackgroundRules = workspaceCss.match(/^\.role-box\.optional\{background:[^}]+\}/gm) ?? [];
+  const optionalRoleLabelRules = workspaceCss.match(/^\.role-box\.optional b\{[^}]+\}/gm) ?? [];
+
+  assert(
+    optionalRoleBackgroundRules.length === 1 &&
+      optionalRoleBackgroundRules[0] === ".role-box.optional{background:#f8f7fc}",
+    "Optional role boxes must retain the later canonical light-theme background.",
+  );
+  assert(
+    optionalRoleLabelRules.length === 1 &&
+      optionalRoleLabelRules[0] === ".role-box.optional b{color:#475569;font-weight:650}",
+    "Optional role labels must retain the canonical muted color and weight.",
+  );
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .role-box,:root[data-theme="dark"] .role-box.optional'),
+    "Optional role boxes must retain their dark-theme surface treatment.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
