@@ -1555,3 +1555,20 @@ Deno.test("Dark church-tab selected state keeps only its independent inset indic
     "The later church-accent selected-tab palette must remain authoritative.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
+
+Deno.test("Schedule dark surface groups omit selectors covered by later canonical rules", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-matrix th{'),
+    "The schedule workspace tabs and bulk matrix headers must retain their independent dark surface rule.");
+  assert(!scheduleCss.includes(':root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker,:root[data-theme="dark"] .my-upcoming-item,:root[data-theme="dark"] .bulk-matrix th{'),
+    "The earlier surface group must not retain selectors fully overridden later.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .bulk-matrix-wrap,:root[data-theme="dark"] .my-upcoming-item,:root[data-theme="dark"] .my-days-card,:root[data-theme="dark"] .my-next-card,:root[data-theme="dark"] .template-picker,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-church-group>summary{'),
+    "The later canonical surface group must continue to cover its active components.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-preview-list,:root[data-theme="dark"] .swap-source{'),
+    "Bulk preview list and swap source must retain their independent surface rule.");
+  assert(!scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-preview-list,:root[data-theme="dark"] .swap-source{'),
+    "The older grouped rule must not retain assignment overview or bulk church group selectors already covered later.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .bulk-assignment-center{'),
+    "Assignment overview card must remain covered by its later canonical surface rule.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
