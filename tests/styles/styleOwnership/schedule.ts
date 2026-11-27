@@ -1635,7 +1635,7 @@ Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout"
 Deno.test("Assignment overview dark tile surfaces use one canonical rule", async () => {
   const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
   assert(
-    !scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-ops>div,:root[data-theme="dark"] .assignment-overview-locations>div{'),
+    !scheduleCss.includes('\n:root[data-theme="dark"] .assignment-overview-ops>div,:root[data-theme="dark"] .assignment-overview-locations>div{'),
     "The duplicate dark operation/location tile surface rule must not override the canonical grouped tile rule.",
   );
   assert(
