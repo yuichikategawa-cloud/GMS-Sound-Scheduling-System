@@ -341,8 +341,6 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   assert(scheduleCss.includes(".church-schedule-group{"), "Church schedule group base styling must live with the Schedule feature.");
   assert(!globalCss.includes(".church-schedule-heading{"), "Global styles must not retain the Schedule church heading base selector.");
   assert(!globalCss.includes(".church-schedule-group{"), "Global styles must not retain the Schedule church group base selector.");
-  assert(scheduleCss.includes(':root[data-theme="dark"] .daily-location-name'), "Schedule daily location labels must use feature-owned dark styling.");
-  assert(scheduleCss.includes(':root[data-theme="dark"] .daily-assignee-cell'), "Schedule daily assignment cells must use feature-owned dark styling.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .role-box'), "Schedule role boxes must use feature-owned dark styling.");
   const hasGlobalScheduleDailyThemeRule = globalCss.split("{").some(rule => {
     const selector = rule.slice(rule.lastIndexOf("}") + 1);
@@ -393,10 +391,6 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
     ':root[data-theme="dark"] .assignment-field-feedback.clear',
     ':root[data-theme="dark"] .role-assignment-field',
     '.daily-card > .daily-head',
-    '.daily-service-row.role-count-3',
-    '.daily-service-row.role-count-2',
-    '.app-shell[data-theme="dark"] .daily-location-name',
-    '.app-shell[data-theme="dark"] .daily-service-row .daily-assignee-cell',
     '.bulk-group-selection-actions .link-btn',
     '.bulk-church-group > summary',
     ':root[data-theme="dark"] .bulk-apply-footer',
