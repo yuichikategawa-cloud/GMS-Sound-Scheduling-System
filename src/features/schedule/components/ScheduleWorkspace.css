@@ -280,30 +280,6 @@
 
 .church-bulk-controls button{white-space:nowrap}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 @media(max-width:720px){.church-bulk-controls{align-items:stretch}.church-bulk-controls label{min-width:100%;flex-basis:100%}}
 
 .daily-service{border:1px solid #e3e7f0!important;border-radius:12px!important;padding:12px!important;margin-bottom:10px;background:#fff;box-shadow:0 2px 8px rgba(26,36,64,.045)}
@@ -340,19 +316,9 @@
 
 .control-center-alert{display:flex;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:9px;background:#fff6e8;color:#8b5a0a;font-size:12px;font-weight:700}
 
-
-
-
-
-
-
-
-
 .swap-source{display:grid;gap:5px;padding:12px;border:1px solid #dcd4f4;border-radius:10px;background:#f7f4ff}
 
 .swap-source span{font-size:12px;color:var(--muted)}
-
-
 
 /* Admin schedule layout: local-church grouping and recurring template controls */
 .schedule-location-groups{display:flex;flex-direction:column;gap:18px}
@@ -632,32 +598,15 @@
 
 .bulk-matrix th{background:#26324a!important;color:#bac5da}
 
-/* Per-service actions moved into the church-grouped assignment matrix. */
-.bulk-row-actions{display:flex;align-items:center;gap:5px;min-width:108px}
-
-.bulk-row-action{width:30px;height:30px;display:grid;place-items:center;border:1px solid #dfe5ef;border-radius:8px;background:#fff;color:#536078;cursor:pointer;flex:0 0 auto}
-
-.bulk-row-action:hover{background:#f2f3ff;color:#5145e8;border-color:#c9c7ff}
-
-.bulk-row-action.danger{background:#fff7f7;border-color:var(--status-danger-bg);color:#be123c}
-
-.bulk-row-action.danger:hover{background:#ffe7e7}
-
 .bulk-matrix-status{font-size:10px!important;font-weight:750;letter-spacing:.02em}
 
 .bulk-matrix-status.is-published{color:#168252!important}
 
 .bulk-matrix-status.is-draft{color:#9b6b13!important}
 
-
-
-@media(max-width:760px){.bulk-row-actions{min-width:108px}}
-
 .bulk-matrix-heading-copy{display:grid;gap:3px;min-width:0}
 
 .bulk-matrix-heading-copy small{font-size:11px;color:var(--muted);line-height:1.4}
-
-
 
 .bulk-matrix th:last-child,.bulk-matrix td:last-child{background:#fff;box-shadow:-5px 0 8px rgba(20,32,58,.04)}
 
@@ -1220,9 +1169,9 @@
   font:inherit;font-size:10px;font-weight:750;cursor:pointer;text-align:left;
 }
 .bulk-swap-action:disabled{opacity:.55;cursor:not-allowed}
-.bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}
+
 :root[data-theme="dark"] .bulk-swap-action{background:#34345f;border-color:#7773c8;color:#eeecff}
-@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}
+
 
 /* Weekly and daily agenda hierarchy: expand one week, then one day, then one church. */
 .calendar-period-accordion{
@@ -1388,8 +1337,6 @@
 @media(max-width:520px){
   .schedule-card .service-title{font-size:17px}
 }
-
-
 
 /* Servant mobile schedule: increase date hierarchy so the next serving date can be scanned at a glance. */
 @media(max-width:600px){
