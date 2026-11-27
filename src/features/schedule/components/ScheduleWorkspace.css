@@ -2167,9 +2167,9 @@
   background:#222f46!important;
   border-color:#40516d!important;
   color:#edf2fa!important;
-}:root[data-theme="dark"] .assignment-overview-stats small,:root[data-theme="dark"] .assignment-overview-ops small,:root[data-theme="dark"] .assignment-overview-locations span,:root[data-theme="dark"] .assignment-overview-ops span,:root[data-theme="dark"] .assignment-overview-heading .subtle,:root[data-theme="dark"] .assignment-workload-detail>summary small,:root[data-theme="dark"] .assignment-workload-detail .workload-status,:root[data-theme="dark"] .assignment-overview-card .subtle,:root[data-theme="dark"] .workload-copy span,:root[data-theme="dark"] .workload-status,:root[data-theme="dark"] .workload-row,:root[data-theme="dark"] .bulk-preview-stats,:root[data-theme="dark"] .bulk-copy-controls label,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small{
+}:root[data-theme="dark"] .assignment-overview-stats small,:root[data-theme="dark"] .assignment-overview-ops small,:root[data-theme="dark"] .assignment-overview-ops span,:root[data-theme="dark"] .assignment-overview-heading .subtle,:root[data-theme="dark"] .assignment-workload-detail>summary small,:root[data-theme="dark"] .assignment-workload-detail .workload-status,:root[data-theme="dark"] .assignment-overview-card .subtle,:root[data-theme="dark"] .workload-copy span,:root[data-theme="dark"] .workload-status,:root[data-theme="dark"] .workload-row,:root[data-theme="dark"] .bulk-preview-stats,:root[data-theme="dark"] .bulk-copy-controls label,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small{
   color:#c0cbe0!important;
-}:root[data-theme="dark"] .assignment-overview-stats b,:root[data-theme="dark"] .assignment-overview-ops b,:root[data-theme="dark"] .assignment-overview-locations b,:root[data-theme="dark"] .assignment-workload-detail>summary b,:root[data-theme="dark"] .bulk-preview-stats b{
+}:root[data-theme="dark"] .assignment-overview-stats b,:root[data-theme="dark"] .assignment-overview-ops b,:root[data-theme="dark"] .assignment-workload-detail>summary b,:root[data-theme="dark"] .bulk-preview-stats b{
   color:#f4f6fc!important;
 }
 :root[data-theme="dark"] .assignment-overview-locations span{color:#d2dced!important}
