@@ -1,0 +1,46 @@
+/* Church-wide publish, unpublish, and delete controls. Keep dark-surface treatment
+   in ScheduleWorkspace.css because it shares a grouped theme rule with other panels. */
+.church-bulk-actions{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
+
+.church-bulk-actions>div:first-child p{margin:4px 0 0}
+
+.church-bulk-controls{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;margin-top:12px}
+
+.church-bulk-controls label{min-width:220px;flex:1}
+
+.church-bulk-controls button{white-space:nowrap}
+
+@media(max-width:720px){.church-bulk-controls{align-items:stretch}.church-bulk-controls label{min-width:100%;flex-basis:100%}}
+
+/* Location selection shares the same stacked-filter treatment. */
+.church-bulk-controls .church-location-picker{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:6px;
+  flex:0 1 280px;min-width:220px;color:var(--text-subtle);font-size:11px;font-weight:750;
+}
+.church-bulk-controls .church-location-picker select{
+  display:block;width:100%;min-height:40px;box-sizing:border-box;border:1px solid var(--line);
+  border-radius:9px;padding:9px 34px 9px 11px;background-color:#fff;color:var(--ink);
+  font:inherit;font-size:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);cursor:pointer;
+}
+.church-bulk-controls .church-location-picker select:focus{
+  border-color:var(--focus-border);outline:none;box-shadow:0 0 0 3px var(--focus-ring);
+}
+.church-bulk-controls .church-location-picker select:disabled{
+  background:var(--surface-muted);color:#98a2b3;cursor:not-allowed;
+}
+@media(max-width:720px){.church-bulk-controls .church-location-picker{flex:1 1 100%;min-width:100%}}
+
+.church-bulk-safety-note{display:block;margin-top:8px;color:#7a8497;font-size:11px;line-height:1.45}
+
+@media(max-width:760px){
+  .church-bulk-actions{padding:14px;border-radius:13px}
+  .church-bulk-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .church-bulk-controls .church-location-picker{grid-column:1/-1;min-width:0;width:100%}
+  .church-bulk-controls .btn{min-width:0;width:100%;min-height:43px;white-space:normal;line-height:1.25;padding:9px 7px;font-size:11px}
+  .church-bulk-controls .btn.danger{grid-column:1/-1}
+  .church-bulk-safety-note{font-size:10px}
+}
+@media(max-width:390px){
+  .church-bulk-controls{grid-template-columns:1fr}
+  .church-bulk-controls .church-location-picker,.church-bulk-controls .btn.danger{grid-column:auto}
+}
