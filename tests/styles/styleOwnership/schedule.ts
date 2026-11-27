@@ -296,7 +296,7 @@ Deno.test("Legacy Daily Overview grid selectors are removed while active card pr
     "church-schedule-groups", "church-schedule-group", "church-schedule-heading",
     "daily-date-divider", "daily-service",
   ]) {
-    const selector = new RegExp("(^|[^A-Za-z0-9_-])\\." + obsoleteClass + "(?![A-Za-z0-9_-])");
+    const selector = new RegExp("(^|[^A-Za-z0-9_-])\." + obsoleteClass + "(?![A-Za-z0-9_-])");
     assert(!selector.test(workspaceCss), "Obsolete Daily Overview selector must be removed: ." + obsoleteClass);
   }
   assert(displayComponents.includes('className="daily-card"'), "The active Daily Overview disclosure card must remain.");
@@ -330,8 +330,8 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
     ".filters",
     ".collapsible-panel",
   ]) {
-    const escaped = selector.split(".").join("\\.");
-    const pattern = new RegExp("(^|[\\n}])\\s*" + escaped + "\\s*\\{");
+    const escaped = selector.split(".").join("\.");
+    const pattern = new RegExp("(^|[\\n}])\\s*" + escaped + "\\s*\{");
     assert(!pattern.test(globalCss), selector + " base presentation must be owned by ScheduleWorkspace.css.");
   }
   assert(!globalCss.includes(".filters"), "Global styles must not retain Schedule-owned filter selectors.");
@@ -1484,6 +1484,29 @@ Deno.test("Schedule daily subtitle dark theme retains only its final text color 
   assert(
     workspaceCss.includes(':root[data-theme="dark"] .daily-date,:root[data-theme="dark"] .role-box b,:root[data-theme="dark"] .role-box small,:root[data-theme="dark"] .service-title'),
     "Role-box labels must retain their separate canonical dark-theme text rule.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
+
+
+Deno.test("Special service cards use one canonical light and dark category palette", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const lightRuleCount = workspaceCss.match(/^\.daily-service-card\.category-special\{/gm)?.length ?? 0;
+  const darkRuleCount = workspaceCss.match(/:root\[data-theme="dark"\] \.daily-service-card\.category-special\{/g)?.length ?? 0;
+
+  assert(lightRuleCount === 1, "Special service cards must have one canonical light-theme category palette.");
+  assert(
+    workspaceCss.includes(".daily-service-card.category-special{background:#fff4d8!important;border:1px solid #e5c77e!important;border-left:5px solid #c18a24!important;}"),
+    "The canonical light special-service card palette must remain unchanged.",
+  );
+  assert(darkRuleCount === 1, "Special service cards must have one canonical dark-theme category palette.");
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .daily-service-card.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}'),
+    "The canonical dark special-service card palette must remain unchanged.",
+  );
+  assert(
+    workspaceCss.includes(".daily-service-card.category-special .service-category-label{background:#f4dfaa;color:#704b08;border-color:#c18a24}"),
+    "The special-service category label must retain its independent light-theme styling.",
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
 });
