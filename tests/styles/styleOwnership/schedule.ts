@@ -1491,8 +1491,8 @@ Deno.test("Schedule daily subtitle dark theme retains only its final text color 
 
 Deno.test("Special service cards use one canonical light and dark category palette", async () => {
   const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  const lightRuleCount = workspaceCss.split(".daily-service-card.category-special{").length - 1;
-  const darkRuleCount = workspaceCss.split(':root[data-theme="dark"] .daily-service-card.category-special{').length - 1;
+  const lightRuleCount = workspaceCss.match(/^\\.daily-service-card\\.category-special\\{/gm)?.length ?? 0;
+  const darkRuleCount = workspaceCss.match(/:root\\[data-theme="dark"\\] \\.daily-service-card\\.category-special\\{/g)?.length ?? 0;
 
   assert(lightRuleCount === 1, "Special service cards must have one canonical light-theme category palette.");
   assert(
