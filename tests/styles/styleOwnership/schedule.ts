@@ -1755,15 +1755,15 @@ Deno.test("Personal upcoming dark theme keeps only canonical shared surfaces", a
   ]);
 
   assert(
-    !darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\\n  background:#202c42!important;\\n  border-color:#394660!important;\\n}'),
+    !darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202c42!important;\n  border-color:#394660!important;\n}'),
     "The duplicate no-color #202c42 upcoming-item surface block must not remain.",
   );
   assert(
-    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\\n  background:#202c42!important;\\n  border-color:#394660!important;\\n  color:#e8edf7;\\n}'),
+    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202c42!important;\n  border-color:#394660!important;\n  color:#e8edf7;\n}'),
     "The earlier dark upcoming-item text color must remain intact.",
   );
   assert(
-    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\\n  background:#202f46!important;\\n  border-color:#40516d!important;\\n  color:#ecf1fa!important;\\n}'),
+    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202f46!important;\n  border-color:#40516d!important;\n  color:#ecf1fa!important;\n}'),
     "The final dark upcoming-item fallback palette must remain.",
   );
   assert(
