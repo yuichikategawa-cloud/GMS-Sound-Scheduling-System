@@ -1265,6 +1265,28 @@ Deno.test("Bulk Assignment church-group mobile header cascade has a dedicated Sc
 });
 
 
+
+Deno.test("Bulk Assignment church-group mobile cascade removes superseded flex declarations", async () => {
+  const groupResponsiveCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
+  assert(!groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions{"),
+    "The superseded descendant flex action-container rule must not remain beside the canonical direct-child grid.");
+  assert(!groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions .link-btn{"),
+    "The superseded descendant action-button sizing rule must not remain beside the canonical direct-child rule.");
+  assert(!groupResponsiveCss.includes("flex: 0 0 auto !important;"),
+    "The superseded SVG flex sizing must not remain after the icon becomes a grid item.");
+  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary{\n    display: grid !important;\n    align-items: center !important;\n  }}"),
+    "The first summary rule must retain its non-overridden alignment declaration.");
+  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{") &&
+    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+    "The canonical two-column action grid must remain.");
+  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .link-btn{") &&
+    groupResponsiveCss.includes("min-height: 35px !important;"),
+    "The canonical action-button sizing must remain.");
+  assert(groupResponsiveCss.includes("width: 17px !important;") && groupResponsiveCss.includes("height: 17px !important;"),
+    "The canonical chevron grid-item sizing must remain.");
+  assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
+});
+
 Deno.test("Daily Service role typography has a dedicated Schedule stylesheet", async () => {
   const [roleCss, workspaceCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceRoleTypography.css"),

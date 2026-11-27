@@ -2,13 +2,7 @@
    Imported before ScheduleWorkspace.css to retain its original override precedence. */
 @media (max-width: 760px){.bulk-church-group > summary{
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto !important;
-    grid-template-rows: auto auto !important;
     align-items: center !important;
-    gap: 9px 10px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 12px !important;
   }}
 @media (max-width: 760px){.bulk-church-group > summary > span{
     grid-column: 1 !important;
@@ -30,34 +24,6 @@
     font-size: 11px !important;
     line-height: 1.25 !important;
     white-space: nowrap;
-  }}
-@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions{
-    grid-column: 1 !important;
-    grid-row: 2 !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 7px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-  }}
-@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions .link-btn{
-    flex: 0 1 auto !important;
-    width: auto !important;
-    min-width: 90px !important;
-    min-height: 34px !important;
-    padding: 7px 10px !important;
-    text-align: center !important;
-    white-space: nowrap !important;
-  }}
-@media (max-width: 760px){.bulk-church-group > summary > svg{
-    grid-column: 2 !important;
-    grid-row: 1 / span 2 !important;
-    align-self: center !important;
-    justify-self: end !important;
-    flex: 0 0 auto !important;
   }}
 
 @media (max-width: 760px){.bulk-church-group > summary{
