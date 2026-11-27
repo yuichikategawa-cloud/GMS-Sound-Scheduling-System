@@ -208,7 +208,7 @@ Acceptance criteria:
 **Implementation priority:** First major refactoring milestone after M1 guardrails.
 
 **M2.1 — Schedule Workspace: Partially complete (36 merged extractions; final ownership/cascade audit and acceptance work remain)**  
-**Merged:** 26 November 2026  
+**Merged:** 27 November 2026  
 **PR:** [#161 — Extract Schedule Workspace control styles](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/161)  
 **Squash merge:** `93f06912a06b7f1e46c262f027fd35a858c84c7a`  
 The `.filters` and `.collapsible-panel` rules were moved to `src/features/schedule/components/ScheduleWorkspace-Controls.css`. `ScheduleWorkspace.tsx` imports this stylesheet before `ScheduleWorkspace.css`; declarations were moved without changing values. Schedule ownership tests now treat both stylesheets as one feature-owned style surface. All applicable PR checks passed: frontend, frontend build, build, Deno, Deno tests, SQL staging, SQL regression source, and browser visual smoke. The isolated staging AI Worker deployment job was skipped by workflow conditions; no deployment was performed.
@@ -227,7 +227,8 @@ Principles:
 Work sequence:
 - [ ] **M2.1 Schedule Workspace:** split layout, filters, daily overview, schedule/calendar cards, bulk assignment, recurring templates, servant schedule, dialogs, responsive rules, and theme rules according to component ownership.
   - [x] Extract filter controls (`.filters`) and generic disclosure panel (`.collapsible-panel`) into `ScheduleWorkspace-Controls.css`; preserve import order and update ownership tests (PR #161).
-  - [x] Extract the foundational daily service card and role-cell rules plus foundational dark-theme rules into `ScheduleWorkspace-DailyServiceCards.css`; update imports and style-ownership coverage (PR #163).\n  - [ ] Map and extract remaining daily service card responsive refinements and later visual overrides from `ScheduleWorkspace.css` without changing the existing cascade or visual behavior.
+  - [x] Extract the foundational daily service card and role-cell rules plus foundational dark-theme rules into `ScheduleWorkspace-DailyServiceCards.css`; update imports and style-ownership coverage (PR #163).
+  - [ ] Map and extract remaining daily service card responsive refinements and later visual overrides from `ScheduleWorkspace.css` without changing the existing cascade or visual behavior.
   - [x] Extract Assignment Overview foundational presentation into `ScheduleManagementPanels-AssignmentOverview.css`; retain later responsive and dark-theme refinements in `ScheduleWorkspace.css` and preserve import precedence (PR #262).
   - [ ] Map and extract bulk assignment matrix/table refinements and warning placement only after documenting their cascade dependencies.
   - [ ] Continue with recurring template/generation controls, personal schedule, and dialog styles as separately verified slices.
@@ -397,7 +398,7 @@ This section is the quick status view. Detailed tasks and criteria remain in Sec
 
 **Post-merge source audit snapshot (27 Nov 2026):** `ScheduleWorkspace.css` is 77,973 characters / 1,783 lines and contains 381 `!important` declarations. A structural scan found 656 simple CSS rule blocks, 501 distinct selectors, 113 selectors repeated across the cascade, 183 dark-theme rules, and 55 media-query occurrences. The 760px breakpoint appears 32 times. These repeated selectors are not automatically defects: several intentionally layer base, responsive, and theme behavior. The 36th extraction preserved the Assignment Overview foundation/override relationship. The focused Schedule ownership suite contains 41 tests and includes the Assignment Overview ownership assertion. The ScheduleWorkspace component statically references classes covered by its aggregated style surface.
 
-**Next:** complete a selector-by-selector ownership map for the remaining repeated Daily Service, Daily Overview, Bulk Assignment matrix/group, and theme/responsive rules; distinguish intentional cascade layers from accidental duplicates; then run the full M2.1 acceptance suite. The current scan is an inventory, not proof that every selector is correctly owned or that every visual state has been verified. Keep M2.1 open until the remaining work-sequence items and acceptance criteria are evidenced. Authenticated live-app and pixel-diff testing remain deferred until a dedicated non-Production test identity and approved environment are available. No additional extraction is assumed until the audit identifies a cohesive responsibility with safe cascade boundaries.
+**Next:** complete a selector-by-selector ownership map for the remaining repeated Daily Service, Daily Overview, Bulk Assignment matrix/group, and theme/responsive rules; distinguish intentional cascade layers from accidental duplicates; then run the full M2.1 acceptance suite. The current scan is an inventory, not proof that every selector is correctly owned or that every visual state has been verified. Keep M2.1 open until the remaining work-sequence items and acceptance criteria are evidenced. No additional extraction is assumed until the audit identifies a cohesive responsibility with safe cascade boundaries.
 
 Authenticated live-app and pixel-diff testing remain deferred until a dedicated non-Production test identity and approved environment are available. Production remains protected; this roadmap does not authorize Production database changes, migrations, secrets, Edge Functions, cron changes, Vercel configuration changes, or Production deployment.
 
