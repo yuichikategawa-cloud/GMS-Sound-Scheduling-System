@@ -117,9 +117,7 @@
 
 .role-box b{display:block;font-size:12px;margin-top:5px;overflow-wrap:anywhere}
 
-.role-box.optional{background:#fafafa}
 
-.role-box.optional b{color:#7f899a;font-weight:500}
 
 @media(max-width:1100px){}
 
