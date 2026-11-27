@@ -1,3 +1,4 @@
+import "./ScheduleWorkspace-Tabs.css";
 import { lazy, Suspense } from "react";
 import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
 import "./ScheduleWorkspace-Controls.css";
@@ -237,4 +238,3 @@ export default function ScheduleWorkspace({
     </Suspense>
   );
 }
-import "./ScheduleWorkspace-Tabs.css";
