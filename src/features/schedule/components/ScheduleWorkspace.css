@@ -724,7 +724,7 @@
   background:#1b2437!important;
   border-color:#354059!important;
   color:#e8edf7!important;
-}:root[data-theme="dark"] .assignment-overview-locations>div,:root[data-theme="dark"] .bulk-preview-list>div{
+}:root[data-theme="dark"] .bulk-preview-list>div{
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7!important;
@@ -740,16 +740,13 @@
   border-color:#40516d!important;
   color:#edf2fa!important;
 }
-:root[data-theme="dark"] .assignment-overview-stats small,:root[data-theme="dark"] .assignment-overview-ops small,:root[data-theme="dark"] .assignment-overview-locations span,:root[data-theme="dark"] .assignment-overview-ops span,:root[data-theme="dark"] .assignment-overview-heading .subtle,:root[data-theme="dark"] .assignment-workload-detail>summary small,:root[data-theme="dark"] .assignment-workload-detail .workload-status,:root[data-theme="dark"] .assignment-overview-card .subtle,:root[data-theme="dark"] .workload-status,:root[data-theme="dark"] .workload-row,:root[data-theme="dark"] .bulk-preview-stats,:root[data-theme="dark"] .bulk-copy-controls label,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small
+:root[data-theme="dark"] .assignment-overview-stats small,:root[data-theme="dark"] .assignment-overview-ops small,:root[data-theme="dark"] .assignment-overview-ops span,:root[data-theme="dark"] .assignment-overview-heading .subtle,:root[data-theme="dark"] .assignment-workload-detail>summary small,:root[data-theme="dark"] .assignment-workload-detail .workload-status,:root[data-theme="dark"] .assignment-overview-card .subtle,:root[data-theme="dark"] .workload-status,:root[data-theme="dark"] .workload-row,:root[data-theme="dark"] .bulk-preview-stats,:root[data-theme="dark"] .bulk-copy-controls label,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small
 {
   color:#c0cbe0!important;
-}:root[data-theme="dark"] .assignment-overview-stats b,:root[data-theme="dark"] .assignment-overview-ops b,:root[data-theme="dark"] .assignment-overview-locations b,:root[data-theme="dark"] .assignment-workload-detail>summary b,:root[data-theme="dark"] .bulk-preview-stats b{
+}:root[data-theme="dark"] .assignment-overview-stats b,:root[data-theme="dark"] .assignment-overview-ops b,:root[data-theme="dark"] .assignment-workload-detail>summary b,:root[data-theme="dark"] .bulk-preview-stats b{
   color:#f4f6fc!important;
 }
-:root[data-theme="dark"] .assignment-overview-ops>div,:root[data-theme="dark"] .assignment-overview-locations>div{
-  background:#222f46!important;
-  border-color:#40516d!important;
-}
+
 :root[data-theme="dark"] .assignment-overview-locations span{color:#d2dced!important}
 :root[data-theme="dark"] .assignment-overview-locations b{color:#f4f6fc!important}
 :root[data-theme="dark"] .assignment-overview-ops .attention-number{color:#ffbd72!important}:root[data-theme="dark"] .calendar-workspace-heading .subtle,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .bulk-copy-controls label{
@@ -1010,13 +1007,13 @@
  padding:11px 14px;border:1px solid var(--line,#dce3ee);border-radius:10px;
  background:var(--surface,#f8fafc);color:var(--ink,#27354d);text-align:left;cursor:pointer;
 }
-.monthly-church-tabs button.selected{border-color:#7770e6;background:#eeedff;box-shadow:inset 0 0 0 1px #7770e6}
+
 .monthly-church-tabs button b{font-size:12px;line-height:1.3}
 .monthly-church-tabs button span{font-size:10px;color:var(--muted,#68758b);white-space:nowrap}
 .monthly-church-content{display:grid;gap:14px;min-width:0}
 .monthly-church-date{display:grid;gap:9px;min-width:0}
 :root[data-theme="dark"] .monthly-church-tabs button{background:#202e44;border-color:#40516d;color:#eef3fb}
-:root[data-theme="dark"] .monthly-church-tabs button.selected{background:#34335c;border-color:#9991ff;box-shadow:inset 0 0 0 1px #9991ff}
+
 :root[data-theme="dark"] .monthly-church-tabs button span{color:#c0cce0}
 @media(max-width:600px){
  .monthly-church-tabs{display:grid;grid-template-columns:1fr}
@@ -1030,7 +1027,7 @@
 .daily-church-tabs button.selected,.monthly-church-tabs button.selected{border-color:var(--church-band,#64748b);background:color-mix(in srgb,var(--church-band,#64748b) 14%,#fff);box-shadow:inset 0 0 0 1px var(--church-band,#64748b)}
 .daily-service-card{border-left-color:var(--church-band,#718096)}
 :root[data-theme="dark"] .church-identity-label{background:color-mix(in srgb,var(--church-band,#64748b) 28%,#202f46);color:#f3f6fc;border-left-color:var(--church-band,#64748b)}
-:root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band,#64748b) 32%,#202e44)!important;border-color:var(--church-band,#64748b)!important;box-shadow:inset 0 0 0 1px var(--church-band,#64748b)}
+:root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{box-shadow:inset 0 0 0 1px var(--church-band,#64748b)}
 :root[data-theme="dark"] .daily-service-card{border-left-color:var(--church-band,#718096)}
 
 /* Church identity carries into admin assignment and recurring-template groups. */
