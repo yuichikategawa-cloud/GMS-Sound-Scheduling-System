@@ -1516,7 +1516,7 @@ Deno.test("Monthly church tabs rely on canonical church-accent selected states",
     "The legacy dark-theme purple selected-tab palette must not override church identity accents.");
   assert(scheduleCss.includes(".daily-church-tabs button.selected,.monthly-church-tabs button.selected{border-color:var(--church-band,#64748b);background:color-mix(in srgb,var(--church-band,#64748b) 14%,#fff);"),
     "Light-theme selected tabs must retain their church-accent treatment.");
-  assert(scheduleCss.includes(":root[data-theme=\\"dark\\"] .daily-church-tabs button.selected,:root[data-theme=\\"dark\\"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band,#64748b) 32%,#202e44)!important;"),
+  assert(scheduleCss.includes(":root[data-theme=\"dark\"] .daily-church-tabs button.selected,:root[data-theme=\"dark\"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band,#64748b) 32%,#202e44)!important;"),
     "Dark-theme selected tabs must retain their church-accent treatment.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
