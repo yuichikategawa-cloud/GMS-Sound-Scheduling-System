@@ -1591,7 +1591,7 @@ Deno.test("Schedule dark error and workspace panel use only their final canonica
     "The superseded dark schedule-error palette must not remain.");
   assert(!scheduleCss.includes(':root[data-theme="dark"] .schedule-error{background:#3b282f!important;'),
     "The intermediate dark schedule-error palette must not remain.");
-  assert(scheduleCss.includes(':root[data-theme="dark"] .schedule-error{\n  background: #443625!important;border-color: #705638!important;color: #ffe0ad!important;'),
+  assert(scheduleCss.includes(':root[data-theme="dark"] .schedule-error{\n  background:#443625!important;border-color:#705638!important;color:#ffe0ad!important;'),
     "The final dark schedule-error palette must remain authoritative.");
   assert(!scheduleCss.includes(':root[data-theme="dark"] .schedule-workspace-panel{\n  background:#1b2437!important;'),
     "The earliest dark workspace-panel surface must not remain.");
