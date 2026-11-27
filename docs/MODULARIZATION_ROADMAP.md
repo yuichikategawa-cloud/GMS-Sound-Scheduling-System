@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `2e6f896f975c857131d0cf7064c45b5c5b87945a`  
+**Current integration commit:** `6765eca425c087ab4781786bc6c528666e988eba`  
 **Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -584,4 +584,10 @@ PR #273 and PR #274 are both merged into `develop`: #273 (`af328d08debd87d73bf89
 | 27 Nov 2026 | Squash-merged M2.1 roadmap reconciliation PR #276 as `aef9b5a8c58a9116518db1e18cc832e841e87a10`; the update records PRs #272–#275 and the then-current stylesheet metrics. Both required workflows passed on the final PR head. | [PR #276](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/276) |
 | 27 Nov 2026 | Squash-merged M2.1 dark-theme cleanup PR #277 as `2e6f896f975c857131d0cf7064c45b5c5b87945a` after all five required workflows passed. Removed two superseded `.coverage-pill.complete` / `.coverage-pill.pending` dark-theme declarations, preserved the canonical palettes, and added focused regression assertions. This is cleanup, not a new extraction; M2.1 remains at 40 merged extractions. | [PR #277](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/277) |
 
-**Current cleanup under validation — PR #278:** Removes two superseded `.schedule-workspace-panel` dark-theme surface rules while preserving the final transparent panel shell; adds a regression test for the single canonical rule. CI is pending/running on head `a95b39a699d507b5ae724c01b490a03b67514d57`; do not merge until all required checks pass and mergeability is rechecked. No new extraction is counted.
+**Latest reconciliation — 27 Nov 2026 (after PR #278):** PR #278 is squash-merged as `6765eca425c087ab4781786bc6c528666e988eba`. It removes two superseded dark-theme `.schedule-workspace-panel` surface rules while preserving the canonical transparent shell and adds a regression test asserting one canonical rule. All five required workflows passed on final head `a95b39a699d507b5ae724c01b490a03b67514d57`: Staging QA, Monthly Smart Scheduler, Production branch validation, Modularity visual guardrails, and Phase 1 validation with the full test set. This is cascade cleanup, not a new extraction; M2.1 remains at 40 merged extractions. No Production deployment, database change, migration, AI Worker deployment, or Vercel configuration change occurred.
+
+At `develop` after PR #278, `ScheduleWorkspace.css` measures 54,964 characters / 1,195 lines, with 256 `!important` occurrences and 39 media-query blocks. These are source metrics, not a measure of visual correctness.
+
+**Next M2.1 audit sequence:** (1) continue selector-to-markup and cascade audit, distinguishing truly obsolete rules from dynamic class usage and responsive/theme layering; (2) run the full M2.1 ownership, responsive, light/dark, and build acceptance suite; (3) complete authenticated live-app/pixel-diff acceptance only after a dedicated non-Production test identity and approved environment are available. Keep M2.1 open. No Production deployment, Production DB changes, migrations, AI Worker deployment, or Vercel configuration changes are authorized or performed.
+
+| 27 Nov 2026 | Squash-merged M2.1 cleanup PR #278 after all five required workflows passed on final head `a95b39a699d507b5ae724c01b490a03b67514d57`. Removed two superseded dark-theme `.schedule-workspace-panel` surface rules, preserved the canonical transparent shell, and added a regression assertion for the single canonical rule. Merge commit `6765eca425c087ab4781786bc6c528666e988eba`. Cleanup only; the M2.1 extraction count remains 40. | [PR #278](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/278) |
