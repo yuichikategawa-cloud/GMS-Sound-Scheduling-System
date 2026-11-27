@@ -1544,3 +1544,14 @@ Deno.test("Assignment overview dark text uses the later dedicated location rules
     "The dedicated location-label color must remain authoritative.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
+
+Deno.test("Dark church-tab selected state keeps only its independent inset indicator in the earlier rule", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{box-shadow:inset 0 0 0 1px var(--church-band,#64748b)}'),
+    "The earlier dark selected-tab rule must retain its independent inset indicator.");
+  assert(!scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band,#64748b) 32%,#202e44)!important;border-color:var(--church-band,#64748b)!important;'),
+    "The earlier selected-tab background and border must not compete with the later canonical palette.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
+    "The later church-accent selected-tab palette must remain authoritative.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
