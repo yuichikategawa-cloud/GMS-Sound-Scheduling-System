@@ -1724,18 +1724,6 @@
 }
 
 
-@media (max-width: 520px){.bulk-group-selection-actions{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    margin: 10px 0 0;
-    width: 100%;
-  }.bulk-group-selection-actions .link-btn{
-    width: 100%;
-    padding: 8px 6px;
-  }
-}
-
 /* The mobile daily overview date stays on one clear line beside its coverage pill. */
 .daily-head-copy{
   flex: 1 1 auto;

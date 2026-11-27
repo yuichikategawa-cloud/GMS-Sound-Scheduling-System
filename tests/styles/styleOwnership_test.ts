@@ -1585,6 +1585,17 @@ Deno.test("My upcoming dark surface uses the later canonical theme and church-ac
 });
 
 
+Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(!scheduleCss.includes("@media (max-width: 520px){.bulk-group-selection-actions{"),
+    "The generic narrow action layout must not duplicate the more-specific church-group mobile layout.");
+  assert(scheduleCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{"),
+    "The church-group action container must retain its canonical mobile grid layout.");
+  assert(scheduleCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .link-btn{"),
+    "The church-group action buttons must retain their canonical mobile sizing and alignment.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
+
 Deno.test("Schedule filter search field uses one responsive spanning rule", async () => {
   const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
   const spanningRule = ".filters .search-field{grid-column:1/-1;}";
