@@ -237,3 +237,4 @@ export default function ScheduleWorkspace({
     </Suspense>
   );
 }
+import "./ScheduleWorkspace-Tabs.css";
