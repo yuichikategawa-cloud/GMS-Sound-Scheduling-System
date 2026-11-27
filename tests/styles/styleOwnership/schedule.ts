@@ -1,11 +1,12 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [assignmentOverviewCss, workspaceCss, workspaceTabsCss, bulkAssignmentRowActionsCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, recurringGenerationPanelCss, dailyOverviewHeaderCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentGroupResponsiveCss, bulkAssignmentMatrixThemeCss, bulkAssignmentCellThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss, dailyServiceCardsResponsiveCss, dailyServiceRoleTypographyCss, bulkAssignmentFeedbackCss, swapDialogFoundationCss, personalScheduleSummaryResponsiveCss] = await Promise.all([
+  const [assignmentOverviewCss, workspaceCss, workspaceTabsCss, bulkAssignmentRowActionsCss, churchBulkActionsCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, recurringGenerationPanelCss, dailyOverviewHeaderCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentGroupResponsiveCss, bulkAssignmentMatrixThemeCss, bulkAssignmentCellThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss, dailyServiceCardsResponsiveCss, dailyServiceRoleTypographyCss, bulkAssignmentFeedbackCss, swapDialogFoundationCss, personalScheduleSummaryResponsiveCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentRowActions.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-ChurchBulkActions.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MyNextServiceCards.css"),
@@ -44,7 +45,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogFoundation.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryResponsive.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + bulkAssignmentGroupResponsiveCss + "\n" + assignmentOverviewCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + bulkAssignmentCellThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + dailyServiceRoleTypographyCss + "\n" + bulkAssignmentFeedbackCss + "\n" + swapDialogFoundationCss + personalScheduleSummaryResponsiveCss + "\n" + workspaceTabsCss + "\n" + bulkAssignmentRowActionsCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + bulkAssignmentGroupResponsiveCss + "\n" + assignmentOverviewCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + bulkAssignmentCellThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + dailyServiceRoleTypographyCss + "\n" + bulkAssignmentFeedbackCss + "\n" + swapDialogFoundationCss + personalScheduleSummaryResponsiveCss + "\n" + workspaceTabsCss + "\n" + bulkAssignmentRowActionsCss + "\n" + churchBulkActionsCss;
 }
 
 Deno.test("Assignment Overview component foundation has dedicated Schedule management stylesheet ownership", async () => {
@@ -1336,4 +1337,41 @@ Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule sty
   assert(actionsCss.indexOf("min-width:108px}}") < actionsCss.indexOf("min-width:0;flex-wrap:wrap"),
     "The final 760px row-action wrapping override must retain its original order.");
   assertBalancedCss(actionsCss, "ScheduleWorkspace-BulkAssignmentRowActions.css");
+});
+
+
+Deno.test("Church-wide schedule actions have a dedicated responsive stylesheet owner", async () => {
+  const [actionsCss, workspaceCss, scheduleComponent, managementPanels] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-ChurchBulkActions.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
+  ]);
+  for (const selector of [
+    ".church-bulk-actions{background:#fff;",
+    ".church-bulk-actions>div:first-child p{",
+    ".church-bulk-controls{display:flex;",
+    ".church-bulk-controls .church-location-picker{",
+    ".church-bulk-controls .church-location-picker select{",
+    ".church-bulk-controls .church-location-picker select:focus{",
+    ".church-bulk-controls .church-location-picker select:disabled{",
+    ".church-bulk-safety-note{display:block;",
+    "@media(max-width:760px){",
+    "@media(max-width:390px){",
+  ]) assert(actionsCss.includes(selector), "Church-wide actions stylesheet must retain " + selector);
+  for (const selector of [".church-bulk-actions{", ".church-bulk-controls", ".church-location-picker", ".church-bulk-safety-note{"]) {
+    assert(!workspaceCss.includes(selector), "Church-wide action selector must have one dedicated owner: " + selector);
+  }
+  assert(workspaceCss.includes(':root[data-theme="dark"] .church-bulk-actions'),
+    "The grouped dark-theme surface treatment must remain in the shared cascade.");
+  assert(managementPanels.includes('className="church-bulk-actions"') &&
+    managementPanels.includes('className="church-bulk-controls"') &&
+    managementPanels.includes('className="church-location-picker"') &&
+    managementPanels.includes('className="church-bulk-safety-note"'),
+    "The dedicated stylesheet must correspond to active ChurchBulkActions markup.");
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  const actionsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-ChurchBulkActions.css";');
+  assert(workspaceIndex >= 0 && actionsIndex > workspaceIndex,
+    "Church-wide action styles must load after the main workspace cascade.");
+  assertBalancedCss(actionsCss, "ScheduleWorkspace-ChurchBulkActions.css");
 });
