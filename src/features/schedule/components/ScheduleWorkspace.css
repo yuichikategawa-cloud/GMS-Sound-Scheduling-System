@@ -965,7 +965,7 @@
   border-color: #465a77 !important;
 }
 /* Schedule workspace, assignment management, and personal schedule dark theme. */
-,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
+:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7;
