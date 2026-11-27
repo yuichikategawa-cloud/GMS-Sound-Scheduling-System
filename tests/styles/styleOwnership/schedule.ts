@@ -1334,14 +1334,13 @@ Deno.test("Schedule workspace navigation tabs have a dedicated stylesheet owner"
     ".schedule-workspace-tabs button.selected{",
     ".schedule-workspace-tabs button:focus-visible{",
     ".schedule-workspace-panel[hidden]{display:none!important}",
-    "@media(max-width:760px){.schedule-workspace-tabs{gap:3px;",
+    "@media(max-width:760px){.schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;",
     ':root[data-theme="dark"] .schedule-workspace-tabs{background:#1b2437;',
     ':root[data-theme="dark"] .schedule-workspace-tabs button{color:#b7c1d5}',
     ':root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#393b72;',
     ':root[data-theme="dark"] .schedule-workspace-tabs button{color:#cbd6e8!important}',
     ':root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#484582!important;',
-    ".schedule-workspace-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}",
-    ".schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}",
+    ".schedule-workspace-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));",
   ]) {
     assert(tabsCss.includes(declaration), "Workspace tabs stylesheet must retain " + declaration);
     assert(!workspaceCss.includes(declaration), "Moved workspace tabs declaration must not remain in ScheduleWorkspace.css: " + declaration);
