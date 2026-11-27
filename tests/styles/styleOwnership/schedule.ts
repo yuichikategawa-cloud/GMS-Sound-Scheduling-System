@@ -1487,3 +1487,26 @@ Deno.test("Schedule daily subtitle dark theme retains only its final text color 
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
 });
+
+
+Deno.test("Special service cards use one canonical light and dark category palette", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const lightRuleCount = workspaceCss.split(".daily-service-card.category-special{").length - 1;
+  const darkRuleCount = workspaceCss.split(':root[data-theme="dark"] .daily-service-card.category-special{').length - 1;
+
+  assert(lightRuleCount === 1, "Special service cards must have one canonical light-theme category palette.");
+  assert(
+    workspaceCss.includes(".daily-service-card.category-special{background:#fff4d8!important;border:1px solid #e5c77e!important;border-left:5px solid #c18a24!important;}"),
+    "The canonical light special-service card palette must remain unchanged.",
+  );
+  assert(darkRuleCount === 1, "Special service cards must have one canonical dark-theme category palette.");
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .daily-service-card.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}'),
+    "The canonical dark special-service card palette must remain unchanged.",
+  );
+  assert(
+    workspaceCss.includes(".daily-service-card.category-special .service-category-label{background:#f4dfaa;color:#704b08;border-color:#c18a24}"),
+    "The special-service category label must retain its independent light-theme styling.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
