@@ -359,7 +359,7 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   for (const selector of [".bulk-apply-footer", ".generate-note", ".template-picker-head"]) {
     assert(!globalCss.includes(selector), "Global styles must not retain Schedule-owned selector " + selector + ".");
   }
-  assert(scheduleCss.includes("@media(max-width:1100px)"), "The existing desktop/tablet Schedule breakpoint must be preserved.");
+  assert(scheduleCss.includes("@media(min-width:761px) and (max-width:1100px)"), "The active desktop/tablet Schedule breakpoint must be preserved.");
   assert(scheduleCss.includes("@media(max-width:760px)"), "The existing mobile Schedule breakpoint must be preserved.");
   assert(scheduleCss.includes("@media(max-width:430px)"), "The existing compact-phone Schedule breakpoint must be preserved.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .calendar-switch'), "Schedule must own its calendar grouping switch dark-mode surface.");
