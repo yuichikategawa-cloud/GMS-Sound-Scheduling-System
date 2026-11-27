@@ -1,4 +1,3 @@
-import "./ScheduleWorkspace-Tabs.css";
 import { lazy, Suspense } from "react";
 import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
 import "./ScheduleWorkspace-Controls.css";
@@ -42,6 +41,7 @@ import "./ScheduleWorkspace-SwapDialog.css";
 import "./ScheduleWorkspace-TemplatePickerResponsive.css";
 import "./ScheduleWorkspace-DailyServiceCardsResponsive.css";
 import "./ScheduleWorkspace-DailyServiceRoleTypography.css";
+import "./ScheduleWorkspace-Tabs.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
 import type { MonthlyPlanApplyInput } from "../services/schedulePersistence";
