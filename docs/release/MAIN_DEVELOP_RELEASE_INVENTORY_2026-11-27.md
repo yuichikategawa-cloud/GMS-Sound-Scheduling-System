@@ -153,7 +153,7 @@ The repository contains 81 migration files on `main` and 77 on `develop`. A path
 
 Migration filename counts are not a live database parity test. Several main-only and develop-only files are alternate names, timestamp orders, or consolidated/split forms of related functionality. The live catalog and migration ledger must be checked independently before any database release.
 
-### Main-only migration files — preserve as Production history
+### Main-only migration files — preserve as Production branch history
 
 **Migration application-status warning:** A file's presence on `main` does not prove that it has been applied to the live Production database. PR #153 explicitly records applied ledger versions for the two migrations listed in section 2; the remaining main-only migration files require a fresh Production ledger and catalog check before classifying them as applied or pending. Preserve their source files regardless of that status.
 
