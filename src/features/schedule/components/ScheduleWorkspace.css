@@ -675,17 +675,10 @@
 :root[data-theme="dark"] .daily-date,:root[data-theme="dark"] .role-box b,:root[data-theme="dark"] .role-box small
 {
   color:#edf2fb!important;
-}:root[data-theme="dark"] .daily-subtitle{
-  color:#a3aec3!important;
-}
-:root[data-theme="dark"] .role-box,:root[data-theme="dark"] .role-box.optional
+}:root[data-theme="dark"] .role-box,:root[data-theme="dark"] .role-box.optional
 {
   background:#202c42!important;
   border-color:#394660!important;
-}
-:root[data-theme="dark"] .daily-subtitle,:root[data-theme="dark"] .role-box small
-{
-  color:#b9c6da!important;
 }
 :root[data-theme="dark"] .daily-card,:root[data-theme="dark"] .schedule-card,:root[data-theme="dark"] .role-box,:root[data-theme="dark"] .role-box.optional
 {
