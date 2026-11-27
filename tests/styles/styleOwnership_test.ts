@@ -1497,3 +1497,13 @@ Deno.test("Mobile app header and shell stay within the viewport without losing t
   assertBalancedCss(shellCss, "AppShell.css");
   assertBalancedCss(mobileNavCss, "MobileNavigation.css");
 });
+
+Deno.test("Assignment overview dark location and operation tiles use one canonical surface rule", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const duplicateDarkTileRule = "\n:root[data-theme=\"dark\"] .assignment-overview-ops>div,:root[data-theme=\"dark\"] .assignment-overview-locations>div{";
+  assert(!scheduleCss.includes(duplicateDarkTileRule),
+    "The duplicate dark tile rule must not override the canonical grouped assignment-overview tile rule.");
+  assert(scheduleCss.includes(":root[data-theme=\"dark\"] .assignment-overview-stats>div,:root[data-theme=\"dark\"] .assignment-overview-ops>div,:root[data-theme=\"dark\"] .assignment-overview-locations>div{"),
+    "The canonical dark surface rule must continue to cover stats, operations and church-location tiles.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
