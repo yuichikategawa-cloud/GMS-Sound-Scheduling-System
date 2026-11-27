@@ -25,6 +25,8 @@ Read this together with:
 | Tracked file blobs | 382 | 433 |
 | Branch role | Production release line | Development / integration source of truth |
 
+This inventory's tree counts are a point-in-time snapshot taken at the recorded `develop` SHA. After the audit, PR #301 was merged into `develop` as `9e3155ef2f62e7d0111d9b71c70f5db681cb4316`; the current branch has therefore advanced. Re-run the tree and migration inventory from fresh SHAs before constructing a release candidate.
+
 The Git compare API reports intentional history divergence (771 commits on the develop side and 25 on the main side relative to the shared merge base `9f252f1df74a1beb283d4626611176460ba72fb6`). These are ancestry counts, not counts of missing features or files.
 
 ### Actual tree comparison
@@ -134,7 +136,7 @@ All PRs #288–#297 were merged into `main` before the audited HEAD `8ac0e305`. 
 | [#293](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/293) | Trim overridden selectors from dark surface groups | Requires property-by-property review; preserve schedule tabs, matrix headers, bulk preview, swap source, and other independently owned surfaces |
 | [#294](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/294) | Remove standalone upcoming-item dark surface rule while preserving independent shadow and church/category accents | Candidate: the related declarations are now in extracted Personal Upcoming Assignments theme/accent stylesheets |
 | [#295](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/295) | Remove superseded dark error, workspace-panel, and selected-count palettes | No obvious port required: the current develop workspace stylesheet already contains the final canonical rules without the removed earlier palettes; retain regression coverage |
-| [#296](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/296) | Remove redundant narrow search-field span at <=520px | Confirmed develop candidate; independent reimplementation is open as [PR #301](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/301) |
+| [#296](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/296) | Remove redundant narrow search-field span at <=520px | Reimplemented in [PR #301](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/301) and merged into develop as `9e3155ef` after all five PR workflows passed |
 | [#297](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/297) | Remove generic narrow bulk-group action layout superseded by the more-specific church-group mobile grid | Candidate: the generic <=520px rule remains in develop's workspace stylesheet while the canonical mobile rule is in the extracted group-responsive stylesheet |
 
 These are not instructions to cherry-pick or copy the old PRs. For every candidate, inspect current JSX usage, stylesheet imports/order, specificity, media queries, theme overrides, and the split ownership test. Reimplement only the declarations that are still redundant in the current `develop` tree.
