@@ -564,16 +564,6 @@
 }
 
 /* Admin Schedule workspace: separate overview, assignment operations and calendar browsing. */
-.schedule-workspace-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;margin:4px 0 17px;background:#eef1f8;border:1px solid #e1e6f0;border-radius:13px}
-
-.schedule-workspace-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:9px 14px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65718b;font-size:13px;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,color .15s}
-
-.schedule-workspace-tabs button.selected{background:#fff;color:#4f46e5;border-color:#e1e5f2;box-shadow:0 2px 7px rgba(24,35,70,.07)}
-
-.schedule-workspace-tabs button:focus-visible{outline:3px solid #c7d2fe;outline-offset:2px}
-
-.schedule-workspace-panel[hidden]{display:none!important}
-
 .schedule-page-heading{margin-bottom:13px}
 
 .schedule-overview-shortcuts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
@@ -584,7 +574,7 @@
 
 .assignment-workspace-heading .subtle,.calendar-workspace-heading .subtle{margin:0}
 
-@media(max-width:760px){.schedule-workspace-tabs{gap:3px;padding:4px;margin-bottom:14px}.schedule-workspace-tabs button{min-height:42px;padding:8px 5px;gap:5px;font-size:12px}.schedule-workspace-tabs button svg{width:15px;height:15px}.schedule-overview-shortcuts{justify-content:stretch;flex-direction:column}.schedule-overview-shortcuts .btn{width:100%}.assignment-workspace-heading,.calendar-workspace-heading{align-items:flex-start;flex-direction:column;gap:12px}.assignment-workspace-heading .toolbar-actions,.calendar-workspace-heading .toolbar-actions{width:100%;justify-content:flex-start}.assignment-overview-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.assignment-overview-ops>div{align-items:flex-start;flex-direction:column;gap:4px}.assignment-workload-detail>summary{align-items:flex-start}
+.schedule-overview-shortcuts{justify-content:stretch;flex-direction:column}.schedule-overview-shortcuts .btn{width:100%}.assignment-workspace-heading,.calendar-workspace-heading{align-items:flex-start;flex-direction:column;gap:12px}.assignment-workspace-heading .toolbar-actions,.calendar-workspace-heading .toolbar-actions{width:100%;justify-content:flex-start}.assignment-overview-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.assignment-overview-ops>div{align-items:flex-start;flex-direction:column;gap:4px}.assignment-workload-detail>summary{align-items:flex-start}
 }
 
 .bulk-church-group>summary>svg{transition:transform .18s ease}
@@ -975,7 +965,7 @@
   border-color: #465a77 !important;
 }
 /* Schedule workspace, assignment management, and personal schedule dark theme. */
-:root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
+,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7;
@@ -985,9 +975,6 @@
   color:#a3aec3!important;
 }
 
-:root[data-theme="dark"] .schedule-workspace-tabs{background:#1b2437;border-color:#354059}
-:root[data-theme="dark"] .schedule-workspace-tabs button{color:#b7c1d5}
-:root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#393b72;color:#fff}
 :root[data-theme="dark"] .workload-warning{
   background:#3a2d2c!important;
   border-color:#704744!important;
@@ -1029,8 +1016,7 @@
 :root[data-theme="dark"] .assignment-overview-ops .attention-number{color:#ffbd72!important}:root[data-theme="dark"] .calendar-workspace-heading .subtle,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .bulk-copy-controls label{
   color:#b9c6da!important;
 }
-:root[data-theme="dark"] .schedule-workspace-tabs button{color:#cbd6e8!important}
-:root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#484582!important;color:#fff!important;border-color:#8982e9!important}:root[data-theme="dark"] .bulk-copy-controls input,:root[data-theme="dark"] .bulk-matrix select,:root[data-theme="dark"] .generate-footer input,:root[data-theme="dark"] .generate-footer select{
+:root[data-theme="dark"] .bulk-copy-controls input,:root[data-theme="dark"] .bulk-matrix select,:root[data-theme="dark"] .generate-footer input,:root[data-theme="dark"] .generate-footer select{
   background:var(--surface-control)!important;
   color:var(--text-primary)!important;
   border-color:var(--border-strong)!important;
@@ -1239,7 +1225,6 @@
 @media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}
 
 /* Weekly and daily agenda hierarchy: expand one week, then one day, then one church. */
-.schedule-workspace-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .calendar-period-accordion{
   margin:12px 0;border:1px solid var(--line,#dce3ee);border-radius:13px;
   background:var(--card,#fff);overflow:hidden;
@@ -1271,7 +1256,6 @@
 :root[data-theme="dark"] .daily-church-tabs button.selected{background:#34335c;border-color:#9991ff;box-shadow:inset 0 0 0 1px #9991ff}
 :root[data-theme="dark"] .daily-church-tabs button span{color:#c0cce0}
 @media(max-width:760px){
-  .schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .calendar-period-accordion>summary{align-items:flex-start;flex-wrap:wrap}
   .calendar-period-accordion>summary>small{width:100%;margin-left:0;order:3}
   .calendar-period-accordion>summary>svg{margin-left:auto}
