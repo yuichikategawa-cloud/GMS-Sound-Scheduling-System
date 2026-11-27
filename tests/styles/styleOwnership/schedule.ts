@@ -1439,3 +1439,21 @@ Deno.test("Schedule dark-theme cascade retains one canonical error and selected-
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
 });
+
+Deno.test("Schedule dark-theme coverage pills retain only their canonical palettes", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const completeRuleCount = workspaceCss.split(':root[data-theme="dark"] .coverage-pill.complete{').length - 1;
+  const pendingRuleCount = workspaceCss.split(':root[data-theme="dark"] .coverage-pill.pending{').length - 1;
+
+  assert(completeRuleCount === 1, "Completed coverage pills must have one canonical dark-theme rule.");
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .coverage-pill.complete{background:#194b39!important;color:#a7ecc9!important}'),
+    "The canonical completed coverage palette must remain unchanged.",
+  );
+  assert(pendingRuleCount === 1, "Pending coverage pills must have one canonical dark-theme rule.");
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .coverage-pill.pending{background:#594022!important;color:#ffe0a5!important}'),
+    "The canonical pending coverage palette must remain unchanged.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
