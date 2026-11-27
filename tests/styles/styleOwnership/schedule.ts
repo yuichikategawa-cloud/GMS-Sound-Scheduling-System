@@ -282,6 +282,36 @@ Deno.test("Daily Overview mobile header styles are isolated after the workspace 
   assertBalancedCss(headerCss, "ScheduleWorkspace-DailyOverviewHeader.css");
 });
 
+Deno.test("Legacy Daily Overview grid selectors are removed while active card presentation remains", async () => {
+  const [workspaceCss, displayComponents, managementPanels] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
+  ]);
+  for (const obsoleteClass of [
+    "daily-locations", "generate-controls", "daily-services", "daily-service-top",
+    "daily-roles", "role-missing", "schedule-list-heading", "schedule-grid",
+    "daily-role-row", "schedule-location-groups", "schedule-location-group",
+    "workload-preview", "workload-copy", "schedule-overview-shortcuts",
+    "church-schedule-groups", "church-schedule-group", "church-schedule-heading",
+    "daily-date-divider", "daily-service",
+  ]) {
+    const selector = new RegExp("(^|[^A-Za-z0-9_-])\\." + obsoleteClass + "(?![A-Za-z0-9_-])");
+    assert(!selector.test(workspaceCss), "Obsolete Daily Overview selector must be removed: ." + obsoleteClass);
+  }
+  assert(displayComponents.includes('className="daily-card"'), "The active Daily Overview disclosure card must remain.");
+  assert(displayComponents.includes('className="daily-head"'), "The active Daily Overview header must remain.");
+  assert(displayComponents.includes('className="daily-date"'), "The active Daily Overview date label must remain.");
+  assert(displayComponents.includes("daily-service-card category-"), "The active category-aware service cards must remain.");
+  assert(displayComponents.includes("daily-service-role-grid"), "The active service role grid must remain.");
+  assert(displayComponents.includes('className="schedule-card"'), "The individual schedule card presentation must remain.");
+  assert(displayComponents.includes("role-box"), "The individual schedule role presentation must remain.");
+  assert(managementPanels.includes('className="workload-status"'), "The active workload status message must remain.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .daily-head'), "The active Daily Overview header must retain its dark-theme treatment.");
+  assert(workspaceCss.includes(':root[data-theme="dark"] .role-box'), "The active schedule role boxes must retain their dark-theme treatment.");
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
+
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
   const [globalCss, scheduleCss] = await Promise.all([
     readGlobalStyles(),
@@ -289,7 +319,6 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   ]);
 
   for (const selector of [
-    ".schedule-grid",
     ".schedule-card",
     ".daily-overview",
     ".daily-card",
@@ -315,7 +344,6 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   assert(scheduleCss.includes("@media(max-width:520px){.filters{grid-template-columns:minmax(0,1fr);"), "Schedule narrow-phone filter layout must remain feature-owned.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .filters label{'), "Schedule filter labels must retain dark-mode contrast in the feature stylesheet.");
   assert(scheduleCss.includes(".collapsible-panel>summary{"), "Schedule disclosure summary styling must remain feature-owned.");
-  assert(scheduleCss.includes(".schedule-grid{"), "Schedule grid styles must live with the Schedule feature.");
   assert(scheduleCss.includes(".assignment-overview-card{"), "Assignment Overview styles must remain Schedule-feature-owned through the dedicated management stylesheet.");
   assert(scheduleCss.includes(".bulk-assignment-center{"), "Bulk assignment styles must live with the Schedule feature.");
   assert(scheduleCss.includes(".generate-panel{"), "Recurring generation panel styles must remain Schedule-owned through their dedicated stylesheet.");
@@ -340,8 +368,6 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   assert(!globalCss.includes(".calendar-switch"), "Global styles must not retain Schedule calendar switch selectors.");
 
   assert(scheduleCss.includes(':root[data-theme="dark"] .schedule-workspace-tabs'), "Schedule tabs must own their dark-mode presentation.");
-  assert(scheduleCss.includes(".church-schedule-heading{"), "Church schedule heading base styling must live with the Schedule feature.");
-  assert(scheduleCss.includes(".church-schedule-group{"), "Church schedule group base styling must live with the Schedule feature.");
   assert(!globalCss.includes(".church-schedule-heading{"), "Global styles must not retain the Schedule church heading base selector.");
   assert(!globalCss.includes(".church-schedule-group{"), "Global styles must not retain the Schedule church group base selector.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .role-box'), "Schedule role boxes must use feature-owned dark styling.");
