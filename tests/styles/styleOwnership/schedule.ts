@@ -1470,3 +1470,20 @@ Deno.test("Schedule workspace panel dark theme keeps its canonical transparent s
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
 });
+
+
+Deno.test("Schedule daily subtitle dark theme retains only its final text color rule", async () => {
+  const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  const subtitleRuleCount = workspaceCss.split(':root[data-theme="dark"] .daily-subtitle{').length - 1;
+
+  assert(subtitleRuleCount === 1, "Daily schedule subtitles must have one canonical dark-theme rule.");
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .daily-subtitle{\n  color: #bdcbe0 !important;\n}'),
+    "The final daily subtitle secondary-text color must remain unchanged.",
+  );
+  assert(
+    workspaceCss.includes(':root[data-theme="dark"] .daily-date,:root[data-theme="dark"] .role-box b,:root[data-theme="dark"] .role-box small,:root[data-theme="dark"] .service-title'),
+    "Role-box labels must retain their separate canonical dark-theme text rule.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+});
