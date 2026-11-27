@@ -237,32 +237,32 @@ Deno.test("Swap dialog header layout has a dedicated Schedule stylesheet", async
   assertBalancedCss(dialogCss, "ScheduleWorkspace-SwapDialogHeader.css");
 });
 
-Deno.test("Daily Overview cell presentation has a dedicated Schedule stylesheet", async () => {
-  const [cellCss, workspaceCss, scheduleComponent] = await Promise.all([
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewCellPresentation.css"),
+Deno.test("Obsolete Daily Overview table styles are removed after the card migration", async () => {
+  const [workspaceCss, scheduleComponent, displayComponents] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
   ]);
   for (const selector of [
+    ".daily-service-table",
+    ".daily-service-table-head",
+    ".daily-service-row",
+    ".daily-service-identity",
     ".daily-assignee-cell",
-    ".daily-assignee-cell > small",
-    ".daily-service-row .daily-assignee-cell",
-    ".daily-service-row .daily-assignee-cell.missing",
-    ".app-shell[data-theme=\"dark\"] .daily-location-name",
-    ".app-shell[data-theme=\"dark\"] .daily-service-row .daily-assignee-cell:not(.missing)",
-    ".app-shell[data-theme=\"dark\"] .daily-service-row .daily-service-identity",
+    ".daily-location-name",
+    ".daily-role-cells",
   ]) {
-    assert(cellCss.includes(selector), "Daily Overview cell stylesheet must own " + selector);
+    assert(!workspaceCss.includes(selector), "Obsolete Daily Overview table selector must be removed: " + selector);
   }
-  assert(cellCss.includes("@media (max-width: 760px)"), "Assignee-cell presentation must retain its 760px breakpoint.");
-  assert(!workspaceCss.includes("min-height: 52px;"), "The extracted assignee-cell foundation must not remain duplicated.");
-  assert(!workspaceCss.includes("min-height: 60px !important;"), "The extracted service-row assignee-cell foundation must not remain duplicated.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .daily-assignee-cell{'), "Later root dark-theme assignee-cell refinements must remain in the main stylesheet.");
-  assert(workspaceCss.includes("min-height: 62px !important;"), "Later mobile assignee-cell sizing refinements must remain in their original cascade position.");
-  const cellStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewCellPresentation.css";');
-  const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(cellStylesIndex >= 0 && workspaceStylesIndex > cellStylesIndex, "Daily Overview cell presentation must load before the main workspace cascade.");
-  assertBalancedCss(cellCss, "ScheduleWorkspace-DailyOverviewCellPresentation.css");
+  for (const stylesheet of [
+    "ScheduleWorkspace-DailyOverviewCellPresentation.css",
+    "ScheduleWorkspace-DailyOverviewRoleGrid.css",
+    "ScheduleWorkspace-DailyOverviewRoleCellTypography.css",
+  ]) {
+    assert(!scheduleComponent.includes(stylesheet), "Obsolete Daily Overview stylesheet import must be removed: " + stylesheet);
+  }
+  assert(displayComponents.includes('className="daily-service-cards"'), "The active Daily Overview card layout must remain in place.");
+  assert(displayComponents.includes('className="daily-service-role-grid'), "The active Daily Overview role grid must remain in place.");
 });
 
 Deno.test("Daily Overview mobile header styles are isolated after the workspace cascade", async () => {
@@ -280,27 +280,6 @@ Deno.test("Daily Overview mobile header styles are isolated after the workspace 
     "Daily Overview header refinements must load after the main workspace stylesheet to preserve cascade order.",
   );
   assertBalancedCss(headerCss, "ScheduleWorkspace-DailyOverviewHeader.css");
-});
-
-Deno.test("Daily Overview mobile role-grid structure is isolated after the workspace cascade", async () => {
-  const [roleGridCss, workspaceCss, scheduleComponent] = await Promise.all([
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleGrid.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
-  ]);
-  assert(roleGridCss.includes(".daily-role-cells{ display: contents; }"), "Role-cell wrapper must preserve its display-contents structure.");
-  assert(roleGridCss.includes("@media (max-width: 760px)"), "Role-grid layout must retain its 760px mobile breakpoint.");
-  assert(roleGridCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;"), "Three-role services must retain three equal mobile columns.");
-  assert(roleGridCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"), "Two-role services must retain two equal mobile columns.");
-  assert(roleGridCss.includes("grid-column: 1 !important;"), "Service identity must remain above the role cells.");
-  assert(!workspaceCss.includes("FINAL MOBILE / DARK-MODE REGRESSION PASS (2026-11-03)"), "Extracted role-grid structure must not remain duplicated in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(".daily-service-row .daily-assignee-cell{"), "Assignee-cell presentation remains in the main stylesheet.");
-  assert(workspaceCss.includes(":root[data-theme=\"dark\"] .daily-service-row .daily-assignee-cell"), "Dark-theme assignee-cell refinements remain in the main stylesheet.");
-  assert(
-    scheduleComponent.indexOf('import "./ScheduleWorkspace.css";') < scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";'),
-    "Role-grid structural refinements must load after the main workspace stylesheet.",
-  );
-  assertBalancedCss(roleGridCss, "ScheduleWorkspace-DailyOverviewRoleGrid.css");
 });
 
 Deno.test("Schedule owns its layout, responsive presentation and dark-mode overrides", async () => {
@@ -775,28 +754,6 @@ Deno.test("Personal schedule summary shell and My Next panel presentation have d
   assert(summaryStylesIndex >= 0 && workspaceStylesIndex > summaryStylesIndex && panelStylesIndex > workspaceStylesIndex, "Personal summary shell must load before the workspace cascade, and My Next panel presentation after it.");
   assertBalancedCss(summaryCss, "ScheduleWorkspace-PersonalScheduleSummary.css");
   assertBalancedCss(panelCss, "ScheduleWorkspace-PersonalMyNextPanel.css");
-});
-
-
-Deno.test("Daily Overview role-cell typography has a dedicated Schedule stylesheet", async () => {
-  const [typographyCss, workspaceCss, scheduleComponent] = await Promise.all([
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyOverviewRoleCellTypography.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
-  ]);
-  assert(typographyCss.includes("@media (max-width: 760px)"), "Role-cell typography must retain its 760px mobile breakpoint.");
-  assert(typographyCss.includes(".daily-service-row .daily-assignee-cell > small{"), "The mobile role label selector must be owned by the typography stylesheet.");
-  assert(typographyCss.includes("font-size: 9px !important;"), "The role label font size must remain unchanged.");
-  assert(typographyCss.includes("white-space: nowrap !important;"), "The role label must retain its single-line behavior.");
-  assert(typographyCss.includes(".daily-service-row .daily-assignee-cell > span{"), "The mobile assignee value selector must be owned by the typography stylesheet.");
-  assert(typographyCss.includes("font-size: 10px !important;"), "The assignee value font size must remain unchanged.");
-  assert(typographyCss.includes("overflow-wrap: anywhere !important;"), "Long assignee names must remain able to wrap.");
-  assert(!workspaceCss.includes(".daily-service-row .daily-assignee-cell > small{\n    font-size: 9px !important;"), "Extracted label typography must not remain duplicated in ScheduleWorkspace.css.");
-  assert(!workspaceCss.includes(".daily-service-row .daily-assignee-cell > span{\n    font-size: 10px !important;"), "Extracted value typography must not remain duplicated in ScheduleWorkspace.css.");
-  const roleGridIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewRoleGrid.css";');
-  const typographyIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyOverviewRoleCellTypography.css";');
-  assert(roleGridIndex >= 0 && typographyIndex > roleGridIndex, "Role-cell typography must load after the role-grid structure.");
-  assertBalancedCss(typographyCss, "ScheduleWorkspace-DailyOverviewRoleCellTypography.css");
 });
 
 
