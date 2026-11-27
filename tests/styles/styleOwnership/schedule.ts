@@ -150,15 +150,27 @@ Deno.test("Bulk Assignment matrix dark-theme headings have a dedicated Schedule 
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
+  const headingRule = ':root[data-theme="dark"] .bulk-matrix th{';
+  const lastHeaderRule = ':root[data-theme="dark"] .bulk-matrix th:last-child{';
+  assert(themeCss.split(headingRule).length - 1 === 1,
+    "The general dark-theme matrix heading rule must be consolidated to one final-value rule.");
+  assert(themeCss.split(lastHeaderRule).length - 1 === 1,
+    "The sticky Actions heading must keep one higher-specificity surface override.");
   for (const declaration of [
-    'background:#202c42!important;',
-    'background:#293951!important;',
-    'background: #33445f !important;',
     'background: #293951 !important;',
     'color: #edf3fc !important;',
-    'color: #f4f7fc !important;',
+    'border-color: #4c607d !important;',
+    'font-weight: 850 !important;',
   ]) {
-    assert(themeCss.includes(declaration), "Dark-theme matrix heading stylesheet must preserve " + declaration);
+    assert(themeCss.includes(declaration), "Dark-theme matrix heading stylesheet must preserve the final computed declaration " + declaration);
+  }
+  for (const declaration of [
+    'background: #33445f !important;',
+    'color: #f4f7fc !important;',
+    'border-color: #5b6d88 !important;',
+  ]) {
+    assert(themeCss.includes(lastHeaderRule + declaration),
+      "The sticky Actions heading must preserve its stronger final surface declaration " + declaration);
   }
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-matrix th{'), "Dark-theme matrix heading rules must be owned by the dedicated stylesheet.");
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
