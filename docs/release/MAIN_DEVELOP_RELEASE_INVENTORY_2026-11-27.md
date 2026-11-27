@@ -18,39 +18,40 @@ Read this together with:
 
 ## 1. Exact Git baseline
 
+This tree comparison was refreshed on 27 November 2026 using the exact branch commits below, after the develop CSS cleanup PRs #301, #303, #306, #307, and #308 and the documentation reconciliations through PR #311.
+
 | Item | `main` | `develop` |
 |---|---|---|
-| Branch HEAD | `8ac0e305baa56092cffb436ba8d052cc76e96658` | `e973f5afd89d83e20c9c24b2402998a1ce7c6120` |
-| Tree SHA | `5bd6caea8f97ff25d0fad92e200f214498804ea6` | `d529e262275b510cce9a09f98b3cc3b4e2f15c39` |
-| Tracked file blobs | 382 | 433 |
+| Branch HEAD | `8ac0e305baa56092cffb436ba8d052cc76e96658` | `143bc6f0da81196293890c4377dedaa3bf42077f` |
+| Tree SHA | `5bd6caea8f97ff25d0fad92e200f214498804ea6` | `35c2ebe99692c56552559e124a99ce7e67abffc3` |
+| Tracked file blobs | 382 | 434 |
 | Branch role | Production release line | Development / integration source of truth |
 
-This inventory's tree counts are a point-in-time snapshot taken at the recorded `develop` SHA. After the audit, PR #301 was merged into `develop` as `9e3155ef2f62e7d0111d9b71c70f5db681cb4316`; the current branch has therefore advanced. Re-run the tree and migration inventory from fresh SHAs before constructing a release candidate.
-
-The Git compare API reports intentional history divergence (771 commits on the develop side and 25 on the main side relative to the shared merge base `9f252f1df74a1beb283d4626611176460ba72fb6`). These are ancestry counts, not counts of missing features or files.
+The Git compare API reports intentional history divergence: 782 commits ahead on the `develop` side and 25 commits behind relative to the common ancestry. These are ancestry counts, not counts of missing features or files.
 
 ### Actual tree comparison
 
-A recursive Git tree comparison was performed using the exact branch tree SHAs, rather than inferring parity from commit counts.
+A recursive Git tree comparison was performed using the exact commit tree SHAs above. Both Git tree responses were complete (not truncated).
 
 | Tree relationship | Count |
 |---|---:|
-| Same path and identical blob SHA | 352 |
-| Same path, different blob SHA | 14 |
+| Same path and identical blob SHA | 351 |
+| Same path, different blob SHA | 15 |
 | Present only on `main` | 16 |
-| Present only on `develop` | 67 |
+| Present only on `develop` | 68 |
 
-The 67 develop-only paths are largely the Schedule CSS extraction, split style-ownership suites, development governance/roadmap documents, browser visual smoke fixture, and Staging-specific migration/test artifacts. They are not 67 missing Production features.
+The 68 develop-only paths are largely the Schedule CSS extraction, split style-ownership suites, development governance/roadmap/release documents, browser visual smoke fixture, and Staging-specific migration/test artifacts. They are not 68 missing Production features.
 
 The 16 main-only paths are:
-- 13 Production migration files listed in section 4.
+- 13 Production-branch migration files listed in section 4.
 - 2 historical Production release review documents.
 - 1 Production-specific availability-removal migration test.
 
-The 14 same-path/different-blob files are:
+The 15 same-path/different-blob files are:
 
 - `.github/workflows/phase-1-push-security-validation.yml`
 - `.github/workflows/staging-qa-validation.yml`
+- `docs/release/RELEASE_PROCESS.md`
 - `src/features/schedule/components/ScheduleWorkspace.css`
 - `src/features/schedule/components/ScheduleWorkspace.tsx`
 - `tests/architecture/featureDependencyGraph_test.ts`
@@ -64,7 +65,7 @@ The 14 same-path/different-blob files are:
 - `tests/servants/monthlyServingDaySoftLimit_test.ts`
 - `tests/styles/styleOwnership_test.ts`
 
-Interpret these paths by purpose. In particular, the Schedule CSS difference is an architectural split on `develop`, while several test differences reflect different migration names and environment expectations.
+Interpret these paths by purpose. In particular, the Schedule CSS difference is an architectural split on `develop`, while several test differences reflect different migration names and environment expectations. The extra `RELEASE_PROCESS.md` difference is intentional: develop now documents the manifest-based release snapshot procedure and explicit preservation of Production-only artifacts.
 
 ## 2. What is already implemented on Production main
 
@@ -256,4 +257,4 @@ The tree comparison above remains the `e973f5af` point-in-time baseline. After t
 
 Both were independent CSS/test reimplementations against the extracted `develop` stylesheets. Neither changed `main`, application behavior, database migrations, or Production configuration.
 
-The last application/CSS cleanup merge in this sequence is `c7a4c1da72d78f92f910f6578d2fbea0d474e09d` (PR #308). Documentation-only PRs #309 and #310 subsequently advanced `develop` to `02b2fbf7c340e6d4a46a959e0283f7ecbfd46b28`; `main` remains at `8ac0e305baa56092cffb436ba8d052cc76e96658`. The original tree counts and path lists in this document are still the 27 November audit snapshot at `e973f5af`; regenerate the recursive tree comparison and release manifest from fresh branch SHAs before any release candidate is created.
+The exact tree snapshot above uses `main` HEAD `8ac0e305baa56092cffb436ba8d052cc76e96658` and `develop` HEAD `143bc6f0da81196293890c4377dedaa3bf42077f`. This refresh supersedes the earlier point-in-time tree comparison at `e973f5af`. The current branch will advance when this documentation PR is merged; regenerate the recursive tree comparison and release manifest from fresh branch SHAs immediately before constructing any release candidate.
