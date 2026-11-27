@@ -2172,10 +2172,6 @@
 }:root[data-theme="dark"] .assignment-overview-stats b,:root[data-theme="dark"] .assignment-overview-ops b,:root[data-theme="dark"] .assignment-overview-locations b,:root[data-theme="dark"] .assignment-workload-detail>summary b,:root[data-theme="dark"] .bulk-preview-stats b{
   color:#f4f6fc!important;
 }
-:root[data-theme="dark"] .assignment-overview-ops>div,:root[data-theme="dark"] .assignment-overview-locations>div{
-  background:#222f46!important;
-  border-color:#40516d!important;
-}
 :root[data-theme="dark"] .assignment-overview-locations span{color:#d2dced!important}
 :root[data-theme="dark"] .assignment-overview-locations b{color:#f4f6fc!important}
 :root[data-theme="dark"] .assignment-overview-ops .attention-number{color:#ffbd72!important}:root[data-theme="dark"] .calendar-workspace-heading .subtle,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .bulk-copy-controls label{
