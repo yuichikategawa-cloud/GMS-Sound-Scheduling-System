@@ -169,7 +169,7 @@ Deno.test("Bulk Assignment matrix dark-theme headings have a dedicated Schedule 
     'color: #f4f7fc !important;',
     'border-color: #5b6d88 !important;',
   ]) {
-    assert(themeCss.includes(lastHeaderRule + declaration),
+    assert(themeCss.includes(lastHeaderRule + "\n  " + declaration),
       "The sticky Actions heading must preserve its stronger final surface declaration " + declaration);
   }
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-matrix th{'), "Dark-theme matrix heading rules must be owned by the dedicated stylesheet.");
