@@ -748,17 +748,6 @@
   }
 }
 
-:root[data-theme="dark"] .calendar-switch{background:#202c42;border-color:#354059}
-:root[data-theme="dark"] .calendar-switch button{color:#b9c4d8}
-:root[data-theme="dark"] .calendar-switch button.selected{background:#393b72;color:#fff}:root[data-theme="dark"] .calendar-switch span{
-  color:#b9c6da!important;
-}:root[data-theme="dark"] .calendar-switch{
-  background:#202f46!important;
-  border-color:#40516d!important;
-  color:#ecf1fa!important;
-}
-:root[data-theme="dark"] .calendar-switch button{color:#d1dced!important}
-:root[data-theme="dark"] .calendar-switch button.selected{background:#49458a!important;color:#fff!important;border-color:#8179e8!important}
 :root[data-theme="dark"] .calendar-switch{
   display: inline-flex;
   width: max-content;
@@ -947,10 +936,6 @@
   color: #e8e5ff !important;
   border-color: #465873 !important;
 }
-:root[data-theme="dark"] .bulk-church-group > summary .link-btn:hover{
-  background: #354764 !important;
-}
-
 :root[data-theme="dark"] .bulk-church-group > summary .link-btn{
   background: #33435d !important;
   color: #f1f5fb !important;
