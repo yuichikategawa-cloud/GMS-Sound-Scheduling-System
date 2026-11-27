@@ -1600,3 +1600,34 @@ Deno.test("Schedule filter search field uses one responsive spanning rule", asyn
   );
   assertBalancedCss(controlsCss, "ScheduleWorkspace-Controls.css");
 });
+
+Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout", async () => {
+  const [workspaceCss, groupResponsiveCss, managementPanels] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentGroupResponsive.css"),
+    readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
+  ]);
+
+  assert(
+    !workspaceCss.includes("@media (max-width: 520px){.bulk-group-selection-actions{"),
+    "The generic narrow action layout must not duplicate the more-specific church-group mobile layout.",
+  );
+  assert(
+    groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{"),
+    "The church-group action container must retain its canonical mobile grid layout.",
+  );
+  assert(
+    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+    "The canonical mobile action container must retain its two-column grid.",
+  );
+  assert(
+    groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .link-btn{"),
+    "The church-group action buttons must retain their canonical mobile sizing and alignment.",
+  );
+  assert(
+    managementPanels.includes("<summary><span><b>{group.name}</b><small>{services.length} services · {selectedHere} selected</small></span><div className=\"bulk-group-selection-actions\">"),
+    "Bulk selection actions must remain direct children of the church-group summary.",
+  );
+  assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
+  assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
+});
