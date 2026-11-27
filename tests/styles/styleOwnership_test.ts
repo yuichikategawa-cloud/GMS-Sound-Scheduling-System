@@ -1585,6 +1585,19 @@ Deno.test("My upcoming dark surface uses the later canonical theme and church-ac
 });
 
 
+Deno.test("Bulk church-group mobile cascade keeps only non-overridden declarations", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(!scheduleCss.includes("@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions{"),
+    "The superseded flex action-container rule must not remain beside the canonical grid rule.");
+  assert(!scheduleCss.includes("@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions .link-btn{"),
+    "The superseded action-button sizing rule must not remain beside the canonical direct-child rule.");
+  assert(scheduleCss.includes("@media (max-width: 760px){.bulk-church-group > summary{\n    display: grid !important;\n    align-items: center !important;\n  }}"),
+    "The first summary rule must retain its non-overridden vertical alignment.");
+  assert(scheduleCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{"),
+    "The canonical direct-child action grid must remain.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
+
 Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout", async () => {
   const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
   assert(!scheduleCss.includes("@media (max-width: 520px){.bulk-group-selection-actions{"),
