@@ -43,6 +43,7 @@ import "./ScheduleWorkspace-SwapDialogHeader.css";
 import "./ScheduleWorkspace-SwapDialog.css";
 import "./ScheduleWorkspace-TemplatePickerResponsive.css";
 import "./ScheduleWorkspace-DailyServiceCardsResponsive.css";
+import "./ScheduleWorkspace-DailyServiceRoleTypography.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
 import type { MonthlyPlanApplyInput } from "../services/schedulePersistence";

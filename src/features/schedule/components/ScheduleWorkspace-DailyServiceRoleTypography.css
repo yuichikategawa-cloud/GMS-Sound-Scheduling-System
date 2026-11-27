@@ -1,0 +1,21 @@
+/* Daily Service role typography and mobile spacing. Loaded after the shared Schedule cascade. */
+.daily-service-role{padding:9px 10px;}
+.daily-service-role>span{font-size:10px;}
+.daily-service-role>b{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}
+@media(max-width:760px){.daily-service-role>b{font-size:12px;}}
+.daily-service-role>span{
+  font-size:11px;
+  line-height:1.25;
+}
+.daily-service-role>b{
+  font-size:14px;
+  line-height:1.35;
+}
+@media(max-width:520px){
+  .daily-service-role>b{font-size:13px}
+}
+@media(max-width:600px){
+  .daily-service-role{padding:10px!important;gap:5px}
+  .daily-service-role>span{font-size:11px!important;line-height:1.25}
+  .daily-service-role>b{font-size:15px!important;line-height:1.4}
+}
