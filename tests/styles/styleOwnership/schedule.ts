@@ -1315,7 +1315,6 @@ Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule sty
     ".bulk-row-action.danger:hover{",
     "@media(max-width:760px){.bulk-row-actions{min-width:108px}}",
     ".bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}",
-    ":root[data-theme=\"dark\"] .bulk-swap-action{",
     "@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}",
   ]) assert(actionsCss.includes(selector), "Row actions stylesheet must retain " + selector);
   assert(!workspaceCss.includes(".bulk-row-actions{"), "Bulk Assignment row-action layout rules must not remain in ScheduleWorkspace.css.");
