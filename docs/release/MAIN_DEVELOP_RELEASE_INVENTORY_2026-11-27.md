@@ -256,4 +256,4 @@ The tree comparison above remains the `e973f5af` point-in-time baseline. After t
 
 Both were independent CSS/test reimplementations against the extracted `develop` stylesheets. Neither changed `main`, application behavior, database migrations, or Production configuration.
 
-The current `develop` head after these follow-ups is `c7a4c1da72d78f92f910f6578d2fbea0d474e09d`. The original tree counts and path lists in this document are still the 27 November audit snapshot at `e973f5af`; regenerate the recursive tree comparison and release manifest from fresh branch SHAs before any release candidate is created.
+The last application/CSS cleanup merge in this sequence is `c7a4c1da72d78f92f910f6578d2fbea0d474e09d` (PR #308). Documentation-only PRs #309 and #310 subsequently advanced `develop` to `02b2fbf7c340e6d4a46a959e0283f7ecbfd46b28`; `main` remains at `8ac0e305baa56092cffb436ba8d052cc76e96658`. The original tree counts and path lists in this document are still the 27 November audit snapshot at `e973f5af`; regenerate the recursive tree comparison and release manifest from fresh branch SHAs before any release candidate is created.
