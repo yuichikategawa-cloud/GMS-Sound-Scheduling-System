@@ -2152,7 +2152,7 @@
   background:#1b2437!important;
   border-color:#354059!important;
   color:#e8edf7!important;
-}:root[data-theme="dark"] .assignment-overview-locations>div,:root[data-theme="dark"] .bulk-preview-list>div{
+}:root[data-theme="dark"] .bulk-preview-list>div{
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7!important;
