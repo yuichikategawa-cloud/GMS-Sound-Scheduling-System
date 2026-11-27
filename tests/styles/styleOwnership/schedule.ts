@@ -1,7 +1,7 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 async function readScheduleStyles() {
-  const [workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, recurringGenerationPanelCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentMatrixThemeCss, bulkAssignmentCellThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss, dailyServiceCardsResponsiveCss, bulkAssignmentFeedbackCss, swapDialogFoundationCss, personalScheduleSummaryResponsiveCss] = await Promise.all([
+  const [workspaceCss, dailyServiceCardTypographyCss, monthlyChurchDateHeaderCss, myNextServiceCss, personalMyDaysCss, personalMyNextPanelCss, controlsCss, dailyServiceCardsCss, dailyServiceCardCategoriesCss, bulkAssignmentSelectCss, bulkAssignmentCenterCss, generationGuidanceCss, templatePickerCss, templatePickerOptionsCss, newTemplateFormCss, bulkApplyFooterCss, recurringGenerationFooterCss, recurringGenerationPanelCss, dailyOverviewCellPresentationCss, dailyOverviewHeaderCss, dailyOverviewRoleGridCss, dailyOverviewRoleCellTypographyCss, bulkAssignmentMatrixSizingCss, bulkAssignmentMatrixStickyActionsCss, bulkAssignmentMatrixResponsiveCss, bulkAssignmentGroupResponsiveCss, bulkAssignmentMatrixThemeCss, bulkAssignmentCellThemeCss, swapDialogHeaderCss, swapDialogCss, personalScheduleSummaryCss, personalUpcomingCss, personalUpcomingThemeCss, personalUpcomingAccentsCss, personalUpcomingTypographyCss, templatePickerResponsiveCss, dailyServiceCardsResponsiveCss, bulkAssignmentFeedbackCss, swapDialogFoundationCss, personalScheduleSummaryResponsiveCss] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css"),
@@ -27,6 +27,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixSizing.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixStickyActions.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixResponsive.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentGroupResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentMatrixTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentCellTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogHeader.css"),
@@ -42,7 +43,7 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogFoundation.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryResponsive.css"),
   ]);
-  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + bulkAssignmentCellThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + bulkAssignmentFeedbackCss + "\n" + swapDialogFoundationCss + personalScheduleSummaryResponsiveCss;
+  return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + dailyOverviewCellPresentationCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + bulkAssignmentGroupResponsiveCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + dailyOverviewRoleGridCss + "\n" + dailyOverviewRoleCellTypographyCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + bulkAssignmentCellThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + bulkAssignmentFeedbackCss + "\n" + swapDialogFoundationCss + personalScheduleSummaryResponsiveCss;
 }
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -1205,4 +1206,36 @@ Deno.test("Personal Schedule summary mobile spacing has a dedicated responsive s
   assert(workspaceIndex >= 0 && responsiveIndex > workspaceIndex,
     "Personal Schedule summary responsive refinements must load after the shared workspace cascade.");
   assertBalancedCss(responsiveCss, "ScheduleWorkspace-PersonalScheduleSummaryResponsive.css");
+});
+
+
+Deno.test("Bulk Assignment church-group mobile header cascade has a dedicated Schedule stylesheet", async () => {
+  const [groupResponsiveCss, workspaceCss, scheduleComponent] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentGroupResponsive.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+  for (const selector of [
+    "@media (max-width: 760px){.bulk-church-group > summary{",
+    "@media (max-width: 760px){.bulk-church-group > summary > span{",
+    "@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{",
+    "@media (max-width: 760px){.bulk-church-group > summary > svg{",
+  ]) {
+    assert(groupResponsiveCss.includes(selector), "Group mobile header stylesheet must retain " + selector);
+  }
+  assert(groupResponsiveCss.includes("grid-template-columns: minmax(0, 1fr) 22px !important;"),
+    "The final narrow-screen header grid must retain its dedicated chevron column.");
+  assert(groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+    "The final mobile group actions must retain their two-column grid.");
+  assert(!workspaceCss.includes("@media (max-width: 760px){.bulk-church-group > summary{"),
+    "The extracted group-header mobile rules must not remain duplicated in ScheduleWorkspace.css.");
+  assert(workspaceCss.includes(".bulk-church-group>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:pointer;background:#f8f9fd}"),
+    "The desktop group-header foundation must remain in the main Schedule cascade.");
+  assert(workspaceCss.includes("@media(max-width:760px){.assignment-overview-card{"),
+    "Unrelated Daily Overview and Bulk Assignment mobile rules must remain in the main cascade.");
+  const groupResponsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentGroupResponsive.css";');
+  const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
+  assert(groupResponsiveIndex >= 0 && workspaceIndex > groupResponsiveIndex,
+    "Group mobile header rules must load before the main workspace cascade, preserving original precedence.");
+  assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
 });

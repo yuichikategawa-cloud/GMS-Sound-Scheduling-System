@@ -13,6 +13,7 @@ import "./ScheduleWorkspace-BulkApplyFooter.css";
 import "./ScheduleWorkspace-DailyOverviewCellPresentation.css";
 import "./ScheduleWorkspace-BulkAssignmentMatrixStickyActions.css";
 import "./ScheduleWorkspace-BulkAssignmentMatrixResponsive.css";
+import "./ScheduleWorkspace-BulkAssignmentGroupResponsive.css";
 import "./ScheduleWorkspace-PersonalScheduleSummary.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";
 import "./ScheduleWorkspace-RecurringGenerationFooter.css";
