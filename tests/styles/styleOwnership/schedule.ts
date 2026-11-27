@@ -54,17 +54,18 @@ Deno.test("Assignment Overview component foundation has dedicated Schedule manag
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
 
-  for (const selector of [
-    ".assignment-overview-card{",
-    ".assignment-overview-heading{",
-    ".assignment-overview-stats{",
-    ".assignment-overview-locations{",
-    ".assignment-overview-ops{",
-    ".assignment-overview-alerts{",
-    ".assignment-workload-detail{",
-  ]) {
-    assert(overviewCss.includes(selector), "Assignment Overview foundation must retain " + selector);
-    assert(!workspaceCss.includes(selector), "Extracted Assignment Overview foundation must not remain in ScheduleWorkspace.css: " + selector);
+  const foundationDeclarations = [
+    [".assignment-overview-card{", ".assignment-overview-card{background:#fff;border:1px solid #dfe5f2"],
+    [".assignment-overview-heading{", ".assignment-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px"],
+    [".assignment-overview-stats{", ".assignment-overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"],
+    [".assignment-overview-locations{", ".assignment-overview-locations{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"],
+    [".assignment-overview-ops{", ".assignment-overview-ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px"],
+    [".assignment-overview-alerts{", ".assignment-overview-alerts{display:grid;gap:7px;margin-top:12px"],
+    [".assignment-workload-detail{", ".assignment-workload-detail{margin-top:13px;border:1px solid #e7ebf3"],
+  ];
+  for (const [selector, declaration] of foundationDeclarations) {
+    assert(overviewCss.includes(declaration), "Assignment Overview foundation must retain " + selector);
+    assert(!workspaceCss.includes(declaration), "Extracted Assignment Overview foundation declaration must not remain in ScheduleWorkspace.css: " + selector);
   }
   assert(overviewCss.includes(':root[data-theme="dark"] .assignment-overview-cover-queue{'), "The extracted foundation must retain its original dark-theme cover-queue treatment.");
   assert(workspaceCss.includes("@media(max-width:760px){.assignment-overview-card{"), "The original responsive refinement must remain in its source cascade position.");
