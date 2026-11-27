@@ -9,7 +9,7 @@ Use one traceable release candidate instead of reviewing and promoting a long qu
 - `main` is Production source. Never push directly.
 - `develop` is the integration branch. Feature and maintenance work targets `develop`.
 - Keep only one active `release/YYYY-MM-DD` candidate at a time.
-- Create the release candidate from the exact `develop` tree selected for release. Record the source SHA in the release PR.
+- Select the exact `develop` SHA for release and record it in the release PR. Build the candidate from the current `main` baseline using an explicit release manifest; do not assume that the complete `develop` tree can replace the Production tree.
 - If `develop` has accumulated a large ancestry gap from `main`, do not import hundreds of historical commits just to promote the tree. Create a release candidate from the exact `main` SHA and apply only the approved `develop` paths listed in a release manifest. Do **not** replace the entire `main` tree with `develop` or require full-tree equality: Production-only migration files, release evidence, and environment-specific tests must be preserved unless each has an explicit reviewed disposition. Verify the candidate against the release manifest, keep the PR diff reviewable, and keep its commit history compact.
 - Freeze the candidate during final QA. Any fix must be committed to the candidate and rerun the required checks.
 - Do not merge unrelated or stale branches merely to reduce the branch count.
