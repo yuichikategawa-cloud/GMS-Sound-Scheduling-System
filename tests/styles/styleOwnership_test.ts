@@ -1525,7 +1525,7 @@ Deno.test("Assignment overview location tiles use the later canonical dark surfa
   const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
   assert(!scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations>div,:root[data-theme="dark"] .bulk-preview-list>div{'),
     "The superseded assignment-overview selector must not remain grouped with the bulk preview surface rule.");
-  assert(scheduleCss.includes(":root[data-theme=\\"dark\\"] .assignment-overview-stats>div,:root[data-theme=\\"dark\\"] .assignment-overview-ops>div,:root[data-theme=\\"dark\\"] .assignment-overview-locations>div{"),
+  assert(scheduleCss.includes(":root[data-theme=\"dark\"] .assignment-overview-stats>div,:root[data-theme=\"dark\"] .assignment-overview-ops>div,:root[data-theme=\"dark\"] .assignment-overview-locations>div{"),
     "The canonical dark surface rule must continue to own assignment-overview location tiles.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-preview-list>div{'),
     "The independent bulk-preview dark surface rule must be preserved.");
