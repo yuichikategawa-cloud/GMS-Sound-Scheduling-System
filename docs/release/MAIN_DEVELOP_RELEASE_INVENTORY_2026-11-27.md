@@ -155,6 +155,9 @@ Migration filename counts are not a live database parity test. Several main-only
 
 ### Main-only migration files — preserve as Production history
 
+**Migration application-status warning:** A file's presence on `main` does not prove that it has been applied to the live Production database. PR #153 explicitly records applied ledger versions for the two migrations listed in section 2; the remaining main-only migration files require a fresh Production ledger and catalog check before classifying them as applied or pending. Preserve their source files regardless of that status.
+
+
 | Production migration | Release handling |
 |---|---|
 | `20261124130000_optimize_auth_rls_initplans_production.sql` | Production-specific RLS performance hardening; preserve and verify current catalog state |
@@ -235,3 +238,17 @@ This audit does not authorize a release. Before any future promotion:
 - Obtain explicit approval before merging to `main`, applying Production SQL, or initiating a Production deployment.
 
 No Production database, Vercel, Edge Function, cron, secret, or data operation was performed for this audit. This document records repository evidence only.
+
+
+## 8. Post-audit develop follow-up
+
+The tree comparison above remains the `e973f5af` point-in-time baseline. After that snapshot:
+
+| PR | Reimplemented main cleanup | Develop merge | Validation |
+|---|---|---|---|
+| [#301](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/301) | Main PR #296: remove redundant narrow search-field span | `9e3155ef2f62e7d0111d9b71c70f5db681cb4316` | All five PR workflows passed |
+| [#303](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/303) | Main PR #297: remove generic narrow bulk-group action rules | `eb7739919bfc44ccddebf381bf7098c91cbaf7fd` | All five PR workflows passed |
+
+Both were independent CSS/test reimplementations against the extracted `develop` stylesheets. Neither changed `main`, application behavior, database migrations, or Production configuration.
+
+The current `develop` head after these follow-ups is `eb7739919bfc44ccddebf381bf7098c91cbaf7fd`. The original tree counts and path lists in this document are still the 27 November audit snapshot at `e973f5af`; regenerate the recursive tree comparison and release manifest from fresh branch SHAs before any release candidate is created.
