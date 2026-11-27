@@ -1531,3 +1531,16 @@ Deno.test("Assignment overview location tiles use the later canonical dark surfa
     "The independent bulk-preview dark surface rule must be preserved.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
+
+Deno.test("Assignment overview dark text uses the later dedicated location rules", async () => {
+  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+  assert(!scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations span,:root[data-theme="dark"] .assignment-overview-ops span'),
+    "The superseded grouped location-span color must not remain.");
+  assert(!scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations b,:root[data-theme="dark"] .assignment-workload-detail>summary b'),
+    "The superseded grouped location-label color must not remain.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations span{color:#d2dced!important}'),
+    "The dedicated location-span color must remain authoritative.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations b{color:#f4f6fc!important}'),
+    "The dedicated location-label color must remain authoritative.");
+  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+});
