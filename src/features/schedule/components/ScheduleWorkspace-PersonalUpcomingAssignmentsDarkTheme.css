@@ -14,10 +14,7 @@
 :root[data-theme="dark"] .my-upcoming-info b,:root[data-theme="dark"] .my-upcoming-location h4{
   color:#edf2fb!important;
 }
-:root[data-theme="dark"] .my-upcoming-item{
-  background:#202c42!important;
-  border-color:#394660!important;
-}
+
 :root[data-theme="dark"] .my-upcoming-item{
   background:#202f46!important;
   border-color:#40516d!important;

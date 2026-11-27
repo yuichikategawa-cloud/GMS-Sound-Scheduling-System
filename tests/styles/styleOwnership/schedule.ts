@@ -1746,3 +1746,35 @@ Deno.test("Develop dark surface selector groups retain only their active owners"
   );
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
+
+Deno.test("Personal upcoming dark theme keeps only canonical shared surfaces", async () => {
+  const [darkThemeCss, accentCss, workspaceSource] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+  ]);
+
+  assert(
+    !darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202c42!important;\n  border-color:#394660!important;\n}'),
+    "The duplicate no-color #202c42 upcoming-item surface block must not remain.",
+  );
+  assert(
+    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202c42!important;\n  border-color:#394660!important;\n  color:#e8edf7;\n}'),
+    "The earlier dark upcoming-item text color must remain intact.",
+  );
+  assert(
+    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202f46!important;\n  border-color:#40516d!important;\n  color:#ecf1fa!important;\n}'),
+    "The final dark upcoming-item fallback palette must remain.",
+  );
+  assert(
+    accentCss.includes(':root[data-theme="dark"] .my-upcoming-item{background:color-mix(in srgb,var(--church-band,#64748b) 18%,#202f46)!important;'),
+    "The later church-accent surface must remain authoritative.",
+  );
+  assert(
+    workspaceSource.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";') <
+      workspaceSource.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";'),
+    "The church-accent stylesheet must load after the shared upcoming dark-theme rules.",
+  );
+  assertBalancedCss(darkThemeCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css");
+  assertBalancedCss(accentCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css");
+});
