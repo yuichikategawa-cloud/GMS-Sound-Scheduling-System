@@ -94,21 +94,6 @@
     padding: 11px !important;
     gap: 11px !important;
   }}
-@media (max-width: 760px){.daily-location-name{
-    padding: 10px 11px !important;
-  }}
-@media (max-width: 760px){.daily-service-table-head{
-    display: none;
-  }}
-@media (max-width: 760px){.daily-service-row{
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0;
-    padding: 9px;
-  }}
-@media (max-width: 760px){.daily-service-identity{
-    grid-column: 1 / -1;
-    padding: 5px 4px 9px;
-  }}
 :root[data-theme="dark"] .bulk-group-selection-actions .link-btn{
   background: #293951 !important;
   border-color: #4c607d !important;
@@ -117,22 +102,6 @@
 :root[data-theme="dark"] .bulk-group-selection-actions .link-btn:disabled{
   color: #9eabc0 !important;
 }
-@media (max-width: 760px){.daily-service-row.role-count-3{
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-    padding: 9px !important;
-  }}
-@media (max-width: 760px){.daily-service-row.role-count-2{
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-    padding: 9px !important;
-  }}
-@media (max-width: 760px){.daily-service-row .daily-service-identity{
-    grid-column: 1 / -1 !important;
-    padding: 5px 3px 7px !important;
-  }}
 .generate-controls input{border:1px solid var(--border-strong);border-radius:8px;padding:9px 10px;color:#293448;background:white;min-width:0;font-size:12px;outline:none}
 
 .daily-overview{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:24px}
@@ -154,8 +123,6 @@
 .daily-locations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:13px}
 
 .daily-location{min-width:0}
-
-.daily-location-name{font-size:11px;font-weight:800;color:#4f46e5;margin-bottom:7px}
 
 .daily-services{display:flex;flex-direction:column;gap:7px}
 
@@ -338,9 +305,6 @@
 
 
 @media(max-width:720px){.church-bulk-controls{align-items:stretch}.church-bulk-controls label{min-width:100%;flex-basis:100%}}
-
-/* Refined service cards and servant request inbox */
-.daily-location-name{font-size:17px!important;font-weight:800!important;letter-spacing:.01em;padding:10px 12px!important;border-radius:10px;background:#f1efff;color:#34265f;margin:4px 0 10px}
 
 .daily-service{border:1px solid #e3e7f0!important;border-radius:12px!important;padding:12px!important;margin-bottom:10px;background:#fff;box-shadow:0 2px 8px rgba(26,36,64,.045)}
 
@@ -805,131 +769,6 @@
   background: #ffffff;
 }
 
-.daily-location-name{
-  display: flex !important;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 14px !important;
-  margin: 0 !important;
-  border: 0;
-  border-bottom: 1px solid #d7deea;
-  border-radius: 0 !important;
-  background: #e9eef6 !important;
-  color: #253650 !important;
-  font-size: 13px !important;
-  line-height: 1.35;
-}
-
-.daily-location-name b{
-  font-size: 13px;
-  font-weight: 850;
-}
-
-.daily-location-name span{
-  color: #64738d;
-  font-size: 10px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
-.daily-service-table{
-  width: 100%;
-  min-width: 0;
-}
-
-.daily-service-table-head,.daily-service-row{
-  display: grid;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.daily-service-table-head{
-  background: #f1f4f8;
-  border-bottom: 1px solid #dfe5ef;
-  color: #465570;
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: .055em;
-  text-transform: uppercase;
-}
-
-.daily-service-table-head > span{
-  padding: 9px 11px;
-  min-width: 0;
-}
-
-.daily-service-table-head > span + span{
-  border-left: 1px solid #dfe5ef;
-}
-
-.daily-service-row{
-  background: #ffffff;
-  border-bottom: 1px solid #e6ebf2;
-}
-
-.daily-service-row:last-child{
-  border-bottom: 0;
-}
-
-.daily-service-identity{
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 11px 12px;
-  min-width: 0;
-}
-
-.daily-service-identity b{
-  color: #25334b;
-  font-size: 12px;
-  font-weight: 850;
-  overflow-wrap: anywhere;
-}
-
-.daily-service-identity small{
-  color: #6c7890;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.daily-assignee-cell{
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  padding: 10px 11px;
-  border-left: 1px solid #e6ebf2;
-  background: #ffffff;
-}
-
-.daily-assignee-cell > small{
-  display: none;
-}
-
-.daily-assignee-cell > span{
-  color: #273750;
-  font-size: 11px;
-  font-weight: 750;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.daily-assignee-cell.missing{
-  background: #fff8ef;
-}
-
-.daily-assignee-cell.missing > span{
-  color: #a34d12;
-  font-weight: 850;
-}
-
-.daily-assignee-cell.optional > span{
-  color: #8490a4;
-  font-weight: 650;
-  font-style: italic;
-}
-
 /* Servant weekly/monthly calendar selector shares the same segmented treatment as admin. */
 .servant-calendar-switch{
   margin: 0 0 14px;
@@ -1003,59 +842,10 @@
   font-weight: 800;
 }
 
-/* Daily overview: bright teal church bands distinguish each location from the navy card. */
-.daily-location-name{
-  background: #0e8790 !important;
-  color: #ffffff !important;
-  border-bottom: 1px solid #08717a !important;
-}
-
-.daily-location-name b,.daily-location-name span{
-  color: #ffffff !important;
-}
-
 @media (max-width: 380px){.bulk-church-group > summary .bulk-group-selection-actions .link-btn{
     min-width: 0 !important;
     flex: 1 1 calc(50% - 5px) !important;
   }
-}
-
-@media (max-width: 760px){.daily-service-row .daily-assignee-cell{
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 62px !important;
-    padding: 7px 6px !important;
-    border: 1px solid #435872 !important;
-    border-radius: 8px !important;
-    overflow: hidden !important;
-  }
-}
-
-/* Daily Overview color system: church identity is separate from service/team tints. */
-.daily-location-name{
-  background: var(--church-band, #405a78) !important;
-  color: #f8fbff !important;
-  border-bottom: 1px solid rgba(255,255,255,.13) !important;
-}
-
-.daily-location-name b,.daily-location-name span{ color: #f8fbff !important; }
-
-/* Service category tints are shared across all churches; regular-team tints
-   are derived independently from the assigned FOH and Monitor servants. */
-.daily-service-row .daily-service-identity{
-  background: var(--service-category-tint, var(--foh-team-tint, transparent)) !important;
-}
-
-.daily-service-row.category-regular .daily-service-identity{
-  background: var(--foh-team-tint, transparent) !important;
-}
-
-.daily-service-row.category-vss .daily-service-identity,.daily-service-row.category-aog .daily-service-identity{
-  background: var(--service-category-tint) !important;
-}
-
-.daily-service-row .daily-assignee-cell:not(.missing){
-  background: var(--role-team-tint, transparent) !important;
 }
 /* Bulk assignment pagination: keep the count and next-page action clear on desktop and phones. */
 .bulk-pagination{
@@ -1146,8 +936,7 @@
   color:#edf2fb!important;
 }:root[data-theme="dark"] .daily-subtitle{
   color:#a3aec3!important;
-}
-:root[data-theme="dark"] .daily-location-name{background:#2c3156;color:#d2ceff}:root[data-theme="dark"] .daily-service,:root[data-theme="dark"] .daily-role-row,:root[data-theme="dark"] .role-box,:root[data-theme="dark"] .role-box.optional,:root[data-theme="dark"] .schedule-location-group{
+}:root[data-theme="dark"] .daily-service,:root[data-theme="dark"] .daily-role-row,:root[data-theme="dark"] .role-box,:root[data-theme="dark"] .role-box.optional,:root[data-theme="dark"] .schedule-location-group{
   background:#202c42!important;
   border-color:#394660!important;
 }:root[data-theme="dark"] .daily-role-row.role-missing,:root[data-theme="dark"] .role-missing{
@@ -1162,8 +951,7 @@
   background:#202f46!important;
   border-color:#40516d!important;
   color:#ecf1fa!important;
-}
-:root[data-theme="dark"] .daily-location-name{background:#34345f!important;color:#e0dcff!important}:root[data-theme="dark"] .daily-head,:root[data-theme="dark"] .daily-date-divider{
+}:root[data-theme="dark"] .daily-head,:root[data-theme="dark"] .daily-date-divider{
   border-color:#3b4b65!important;
 }:root[data-theme="dark"] .daily-date,:root[data-theme="dark"] .daily-service-top b,:root[data-theme="dark"] .daily-roles b,:root[data-theme="dark"] .role-box b,:root[data-theme="dark"] .role-box small,:root[data-theme="dark"] .service-title{
   color:#f0f4fb!important;
@@ -1185,80 +973,6 @@
 :root[data-theme="dark"] .daily-location{
   background: #1b263a !important;
   border-color: #465a77 !important;
-}
-:root[data-theme="dark"] .daily-location-name{
-  background: #30415c !important;
-  color: #f2f6fc !important;
-  border-bottom-color: #4b5d79 !important;
-}
-:root[data-theme="dark"] .daily-location-name span{
-  color: #d1dced !important;
-}
-:root[data-theme="dark"] .daily-service-table-head{
-  background: #293a54 !important;
-  color: #e9eff8 !important;
-  border-bottom-color: #465a77 !important;
-}
-:root[data-theme="dark"] .daily-service-table-head > span + span,:root[data-theme="dark"] .daily-assignee-cell{
-  border-left-color: #40516d !important;
-}
-:root[data-theme="dark"] .daily-service-row{
-  background: #202f46 !important;
-  border-bottom-color: #40516d !important;
-}
-:root[data-theme="dark"] .daily-service-identity b{
-  color: #f1f5fc !important;
-}
-:root[data-theme="dark"] .daily-service-identity small{
-  color: #becbe0 !important;
-}
-:root[data-theme="dark"] .daily-assignee-cell{
-  background: #202f46 !important;
-}
-:root[data-theme="dark"] .daily-assignee-cell > span{
-  color: #e8eef8 !important;
-}
-:root[data-theme="dark"] .daily-assignee-cell.missing{
-  background: #3a302b !important;
-}
-:root[data-theme="dark"] .daily-assignee-cell.missing > span{
-  color: #ffd09a !important;
-}
-:root[data-theme="dark"] .daily-assignee-cell.optional > span{
-  color: #aab7cb !important;
-}@media (max-width: 760px){
-  :root[data-theme="dark"] .daily-assignee-cell{
-    border-color: #465a77 !important;
-  }
-  :root[data-theme="dark"] .daily-assignee-cell > small{
-    color: #c0cce0 !important;
-  }}:root[data-theme="dark"] .daily-location-name{
-  background: #087985 !important;
-  color: #ffffff !important;
-  border-bottom-color: #31a9af !important;
-}:root[data-theme="dark"] .daily-location-name b,:root[data-theme="dark"] .daily-location-name span{
-  color: #ffffff !important;
-}@media (max-width: 760px){:root[data-theme="dark"] .daily-service-row .daily-assignee-cell{
-    background: #263a55 !important;
-    border-color: #506887 !important;
-  }:root[data-theme="dark"] .daily-service-row .daily-assignee-cell > small{
-    color: #dce9f8 !important;
-  }:root[data-theme="dark"] .daily-service-row .daily-assignee-cell > span{
-    color: #ffffff !important;
-  }:root[data-theme="dark"] .daily-service-row .daily-assignee-cell.missing{
-    background: #493724 !important;
-    border-color: #b27b3f !important;
-  }:root[data-theme="dark"] .daily-service-row .daily-assignee-cell.missing > small,:root[data-theme="dark"] .daily-service-row .daily-assignee-cell.missing > span{
-    color: #ffe0ad !important;
-  }}:root[data-theme="dark"] .daily-location-name{
-  background: var(--church-band, #405a78) !important;
-  color: #f8fbff !important;
-}:root[data-theme="dark"] .daily-service-row .daily-assignee-cell:not(.missing){
-  background: var(--role-team-tint, transparent) !important;
-}:root[data-theme="dark"] .daily-service-row .daily-service-identity{
-  background: var(--service-category-tint, var(--foh-team-tint, transparent)) !important;
-}:root[data-theme="dark"] .daily-service-row.category-regular .daily-service-identity{
-  background: var(--foh-team-tint, transparent) !important;
 }
 /* Schedule workspace, assignment management, and personal schedule dark theme. */
 :root[data-theme="dark"] .schedule-workspace-tabs,:root[data-theme="dark"] .bulk-copy-panel,:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .workload-preview,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker{
@@ -1417,27 +1131,6 @@
 
 /* Schedule-only card action surface and dark-mode divider. */
 :root[data-theme="dark"] .card-actions{border-color:#3b4b65!important;}
-
-/* Mobile daily overview: role cards already contain their own labels.
-   Keep the desktop table heading out of the phone layout and align surfaces. */
-@media (max-width: 760px) {
-  .daily-service-table > .daily-service-table-head {
-    display: none !important;
-  }
-  .daily-service-row,
-  :root[data-theme="dark"] .daily-service-row {
-    background: var(--surface) !important;
-  }
-  .daily-service-row .daily-service-identity,
-  :root[data-theme="dark"] .daily-service-row .daily-service-identity {
-    background: var(--surface-muted) !important;
-    border-radius: 8px;
-  }
-  .daily-service-row .daily-role-cells,
-  :root[data-theme="dark"] .daily-service-row .daily-role-cells {
-    background: transparent !important;
-  }
-}
 
 
 /* Independent Manual assignment accordion; Automatic is the Monthly Smart Scheduler disclosure. */
