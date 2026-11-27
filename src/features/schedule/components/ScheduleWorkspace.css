@@ -2134,10 +2134,7 @@
 :root[data-theme="dark"] .schedule-workspace-tabs{background:#1b2437;border-color:#354059}
 :root[data-theme="dark"] .schedule-workspace-tabs button{color:#b7c1d5}
 :root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#393b72;color:#fff}
-:root[data-theme="dark"] .my-upcoming-item{
-  background:#202c42!important;
-  border-color:#394660!important;
-}:root[data-theme="dark"] .workload-warning{
+:root[data-theme="dark"] .workload-warning{
   background:#3a2d2c!important;
   border-color:#704744!important;
   color:#ffd2c7!important;
