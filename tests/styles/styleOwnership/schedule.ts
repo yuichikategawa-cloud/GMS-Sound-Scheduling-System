@@ -1424,15 +1424,15 @@ Deno.test("Schedule Workspace dark-theme cascade excludes superseded calendar an
 
 Deno.test("Schedule dark-theme cascade retains one canonical error and selected-count rule", async () => {
   const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  const errorRules = workspaceCss.match(/:root\\[data-theme="dark"\\]\\s+\\.schedule-error\\s*\\{/g) ?? [];
-  const selectedCountRules = workspaceCss.match(/:root\\[data-theme="dark"\\]\\s+\\.bulk-selected-count\\s*\\{/g) ?? [];
+  const errorRuleCount = workspaceCss.split(':root[data-theme="dark"] .schedule-error{').length - 1;
+  const selectedCountRuleCount = workspaceCss.split(':root[data-theme="dark"] .bulk-selected-count{').length - 1;
 
-  assert(errorRules.length === 1, "Schedule errors must have one canonical dark-theme rule.");
+  assert(errorRuleCount === 1, "Schedule errors must have one canonical dark-theme rule.");
   assert(
-    /:root\\[data-theme="dark"\\]\\s+\\.schedule-error\\s*\\{\\s*background:#443625!important;\\s*border-color:#705638!important;\\s*color:#ffe0ad!important;\\s*\\}/.test(workspaceCss),
+    workspaceCss.includes(':root[data-theme="dark"] .schedule-error{\n  background:#443625!important;\n  border-color:#705638!important;\n  color:#ffe0ad!important;\n}'),
     "The canonical dark-theme error palette must remain unchanged.",
   );
-  assert(selectedCountRules.length === 1, "The bulk selected-count badge must have one canonical dark-theme rule.");
+  assert(selectedCountRuleCount === 1, "The bulk selected-count badge must have one canonical dark-theme rule.");
   assert(
     workspaceCss.includes(':root[data-theme="dark"] .bulk-selected-count{background:#39366c!important;color:#e0dcff!important}'),
     "The canonical dark-theme selected-count palette must remain unchanged.",
