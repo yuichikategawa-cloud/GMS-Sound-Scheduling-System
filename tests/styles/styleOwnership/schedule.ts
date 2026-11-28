@@ -447,12 +447,12 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
   assert(sharedCss.includes(".bulk-servant-list{"), "The reusable bulk servant list base surface must remain in shared CSS.");
   assert(!darkThemeRules.includes(".bulk-servant-list"), "The global dark-theme module must not own Schedule's bulk servant layout.");
 
-  for (const selector of [
-    ':root[data-theme="dark"] .message-banner',
-    ':root[data-theme="dark"] .bulk-row-action',
-  ]) {
-    assert(globalRules.includes(selector), "Shared dark-theme presentation must remain global: " + selector);
-  }
+  assert(globalRules.includes(':root[data-theme="dark"] .message-banner'),
+    "Shared message-banner dark presentation must remain global.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-row-action'),
+    "Bulk Assignment row-action dark presentation must remain in its Schedule-owned stylesheet.");
+  assert(!darkThemeRules.includes(".bulk-row-action"),
+    "The Schedule-only row-action dark theme must not remain in the global dark-theme module.");
   assert(scheduleCss.includes("@media (max-width: 760px)"), "Schedule mobile overrides must retain the 760px breakpoint.");
   assert(scheduleCss.includes("@media (max-width: 430px)"), "Schedule compact-phone overrides must retain the 430px breakpoint.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
@@ -1378,9 +1378,10 @@ Deno.test("Schedule workspace navigation tabs have a dedicated stylesheet owner"
 
 
 Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule stylesheet", async () => {
-  const [actionsCss, workspaceCss, scheduleComponent, managementPanels] = await Promise.all([
+  const [actionsCss, workspaceCss, globalDarkCss, scheduleComponent, managementPanels] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentRowActions.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/styles/dark-theme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
   ]);
@@ -1394,6 +1395,19 @@ Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule sty
     ".bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}",
     "@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}",
   ]) assert(actionsCss.includes(selector), "Row actions stylesheet must retain " + selector);
+  for (const selector of [
+    ':root[data-theme="dark"] .bulk-row-action{',
+    ':root[data-theme="dark"] .bulk-row-action:hover{',
+    ':root[data-theme="dark"] .bulk-row-action.danger{',
+    ':root[data-theme="dark"] .bulk-row-action.danger:hover{',
+  ]) assert(actionsCss.includes(selector), "Schedule row-action stylesheet must own " + selector);
+  assert(!globalDarkCss.includes(".bulk-row-action"),
+    "Schedule-specific row-action dark states must not leak into the shared global theme.");
+  assert(actionsCss.includes("background:#283750!important;") &&
+    actionsCss.includes("background:#364764!important;") &&
+    actionsCss.includes("background:#482d38!important;") &&
+    actionsCss.includes("background:#5b3542!important;"),
+    "Moving row-action dark states must preserve the effective normal, hover, danger, and danger-hover palettes.");
   assert(!workspaceCss.includes(".bulk-row-actions{"), "Bulk Assignment row-action layout rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-row-action{"), "Bulk Assignment row-action button rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-row-action:hover{") && !workspaceCss.includes(".bulk-row-action.danger{"),

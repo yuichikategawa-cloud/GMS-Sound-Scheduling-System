@@ -18,3 +18,22 @@
 
 
 @media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}
+
+/* Bulk Assignment row-action dark states are Schedule-owned, not shared controls. */
+:root[data-theme="dark"] .bulk-row-action{
+  background:#283750!important;
+  color:#e5ebf6!important;
+  border-color:#465670!important;
+}
+:root[data-theme="dark"] .bulk-row-action:hover{
+  background:#364764!important;
+  color:#fff!important;
+}
+:root[data-theme="dark"] .bulk-row-action.danger{
+  background:#482d38!important;
+  border-color:#734653!important;
+  color:#ffc1ca!important;
+}
+:root[data-theme="dark"] .bulk-row-action.danger:hover{
+  background:#5b3542!important;
+}
