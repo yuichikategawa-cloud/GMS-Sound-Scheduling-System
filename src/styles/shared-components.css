@@ -87,8 +87,6 @@
   input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{margin:0 1px 0 8px;flex:0 0 auto}
 }/* 2026-11-03 visual refinement: compact sidebar identity and coordinated template actions. */
 
-.bulk-servant-list{max-height:190px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.bulk-servant-list label{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink);font-weight:600}
 
 /* GMS PWA and scheduling intelligence surfaces */
 
