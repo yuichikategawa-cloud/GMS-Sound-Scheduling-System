@@ -3,7 +3,7 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `62bea7633c4237ce6f53a90b9014cc04577e9d8e`  
+**Current integration commit:** `a4e8c241afd08a1a052f8c2dff657bd23a289302`  
 **Status:** M1 complete; M2.1 automated cascade/ownership and responsive visual matrix validated; authenticated live-app acceptance remains deferred pending an approved non-Production test identity/environment.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
@@ -683,3 +683,27 @@ All five required workflows passed on the final PR #323 head 8830ed63891b11b8354
 
 No Production deployment, Production database operation, migration, AI Worker deployment, Vercel configuration change, or live environment mutation occurred during this work.
 
+
+## 9. Latest cross-feature ownership audit — 28 November 2026 (PRs #325–#326)
+
+**Current develop integration SHA:** `a4e8c241afd08a1a052f8c2dff657bd23a289302`  
+**Production main remains:** `8ac0e305baa56092cffb436ba8d052cc76e96658`
+
+| PR | Result | Merge commit | Audit outcome |
+|---|---|---|---|
+| [#325](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/325) | Merged | `9236aa76099ba0f3ccadaae2d1ce7ef98996f6c9` | Removed no-op `grid-column:auto` and `grid-row:auto` positioning from the single-column Personal Schedule My Days card. Preserved vertical alignment, spacing, label typography, number hierarchy, and theme styling. Added a focused ownership regression test. |
+| [#326](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/326) | Merged | `a4e8c241afd08a1a052f8c2dff657bd23a289302` | Moved Availability-only `.bulk-servant-list` base/label styling out of global shared CSS, removed unrendered duplicate Schedule rules (including stale 760px/430px overrides), and corrected Availability/Schedule ownership assertions. No declaration values or active Availability responsive/theme refinements changed. |
+
+All five required workflows passed on the final PR #326 head: Phase 1 full test suite (including 112 stylesheet ownership checks), Staging QA, Monthly Smart Scheduler, Production branch validation, and Modularity visual guardrails. An initial CI run exposed stale Schedule ownership assertions; the tests were corrected to match the rendered markup and the final full validation passed. No isolated AI Worker deployment occurred.
+
+### Cross-feature ownership findings
+
+- The shared theme and component foundation continues to own genuinely reusable primitives and palettes, including shared status chips and people-list surfaces.
+- `.bulk-servant-list` was not shared by Schedule and Availability as the old tests claimed. Its markup is rendered by Availability only; Schedule had stale CSS without corresponding rendered markup. Both the global and Schedule copies are now removed, and Availability owns the list presentation.
+- Personal Schedule retained its active one-column summary and vertical alignment; only default grid auto-placement declarations were removed.
+
+### Remaining M2.1 acceptance boundary
+
+Continue the remaining selector-to-markup and cascade review conservatively. Automated, unauthenticated visual acceptance remains distinct from authenticated live-app/pixel-diff acceptance. Keep M2.1 in progress until a dedicated non-Production test identity and approved environment are available for authenticated acceptance.
+
+No Production deployment, Production database operation, migration, AI Worker deployment, or Vercel configuration change occurred.
