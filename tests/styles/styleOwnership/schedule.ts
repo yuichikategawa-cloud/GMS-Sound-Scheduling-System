@@ -1025,13 +1025,14 @@ Deno.test("Personal My Next panel hierarchy and church identity rail have a dedi
     ".my-next-empty{",
     ':root[data-theme="dark"] .my-next-heading',
     ':root[data-theme="dark"] .my-next-card .my-next-date',
-    ".my-next-card{border-top:4px solid",
-    ".my-next-card{border-top-width:5px}",
+    ".my-next-card{border-top:5px solid var(--church-band,#64748b)}",
     "@media(max-width:600px){",
     ".my-next-heading b{font-size:18px!important",
   ]) {
     assert(panelCss.includes(selector), "My Next panel stylesheet must own " + selector);
   }
+  assert(!panelCss.includes(".my-next-card{border-top-width:5px}"),
+    "The My Next church rail width must be defined in the single canonical border declaration.");
   for (const selector of [".my-next-heading{", ".my-next-date{", ".my-next-detail{", ".my-next-empty{"]) {
     assert(!workspaceCss.includes(selector), "My Next panel selector must not remain in ScheduleWorkspace.css: " + selector);
     assert(!summaryCss.includes(selector), "My Next panel selector must not remain in PersonalScheduleSummary.css: " + selector);
