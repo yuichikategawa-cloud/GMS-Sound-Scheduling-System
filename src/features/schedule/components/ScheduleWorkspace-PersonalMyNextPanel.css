@@ -20,9 +20,8 @@
 :root[data-theme="dark"] .my-next-card .my-next-date{
   color:#ffffff!important;
 }
-.my-next-card{border-top:4px solid var(--church-band,#64748b)}
+.my-next-card{border-top:5px solid var(--church-band,#64748b)}
 :root[data-theme="dark"] .my-next-card{border-top-color:var(--church-band,#64748b)}
-.my-next-card{border-top-width:5px}
 .my-next-detail{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;align-items:start;gap:7px}
 .my-next-detail>.church-identity-label{display:inline-flex;justify-self:start;align-self:start;margin:0;line-height:1.25}
 .my-next-detail>span{display:block;min-width:0;line-height:1.45}
