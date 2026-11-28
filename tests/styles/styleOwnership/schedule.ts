@@ -1833,7 +1833,7 @@ Deno.test("Monthly church date header keeps one canonical light, dark and mobile
     "background:#eef0ff!important",
     "font-size:18px!important",
     "font-weight:850!important",
-    "padding:13px 15px",
+    "padding:13px 15px!important",
     "background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important",
     "color:#f4d58a!important",
     "color:#cbd8eb!important",
