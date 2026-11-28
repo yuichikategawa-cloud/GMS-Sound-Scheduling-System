@@ -1371,9 +1371,10 @@ Deno.test("Schedule workspace navigation tabs have a dedicated stylesheet owner"
 
 
 Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule stylesheet", async () => {
-  const [actionsCss, workspaceCss, scheduleComponent, managementPanels] = await Promise.all([
+  const [actionsCss, workspaceCss, globalDarkCss, scheduleComponent, managementPanels] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentRowActions.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
+    readRepoFile("src/styles/dark-theme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
   ]);
@@ -1387,6 +1388,19 @@ Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule sty
     ".bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}",
     "@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}",
   ]) assert(actionsCss.includes(selector), "Row actions stylesheet must retain " + selector);
+  for (const selector of [
+    ':root[data-theme="dark"] .bulk-row-action{',
+    ':root[data-theme="dark"] .bulk-row-action:hover{',
+    ':root[data-theme="dark"] .bulk-row-action.danger{',
+    ':root[data-theme="dark"] .bulk-row-action.danger:hover{',
+  ]) assert(actionsCss.includes(selector), "Schedule row-action stylesheet must own " + selector);
+  assert(!globalDarkCss.includes(".bulk-row-action"),
+    "Schedule-specific row-action dark states must not leak into the shared global theme.");
+  assert(actionsCss.includes("background:#283750!important;") &&
+    actionsCss.includes("background:#364764!important;") &&
+    actionsCss.includes("background:#482d38!important;") &&
+    actionsCss.includes("background:#5b3542!important;"),
+    "Moving row-action dark states must preserve the effective normal, hover, danger, and danger-hover palettes.");
   assert(!workspaceCss.includes(".bulk-row-actions{"), "Bulk Assignment row-action layout rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-row-action{"), "Bulk Assignment row-action button rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-row-action:hover{") && !workspaceCss.includes(".bulk-row-action.danger{"),
