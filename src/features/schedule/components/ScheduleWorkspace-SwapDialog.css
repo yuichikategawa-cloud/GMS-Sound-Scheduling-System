@@ -105,8 +105,6 @@
 
 .swap-modal .swap-source-option small{display:block;line-height:1.35}
 
-.swap-modal .swap-source-option input[type=checkbox]{align-self:center}
-
 :root[data-theme="dark"] .swap-modal .swap-source-primary{background:#183d31;border-color:#42a878}
 
 :root[data-theme="dark"] .swap-modal .swap-source-primary strong{color:#b9f2d2}
