@@ -1,11 +1,19 @@
 import { assert, assertBalancedCss, readGlobalStyles, readRepoFile } from "./helpers.ts";
 
 Deno.test("Availability owns its component and dark-mode rules", async () => {
-  const [component, globalCss, sharedCss, availabilityCss] = await Promise.all([
+  const [component, globalCss, sharedCss, availabilityCss, ...scheduleSources] = await Promise.all([
     readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"),
     readGlobalStyles(),
     readRepoFile("src/styles/shared-components.css"),
     readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleDialogs.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    readRepoFile("src/features/schedule/components/MonthlySmartScheduler.tsx"),
+    readRepoFile("src/features/schedule/components/MonthlySchedulerPresentation.tsx"),
+    readRepoFile("src/features/schedule/components/MonthlySpecialServiceComposer.tsx"),
+    readRepoFile("src/features/schedule/components/MonthlyAiUsageAllowanceNote.tsx"),
   ]);
 
   assert(component.includes('import "./AvailabilityWorkspace.css";'),
@@ -46,8 +54,14 @@ Deno.test("Availability owns its component and dark-mode rules", async () => {
     assert(!sharedCss.includes(selector),
       "Shared CSS must not retain Availability-owned selector " + selector + ".");
   }
-  assert(sharedCss.includes(".bulk-servant-list{"),
-    "The bulk servant list base remains shared by Schedule and Availability.");
+  assert(component.includes('className="bulk-servant-list"'),
+    "Availability must continue rendering its bulk servant list.");
+  assert(availabilityCss.includes(".bulk-servant-list{") && availabilityCss.includes(".bulk-servant-list label{"),
+    "AvailabilityWorkspace.css must own the bulk servant list base and label styles.");
+  assert(!sharedCss.includes(".bulk-servant-list{") && !sharedCss.includes(".bulk-servant-list label{"),
+    "The Availability-only bulk servant list must not remain in shared-components.css.");
+  assert(scheduleSources.every((source) => !source.includes("bulk-servant-list")),
+    "Schedule components must not acquire an accidental dependency on the Availability bulk servant list.");
   assert(!sharedCss.includes(".offline-status-banner"),
     "The app-level offline status banner must not remain in shared CSS.");
   assert(availabilityCss.includes("@media(max-width:1050px)"), "The existing tablet form breakpoint must be preserved.");
