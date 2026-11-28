@@ -991,6 +991,12 @@ Deno.test("Personal My Days summary-card layout and responsive typography have a
   ]) {
     assert(myDaysCss.includes(selector), "My Days stylesheet must own " + selector);
   }
+  assert(myDaysCss.split("grid-template-columns:1fr").length - 1 === 1,
+    "The one-column My Days grid must be defined once in its base rule, not repeated in the mobile override.");
+  assert(!myDaysCss.includes(".my-days-card strong{grid-row:auto;font-size:30px}"),
+    "The superseded 30px mobile number size must not compete with the later 48px important value.");
+  assert(myDaysCss.includes(".my-days-card strong{font-size:48px!important"),
+    "The final 48px mobile number size must remain authoritative.");
   assert(!workspaceCss.includes(".my-days-card{display:grid;grid-template-columns:1fr"), "My Days layout refinements must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".my-days-card strong{font-size:48px!important"), "My Days mobile number typography must not remain in ScheduleWorkspace.css.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-days-card'), "My Days dark surface ownership remains in the Personal Schedule theme stylesheet.");
