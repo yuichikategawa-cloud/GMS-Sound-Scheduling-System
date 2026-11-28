@@ -376,7 +376,7 @@ Deno.test("My Next panel church rail and mobile title hierarchy remain explicit"
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css", import.meta.url)),
   ]);
-  assert(panelCss.includes(".my-next-card{border-top:4px solid var(--church-band,#64748b)") &&
+  assert(panelCss.includes(".my-next-card{border-top:5px solid var(--church-band,#64748b)") &&
     panelCss.includes(':root[data-theme="dark"] .my-next-card{border-top-color:var(--church-band)!important}') &&
     panelCss.includes(".my-next-heading b{font-size:18px!important") &&
     panelCss.includes(".my-next-date{font-size:22px!important"),
