@@ -749,6 +749,7 @@ Deno.test("Personal schedule summary shell and My Next panel presentation have d
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
   ]);
@@ -972,7 +973,7 @@ Deno.test("My next serving service cards have a dedicated Schedule stylesheet", 
 
 
 Deno.test("Personal My Days summary-card layout and responsive typography have a dedicated stylesheet", async () => {
-  const [myDaysCss, workspaceCss, summaryThemeCss, scheduleComponent] = await Promise.all([
+  const [myDaysCss, workspaceCss, summaryThemeCss, summaryCss, scheduleComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyDaysCardResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
@@ -991,6 +992,12 @@ Deno.test("Personal My Days summary-card layout and responsive typography have a
   ]) {
     assert(myDaysCss.includes(selector), "My Days stylesheet must own " + selector);
   }
+  assert(summaryCss.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}.my-days-card{align-items:center}}"),
+    "The Personal Schedule summary must retain its single-column mobile layout and vertical card alignment.");
+  assert(!summaryCss.includes("grid-template-columns:auto 1fr") &&
+    !summaryCss.includes(".my-schedule-label{grid-column:1/-1}") &&
+    !summaryCss.includes(".my-days-card strong{grid-row:2/4;font-size:30px}"),
+    "The superseded My Days two-column, label-span, and number-positioning rules must not remain in the summary foundation.");
   assert(myDaysCss.split("grid-template-columns:1fr").length - 1 === 1,
     "The one-column My Days grid must be defined once in its base rule, not repeated in the mobile override.");
   assert(!myDaysCss.includes(".my-days-card strong{grid-row:auto;font-size:30px}"),
