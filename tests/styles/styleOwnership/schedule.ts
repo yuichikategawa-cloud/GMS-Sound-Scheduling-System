@@ -1837,6 +1837,7 @@ Deno.test("Monthly church date header keeps one canonical light, dark and mobile
     "background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important",
     "color:#f4d58a!important",
     "color:#cbd8eb!important",
+    "line-height:1.4!important",
     "padding:12px 13px!important",
   ]) {
     assert(headerCss.includes(declaration), "Canonical monthly church date header must retain " + declaration);
