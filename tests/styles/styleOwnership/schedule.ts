@@ -1816,3 +1816,31 @@ Deno.test("Schedule workspace tabs use four desktop columns and two mobile colum
   );
   assertBalancedCss(tabsCss, "ScheduleWorkspace-Tabs.css");
 });
+
+
+
+Deno.test("Monthly church date header keeps one canonical light, dark and mobile rule", async () => {
+  const headerCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css");
+  const lightRules = headerCss.match(/^\.monthly-church-date>h4\s*\{/gm) ?? [];
+  const spanRules = headerCss.match(/^\.monthly-church-date>h4 span\s*\{/gm) ?? [];
+  const darkRules = headerCss.match(/^:root\[data-theme="dark"\] \.monthly-church-date>h4\s*\{/gm) ?? [];
+  const darkSpanRules = headerCss.match(/^:root\[data-theme="dark"\] \.monthly-church-date>h4 span\s*\{/gm) ?? [];
+  const mobileRules = headerCss.match(/^@media\(max-width:600px\)\s*\{/gm) ?? [];
+  assert(lightRules.length === 1 && spanRules.length === 1, "Monthly church date header light-theme selectors must each have one canonical rule.");
+  assert(darkRules.length === 1 && darkSpanRules.length === 1, "Monthly church date header dark-theme selectors must each have one canonical rule.");
+  assert(mobileRules.length === 1, "Monthly church date header mobile refinements must use one canonical breakpoint.");
+  for (const declaration of [
+    "background:#eef0ff!important",
+    "font-size:18px!important",
+    "font-weight:850!important",
+    "padding:13px 15px!important",
+    "background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important",
+    "color:#f4d58a!important",
+    "color:#cbd8eb!important",
+    "line-height:1.4!important",
+    "padding:12px 13px!important",
+  ]) {
+    assert(headerCss.includes(declaration), "Canonical monthly church date header must retain " + declaration);
+  }
+  assertBalancedCss(headerCss, "ScheduleWorkspace-MonthlyChurchDateHeader.css");
+});
