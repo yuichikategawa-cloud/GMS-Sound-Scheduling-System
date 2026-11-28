@@ -33,7 +33,6 @@ async function readScheduleStyles() {
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentCellTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialogHeader.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
@@ -977,6 +976,7 @@ Deno.test("Personal My Days summary-card layout and responsive typography have a
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalMyDaysCardResponsive.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
