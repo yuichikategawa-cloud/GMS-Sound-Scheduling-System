@@ -1,5 +1,5 @@
 /* Admin Schedule workspace navigation tabs and panel visibility. */
-.schedule-workspace-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;margin:4px 0 17px;background:#eef1f8;border:1px solid #e1e6f0;border-radius:13px}
+.schedule-workspace-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;margin:4px 0 17px;background:#eef1f8;border:1px solid #e1e6f0;border-radius:13px}
 
 .schedule-workspace-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:9px 14px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65718b;font-size:13px;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,color .15s}
 
@@ -9,7 +9,7 @@
 
 .schedule-workspace-panel[hidden]{display:none!important}
 
-@media(max-width:760px){.schedule-workspace-tabs{gap:3px;padding:4px;margin-bottom:14px}.schedule-workspace-tabs button{min-height:42px;padding:8px 5px;gap:5px;font-size:12px}.schedule-workspace-tabs button svg{width:15px;height:15px}}
+@media(max-width:760px){.schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px;margin-bottom:14px}.schedule-workspace-tabs button{min-height:42px;padding:8px 5px;gap:5px;font-size:12px}.schedule-workspace-tabs button svg{width:15px;height:15px}}
 
 :root[data-theme="dark"] .schedule-workspace-tabs{background:#1b2437;border-color:#354059}
 :root[data-theme="dark"] .schedule-workspace-tabs button{color:#b7c1d5}
@@ -17,5 +17,3 @@
 :root[data-theme="dark"] .schedule-workspace-tabs button{color:#cbd6e8!important}
 :root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#484582!important;color:#fff!important;border-color:#8982e9!important}
 
-.schedule-workspace-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
