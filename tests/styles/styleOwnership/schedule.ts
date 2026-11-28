@@ -447,12 +447,12 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
   assert(sharedCss.includes(".bulk-servant-list{"), "The reusable bulk servant list base surface must remain in shared CSS.");
   assert(!darkThemeRules.includes(".bulk-servant-list"), "The global dark-theme module must not own Schedule's bulk servant layout.");
 
-  for (const selector of [
-    ':root[data-theme="dark"] .message-banner',
-    ':root[data-theme="dark"] .bulk-row-action',
-  ]) {
-    assert(globalRules.includes(selector), "Shared dark-theme presentation must remain global: " + selector);
-  }
+  assert(globalRules.includes(':root[data-theme="dark"] .message-banner'),
+    "Shared message-banner dark presentation must remain global.");
+  assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-row-action'),
+    "Bulk Assignment row-action dark presentation must remain in its Schedule-owned stylesheet.");
+  assert(!darkThemeRules.includes(".bulk-row-action"),
+    "The Schedule-only row-action dark theme must not remain in the global dark-theme module.");
   assert(scheduleCss.includes("@media (max-width: 760px)"), "Schedule mobile overrides must retain the 760px breakpoint.");
   assert(scheduleCss.includes("@media (max-width: 430px)"), "Schedule compact-phone overrides must retain the 430px breakpoint.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
