@@ -1,11 +1,11 @@
-# Main / develop release inventory — 2026-11-27
+# Main / develop release inventory — 2026-11-28
 
 ## Status and purpose
 
 **Status:** Read-only GitHub repository audit snapshot. This document is a release-planning input, not a Production deployment approval.
 
 **Repository:** `yuichikategawa-cloud/GMS-Sound-Scheduling-System`  
-**Audit date:** 27 November 2026 (Asia/Jakarta)
+**Audit date:** 28 November 2026 (Asia/Jakarta)
 
 The purpose is to preserve what is already implemented on Production `main`, distinguish it from the ongoing `develop` implementation, and prevent a future release snapshot from deleting Production-only migration history or release evidence.
 
@@ -18,12 +18,12 @@ Read this together with:
 
 ## 1. Exact Git baseline
 
-This tree comparison was refreshed on 27 November 2026 using the exact branch commits below, after the develop CSS cleanup PRs #301, #303, #306, #307, and #308 and the documentation reconciliations through PR #311.
+This tree comparison was refreshed on 28 November 2026 using the exact branch commits below, after the Schedule CSS cascade and visual acceptance PRs #313–#323 and the documentation reconciliations through PR #312.
 
 | Item | `main` | `develop` |
 |---|---|---|
-| Branch HEAD | `8ac0e305baa56092cffb436ba8d052cc76e96658` | `143bc6f0da81196293890c4377dedaa3bf42077f` |
-| Tree SHA | `5bd6caea8f97ff25d0fad92e200f214498804ea6` | `35c2ebe99692c56552559e124a99ce7e67abffc3` |
+| Branch HEAD | `8ac0e305baa56092cffb436ba8d052cc76e96658` | `62bea7633c4237ce6f53a90b9014cc04577e9d8e` |
+| Tree SHA | `5bd6caea8f97ff25d0fad92e200f214498804ea6` | `a75bab15c0bf702d5bfb3f1669e6dc646a753dea` |
 | Tracked file blobs | 382 | 434 |
 | Branch role | Production release line | Development / integration source of truth |
 
@@ -35,8 +35,8 @@ A recursive Git tree comparison was performed using the exact commit tree SHAs a
 
 | Tree relationship | Count |
 |---|---:|
-| Same path and identical blob SHA | 351 |
-| Same path, different blob SHA | 15 |
+| Same path and identical blob SHA | 350 |
+| Same path, different blob SHA | 16 |
 | Present only on `main` | 16 |
 | Present only on `develop` | 68 |
 
@@ -47,13 +47,14 @@ The 16 main-only paths are:
 - 2 historical Production release review documents.
 - 1 Production-specific availability-removal migration test.
 
-The 15 same-path/different-blob files are:
+The 16 same-path/different-blob files are:
 
 - `.github/workflows/phase-1-push-security-validation.yml`
 - `.github/workflows/staging-qa-validation.yml`
 - `docs/release/RELEASE_PROCESS.md`
 - `src/features/schedule/components/ScheduleWorkspace.css`
 - `src/features/schedule/components/ScheduleWorkspace.tsx`
+- `src/styles/dark-theme.css`
 - `tests/architecture/featureDependencyGraph_test.ts`
 - `tests/availability/recurringWeekPatternsMigration_test.ts`
 - `tests/availability/removalApprovalAndInboxFilters_test.ts`
@@ -245,7 +246,7 @@ No Production database, Vercel, Edge Function, cron, secret, or data operation w
 
 ## 8. Post-audit develop follow-up
 
-The tree comparison above remains the `e973f5af` point-in-time baseline. After that snapshot:
+The 27 November `e973f5af` snapshot has been superseded by the 28 November exact tree comparison in section 1. After the earlier snapshot:
 
 | PR | Reimplemented main cleanup | Develop merge | Validation |
 |---|---|---|---|
@@ -257,4 +258,24 @@ The tree comparison above remains the `e973f5af` point-in-time baseline. After t
 
 Both were independent CSS/test reimplementations against the extracted `develop` stylesheets. Neither changed `main`, application behavior, database migrations, or Production configuration.
 
-The exact tree snapshot above uses `main` HEAD `8ac0e305baa56092cffb436ba8d052cc76e96658` and `develop` HEAD `143bc6f0da81196293890c4377dedaa3bf42077f`. This refresh supersedes the earlier point-in-time tree comparison at `e973f5af`. The current branch will advance when this documentation PR is merged; regenerate the recursive tree comparison and release manifest from fresh branch SHAs immediately before constructing any release candidate.
+**Current 28 November tree snapshot:** `main` HEAD `8ac0e305baa56092cffb436ba8d052cc76e96658` / tree `5bd6caea8f97ff25d0fad92e200f214498804ea6`; `develop` HEAD `62bea7633c4237ce6f53a90b9014cc04577e9d8e` / tree `a75bab15c0bf702d5bfb3f1669e6dc646a753dea`. The recursive comparison is complete (not truncated): 350 identical path/blob pairs, 16 same-path/different-blob files, 16 main-only files, and 68 develop-only files. The 16 main-only files remain the 13 Production migration files, two historical release reviews, and one Production-specific availability-removal test. Regenerate the recursive tree comparison and release manifest from fresh branch SHAs immediately before constructing any release candidate.
+
+### 28 November 2026 — latest develop follow-up
+
+| PR | Develop change | Merge commit | Validation |
+|---|---|---|---|
+| [#313](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/313) | Consolidate Personal Upcoming dark-theme declarations and remove empty media-query blocks | aaab1ad1e3cfb02912bcef9ac8f1222079f1d565 | All five required workflows passed |
+| [#314](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/314) | Correct Schedule workspace tab grid breakpoints | 6d1616e017dc3b745212bebbf05c779d520ab5a8 | All five required workflows passed |
+| [#315](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/315) | Canonical monthly church date header light/dark/mobile cascade | 0e228ecc5f3178c9c9c9d49ebf6c2d5eca44617a | All five required workflows passed |
+| [#316](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/316) | Remove superseded Church-wide action flex refinements | 91d32a576b256d18d86be272f85ad31703f5d3b4 | All five required workflows passed |
+| [#317](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/317) | Remove superseded Personal Upcoming typography rules | dcea86cd86d8410fb44fa207cc31fe657537c4e8 | All five required workflows passed |
+| [#318](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/318) | Remove redundant My Days mobile declarations | 5ccda65653d481091bda693f07016972eb5cd001 | All five required workflows passed |
+| [#319](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/319) | Consolidate My Next church identity rail width | f654b08d6521dfd3dc4419414ff24fe937ec6cc6 | All five required workflows passed |
+| [#320](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/320) | Remove superseded Personal Schedule summary mobile rules | 576cf00bdedff0d319e63de7bc3864a7697fff4c | All five required workflows passed after correcting test fixture tuple ownership |
+| [#322](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/322) | Move Bulk Assignment row-action dark palette into Schedule ownership | 3eed058c8757252f99b90df27079a22a75de2941 | All five required workflows passed on the updated develop baseline |
+| [#323](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/323) | Expand visual acceptance matrix and correct the Bulk Assignment Select column width | 62bea7633c4237ce6f53a90b9014cc04577e9d8e | All five required workflows passed; 96 layout checks and 24 screenshots reviewed |
+
+PR #321 was closed unmerged because its branch was based on the pre-#320 develop commit. Its intended row-action theme ownership change was reimplemented against the current base in PR #322. No original stale-base branch was merged.
+
+The expanded browser fixture is an unauthenticated representative DOM/CSS check, not a live application or authenticated workflow test. Authenticated visual/pixel-diff acceptance remains deferred until a dedicated non-Production test identity and approved environment are available. The M2.1 extraction count remains 40. No Production deployment, database migration, data operation, AI Worker deployment, or Vercel configuration change was performed.
+
