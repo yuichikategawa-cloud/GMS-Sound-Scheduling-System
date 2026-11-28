@@ -1208,11 +1208,11 @@ Deno.test("Personal Schedule summary dark-theme surfaces have a dedicated styles
   assert(!workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Personal My Next dark surface must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal My Days dark surface must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .my-schedule-summary>div'), "Personal summary dark surface must not remain in ScheduleWorkspace.css.");
-  assert(!/\\@media\\s*\\(max-width:\\s*720px\\)/.test(actionsCss),
+  assert(!/@media\s*\(max-width:\s*720px\)/.test(actionsCss),
     "Superseded 720px flex refinements must not compete with the canonical 760px grid layout.");
   assert(actionsCss.includes(".church-bulk-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}"),
     "Church-wide actions must use a two-column grid throughout the 391px–760px range.");
-  assert(actionsCss.includes("@media(max-width:390px){\\n  .church-bulk-controls{grid-template-columns:1fr}"),
+  assert(actionsCss.includes("@media(max-width:390px){\n  .church-bulk-controls{grid-template-columns:1fr}"),
     "Church-wide actions must switch to a single column at 390px.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .church-bulk-actions'), "Shared church bulk action theme ownership remains in ScheduleWorkspace.css.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .calendar-workspace-heading'), "Shared calendar heading theme ownership remains in ScheduleWorkspace.css.");
