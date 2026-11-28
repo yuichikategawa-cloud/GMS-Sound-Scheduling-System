@@ -10,8 +10,6 @@
 
 .church-bulk-controls button{white-space:nowrap}
 
-@media(max-width:720px){.church-bulk-controls{align-items:stretch}.church-bulk-controls label{min-width:100%;flex-basis:100%}}
-
 /* Location selection shares the same stacked-filter treatment. */
 .church-bulk-controls .church-location-picker{
   display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:6px;
@@ -28,8 +26,6 @@
 .church-bulk-controls .church-location-picker select:disabled{
   background:var(--surface-muted);color:#98a2b3;cursor:not-allowed;
 }
-@media(max-width:720px){.church-bulk-controls .church-location-picker{flex:1 1 100%;min-width:100%}}
-
 .church-bulk-safety-note{display:block;margin-top:8px;color:#7a8497;font-size:11px;line-height:1.45}
 
 @media(max-width:760px){
