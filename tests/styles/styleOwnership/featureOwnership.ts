@@ -141,17 +141,16 @@ Deno.test("People, Servant Information and Member Profile own their presentation
   assert(!/(^|\n)\.people-list\s*\{/.test(requestsCss),
     "RequestsInbox.css must not duplicate the shared people-list base surface.");
   for (const selector of [
-    ".person-row{", ".person-row:last-child{",
-    ".person-name{", ".person-name b,.person-name small{", ".person-name b{", ".person-name small{",
+    ".person-row", ".person-name", ".request-target", ".inbox-list",
+    ".requests-section-heading", ".grouped-swap-service-list", ".grouped-swap-service-item",
+    ".grouped-swap-exchange-summary", ".grouped-swap-selection-heading", ".swap-offer-summary",
   ]) {
-    assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
-    assert(!sharedComponentsCss.includes(selector), "Shared CSS must not retain Requests-owned selector " + selector);
+    assert(!requestsCss.includes(selector), "Obsolete Requests selector must be removed: " + selector);
+    assert(!requestsPanel.includes(selector), "RequestsPanel must not retain obsolete markup: " + selector);
   }
   assert(globalDark.includes(':root[data-theme="dark"] .people-list{'),
     "The reusable people-list primitive must have a shared dark surface for Availability as well.");
-  assert(!globalDark.includes(':root[data-theme="dark"] .person-row{'),
-    "Requests-specific row dark styling must remain feature-owned.");
-  assert(requestsCss.includes(':root[data-theme="dark"] .requests-content-card .person-row'), "RequestsInbox.css must own its scoped person-row compatibility styling.");
+  assert(!requestsCss.includes(".person-row"), "RequestsInbox.css must not retain unrendered legacy people-row styling.");
 
   assert(servantPanel.includes('import "./ServantInformationPanel.css";'), "Servant Information must import its feature stylesheet.");
   for (const selector of [
@@ -256,7 +255,6 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     ':root[data-theme="dark"] .requests-content-heading h2{',
     ':root[data-theme="dark"] .requests-content-heading span,',
     ':root[data-theme="dark"] .requests-content-card .people-list{',
-    ':root[data-theme="dark"] .requests-content-card .person-row{',
   ]) {
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
@@ -269,21 +267,19 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     const selector = rule.slice(rule.lastIndexOf("}") + 1);
     return selector.includes(':root[data-theme="dark"]') && [
       ".inbox-item", ".inbox-intro", ".inbox-status", ".servant-inbox",
-      ".requests-panel", ".requests-content", ".requests-section-heading",
+      ".requests-panel", ".requests-content",
       ".request-main", ".request-row", ".servant-requests-section",
     ].some(target => selector.includes(target));
   });
   assert(!hasGlobalRequestsDarkRule, "Global styles must not retain Requests/Inbox feature dark selectors.");
 
   for (const selector of [
-    ':root[data-theme="dark"] .requests-section-heading{',
     ':root[data-theme="dark"] .request-main b{',
     ':root[data-theme="dark"] .servant-requests-section .request-row{',
   ]) {
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
   }
-  assert(requestsCss.includes("border-top-color:#394862!important;"), "Request section heading top border must be preserved.");
   assert(requestsCss.includes("color:#f1f5fb!important"), "Request main heading contrast must be preserved.");
   assert(requestsCss.includes("background:transparent!important;border-bottom-color:#3b4b65!important"), "Request rows must retain their transparent dark surface.");
 
@@ -416,4 +412,38 @@ Deno.test("Notification history belongs to Requests and obsolete global surfaces
   assertBalancedCss(requestsCss, "RequestsInbox.css");
   assertBalancedCss(statisticsCss, "StatisticsPanel.css");
   assertBalancedCss(globalCss, "global styles");
+});
+
+Deno.test("Schedule owns Personal Schedule request actions and direct-swap source styling", async () => {
+  const [display, dialogs, requestsCss, assignmentAccents, swapDialogCss] = await Promise.all([
+    readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleDialogs.tsx"),
+    readRepoFile("src/features/requests/components/RequestsInbox.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
+    readRepoFile("src/features/schedule/components/ScheduleWorkspace-SwapDialog.css"),
+  ]);
+
+  assert(display.includes("my-upcoming-actions") && display.includes("request-swap-action") && display.includes("request-replacement-action"),
+    "Personal Schedule must continue rendering its swap and replacement actions.");
+  assert(assignmentAccents.includes(".my-upcoming-actions .request-swap-action"),
+    "Schedule's Personal Upcoming Assignments stylesheet must own the swap action styling.");
+  assert(assignmentAccents.includes(".my-upcoming-actions .request-replacement-action"),
+    "Schedule's Personal Upcoming Assignments stylesheet must own the replacement action styling.");
+  assert(!requestsCss.includes(".my-upcoming-actions"),
+    "RequestsInbox.css must not own Personal Schedule action styling.");
+
+  assert(dialogs.includes("modal-card swap-modal") && dialogs.includes("swap-source-primary") && dialogs.includes("swap-source-option"),
+    "Schedule's direct-swap dialog must continue rendering its source selection.");
+  assert(swapDialogCss.includes(".swap-modal .swap-source-primary{border-left:3px solid #279b62;background:#edf8f1}"),
+    "Schedule's swap dialog stylesheet must own the green included-state styling.");
+  assert(swapDialogCss.includes(':root[data-theme="dark"] .swap-modal .swap-source-primary'),
+    "Schedule's swap dialog stylesheet must own the included-state dark styling.");
+  assert(!requestsCss.includes(".swap-modal .swap-source-primary"),
+    "RequestsInbox.css must not own Schedule's direct-swap dialog styling.");
+  assert(!requestsCss.includes(".swap-modal .swap-source-option"),
+    "RequestsInbox.css must not own Schedule's direct-swap option styling.");
+  assert(!swapDialogCss.includes(".swap-source-option input[type=checkbox]"),
+    "The direct-swap source option must not retain obsolete checkbox styling.");
+  assertBalancedCss(assignmentAccents, "ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css");
+  assertBalancedCss(swapDialogCss, "ScheduleWorkspace-SwapDialog.css");
 });
