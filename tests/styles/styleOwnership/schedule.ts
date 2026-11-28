@@ -124,7 +124,13 @@ Deno.test("Bulk Assignment matrix sizing has a dedicated Schedule stylesheet", a
   for (const declaration of [
     ".bulk-matrix{min-width:1010px}",
     "table-layout:fixed!important",
-    ".bulk-matrix col.bulk-col-select{width:3%}",
+    ".bulk-matrix col.bulk-col-select{width:5.5%}",
+    ".bulk-matrix col.bulk-col-service{width:12.5%}",
+    ".bulk-matrix col.bulk-col-date{width:10.5%}",
+    ".bulk-matrix col.bulk-col-role{width:17.5%}",
+    ".bulk-matrix col.bulk-col-role:nth-of-type(5){width:18.5%}",
+    ".bulk-matrix col.bulk-col-role:nth-of-type(6){width:18.5%}",
+    ".bulk-matrix col.bulk-col-actions{width:17%}",
     ".bulk-matrix col.bulk-col-actions{width:16.5%}",
     "max-width:356px",
     ".bulk-matrix td .bulk-servant-select-display",
@@ -133,7 +139,7 @@ Deno.test("Bulk Assignment matrix sizing has a dedicated Schedule stylesheet", a
   }
   assert(!workspaceCss.includes(".bulk-matrix{min-width:1010px}"), "Matrix minimum width must not remain duplicated.");
   assert(!workspaceCss.includes("table-layout:fixed!important"), "Fixed table layout must not remain duplicated.");
-  assert(!workspaceCss.includes(".bulk-matrix col.bulk-col-select{width:3%}"), "Matrix column sizing must not remain duplicated.");
+  assert(!workspaceCss.includes(".bulk-matrix col.bulk-col-select{width:5.5%}"), "Matrix column sizing must not remain duplicated.");
   assert(workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "The more-specific church-group minimum width must remain in the main cascade.");
   assert(workspaceCss.includes(".bulk-matrix th:last-child,.bulk-matrix td:last-child{background:#fff;box-shadow"), "Sticky Actions-column surface colors and shadows must remain in the main stylesheet.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-matrix th{'), "Dark-theme matrix heading rules must not remain duplicated in the main stylesheet.");
