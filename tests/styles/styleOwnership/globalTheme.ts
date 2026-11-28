@@ -200,9 +200,9 @@ Deno.test("shared dark secondary buttons and action controls have one effective 
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-RecurringGenerationPanel.css"),
   ]);
   const normalizedCss = css.replace(/\s+/g, "");
-  assert(normalizedCss.split(':root[data-theme="dark"].btn.secondary,:root[data-theme="dark"].icon-btn,:root[data-theme="dark"].bulk-row-action{').length - 1 === 1,
+  assert(normalizedCss.split(':root[data-theme="dark"].btn.secondary,:root[data-theme="dark"].icon-btn{').length - 1 === 1,
     "The base shared button/action group should occur once.");
-  assert(normalizedCss.split(':root[data-theme="dark"].btn.secondary:hover,:root[data-theme="dark"].icon-btn:hover,:root[data-theme="dark"].bulk-row-action:hover{').length - 1 === 1,
+  assert(normalizedCss.split(':root[data-theme="dark"].btn.secondary:hover,:root[data-theme="dark"].icon-btn:hover{').length - 1 === 1,
     "The shared button/action hover group should occur once.");
   assert(normalizedCss.includes("background:#283750!important;color:#e5ebf6!important;border-color:#465670!important;"),
     "The final shared button palette must be retained.");
@@ -210,8 +210,8 @@ Deno.test("shared dark secondary buttons and action controls have one effective 
     "The final shared hover palette must be retained.");
   assert(!css.includes("background:#26324a;border-color:#3c4963;color:#dbe4f5"),
     "The superseded bulk-row action palette must be removed.");
-  assert(css.split(':root[data-theme="dark"] .bulk-row-action.danger{').length - 1 === 1,
-    "The explicit dangerous action treatment must remain unique.");
+  assert(!css.includes(".bulk-row-action"),
+    "Schedule-specific Bulk Assignment row actions must not be styled by the shared dark theme.");
   assert(generationPanelCss.includes(":root[data-theme=\"dark\"] .generate-toggle-hint{"),
     "The recurring-generation panel stylesheet must keep the generation hint's separate dark-mode treatment.");
   assert(!css.includes(".action-dialog .btn.secondary{"),
