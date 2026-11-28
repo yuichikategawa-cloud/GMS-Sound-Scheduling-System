@@ -6,7 +6,7 @@
   gap:9px;
   flex-wrap:wrap;
   margin:0;
-  padding:13px 15px;
+  padding:13px 15px!important;
   border:1px solid #c6c8f4!important;
   border-left:5px solid #7772df!important;
   border-radius:10px!important;
