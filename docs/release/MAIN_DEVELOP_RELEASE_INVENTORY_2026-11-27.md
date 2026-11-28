@@ -40,7 +40,7 @@ A recursive Git tree comparison was performed using the exact commit tree SHAs a
 | Present only on `main` | 16 |
 | Present only on `develop` | 69 |
 
-The 69 develop-only paths are largely the Schedule CSS extraction, split style-ownership suites, development governance/roadmap/release documents, browser visual smoke fixture, and Staging-specific migration/test artifacts. They are not 68 missing Production features.
+The 69 develop-only paths are largely the Schedule CSS extraction, split style-ownership suites, development governance/roadmap/release documents, browser visual smoke fixture, and Staging-specific migration/test artifacts. They are not 69 missing Production features.
 
 The 16 main-only paths are:
 - 13 Production-branch migration files listed in section 4.
