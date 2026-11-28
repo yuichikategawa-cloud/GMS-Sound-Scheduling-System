@@ -69,7 +69,6 @@
 .swap-modal .swap-source-primary{display:grid;gap:3px;border-left:3px solid #6b63d9}
 .swap-modal .swap-source-option{cursor:pointer}
 .swap-modal .swap-source-option:has(input:disabled){opacity:.55;cursor:not-allowed}
-.swap-modal .swap-source-option input[type=checkbox]{width:16px;height:16px;min-width:16px;flex:0 0 16px;margin:0;accent-color:#5148d9}
 .swap-modal .swap-source-primary strong,.swap-modal .swap-source-option strong{font-size:13px;font-weight:750;line-height:1.3}
 .swap-modal .swap-source-primary small,.swap-modal .swap-source-option small{font-size:11px;color:var(--muted);line-height:1.35}
 .swap-modal .swap-exchange-preview{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:stretch;gap:9px}
