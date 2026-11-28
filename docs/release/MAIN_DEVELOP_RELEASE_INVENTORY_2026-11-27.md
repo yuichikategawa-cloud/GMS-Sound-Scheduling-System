@@ -18,13 +18,13 @@ Read this together with:
 
 ## 1. Exact Git baseline
 
-This tree comparison was refreshed on 28 November 2026 using the exact branch commits below, after the Schedule CSS cascade and visual acceptance PRs #313–#323 and the documentation reconciliations through PR #312.
+This tree comparison was refreshed on 28 November 2026 using the exact branch commits below, after the Schedule CSS cascade and visual acceptance PRs #313–#326 and the documentation reconciliations through PRs #312 and #324.
 
 | Item | `main` | `develop` |
 |---|---|---|
-| Branch HEAD | `8ac0e305baa56092cffb436ba8d052cc76e96658` | `62bea7633c4237ce6f53a90b9014cc04577e9d8e` |
-| Tree SHA | `5bd6caea8f97ff25d0fad92e200f214498804ea6` | `a75bab15c0bf702d5bfb3f1669e6dc646a753dea` |
-| Tracked file blobs | 382 | 434 |
+| Branch HEAD | `8ac0e305baa56092cffb436ba8d052cc76e96658` | `a4e8c241afd08a1a052f8c2dff657bd23a289302` |
+| Tree SHA | `5bd6caea8f97ff25d0fad92e200f214498804ea6` | `6b9a1d6ba242049814c47130ee379c633c002780` |
+| Tracked file blobs | 382 | 435 |
 | Branch role | Production release line | Development / integration source of truth |
 
 The Git compare API reports intentional history divergence: 782 commits ahead on the `develop` side and 25 commits behind relative to the common ancestry. These are ancestry counts, not counts of missing features or files.
@@ -35,26 +35,28 @@ A recursive Git tree comparison was performed using the exact commit tree SHAs a
 
 | Tree relationship | Count |
 |---|---:|
-| Same path and identical blob SHA | 350 |
-| Same path, different blob SHA | 16 |
+| Same path and identical blob SHA | 348 |
+| Same path, different blob SHA | 18 |
 | Present only on `main` | 16 |
-| Present only on `develop` | 68 |
+| Present only on `develop` | 69 |
 
-The 68 develop-only paths are largely the Schedule CSS extraction, split style-ownership suites, development governance/roadmap/release documents, browser visual smoke fixture, and Staging-specific migration/test artifacts. They are not 68 missing Production features.
+The 69 develop-only paths are largely the Schedule CSS extraction, split style-ownership suites, development governance/roadmap/release documents, browser visual smoke fixture, and Staging-specific migration/test artifacts. They are not 68 missing Production features.
 
 The 16 main-only paths are:
 - 13 Production-branch migration files listed in section 4.
 - 2 historical Production release review documents.
 - 1 Production-specific availability-removal migration test.
 
-The 16 same-path/different-blob files are:
+The 18 same-path/different-blob files are:
 
 - `.github/workflows/phase-1-push-security-validation.yml`
 - `.github/workflows/staging-qa-validation.yml`
 - `docs/release/RELEASE_PROCESS.md`
+- `src/features/availability/components/AvailabilityWorkspace.css`
 - `src/features/schedule/components/ScheduleWorkspace.css`
 - `src/features/schedule/components/ScheduleWorkspace.tsx`
 - `src/styles/dark-theme.css`
+- `src/styles/shared-components.css`
 - `tests/architecture/featureDependencyGraph_test.ts`
 - `tests/availability/recurringWeekPatternsMigration_test.ts`
 - `tests/availability/removalApprovalAndInboxFilters_test.ts`
@@ -258,7 +260,7 @@ The 27 November `e973f5af` snapshot has been superseded by the 28 November exact
 
 Both were independent CSS/test reimplementations against the extracted `develop` stylesheets. Neither changed `main`, application behavior, database migrations, or Production configuration.
 
-**Current 28 November tree snapshot:** `main` HEAD `8ac0e305baa56092cffb436ba8d052cc76e96658` / tree `5bd6caea8f97ff25d0fad92e200f214498804ea6`; `develop` HEAD `62bea7633c4237ce6f53a90b9014cc04577e9d8e` / tree `a75bab15c0bf702d5bfb3f1669e6dc646a753dea`. The recursive comparison is complete (not truncated): 350 identical path/blob pairs, 16 same-path/different-blob files, 16 main-only files, and 68 develop-only files. The 16 main-only files remain the 13 Production migration files, two historical release reviews, and one Production-specific availability-removal test. Regenerate the recursive tree comparison and release manifest from fresh branch SHAs immediately before constructing any release candidate.
+**Current 28 November tree snapshot (after PR #326):** `main` HEAD `8ac0e305baa56092cffb436ba8d052cc76e96658` / tree `5bd6caea8f97ff25d0fad92e200f214498804ea6`; `develop` HEAD `a4e8c241afd08a1a052f8c2dff657bd23a289302` / tree `6b9a1d6ba242049814c47130ee379c633c002780`. The recursive comparison is complete (not truncated): 348 identical path/blob pairs, 18 same-path/different-blob files, 16 main-only files, and 69 develop-only files. The 16 main-only files remain the 13 Production migration files, two historical release reviews, and one Production-specific availability-removal test. Regenerate the recursive tree comparison and release manifest from fresh branch SHAs immediately before constructing any release candidate.
 
 ### 28 November 2026 — latest develop follow-up
 
@@ -274,8 +276,10 @@ Both were independent CSS/test reimplementations against the extracted `develop`
 | [#320](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/320) | Remove superseded Personal Schedule summary mobile rules | 576cf00bdedff0d319e63de7bc3864a7697fff4c | All five required workflows passed after correcting test fixture tuple ownership |
 | [#322](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/322) | Move Bulk Assignment row-action dark palette into Schedule ownership | 3eed058c8757252f99b90df27079a22a75de2941 | All five required workflows passed on the updated develop baseline |
 | [#323](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/323) | Expand visual acceptance matrix and correct the Bulk Assignment Select column width | 62bea7633c4237ce6f53a90b9014cc04577e9d8e | All five required workflows passed; 96 layout checks and 24 screenshots reviewed |
+| [#325](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/325) | Remove no-op Personal Schedule My Days grid positioning | 9236aa76099ba0f3ccadaae2d1ce7ef98996f6c9 | All five required workflows passed; active single-column layout and typography preserved |
+| [#326](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/326) | Move Availability-only bulk servant list styles out of shared CSS and remove unrendered Schedule rules | a4e8c241afd08a1a052f8c2dff657bd23a289302 | All five required workflows passed after correcting stale ownership assertions; visual guardrails passed |
 
 PR #321 was closed unmerged because its branch was based on the pre-#320 develop commit. Its intended row-action theme ownership change was reimplemented against the current base in PR #322. No original stale-base branch was merged.
 
-The expanded browser fixture is an unauthenticated representative DOM/CSS check, not a live application or authenticated workflow test. Authenticated visual/pixel-diff acceptance remains deferred until a dedicated non-Production test identity and approved environment are available. The M2.1 extraction count remains 40. No Production deployment, database migration, data operation, AI Worker deployment, or Vercel configuration change was performed.
+The expanded browser fixture is an unauthenticated representative DOM/CSS check, not a live application or authenticated workflow test. Authenticated visual/pixel-diff acceptance remains deferred until a dedicated non-Production test identity and approved environment are available. The M2.1 extraction count remains 40; PRs #325 and #326 are cascade/ownership cleanup, not new extractions. The final 28 November recursive tree comparison is 348 identical blobs, 18 same-path/different-blob files, 16 main-only files, and 69 develop-only files. No Production deployment, database migration, data operation, AI Worker deployment, or Vercel configuration change was performed.
 
