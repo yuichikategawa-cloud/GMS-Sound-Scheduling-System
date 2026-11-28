@@ -115,6 +115,7 @@ try {
             sidebarDisplay: sidebar ? getComputedStyle(sidebar).display : "missing",
             contentColor: content ? getComputedStyle(content).color : "",
             matrix: (() => { const node = active?.querySelector(".bulk-matrix-wrap"); return node ? { scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, overflowX: getComputedStyle(node).overflowX } : null; })(),
+            matrixSelectHeaderWidth: (() => { const node = active?.querySelector(".bulk-matrix thead th:first-child"); return node ? node.getBoundingClientRect().width : 0; })(),
             bulkControls: (() => { const node = active?.querySelector(".church-bulk-controls"); return node ? { display: getComputedStyle(node).display, columns: getComputedStyle(node).gridTemplateColumns } : null; })(),
             rowActionBackground: (() => { const node = active?.querySelector(".bulk-row-action"); return node ? getComputedStyle(node).backgroundColor : ""; })(),
             dangerActionBackground: (() => { const node = active?.querySelector(".bulk-row-action.danger"); return node ? getComputedStyle(node).backgroundColor : ""; })(),
@@ -130,6 +131,7 @@ try {
         if (metrics.activeLeft < -1 || metrics.activeRight > viewport.width + 1) failures.push(prefix + ": active feature is outside the viewport");
         if (viewport.width <= 760 && metrics.mobileNavDisplay === "none") failures.push(prefix + ": mobile navigation is hidden");
         if (viewport.width > 760 && metrics.sidebarDisplay === "none") failures.push(prefix + ": desktop sidebar is hidden");
+        if (screen === "schedule-bulk" && metrics.matrixSelectHeaderWidth < 54) failures.push(prefix + ": Bulk Assignment Select column must be wide enough for its header label");
         if (screen === "schedule-bulk" && viewport.width <= 760) {
           if (!metrics.matrix || metrics.matrix.overflowX !== "auto") failures.push(prefix + ": Bulk Assignment matrix must retain its horizontal scroll container");
           if (metrics.matrix && metrics.matrix.scrollWidth <= metrics.matrix.clientWidth) failures.push(prefix + ": Bulk Assignment matrix must overflow inside its own scroll container");
