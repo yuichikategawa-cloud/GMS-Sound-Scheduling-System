@@ -283,9 +283,12 @@ Deno.test("Bulk assignment matrix columns and monthly workload editor keep balan
     panels.includes('<col className="bulk-col-actions"/>'),
     "Bulk assignment columns must be explicitly defined instead of relying on content-driven auto sizing.");
   assert(matrixCss.includes("table-layout:fixed!important") &&
-    matrixCss.includes(".bulk-matrix col.bulk-col-service{width:13%}") &&
-    matrixCss.includes(".bulk-matrix col.bulk-col-role{width:18%"),
-    "The bulk assignment table must retain balanced fixed widths for service, date and role columns.");
+    matrixCss.includes(".bulk-matrix col.bulk-col-select{width:6.5%}") &&
+    matrixCss.includes(".bulk-matrix col.bulk-col-service{width:12%}") &&
+    matrixCss.includes(".bulk-matrix col.bulk-col-date{width:10%}") &&
+    matrixCss.includes(".bulk-matrix col.bulk-col-role{width:17%") &&
+    matrixCss.includes(".bulk-matrix col.bulk-col-actions{width:18.5%}"),
+    "The bulk assignment table must retain balanced fixed widths, including a readable Select header column.");
 
   assert(servantPanel.includes('className="servant-monthly-serving-limit-save"') &&
     servantPanel.includes('className="servant-monthly-serving-limit-controls"'),
