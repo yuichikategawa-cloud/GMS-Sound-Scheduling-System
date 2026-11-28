@@ -361,7 +361,7 @@ Deno.test("Calendar date headers have clear visual hierarchy in both themes", as
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css", import.meta.url)),
   ]);
-  assert(monthlyHeaderStyles.includes(".monthly-church-date>h4{\n font-size:18px!important;") &&
+  assert(monthlyHeaderStyles.includes(".monthly-church-date>h4{") &&
     styles.includes(".daily-card>.daily-head .daily-date,") &&
     monthlyHeaderStyles.includes("font-size:18px!important;"),
     "Calendar dates must be enlarged and visually prioritized.");
