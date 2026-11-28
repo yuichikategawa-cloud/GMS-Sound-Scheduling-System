@@ -31,3 +31,35 @@
 :root[data-theme="dark"] .my-upcoming-item.category-aog{background:color-mix(in srgb,#8062c7 25%,#202f46)!important;border-color:color-mix(in srgb,#8062c7 65%,#40516d)!important;border-left-color:#b39af0!important}
 :root[data-theme="dark"] .my-upcoming-item.category-regular{background:color-mix(in srgb,#39865d 25%,#202f46)!important;border-color:color-mix(in srgb,#39865d 65%,#40516d)!important;border-left-color:#65c58b!important}
 :root[data-theme="dark"] .my-upcoming-item.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important}
+
+/* Schedule-owned request actions for Personal Schedule upcoming assignments. */
+
+
+/* Distinct actions: blue for swapping, warm amber for replacement. */
+.my-upcoming-actions .request-swap-action{
+  background:#eaf2ff!important;border:1px solid #9bb9e8!important;color:#244f91!important;
+}
+
+.my-upcoming-actions .request-swap-action:hover{
+  background:#dceaff!important;border-color:#739bd8!important;
+}
+
+.my-upcoming-actions .request-replacement-action{
+  background:#fff1e6!important;border:1px solid #edb58c!important;color:#934516!important;
+}
+
+.my-upcoming-actions .request-replacement-action:hover{
+  background:#ffe5d2!important;border-color:#df9864!important;
+}
+
+:root[data-theme="dark"] .my-upcoming-actions .request-swap-action{
+  background:#263e62!important;border-color:#557db6!important;color:#d8e8ff!important;
+}
+
+:root[data-theme="dark"] .my-upcoming-actions .request-swap-action:hover{background:#304d78!important}
+
+:root[data-theme="dark"] .my-upcoming-actions .request-replacement-action{
+  background:#513a2d!important;border-color:#956344!important;color:#ffe0c8!important;
+}
+
+:root[data-theme="dark"] .my-upcoming-actions .request-replacement-action:hover{background:#624531!important}
