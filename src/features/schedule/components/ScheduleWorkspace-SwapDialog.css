@@ -90,3 +90,23 @@
 :root[data-theme="dark"] .swap-modal .swap-exchange-side>small{color:#c4d1e3}
 :root[data-theme="dark"] .swap-modal .swap-exchange-side>span{border-color:#40516d}
 @media(max-width:520px){.swap-modal .swap-exchange-preview{grid-template-columns:minmax(0,1fr)}.swap-modal .swap-exchange-arrow{transform:rotate(90deg);min-height:24px}.swap-modal .swap-exchange-side>strong{font-size:16px}}
+
+/* Schedule-owned green included-state for direct-swap source selection. */
+
+
+/* Swap modal source services follow the approved green included-state colour. */
+.swap-modal .swap-source-primary{border-left:3px solid #279b62;background:#edf8f1}
+
+.swap-modal .swap-source-primary strong{color:#176b43}
+
+.swap-modal .swap-source-option span{display:grid;gap:4px;min-width:0}
+
+.swap-modal .swap-source-option strong{line-height:1.3}
+
+.swap-modal .swap-source-option small{display:block;line-height:1.35}
+
+.swap-modal .swap-source-option input[type=checkbox]{align-self:center}
+
+:root[data-theme="dark"] .swap-modal .swap-source-primary{background:#183d31;border-color:#42a878}
+
+:root[data-theme="dark"] .swap-modal .swap-source-primary strong{color:#b9f2d2}
