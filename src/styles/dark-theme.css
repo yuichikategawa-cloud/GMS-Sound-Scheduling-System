@@ -89,25 +89,15 @@
 
 /* Shared secondary actions and status chips. */
 :root[data-theme="dark"] .btn.secondary,
-:root[data-theme="dark"] .icon-btn,
-:root[data-theme="dark"] .bulk-row-action{
+:root[data-theme="dark"] .icon-btn{
   background:#283750!important;
   color:#e5ebf6!important;
   border-color:#465670!important;
 }
 :root[data-theme="dark"] .btn.secondary:hover,
-:root[data-theme="dark"] .icon-btn:hover,
-:root[data-theme="dark"] .bulk-row-action:hover{
+:root[data-theme="dark"] .icon-btn:hover{
   background:#364764!important;
   color:#fff!important;
-}
-:root[data-theme="dark"] .bulk-row-action.danger{
-  background:#482d38!important;
-  border-color:#734653!important;
-  color:#ffc1ca!important;
-}
-:root[data-theme="dark"] .bulk-row-action.danger:hover{
-  background:#5b3542!important;
 }
 
 /* Shared status chip palette. */
