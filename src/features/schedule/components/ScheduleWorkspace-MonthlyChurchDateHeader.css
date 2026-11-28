@@ -1,53 +1,43 @@
-/* Monthly church date header presentation: theme surfaces, date hierarchy, and responsive count text.
+/* Monthly church date header presentation: canonical theme surfaces and responsive hierarchy.
    The monthly date-group container and daily calendar header remain in their shared owners. */
 .monthly-church-date>h4{
- display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0;padding:10px 12px;
- border:1px solid var(--line,#dce3ee);border-radius:9px;background:var(--surface,#f8fafc);
- color:var(--ink,#27354d);font-size:12px;
-}
-.monthly-church-date>h4 span{color:var(--muted,#68758b);font-size:10px;font-weight:600}
-:root[data-theme="dark"] .monthly-church-date>h4{background:#202e44;border-color:#40516d;color:#f0f4fb}
-:root[data-theme="dark"] .monthly-church-date>h4 span{color:#c2cee0}
-@media(max-width:600px){
- .monthly-church-date>h4{padding:9px 10px}
-}
-.monthly-church-date>h4{padding:12px 14px;font-size:14px;line-height:1.4;}
-.monthly-church-date>h4 span{font-size:11px;}
-@media(max-width:600px){
- .monthly-church-date>h4{font-size:16px!important;line-height:1.4;padding:13px 14px!important}
- .monthly-church-date>h4 span{font-size:13px!important}
-}
-.monthly-church-date>h4{
- background:#eef0ff!important;
- border:1px solid #c6c8f4!important;
- border-left:5px solid #7772df!important;
- border-radius:10px!important;
- color:#25284f!important;
- box-shadow:0 3px 10px rgba(42,45,105,.09)!important;
-}
-.monthly-church-date>h4 span{color:#555a91!important}
-:root[data-theme="dark"] .monthly-church-date>h4{
- background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important;
- border-color:#59658a!important;
- border-left-color:#b2aaff!important;
- color:#f7f6ff!important;
- box-shadow:0 3px 12px rgba(0,0,0,.2)!important;
-}
-:root[data-theme="dark"] .monthly-church-date>h4 span{color:#d7d4ff!important}
-.monthly-church-date>h4{
- font-size:18px!important;
- font-weight:850!important;
- line-height:1.35!important;
- letter-spacing:.01em;
- padding:13px 15px!important;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
+  margin:0;
+  padding:13px 15px;
+  border:1px solid #c6c8f4!important;
+  border-left:5px solid #7772df!important;
+  border-radius:10px!important;
+  background:#eef0ff!important;
+  color:#25284f!important;
+  box-shadow:0 3px 10px rgba(42,45,105,.09)!important;
+  font-size:18px!important;
+  font-weight:850!important;
+  line-height:1.35!important;
+  letter-spacing:.01em;
 }
 .monthly-church-date>h4 span{
- font-size:12px!important;
- font-weight:650!important;
+  color:#555a91!important;
+  font-size:12px!important;
+  font-weight:650!important;
 }
-:root[data-theme="dark"] .monthly-church-date>h4{color:#f4d58a!important}
-:root[data-theme="dark"] .monthly-church-date>h4 span{color:#cbd8eb!important}
+:root[data-theme="dark"] .monthly-church-date>h4{
+  background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important;
+  border-color:#59658a!important;
+  border-left-color:#b2aaff!important;
+  color:#f4d58a!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.2)!important;
+}
+:root[data-theme="dark"] .monthly-church-date>h4 span{
+  color:#cbd8eb!important;
+}
 @media(max-width:600px){
- .monthly-church-date>h4{font-size:18px!important;padding:12px 13px!important}
- .monthly-church-date>h4 span{font-size:12px!important}
+  .monthly-church-date>h4{
+    padding:12px 13px!important;
+  }
+  .monthly-church-date>h4 span{
+    font-size:12px!important;
+  }
 }
