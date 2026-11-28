@@ -8,13 +8,13 @@
   width:100%;
   table-layout:fixed!important;
 }
-.bulk-matrix col.bulk-col-select{width:3%}
-.bulk-matrix col.bulk-col-service{width:13%}
-.bulk-matrix col.bulk-col-date{width:11%}
-.bulk-matrix col.bulk-col-role{width:18%}
-.bulk-matrix col.bulk-col-role:nth-of-type(5){width:19.5%}
-.bulk-matrix col.bulk-col-role:nth-of-type(6){width:19%}
-.bulk-matrix col.bulk-col-actions{width:16.5%}
+.bulk-matrix col.bulk-col-select{width:6.5%}
+.bulk-matrix col.bulk-col-service{width:12%}
+.bulk-matrix col.bulk-col-date{width:10%}
+.bulk-matrix col.bulk-col-role{width:17%}
+.bulk-matrix col.bulk-col-role:nth-of-type(5){width:18%}
+.bulk-matrix col.bulk-col-role:nth-of-type(6){width:18%}
+.bulk-matrix col.bulk-col-actions{width:18.5%}
 .bulk-matrix th,
 .bulk-matrix td{
   min-width:0;
