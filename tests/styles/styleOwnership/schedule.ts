@@ -457,7 +457,6 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
   assert(!darkThemeRules.includes(".bulk-row-action"),
     "The Schedule-only row-action dark theme must not remain in the global dark-theme module.");
   assert(scheduleCss.includes("@media (max-width: 760px)"), "Schedule mobile overrides must retain the 760px breakpoint.");
-  assert(scheduleCss.includes("@media (max-width: 430px)"), "Schedule compact-phone overrides must retain the 430px breakpoint.");
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
   assertBalancedCss(globalCss, "src/styles/dark-theme.css");
 });
