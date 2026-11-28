@@ -888,6 +888,13 @@ Deno.test("Personal upcoming assignment typography and responsive refinements ha
   ]) {
     assert(typographyCss.includes(selector), "Upcoming assignment typography stylesheet must own " + selector);
   }
+  assert(typographyCss.includes(".my-upcoming-info b{\n  font-size:17px;\n  line-height:1.35;\n}"),
+    "The canonical desktop upcoming-assignment name typography must remain 17px with its original line height.");
+  assert(!typographyCss.includes("font-size:16px;\n  line-height:1.35;") &&
+    !typographyCss.includes("@media(max-width:520px){\n  .my-upcoming-info b{font-size:15px}\n}"),
+    "Superseded 16px desktop and 15px narrow-screen name rules must not return.");
+  assert(typographyCss.includes("@media(max-width:520px){\n  .my-upcoming-info b{font-size:16px}\n}"),
+    "The canonical 16px narrow-screen name size must remain active.");
   assert(!workspaceCss.includes(".my-upcoming-info b{"), "Desktop upcoming assignment typography must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(".my-upcoming-panel{padding:17px!important}"), "Upcoming panel mobile refinements must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(".my-upcoming-actions .btn{min-height:40px"), "Upcoming action-button mobile refinements must not remain in the main stylesheet.");
