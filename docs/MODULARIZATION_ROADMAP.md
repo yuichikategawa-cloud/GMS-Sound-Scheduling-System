@@ -3,8 +3,8 @@
 **Document owner:** GMS Sound Scheduling System engineering process  
 **Established:** 26 November 2026 (Asia/Jakarta)  
 **Target integration branch:** `develop`  
-**Current integration commit:** `f2211554b6b349f4c47b96d0bc253365d86c1a0b`  
-**Status:** M1 complete; M2.1 Schedule Workspace CSS in progress.
+**Current integration commit:** `62bea7633c4237ce6f53a90b9014cc04577e9d8e`  
+**Status:** M1 complete; M2.1 automated cascade/ownership and responsive visual matrix validated; authenticated live-app acceptance remains deferred pending an approved non-Production test identity/environment.
 
 > This is the single source of truth for the application modularity improvement process. Every implementation milestone must be planned, updated, evidenced, and closed in this document. Do not rely on chat history as the project status record.
 
@@ -639,3 +639,47 @@ At `develop` after PR #286, `ScheduleWorkspace.css` measures 54,096 characters /
 
 
 **Main CSS cleanup audit closure — 27 Nov 2026:** All main PRs #288–#297 have now been individually reviewed against the current develop architecture. Develop reimplementations are merged for #288–#292 (#306), the verified subset of #293 (#307), #294 (#308), #296 (#301), and #297 (#303). #295 was correctly classified as no-port-needed because develop already contains only the final canonical rules. This closes the main-only CSS cleanup candidate list without importing main history. The remaining M2.1 exit work is the comprehensive final cascade/ownership review, full responsive light/dark visual acceptance, and authenticated live-app acceptance when the approved non-Production test identity/environment is available. The extraction count remains 40; these PRs are cascade cleanup, not new extractions.
+
+## 8. Latest reconciliation — 28 November 2026 (after PR #323)
+
+**Current develop integration SHA:** 62bea7633c4237ce6f53a90b9014cc04577e9d8e  
+**Production main remains:** 8ac0e305baa56092cffb436ba8d052cc76e96658  
+**M2.1 extraction count:** 40 (unchanged; the PRs below are cascade/ownership cleanup and validation, not new extractions).
+
+### Completed Schedule cascade and ownership work
+
+| PR | Result | Merge commit | Scope |
+|---|---|---|---|
+| [#313](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/313) | Merged | aaab1ad1e3cfb02912bcef9ac8f1222079f1d565 | Consolidated duplicate Personal Upcoming dark-theme declarations and removed empty media-query blocks. |
+| [#314](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/314) | Merged | 6d1616e017dc3b745212bebbf05c779d520ab5a8 | Corrected Schedule workspace tabs to four desktop columns and two narrow-screen columns. |
+| [#315](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/315) | Merged | 0e228ecc5f3178c9c9c9d49ebf6c2d5eca44617a | Consolidated the monthly church date header's light, dark, and mobile cascade. |
+| [#316](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/316) | Merged | 91d32a576b256d18d86be272f85ad31703f5d3b4 | Removed flex-only Church-wide action refinements superseded by the responsive grid. |
+| [#317](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/317) | Merged | f654b08d6521dfd3dc4419414ff24fe937ec6cc6 | Removed superseded Personal Upcoming assignment typography declarations and aligned the architecture assertion with the canonical 5px My Next church rail. |
+| [#318](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/318) | Merged | dcea86cd86d8410fb44fa207cc31fe657537c4e8 | Removed redundant My Days mobile grid and number declarations. |
+| [#319](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/319) | Merged | f654b08d6521dfd3dc4419414ff24fe937ec6cc6 | Consolidated the My Next card's church identity rail into one 5px declaration. |
+| [#320](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/320) | Merged | 576cf00bdedff0d319e63de7bc3864a7697fff4c | Removed superseded Personal Schedule summary mobile two-column/label/number rules while preserving the active single-column summary and vertical alignment. |
+| [#322](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/322) | Merged | 3eed058c8757252f99b90df27079a22a75de2941 | Moved Bulk Assignment row-action dark states out of the shared global theme and into the Schedule-owned stylesheet; all four palette states were preserved. |
+| [#323](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/323) | Merged | 62bea7633c4237ce6f53a90b9014cc04577e9d8e | Expanded the visual fixture to include Bulk Assignment and Personal Schedule, and corrected the Select column width discovered during screenshot review. |
+
+PR #321 was closed unmerged because it was based on the pre-#320 develop commit; the same change was cleanly reimplemented and validated against the latest base in PR #322.
+
+### Responsive visual acceptance evidence
+
+PR #323 expands tests/browser/modularityVisualSmoke.cjs to six representative screens:
+- Schedule overview
+- Schedule Bulk Assignment (matrix, Church-wide actions, monthly church date header, row actions)
+- Personal Schedule (My Days, My Next, upcoming assignments)
+- Availability
+- Servant Information
+- Requests & Inbox
+
+The fixture uses the repository's real stylesheets and representative component markup. It runs across eight viewport sizes (320, 360, 375, 390, 430, 768, 1024, and 1440 pixels) in light and dark themes: **96 layout checks**. It captures **24 screenshots** at 390x844 and 1440x900 across the six screens and two themes.
+
+Screenshot review found that the Bulk Assignment Select column was too narrow for its header at the grouped matrix's 850px minimum width. The column was widened to 6.5%, with service/date/role/action columns rebalanced to total 100%. The existing horizontal-scroll container and sticky Actions behavior remain in place. Regression assertions now protect the width and responsive behavior.
+
+All five required workflows passed on the final PR #323 head 8830ed63891b11b835449f5efdeec2685ffeb951: Phase 1 full test set, Staging QA, Monthly Smart Scheduler, Production branch validation, and Modularity visual guardrails. The visual workflow uploaded 24 screenshots as the gms-modularity-visual-evidence artifact (run 46116568515).
+
+**Acceptance boundary:** This is automated, unauthenticated CSS/DOM visual acceptance. It does not prove authenticated end-to-end application behavior or pixel parity against a live deployed app. Authenticated live-app/pixel-diff acceptance remains deferred until a dedicated non-Production test identity and approved environment are available. M2.1 remains in progress until that dependency is resolved and the remaining cross-feature ownership review is closed.
+
+No Production deployment, Production database operation, migration, AI Worker deployment, Vercel configuration change, or live environment mutation occurred during this work.
+
