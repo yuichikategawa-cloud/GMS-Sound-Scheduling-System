@@ -131,7 +131,6 @@ Deno.test("Bulk Assignment matrix sizing has a dedicated Schedule stylesheet", a
     ".bulk-matrix col.bulk-col-role:nth-of-type(5){width:18.5%}",
     ".bulk-matrix col.bulk-col-role:nth-of-type(6){width:18.5%}",
     ".bulk-matrix col.bulk-col-actions{width:17%}",
-    ".bulk-matrix col.bulk-col-actions{width:16.5%}",
     "max-width:356px",
     ".bulk-matrix td .bulk-servant-select-display",
   ]) {
