@@ -1312,3 +1312,39 @@
     vertical-align:baseline;
   }
 }
+
+
+/* Keep the assignment title on one line while retaining the right-side actions. */
+@media(min-width:1024px){
+  .my-upcoming-item{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) max-content;
+    align-items:center;
+    column-gap:18px;
+  }
+  .my-upcoming-info{
+    min-width:0;
+  }
+  .my-upcoming-info > b{
+    display:inline-flex;
+    flex-wrap:nowrap;
+    white-space:nowrap;
+    align-items:baseline;
+    column-gap:8px;
+    max-width:100%;
+  }
+  .my-upcoming-info > b .service-category-label{
+    flex:0 0 auto;
+    margin:0;
+  }
+  .my-upcoming-actions{
+    width:max-content;
+    max-width:100%;
+    justify-self:end;
+    align-self:center;
+  }
+  .my-upcoming-actions .request-cutoff-note{
+    width:max-content;
+    max-width:100%;
+  }
+}
