@@ -1,6 +1,8 @@
 -- Enforce the D-3 calendar-day cutoff for every newly created swap request.
 -- The cutoff is evaluated using the service calendar in Asia/Jakarta, not the
 -- database session timezone or the servant's device timezone.
+-- clock_timestamp() is intentional: unlike now(), it is evaluated at trigger
+-- execution time, including after any lock wait that crosses the WIB cutoff.
 BEGIN;
 
 CREATE OR REPLACE FUNCTION public.gms_enforce_swap_request_d3_cutoff()
@@ -24,7 +26,7 @@ BEGIN
     RAISE EXCEPTION 'The original service for this swap request could not be found';
   END IF;
 
-  IF v_service_date < ((now() AT TIME ZONE 'Asia/Jakarta')::date + 3) THEN
+  IF v_service_date < ((clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date + 3) THEN
     RAISE EXCEPTION 'Swap requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed';
   END IF;
 
