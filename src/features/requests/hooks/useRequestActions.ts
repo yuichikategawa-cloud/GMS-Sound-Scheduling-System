@@ -79,6 +79,16 @@ export function useRequestActions({
       "Reason (optional)",
     );
     if (note === null) return;
+    // The reason dialog may remain open across midnight; validate again at
+    // the actual submission boundary, not only when the dialog is opened.
+    if (!isScheduleUpcoming(schedule.service_date, schedule.start_time)) {
+      setMessage("This service has already started. Swap and replacement requests are no longer available.");
+      return;
+    }
+    if (!isServingRequestWithinCutoff(schedule.service_date)) {
+      setMessage("Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.");
+      return;
+    }
     const { error } = await createServingRequest(client, {
       schedule_id: schedule.id,
       assignment_id: own.id,
