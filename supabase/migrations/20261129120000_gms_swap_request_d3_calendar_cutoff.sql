@@ -41,4 +41,8 @@ ON public.serving_requests
 FOR EACH ROW
 EXECUTE FUNCTION public.gms_enforce_swap_request_d3_cutoff();
 
+-- Trigger execution does not require exposing this SECURITY DEFINER function as an API.
+REVOKE ALL ON FUNCTION public.gms_enforce_swap_request_d3_cutoff()
+  FROM PUBLIC, anon, authenticated, service_role;
+
 COMMIT;
