@@ -7,12 +7,15 @@ Deno.test("swap request D-3 migration guards inserts and relevant updates at the
     "SET search_path TO 'pg_catalog', 'public'",
     "IF NEW.request_type <> 'swap' THEN",
     "FROM public.schedules s",
-    "(now() AT TIME ZONE 'Asia/Jakarta')::date + 3",
+    "(clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date + 3",
     "BEFORE INSERT OR UPDATE OF request_type, schedule_id",
     "ON public.serving_requests",
     "EXECUTE FUNCTION public.gms_enforce_swap_request_d3_cutoff()",
   ]) {
     if (!migration.includes(fragment)) throw new Error("Missing swap cutoff database safeguard: " + fragment);
+  }
+  if (migration.includes("(now() AT TIME ZONE 'Asia/Jakarta')::date + 3")) {
+    throw new Error("The cutoff must use execution-time clock_timestamp(), not transaction-start now().");
   }
 });
 
