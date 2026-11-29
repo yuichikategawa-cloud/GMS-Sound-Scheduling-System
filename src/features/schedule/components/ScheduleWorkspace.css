@@ -1249,7 +1249,7 @@
 
 
 /* My Upcoming Assignments uses its own markup, not the schedule-card selectors above. */
-@media(min-width:761px){
+@media(min-width:1024px){
   .my-upcoming-actions{
     display:flex;
     align-items:center;
@@ -1280,7 +1280,7 @@
     transform:translateY(-1px);
   }
 }
-@media(max-width:760px){
+@media(max-width:1023px){
   .my-upcoming-actions{
     display:flex;
     align-items:flex-start;
