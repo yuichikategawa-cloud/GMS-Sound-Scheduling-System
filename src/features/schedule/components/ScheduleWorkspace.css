@@ -1248,26 +1248,32 @@
 }
 
 
-/* My Upcoming Assignments uses its own markup, not the schedule-card selectors above. */
+/* My Upcoming Assignments: preserve the original right-side button position.
+   Put the cutoff note on a separate line directly beneath the two buttons. */
 @media(min-width:1024px){
   .my-upcoming-actions{
-    display:flex;
+    display:grid;
+    grid-template-columns:max-content max-content;
+    justify-content:end;
+    justify-items:stretch;
     align-items:center;
-    flex-wrap:nowrap;
-    gap:8px;
+    column-gap:8px;
+    row-gap:5px;
     width:100%;
   }
   .my-upcoming-actions .request-cutoff-note{
-    flex:0 1 auto;
-    min-width:0;
-    margin:0 0 0 auto;
+    grid-column:1 / -1;
+    justify-self:end;
+    width:max-content;
+    max-width:100%;
+    margin:0;
     text-align:right;
     white-space:nowrap;
   }
   .my-upcoming-info > b{
     display:inline-flex;
     align-items:baseline;
-    column-gap:12px;
+    column-gap:8px;
   }
   .my-upcoming-info > b .service-category-label{
     display:inline-flex;
@@ -1297,7 +1303,7 @@
     display:inline-flex;
     align-items:baseline;
     flex-wrap:wrap;
-    column-gap:9px;
+    column-gap:8px;
     row-gap:4px;
   }
   .my-upcoming-info > b .service-category-label{
