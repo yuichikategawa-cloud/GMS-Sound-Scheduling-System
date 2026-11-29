@@ -1246,3 +1246,63 @@
     gap:9px;
   }
 }
+
+
+/* My Upcoming Assignments uses its own markup, not the schedule-card selectors above. */
+@media(min-width:1024px){
+  .my-upcoming-actions{
+    display:flex;
+    align-items:center;
+    flex-wrap:nowrap;
+    gap:8px;
+    width:100%;
+  }
+  .my-upcoming-actions .request-cutoff-note{
+    flex:0 1 auto;
+    min-width:0;
+    margin:0 0 0 auto;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .my-upcoming-info > b{
+    display:inline-flex;
+    align-items:baseline;
+    column-gap:12px;
+  }
+  .my-upcoming-info > b .service-category-label{
+    display:inline-flex;
+    flex:0 0 auto;
+    align-items:center;
+    align-self:baseline;
+    margin:0;
+    line-height:1;
+    vertical-align:baseline;
+    transform:translateY(-1px);
+  }
+}
+@media(max-width:1023px){
+  .my-upcoming-actions{
+    display:flex;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .my-upcoming-actions .request-cutoff-note{
+    flex:1 0 100%;
+    margin:0;
+    text-align:left;
+    white-space:normal;
+  }
+  .my-upcoming-info > b{
+    display:inline-flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    column-gap:9px;
+    row-gap:4px;
+  }
+  .my-upcoming-info > b .service-category-label{
+    flex:0 0 auto;
+    margin:0;
+    vertical-align:baseline;
+  }
+}
