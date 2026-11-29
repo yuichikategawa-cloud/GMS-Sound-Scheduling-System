@@ -11,6 +11,8 @@ Deno.test("swap request D-3 migration guards inserts and relevant updates at the
     "BEFORE INSERT OR UPDATE OF request_type, schedule_id",
     "ON public.serving_requests",
     "EXECUTE FUNCTION public.gms_enforce_swap_request_d3_cutoff()",
+    "REVOKE ALL ON FUNCTION public.gms_enforce_swap_request_d3_cutoff()",
+    "FROM PUBLIC, anon, authenticated, service_role",
   ]) {
     if (!migration.includes(fragment)) throw new Error("Missing swap cutoff database safeguard: " + fragment);
   }
