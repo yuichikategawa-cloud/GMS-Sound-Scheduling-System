@@ -119,7 +119,7 @@ Deno.test("shared timestamp formatter keeps the shared date style and preserves 
 Deno.test("swap request D-3 cutoff uses Jakarta calendar dates and keeps all of D-3 eligible", () => {
   // Jakarta midnight is 17:00 UTC on the previous date.
   assertEqual(isSwapRequestWithinCutoff("2026-11-12", new Date("2026-11-08T17:00:00Z")), true, "D-4 must be eligible.");
-  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T17:00:00Z")), true, "D-3 must be eligible at the start of the Jakarta day.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-07T17:00:00Z")), true, "D-3 must be eligible at the start of the Jakarta day.");
   assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T16:59:59Z")), true, "D-3 must remain eligible through 23:59:59 WIB.");
   assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T17:00:00Z")), false, "D-2 must be blocked starting at 00:00 WIB.");
   assertEqual(isSwapRequestWithinCutoff("2026-11-10", new Date("2026-11-08T17:00:00Z")), false, "D-2 must be blocked.");
