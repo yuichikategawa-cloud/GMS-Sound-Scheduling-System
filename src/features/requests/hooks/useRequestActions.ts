@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ScheduleView, Servant } from "../../../types";
-import { isScheduleUpcoming, isSwapRequestWithinCutoff } from "../../../shared/formatters";
+import { isScheduleUpcoming, isServingRequestWithinCutoff } from "../../../shared/formatters";
 import type { ServingRequestRecord, ServingRequestReadMarker } from "../services/requestData";
 import {
   createServingRequest,
@@ -60,11 +60,11 @@ export function useRequestActions({
       setMessage("This service has already started. Swap and replacement requests are no longer available.");
       return;
     }
+    if (!isServingRequestWithinCutoff(schedule.service_date)) {
+      setMessage("Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.");
+      return;
+    }
     if (kind === "swap") {
-      if (!isSwapRequestWithinCutoff(schedule.service_date)) {
-        setMessage("Swap requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.");
-        return;
-      }
       setSwapDraft(schedule);
       return;
     }
@@ -107,8 +107,8 @@ export function useRequestActions({
     if (!isScheduleUpcoming(source.service_date, source.start_time)) {
       return "The original service has already started. This swap can no longer be submitted.";
     }
-    if (!isSwapRequestWithinCutoff(source.service_date)) {
-      return "Swap requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.";
+    if (!isServingRequestWithinCutoff(source.service_date)) {
+      return "Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.";
     }
     const own = source.assignments.find(assignment => assignment.servant_id === myServant.id);
     const requesterConflict = findCrossLocationAssignmentConflict(schedules, myServant.id, source.service_date, source.location_id, [source.id]);
