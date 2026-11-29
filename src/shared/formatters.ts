@@ -41,7 +41,7 @@ export function isServingRequestWithinCutoff(serviceDate: string, now = new Date
 
 /** Returns the calendar date of the D-3 request deadline, independent of device timezone. */
 export function servingRequestDeadlineDate(serviceDate: string): string {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(serviceDate);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(serviceDate);
   if (!match) return serviceDate;
   const year = Number(match[1]);
   const month = Number(match[2]);
