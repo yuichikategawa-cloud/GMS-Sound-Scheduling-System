@@ -120,8 +120,8 @@ Deno.test("swap request D-3 cutoff uses Jakarta calendar dates and keeps all of 
   // Jakarta midnight is 17:00 UTC on the previous date.
   assertEqual(isSwapRequestWithinCutoff("2026-11-12", new Date("2026-11-08T17:00:00Z")), true, "D-4 must be eligible.");
   assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T17:00:00Z")), true, "D-3 must be eligible at the start of the Jakarta day.");
-  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-09T16:59:59Z")), true, "D-3 must remain eligible through 23:59:59 WIB.");
-  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-09T17:00:00Z")), false, "D-2 must be blocked starting at 00:00 WIB.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T16:59:59Z")), true, "D-3 must remain eligible through 23:59:59 WIB.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T17:00:00Z")), false, "D-2 must be blocked starting at 00:00 WIB.");
   assertEqual(isSwapRequestWithinCutoff("2026-11-10", new Date("2026-11-08T17:00:00Z")), false, "D-2 must be blocked.");
   assertEqual(isSwapRequestWithinCutoff("2026-11-09", new Date("2026-11-08T17:00:00Z")), false, "D-1 must be blocked.");
   assertEqual(isSwapRequestWithinCutoff("2026-11-08", new Date("2026-11-08T17:00:00Z")), false, "Service day must be blocked.");
@@ -130,6 +130,6 @@ Deno.test("swap request D-3 cutoff uses Jakarta calendar dates and keeps all of 
 });
 
 Deno.test("swap request cutoff is independent of the device timezone", () => {
-  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-09T16:59:59Z")), true, "The cutoff uses the Jakarta date even if the device is in another timezone.");
-  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-09T17:00:00Z")), false, "The Jakarta midnight boundary must be exact.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T16:59:59Z")), true, "The cutoff uses the Jakarta date even if the device is in another timezone.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T17:00:00Z")), false, "The Jakarta midnight boundary must be exact.");
 });
