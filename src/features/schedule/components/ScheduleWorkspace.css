@@ -1148,3 +1148,23 @@
   .daily-card>.daily-head .daily-date,
   .daily-card>.daily-head .daily-date-compact{font-size:17px!important}
 }
+
+/* Dark theme: keep the copy-previous-weekend panel on the same dark surface
+   as the Bulk Assignment Center instead of pairing a pale panel with pale text. */
+:root[data-theme="dark"] .bulk-copy-panel{
+  background:#202c42!important;
+  border-color:#465a77!important;
+  color:#edf3fc!important;
+}
+:root[data-theme="dark"] .bulk-copy-panel b{color:#f4f7fc!important;}
+:root[data-theme="dark"] .bulk-copy-panel small{color:#c5d1e3!important;}
+:root[data-theme="dark"] .bulk-copy-controls label{color:#d6e0ef!important;}
+:root[data-theme="dark"] .bulk-copy-controls input{
+  background:#111d30!important;
+  color:#f2f6fc!important;
+  border-color:#526783!important;
+}
+:root[data-theme="dark"] .bulk-copy-controls input:focus-visible{
+  outline:2px solid #a9a0ff!important;
+  outline-offset:2px;
+}
