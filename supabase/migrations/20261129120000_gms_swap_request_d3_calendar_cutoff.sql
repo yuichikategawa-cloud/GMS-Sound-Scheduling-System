@@ -23,7 +23,7 @@ BEGIN
   WHERE s.id = NEW.schedule_id;
 
   IF v_service_date IS NULL THEN
-    RAISE EXCEPTION 'The original service for this swap request could not be found';
+    RAISE EXCEPTION 'The original service for this serving request could not be found';
   END IF;
 
   IF v_service_date < ((clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date + 3) THEN
