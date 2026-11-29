@@ -17,6 +17,28 @@ export const todayInJakarta = (now = new Date()): string => {
   return `${current.year}-${current.month}-${current.day}`;
 };
 
+
+/** Swap requests are accepted through the end of D-3 in Asia/Jakarta. */
+export function isSwapRequestWithinCutoff(serviceDate: string, now = new Date()): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(serviceDate);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const dateCheck = new Date(0);
+  dateCheck.setUTCFullYear(year, month - 1, day);
+  dateCheck.setUTCHours(0, 0, 0, 0);
+  if (dateCheck.toISOString().slice(0, 10) !== serviceDate) return false;
+
+  const today = todayInJakarta(now);
+  const todayMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(today);
+  if (!todayMatch) return false;
+  const todayUtc = Date.UTC(Number(todayMatch[1]), Number(todayMatch[2]) - 1, Number(todayMatch[3]));
+  const serviceUtc = Date.UTC(year, month - 1, day);
+  const calendarDaysUntilService = Math.round((serviceUtc - todayUtc) / 86_400_000);
+  return calendarDaysUntilService >= 3;
+}
+
 /** True only while a service's Asia/Jakarta start time is still in the future. */
 export function isScheduleUpcoming(serviceDate: string, startTime: string, now = new Date()): boolean {
   const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(serviceDate);
