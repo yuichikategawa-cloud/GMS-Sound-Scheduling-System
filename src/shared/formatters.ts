@@ -18,8 +18,8 @@ export const todayInJakarta = (now = new Date()): string => {
 };
 
 
-/** Swap requests are accepted through the end of D-3 in Asia/Jakarta. */
-export function isSwapRequestWithinCutoff(serviceDate: string, now = new Date()): boolean {
+/** Swap and replacement requests are accepted through the end of D-3 in Asia/Jakarta. */
+export function isServingRequestWithinCutoff(serviceDate: string, now = new Date()): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(serviceDate);
   if (!match) return false;
   const year = Number(match[1]);
@@ -38,6 +38,9 @@ export function isSwapRequestWithinCutoff(serviceDate: string, now = new Date())
   const calendarDaysUntilService = Math.round((serviceUtc - todayUtc) / 86_400_000);
   return calendarDaysUntilService >= 3;
 }
+
+/** Backwards-compatible alias for existing swap-specific callers and tests. */
+export const isSwapRequestWithinCutoff = isServingRequestWithinCutoff;
 
 /** True only while a service's Asia/Jakarta start time is still in the future. */
 export function isScheduleUpcoming(serviceDate: string, startTime: string, now = new Date()): boolean {
