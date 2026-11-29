@@ -14,7 +14,7 @@ Deno.test("swap and replacement request D-3 migration guards inserts and relevan
     "REVOKE ALL ON FUNCTION public.gms_enforce_serving_request_d3_cutoff()",
     "FROM PUBLIC, anon, authenticated, service_role",
   ]) {
-    if (!migration.includes(fragment)) throw new Error("Missing swap cutoff database safeguard: " + fragment);
+    if (!migration.includes(fragment)) throw new Error("Missing serving-request cutoff database safeguard: " + fragment);
   }
   if (migration.includes("(now() AT TIME ZONE 'Asia/Jakarta')::date + 3")) {
     throw new Error("The cutoff must use execution-time clock_timestamp(), not transaction-start now().");
@@ -22,7 +22,7 @@ Deno.test("swap and replacement request D-3 migration guards inserts and relevan
 });
 
 Deno.test("request cutoff migration excludes unrelated request types and leaves existing request status transitions alone", () => {
-  if (!migration.includes("IF NEW.request_type <> 'swap' THEN")) {
+  if (!migration.includes("IF NEW.request_type NOT IN ('swap', 'replacement') THEN")) {
     throw new Error("The database guard must explicitly cover both supported request types.");
   }
   if (migration.includes("UPDATE public.serving_requests SET status")) {
