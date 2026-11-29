@@ -1181,3 +1181,30 @@
 :root[data-theme="dark"] .request-cutoff-note{
   color:#c5d1e3!important;
 }
+
+
+/* Closed swap/replacement actions must look unmistakably disabled in both themes. */
+.my-upcoming-actions button.request-swap-action:disabled,
+.my-upcoming-actions button.request-replacement-action:disabled,
+.servant-card-actions button.request-swap-action:disabled,
+.servant-card-actions button.request-replacement-action:disabled{
+  background:#e5e7eb!important;
+  background-image:none!important;
+  border:1px solid #cbd5e1!important;
+  color:#64748b!important;
+  opacity:1!important;
+  box-shadow:none!important;
+  filter:none!important;
+  cursor:not-allowed!important;
+  pointer-events:none;
+  text-shadow:none!important;
+}
+:root[data-theme="dark"] .my-upcoming-actions button.request-swap-action:disabled,
+:root[data-theme="dark"] .my-upcoming-actions button.request-replacement-action:disabled,
+:root[data-theme="dark"] .servant-card-actions button.request-swap-action:disabled,
+:root[data-theme="dark"] .servant-card-actions button.request-replacement-action:disabled{
+  background:#3b4658!important;
+  background-image:none!important;
+  border-color:#56647a!important;
+  color:#aeb9c9!important;
+}
