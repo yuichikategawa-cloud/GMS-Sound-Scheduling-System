@@ -1402,3 +1402,35 @@
     transform:none;
   }
 }
+
+
+/* Keep closed-window buttons on the exact same right edge as open actions.
+   A spanning deadline grid item must not affect the button tracks' intrinsic sizing. */
+@media(min-width:1024px){
+  .my-upcoming-actions{
+    display:flex;
+    flex-flow:row wrap;
+    justify-content:flex-end;
+    align-items:center;
+    gap:5px 8px;
+    width:100%;
+    max-width:none;
+  }
+  .my-upcoming-actions > button{
+    flex:0 0 auto;
+    width:auto!important;
+    min-width:0!important;
+    justify-self:auto;
+    white-space:nowrap;
+  }
+  .my-upcoming-actions .request-cutoff-note{
+    display:block;
+    flex:0 0 100%;
+    width:100%;
+    max-width:100%;
+    align-self:stretch;
+    margin:0;
+    text-align:right;
+    white-space:nowrap;
+  }
+}
