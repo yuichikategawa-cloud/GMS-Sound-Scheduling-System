@@ -1208,3 +1208,41 @@
   border-color:#56647a!important;
   color:#aeb9c9!important;
 }
+
+
+/* Desktop: keep the closed-window deadline at the far edge of the action row. */
+@media(min-width:761px){
+  .servant-card-actions .request-cutoff-note{
+    flex:1 1 auto;
+    min-width:260px;
+    margin:0 0 0 auto;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .schedule-card .service-title.category-special{
+    align-items:baseline;
+    column-gap:12px;
+  }
+  .schedule-card .service-title.category-special .service-category-label{
+    display:inline-flex;
+    align-items:center;
+    align-self:baseline;
+    line-height:1;
+    vertical-align:baseline;
+    padding:3px 7px;
+    margin:0;
+    transform:translateY(-1px);
+  }
+}
+@media(max-width:760px){
+  .servant-card-actions .request-cutoff-note{
+    flex:1 0 100%;
+    margin:6px 0 0;
+    text-align:left;
+    white-space:normal;
+  }
+  .schedule-card .service-title.category-special{
+    align-items:center;
+    gap:9px;
+  }
+}
