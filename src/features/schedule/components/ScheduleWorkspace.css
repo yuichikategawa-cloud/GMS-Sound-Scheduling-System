@@ -1168,3 +1168,16 @@
   outline:2px solid #a9a0ff!important;
   outline-offset:2px;
 }
+
+.request-cutoff-note{
+  display:block;
+  flex:1 0 100%;
+  margin-top:5px;
+  color:var(--text-secondary,#68758a);
+  font-size:11px;
+  font-weight:650;
+  line-height:1.4;
+}
+:root[data-theme="dark"] .request-cutoff-note{
+  color:#c5d1e3!important;
+}
