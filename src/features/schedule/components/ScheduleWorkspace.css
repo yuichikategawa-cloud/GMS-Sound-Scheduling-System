@@ -3410,12 +3410,16 @@
   }
   .my-upcoming-actions .request-cutoff-note{
     display:block;
+    box-sizing:border-box;
     flex:0 0 100%;
     width:100%;
+    min-width:0;
     max-width:100%;
     margin:0;
     text-align:right;
-    white-space:nowrap;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.4;
   }
 }
 @media(max-width:1023px){
