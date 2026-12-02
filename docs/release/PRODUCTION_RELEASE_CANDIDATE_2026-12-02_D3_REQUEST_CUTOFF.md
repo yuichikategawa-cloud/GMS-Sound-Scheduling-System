@@ -6,6 +6,9 @@
 - Preview URL: https://gms-sound-scheduling-system-el7o3c7ft-mike-s6.vercel.app
 - User approval: visual Preview explicitly approved on 2026-12-02.
 - Release branch: `release/2026-12-02-serving-request-d3-cutoff`
+- Exact candidate head: `326a5b4b0ac4e2df27751725a65d991f50ce64b6`
+- Candidate Preview: https://gms-sound-scheduling-system-1t4brva9j-mike-s6.vercel.app
+- Candidate Preview deployment: `dpl_9XYCqJYzNmYs2ZofZDeJV73c476S` (`READY`)
 - Scope: D-3 serving-request cutoff and approved upcoming-assignment visual alignment only.
 
 ## Selective application manifest
