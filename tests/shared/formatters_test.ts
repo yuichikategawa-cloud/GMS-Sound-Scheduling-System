@@ -9,6 +9,7 @@ import {
   localDateKey,
   isScheduleUpcoming,
   isServingRequestWithinCutoff,
+  isSwapRequestWithinCutoff,
   servingRequestDeadlineDate,
   shortTime,
   today,
@@ -128,12 +129,12 @@ Deno.test("swap request D-3 cutoff uses Jakarta calendar dates and keeps all of 
   assertEqual(isSwapRequestWithinCutoff("2026-11-08", new Date("2026-11-08T17:00:00Z")), false, "Service day must be blocked.");
   assertEqual(isSwapRequestWithinCutoff("invalid", new Date("2026-11-08T17:00:00Z")), false, "Invalid service dates must fail closed.");
   assertEqual(isSwapRequestWithinCutoff("2026-02-30", new Date("2026-02-01T00:00:00Z")), false, "Impossible service dates must fail closed.");
-}
+});
 
 Deno.test("swap request cutoff is independent of the device timezone", () => {
   assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T16:59:59Z")), true, "The cutoff uses the Jakarta date even if the device is in another timezone.");
   assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T17:00:00Z")), false, "The Jakarta midnight boundary must be exact.");
-}
+});
 
 Deno.test("serving request deadline helper returns the actual D-3 calendar date", () => {
   assertEqual(servingRequestDeadlineDate("2026-12-01"), "2026-11-28", "December service dates must roll back into November correctly.");
