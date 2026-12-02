@@ -6,9 +6,9 @@
 - Preview URL: https://gms-sound-scheduling-system-el7o3c7ft-mike-s6.vercel.app
 - User approval: visual Preview explicitly approved on 2026-12-02.
 - Release branch: `release/2026-12-02-serving-request-d3-cutoff`
-- Exact candidate head: `326a5b4b0ac4e2df27751725a65d991f50ce64b6`
-- Candidate Preview: https://gms-sound-scheduling-system-1t4brva9j-mike-s6.vercel.app
-- Candidate Preview deployment: `dpl_9XYCqJYzNmYs2ZofZDeJV73c476S` (`READY`)
+- Exact candidate head: `66a6287a1e12bcb1fc88581ca33f96cdb95e9273`
+- Candidate Preview: https://gms-sound-scheduling-system-nfvs0g9zu-mike-s6.vercel.app (build pending at document update)
+- Candidate Preview deployment: `dpl_Dura7CzxAuFTg4vYLRSB1fGWCe4W` (building at document update)
 - Scope: D-3 serving-request cutoff and approved upcoming-assignment visual alignment only.
 
 ## Selective application manifest
@@ -32,17 +32,17 @@ Only these reviewed paths are imported from develop. The candidate starts from t
 - Staging ledger records version `20261202162816` as `gms_serving_request_d3_calendar_cutoff`; Production does not yet record this migration.
 - Both live databases contain `public.schedules(id uuid, service_date date NOT NULL)`.
 - Both contain existing `serving_requests` triggers: a BEFORE INSERT validation trigger and an AFTER INSERT/UPDATE status-notification trigger.
-- No D-3 cutoff trigger was found on `public.serving_requests` in either environment.
+- Staging has `serving_requests_d3_cutoff` active, invoking `gms_internal.gms_enforce_serving_request_d3_cutoff()` with an empty search_path and no direct EXECUTE for application roles. Production does not yet have this trigger.
 - Candidate migration adds a separate BEFORE INSERT OR UPDATE OF request_type, schedule_id trigger; it covers `swap` and `replacement`, uses execution-time `clock_timestamp()` in Asia/Jakarta, and does not touch other request types or status-only updates.
 - No live database was changed during preparation.
 
 ## Release gates still required
 1. Review the candidate diff and CI results for the exact release PR head SHA.
-2. Run migration regression against Staging through an approved rollback-only validation path; confirm trigger interaction/order with the existing insert guard.
+2. Staging migration has been applied and recorded; verify D-3 accept/D-2 reject behavior and confirm trigger interaction/order with the existing insert guard.
 3. Verify migration preconditions and live schema on both environments; confirm the latest successful Production backup before any Production DDL.
 4. Build a Preview from this exact release candidate and run login, dashboard/schedule, swap/replacement cutoff, mobile layout, and desktop visual smoke tests.
 5. Freeze the candidate and rerun required checks after any fix.
 6. Obtain separate explicit approval for the exact Production candidate SHA and migration package before merging to `main`, applying Production DDL, or deploying Production.
 
 ## Deployment status
-Preparation only. This branch and its PR do not authorize a Production merge, database migration, or deployment.
+Preparation only. Staging contains the migration; Production remains unchanged. This branch and its PR do not authorize a Production merge, Production database migration, or Production deployment.
