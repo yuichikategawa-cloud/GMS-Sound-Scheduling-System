@@ -18,7 +18,7 @@
 | `src/features/requests/hooks/useRequestActions.ts` | Client-side guard at dialog-open and final replacement/swap submission |
 | `src/features/schedule/components/ScheduleDisplayComponents.tsx` | Disable both request actions after cutoff and show exact D-3 date |
 | `src/features/schedule/components/ScheduleWorkspace.css` | Approved SPECIAL badge alignment, disabled button alignment, deadline placement |
-| `supabase/migrations/20261129120000_gms_swap_request_d3_calendar_cutoff.sql` | Database enforcement for swap and replacement inserts/updates |
+| `supabase/migrations/20261202162816_gms_serving_request_d3_calendar_cutoff.sql` | Database enforcement for swap and replacement inserts/updates |
 | `tests/shared/formatters_test.ts` | Jakarta boundary, timezone independence, deadline-date tests |
 | `tests/requests/swapRequestD3CutoffMigration_test.ts` | Migration source regression |
 | `.github/workflows/phase-1-push-security-validation.yml` | Execute migration regression in Phase 1 CI |
@@ -29,7 +29,7 @@ Only these reviewed paths are imported from develop. The candidate starts from t
 ## Database crosswalk — read-only inspection
 - Staging project: `uurgomjrsvzfmcpsnitu`
 - Production project: `zqpmzvhudxprzdfijrtu`
-- Neither live migration ledger currently records `20261129120000_gms_swap_request_d3_calendar_cutoff`.
+- Staging ledger records version `20261202162816` as `gms_serving_request_d3_calendar_cutoff`; Production does not yet record this migration.
 - Both live databases contain `public.schedules(id uuid, service_date date NOT NULL)`.
 - Both contain existing `serving_requests` triggers: a BEFORE INSERT validation trigger and an AFTER INSERT/UPDATE status-notification trigger.
 - No D-3 cutoff trigger was found on `public.serving_requests` in either environment.
