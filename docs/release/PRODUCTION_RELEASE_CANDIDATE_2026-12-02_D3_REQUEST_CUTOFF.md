@@ -37,10 +37,10 @@ Only these reviewed paths are imported from develop. The candidate starts from t
 - No live database was changed during preparation.
 
 ## Release gates still required
-1. Review the candidate diff and CI results for the exact release PR head SHA.
-2. Staging migration has been applied and recorded; verify D-3 accept/D-2 reject behavior and confirm trigger interaction/order with the existing insert guard.
+1. Review the candidate diff and obtain fresh CI results for the exact latest release PR head SHA; existing green checks predate the migration filename alignment.
+2. Staging migration has been applied and recorded; rollback-only D-3/D-2 probes passed, including status-only updates and schedule reassignment. Repeat against the frozen final candidate before Production.
 3. Verify migration preconditions and live schema on both environments; confirm the latest successful Production backup before any Production DDL.
-4. Build a Preview from this exact release candidate and run login, dashboard/schedule, swap/replacement cutoff, mobile layout, and desktop visual smoke tests.
+4. Preview is READY from the exact application/migration/test source SHA; perform authenticated login, dashboard/schedule, swap/replacement cutoff, mobile layout, and desktop visual smoke tests.
 5. Freeze the candidate and rerun required checks after any fix.
 6. Obtain separate explicit approval for the exact Production candidate SHA and migration package before merging to `main`, applying Production DDL, or deploying Production.
 
