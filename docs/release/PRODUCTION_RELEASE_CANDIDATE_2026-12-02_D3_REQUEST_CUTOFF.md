@@ -1,0 +1,45 @@
+# Production release candidate — 2026-12-02 serving-request D-3 cutoff
+
+## Candidate identity
+- Production base: `8ac0e305baa56092cffb436ba8d052cc76e96658` (`main` at preparation time)
+- Reviewed Preview source: `9a2c2967401d5e0092621a43af3d458736591c2b` (`develop`, Preview `dpl_9ABK2PtoG8bn4twxfmRtPYix26As`)
+- Preview URL: https://gms-sound-scheduling-system-el7o3c7ft-mike-s6.vercel.app
+- User approval: visual Preview explicitly approved on 2026-12-02.
+- Release branch: `release/2026-12-02-serving-request-d3-cutoff`
+- Scope: D-3 serving-request cutoff and approved upcoming-assignment visual alignment only.
+
+## Selective application manifest
+| Path | Reason |
+|---|---|
+| `src/shared/formatters.ts` | Asia/Jakarta D-3 cutoff and actual deadline-date helpers |
+| `src/features/requests/hooks/useRequestActions.ts` | Client-side guard at dialog-open and final replacement/swap submission |
+| `src/features/schedule/components/ScheduleDisplayComponents.tsx` | Disable both request actions after cutoff and show exact D-3 date |
+| `src/features/schedule/components/ScheduleWorkspace.css` | Approved SPECIAL badge alignment, disabled button alignment, deadline placement |
+| `supabase/migrations/20261129120000_gms_swap_request_d3_calendar_cutoff.sql` | Database enforcement for swap and replacement inserts/updates |
+| `tests/shared/formatters_test.ts` | Jakarta boundary, timezone independence, deadline-date tests |
+| `tests/requests/swapRequestD3CutoffMigration_test.ts` | Migration source regression |
+| `.github/workflows/phase-1-push-security-validation.yml` | Execute migration regression in Phase 1 CI |
+| `.github/workflows/staging-qa-validation.yml` | Execute migration regression in Staging QA CI |
+
+Only these reviewed paths are imported from develop. The candidate starts from the exact Production main baseline, so Production-only migration history and release evidence are preserved.
+
+## Database crosswalk — read-only inspection
+- Staging project: `uurgomjrsvzfmcpsnitu`
+- Production project: `zqpmzvhudxprzdfijrtu`
+- Neither live migration ledger currently records `20261129120000_gms_swap_request_d3_calendar_cutoff`.
+- Both live databases contain `public.schedules(id uuid, service_date date NOT NULL)`.
+- Both contain existing `serving_requests` triggers: a BEFORE INSERT validation trigger and an AFTER INSERT/UPDATE status-notification trigger.
+- No D-3 cutoff trigger was found on `public.serving_requests` in either environment.
+- Candidate migration adds a separate BEFORE INSERT OR UPDATE OF request_type, schedule_id trigger; it covers `swap` and `replacement`, uses execution-time `clock_timestamp()` in Asia/Jakarta, and does not touch other request types or status-only updates.
+- No live database was changed during preparation.
+
+## Release gates still required
+1. Review the candidate diff and CI results for the exact release PR head SHA.
+2. Run migration regression against Staging through an approved rollback-only validation path; confirm trigger interaction/order with the existing insert guard.
+3. Verify migration preconditions and live schema on both environments; confirm the latest successful Production backup before any Production DDL.
+4. Build a Preview from this exact release candidate and run login, dashboard/schedule, swap/replacement cutoff, mobile layout, and desktop visual smoke tests.
+5. Freeze the candidate and rerun required checks after any fix.
+6. Obtain separate explicit approval for the exact Production candidate SHA and migration package before merging to `main`, applying Production DDL, or deploying Production.
+
+## Deployment status
+Preparation only. This branch and its PR do not authorize a Production merge, database migration, or deployment.
