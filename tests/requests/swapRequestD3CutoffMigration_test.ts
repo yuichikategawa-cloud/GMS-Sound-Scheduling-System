@@ -2,16 +2,16 @@ const migration = await Deno.readTextFile("supabase/migrations/20261129120000_gm
 
 Deno.test("swap and replacement request D-3 migration guards inserts and relevant updates at the database boundary", () => {
   for (const fragment of [
-    "CREATE OR REPLACE FUNCTION public.gms_enforce_serving_request_d3_cutoff()",
+    "CREATE OR REPLACE FUNCTION gms_internal.gms_enforce_serving_request_d3_cutoff()",
     "SECURITY DEFINER",
-    "SET search_path TO 'pg_catalog', 'public'",
+    "SET search_path TO ''",
     "IF NEW.request_type NOT IN ('swap', 'replacement') THEN",
     "FROM public.schedules s",
     "(clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date + 3",
     "BEFORE INSERT OR UPDATE OF request_type, schedule_id",
     "ON public.serving_requests",
-    "EXECUTE FUNCTION public.gms_enforce_serving_request_d3_cutoff()",
-    "REVOKE ALL ON FUNCTION public.gms_enforce_serving_request_d3_cutoff()",
+    "EXECUTE FUNCTION gms_internal.gms_enforce_serving_request_d3_cutoff()",
+    "REVOKE ALL ON FUNCTION gms_internal.gms_enforce_serving_request_d3_cutoff()",
     "FROM PUBLIC, anon, authenticated, service_role",
   ]) {
     if (!migration.includes(fragment)) throw new Error("Missing serving-request cutoff database safeguard: " + fragment);
