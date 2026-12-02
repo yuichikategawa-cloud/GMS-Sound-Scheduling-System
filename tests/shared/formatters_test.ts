@@ -142,4 +142,4 @@ Deno.test("serving request deadline helper returns the actual D-3 calendar date"
   assertEqual(servingRequestDeadlineDate("2026-03-01"), "2026-02-26", "Month boundaries must be handled correctly.");
   assertEqual(servingRequestDeadlineDate("2026-02-30"), "2026-02-30", "Invalid dates must be returned unchanged for safe display.");
   assertEqual(servingRequestDeadlineDate("invalid"), "invalid", "Malformed dates must be returned unchanged.");
-}
+});
