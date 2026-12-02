@@ -5,11 +5,11 @@
 -- execution time, including after any lock wait that crosses the WIB cutoff.
 BEGIN;
 
-CREATE OR REPLACE FUNCTION public.gms_enforce_serving_request_d3_cutoff()
+CREATE OR REPLACE FUNCTION gms_internal.gms_enforce_serving_request_d3_cutoff()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'pg_catalog', 'public'
+SET search_path TO ''
 AS $function$
 DECLARE
   v_service_date date;
@@ -39,10 +39,10 @@ CREATE TRIGGER serving_requests_d3_cutoff
 BEFORE INSERT OR UPDATE OF request_type, schedule_id
 ON public.serving_requests
 FOR EACH ROW
-EXECUTE FUNCTION public.gms_enforce_serving_request_d3_cutoff();
+EXECUTE FUNCTION gms_internal.gms_enforce_serving_request_d3_cutoff();
 
 -- Trigger execution does not require exposing this SECURITY DEFINER function as an API.
-REVOKE ALL ON FUNCTION public.gms_enforce_serving_request_d3_cutoff()
+REVOKE ALL ON FUNCTION gms_internal.gms_enforce_serving_request_d3_cutoff()
   FROM PUBLIC, anon, authenticated, service_role;
 
 COMMIT;
