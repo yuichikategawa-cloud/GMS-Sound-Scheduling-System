@@ -1,4 +1,4 @@
-const migration = await Deno.readTextFile("supabase/migrations/20261129120000_gms_swap_request_d3_calendar_cutoff.sql");
+const migration = await Deno.readTextFile("supabase/migrations/20261202162816_gms_serving_request_d3_calendar_cutoff.sql");
 
 Deno.test("swap and replacement request D-3 migration guards inserts and relevant updates at the database boundary", () => {
   for (const fragment of [
