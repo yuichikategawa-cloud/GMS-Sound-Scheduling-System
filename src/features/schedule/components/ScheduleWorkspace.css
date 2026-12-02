@@ -3423,6 +3423,26 @@
     line-height:1.4;
   }
 }
+/* Disabled request actions must look disabled in both themes while preserving
+   their original dimensions and right-edge alignment. */
+.my-upcoming-actions > button:disabled{
+  background:#e8edf3!important;
+  border-color:#cbd5e1!important;
+  color:#7b8794!important;
+  opacity:1!important;
+  box-shadow:none!important;
+  filter:none!important;
+  cursor:not-allowed!important;
+  pointer-events:none;
+  transform:none!important;
+}
+:root[data-theme="dark"] .my-upcoming-actions > button:disabled{
+  background:#344258!important;
+  border-color:#52627a!important;
+  color:#aab7ca!important;
+  opacity:1!important;
+  box-shadow:none!important;
+}
 @media(max-width:1023px){
   .my-upcoming-info > b{
     display:inline-flex;
