@@ -3371,7 +3371,7 @@
 @media(min-width:1024px){
   .my-upcoming-item{
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(330px,360px);
+    grid-template-columns:minmax(0,1fr) minmax(400px,440px);
     column-gap:18px;
   }
   .my-upcoming-info{min-width:0}
@@ -3417,8 +3417,9 @@
     max-width:100%;
     margin:0;
     text-align:right;
-    white-space:normal;
-    overflow-wrap:anywhere;
+    font-size:10px;
+    white-space:nowrap;
+    overflow-wrap:normal;
     line-height:1.4;
   }
 }
