@@ -1,3 +1,5 @@
+import { isScheduleUpcoming } from "../../../shared/formatters.ts";
+
 /**
  * Counts distinct assigned dates already present in the target calendar month.
  * This intentionally does not include a proposed assignment date.
@@ -26,4 +28,28 @@ export function countUniqueServingDaysForMonth(
   );
   dates.push(targetDate);
   return new Set(dates).size;
+}
+
+/**
+ * Counts distinct published serving dates that have not started yet within
+ * the target calendar month. Multiple services on one date count once.
+ */
+export function countUpcomingUniqueServingDaysForMonth(
+  schedules: readonly {
+    service_date: string;
+    start_time: string;
+    status: "draft" | "published" | undefined;
+  }[],
+  targetDate: string,
+  now = new Date(),
+): number {
+  const month = targetDate.slice(0, 7);
+  return new Set(schedules
+    .filter(schedule =>
+      schedule.status === "published" &&
+      schedule.service_date.startsWith(month) &&
+      isScheduleUpcoming(schedule.service_date, schedule.start_time, now)
+    )
+    .map(schedule => schedule.service_date)
+  ).size;
 }
