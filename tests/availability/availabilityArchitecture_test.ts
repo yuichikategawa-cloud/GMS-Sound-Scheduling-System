@@ -82,7 +82,7 @@ Deno.test("Availability overview presents date records, recurring restrictions, 
     workspace.includes('dateFilter?"Recurring restrictions on "+fmtDate(dateFilter):"Recurring restrictions"') &&
     workspace.includes("<h3>Serving preferences & eligibility</h3>"),
     "The overview must show all three availability data categories separately.");
-  assert(workspace.includes("{rows.length}") && workspace.includes("{visibleRules.length}") &&
+  assert(workspace.includes("{overviewGroups.length}") && workspace.includes("{visibleRules.length}") &&
     workspace.includes("{visiblePreferences.length}"),
     "The overview must show independent counts for all three categories.");
   assert(workspace.includes('dateFilter?"No date-specific submissions for "+fmtDate(dateFilter)+".":"No upcoming date-specific submissions yet."') &&
