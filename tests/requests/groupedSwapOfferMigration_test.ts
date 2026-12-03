@@ -77,6 +77,9 @@ Deno.test("same-day grouped swap execution exchanges both blocks atomically and 
     "WHEN a.id=ANY(v_offer.selected_assignment_ids) THEN v_req.requester_servant_id",
     "v_offer.target_service_date=v_source_schedule.service_date",
     "no-consecutive-days",
+    "gms_lock_assignment_conflict_keys",
+    "gms_lock_availability_servants",
+    "v_expected_source_ids IS DISTINCT FROM v_source_ids",
   ]) {
     if (!executor.includes(fragment)) throw new Error("Same-day grouped swap executor is missing " + fragment);
   }
