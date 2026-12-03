@@ -2,6 +2,7 @@
 
 import {
   createServingRequest,
+  createReplacementRequestBundle,
   executeServingRequestSwap,
   markServingRequestRead,
   resolveServingRequestReplacement,
@@ -69,7 +70,7 @@ function createClient(response: RequestPersistenceResponse = { error: null }): {
         },
       };
     },
-    rpc(functionName: "admin_execute_servant_swap" | "admin_resolve_replacement", args: unknown) {
+    rpc(functionName: string, args: unknown) {
       calls.rpc.push({ functionName, args });
       return Promise.resolve(response);
     },
@@ -93,6 +94,23 @@ Deno.test("serving request persistence inserts replacement requests without alte
   assertEqual(calls.from, ["serving_requests"], "Replacement requests must target the existing requests table.");
   assertEqual(calls.insert, [payload], "Replacement request payload must pass through unchanged.");
   assertSame(result.error, null, "Successful request inserts must retain a null error.");
+});
+
+Deno.test("replacement bundle persistence creates one request for all same-day assignments", async () => {
+  const { client, calls } = createClient();
+  await createReplacementRequestBundle(client, {
+    assignmentIds: ["service-3-assignment", "service-4-assignment"],
+    details: "Family commitment",
+  });
+
+  assertEqual(calls.rpc, [{
+    functionName: "create_replacement_request_bundle",
+    args: {
+      p_assignment_ids: ["service-3-assignment", "service-4-assignment"],
+      p_details: "Family commitment",
+    },
+  }], "Grouped replacement must create exactly one request through the atomic bundle RPC.");
+  assertEqual(calls.from, [], "Grouped replacement creation must not insert request rows directly.");
 });
 
 Deno.test("serving request persistence preserves all cross-date swap target fields", async () => {
