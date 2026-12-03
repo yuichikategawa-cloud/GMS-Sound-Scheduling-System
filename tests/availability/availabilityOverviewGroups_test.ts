@@ -16,20 +16,18 @@ const records: AvailabilityRecord[] = [
   { id: "single", servant_id: "mike", service_date: "2026-12-03", status: "prefer_not", notes: "Travel" },
 ];
 
-Deno.test("a multi-date availability submission is one overview row with expandable date records", () => {
+Deno.test("a multi-date, multi-servant availability action is one overview row with expandable records", () => {
   const groups = groupAvailabilityOverviewRows(records);
-  assert(groups.length === 3, "One bulk action for two servants must remain two servant-specific submissions, beside the independent single row.");
+  assert(groups.length === 2, "One bulk action across two servants must appear once, beside the independent single row.");
   const bulk = groups.find(group => group.submissionGroupId === bulkId);
-  assert(bulk?.records.length === 3, "All date-level rows must remain available inside the grouped overview entry.");
-  assert(bulk.startDate === "2026-12-01" && bulk.endDate === "2027-01-31",
-    "The compact overview entry must summarize the complete date range.");
-  const otherServant = groups.find(group => group.records[0].servant_id === "anna");
-  assert(otherServant?.records.length === 1,
-    "Rows from another servant in the same bulk action must not be folded into the first servant's row.");
+  assert(bulk?.records.length === 4, "Every date-level row for every selected servant must remain inside the one grouped overview entry.");
+  assert(new Set(bulk.records.map(record => record.servant_id)).size === 2, "The expanded group must preserve both selected servants.");
+  assert(new Set(bulk.records.map(record => record.service_date)).size === 4, "The group must count distinct dates, not person/date rows.");
+  assert(bulk.startDate === "2026-12-01" && bulk.endDate === "2027-01-31", "The compact overview entry must summarize the complete date range.");
 });
 
-Deno.test("a date filter selects the matching bulk submission but keeps its full range", () => {
+Deno.test("a date filter selects the matching bulk submission but keeps all servants and its full range", () => {
   const groups = groupAvailabilityOverviewRows(records, "2026-12-15");
   assert(groups.length === 1, "A date filter should return the one submission containing that date.");
-  assert(groups[0].records.length === 3, "Filtering must not discard other dates belonging to the selected bulk submission.");
+  assert(groups[0].records.length === 4, "Filtering must not discard other dates or servants belonging to the selected bulk submission.");
 });
