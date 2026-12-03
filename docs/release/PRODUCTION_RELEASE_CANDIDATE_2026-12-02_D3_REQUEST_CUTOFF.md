@@ -6,7 +6,7 @@
 - Preview URL: https://gms-sound-scheduling-system-el7o3c7ft-mike-s6.vercel.app
 - User approval: visual Preview explicitly approved on 2026-12-02.
 - Release branch: `release/2026-12-02-serving-request-d3-cutoff`
-- Exact candidate head: `66a6287a1e12bcb1fc88581ca33f96cdb95e9273`
+- Exact candidate head: `788e4428bb43d46564317f5302ea5cebc99fe6aa`
 - Candidate Preview: https://gms-sound-scheduling-system-nfvs0g9zu-mike-s6.vercel.app (build pending at document update)
 - Candidate Preview deployment: `dpl_Dura7CzxAuFTg4vYLRSB1fGWCe4W` (building at document update)
 - Scope: D-3 serving-request cutoff and approved upcoming-assignment visual alignment only.
@@ -40,9 +40,13 @@ Only these reviewed paths are imported from develop. The candidate starts from t
 1. Review the candidate diff and obtain fresh CI results for the exact latest release PR head SHA; existing green checks predate the migration filename alignment.
 2. Staging migration has been applied and recorded; rollback-only D-3/D-2 probes passed, including status-only updates and schedule reassignment. Repeat against the frozen final candidate before Production.
 3. Verify migration preconditions and live schema on both environments; confirm the latest successful Production backup before any Production DDL.
-4. Preview is READY from the exact application/migration/test source SHA; perform authenticated login, dashboard/schedule, swap/replacement cutoff, mobile layout, and desktop visual smoke tests.
+4. Verify a fresh Preview built from the exact candidate head; perform authenticated login, dashboard/schedule, swap/replacement cutoff, mobile layout, and desktop visual smoke tests. Any Preview built from an earlier SHA is not evidence for this head.
 5. Freeze the candidate and rerun required checks after any fix.
 6. Obtain separate explicit approval for the exact Production candidate SHA and migration package before merging to `main`, applying Production DDL, or deploying Production.
 
+## Latest candidate correction
+- Added a 30-second UI refresh and a visibility-change refresh to `MyUpcomingAssignments`, so the D-3/D-2 disabled state updates while the page remains open across midnight Asia/Jakarta. Backend enforcement and submit-time validation remain authoritative.
+- This correction changes the candidate SHA. Fresh GitHub Actions and a fresh exact-SHA Preview must be verified before visual or release acceptance.
+
 ## Deployment status
-Preparation only. Staging contains the migration; Production remains unchanged. This branch and its PR do not authorize a Production merge, Production database migration, or Production deployment.
+Preparation only. Staging contains the migration; Production remains unchanged. No manual Preview deployment was created. This branch and its PR do not authorize a Production merge, Production database migration, or Production deployment.
