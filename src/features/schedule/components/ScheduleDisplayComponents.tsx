@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
 import { CalendarDays, Pencil, Trash2, ChevronDown, AlertTriangle } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
@@ -6,6 +6,14 @@ import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff, servingReque
 import { ROLES } from "../constants";
 
 export function MyUpcomingAssignments({items,servantId,onRequest}:{items:ScheduleView[];servantId:string;onRequest:(s:ScheduleView,kind:"replacement"|"swap")=>void}){
+ const [,refreshCutoff]=useState(0);
+ useEffect(()=>{
+  const refresh=()=>refreshCutoff(value=>value+1);
+  const interval=window.setInterval(refresh,30_000);
+  const handleVisibilityChange=()=>{if(document.visibilityState==="visible")refresh();};
+  document.addEventListener("visibilitychange",handleVisibilityChange);
+  return ()=>{window.clearInterval(interval);document.removeEventListener("visibilitychange",handleVisibilityChange);};
+ },[]);
  const actionable=(s:ScheduleView)=>isScheduleUpcoming(s.service_date,s.start_time);
  const requestWindowOpen=(s:ScheduleView)=>isServingRequestWithinCutoff(s.service_date);
  const grouped=[...new Map(items.map(s=>[s.location_id,{id:s.location_id,name:s.location_name}])).values()];
