@@ -9,12 +9,13 @@ async function readRepoFile(path: string): Promise<string> {
 }
 
 Deno.test("Requests workflow orchestration is owned by its feature hook", async () => {
-  const [app, actions, persistence, swapValidation, panel] = await Promise.all([
+  const [app, actions, persistence, swapValidation, panel, swapDialog] = await Promise.all([
     readRepoFile("src/App.tsx"),
     readRepoFile("src/features/requests/hooks/useRequestActions.ts"),
     readRepoFile("src/features/requests/services/requestPersistence.ts"),
     readRepoFile("src/features/requests/services/swapValidation.ts"),
     readRepoFile("src/features/requests/components/RequestsPanel.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleDialogs.tsx"),
   ]);
 
   assert(app.includes('import { useRequestActions } from "./features/requests/hooks/useRequestActions";'),
@@ -33,6 +34,12 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     assert(actions.includes(operation), "The Requests hook must delegate " + operation + " to the persistence boundary.");
   }
   assert(swapValidation.includes("findCrossLocationAssignmentConflict"), "Swap revalidation must remain in the Requests validation service.");
+  assert(swapDialog.includes('schedule.id!==source.id') &&
+    !swapDialog.includes('schedule.service_date!==source.service_date'),
+    "The servant grouped swap dialog must allow a published target service on the same date.");
+  assert(swapDialog.includes("sourceBlockScheduleIds") &&
+    swapDialog.includes("targetBlockScheduleIds"),
+    "Same-day swap destination checks must exclude the exchanged blocks but retain unrelated cross-church conflicts.");
   assert(swapValidation.includes("isCrossDateSwap") && actions.includes("Swap cannot be approved because its target details are incomplete"),
     "Swap approval must reject incomplete targets instead of falling through to a generic request review update.");
 
