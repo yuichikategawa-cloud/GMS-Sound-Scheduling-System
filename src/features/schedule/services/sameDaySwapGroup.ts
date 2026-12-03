@@ -132,7 +132,6 @@ export function findSameDaySwapGroup(input: FindSameDaySwapGroupInput): SameDayS
   const targetLocations = new Set(targetEntries.map(entry => entry.schedule.location_id));
   if (sourceLocations.size !== 1 || targetLocations.size !== 1) return null;
   const sourceLocationId = [...sourceLocations][0];
-  const targetLocationId = [...targetLocations][0];
   if (sourceLocationId !== sourceSchedule.location_id) return null;
 
   const allEntries = [...sourceEntries, ...targetEntries];
