@@ -53,7 +53,7 @@ Deno.test("servant grouped swap creation accepts the same date while excluding o
     "a.id=ANY(p_source_assignment_ids)",
     "s.location_id=p_target_location_id",
     "The selected servant has another assignment at a different church",
-    "The requester service bundle",
+    "Your offer must include all your remaining upcoming services at this church on this date",
   ]) {
     if (!creator.includes(fragment)) throw new Error("Same-day grouped swap creation is missing " + fragment);
   }
