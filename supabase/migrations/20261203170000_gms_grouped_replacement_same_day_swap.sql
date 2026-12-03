@@ -194,6 +194,7 @@ DECLARE
   v_expected_ids uuid[];
   v_service_names text;
   v_schedule_count integer;
+  v_bundle_schedule_count integer;
 BEGIN
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Only administrators can assign a replacement';
@@ -352,7 +353,13 @@ BEGIN
   WHERE a.servant_id = new_servant.id
     AND s.service_date = v_seed_schedule.service_date;
 
-  IF v_schedule_count + cardinality(v_assignment_ids) > 4 THEN
+  SELECT count(DISTINCT s.id)
+    INTO v_bundle_schedule_count
+  FROM public.assignments a
+  JOIN public.schedules s ON s.id = a.schedule_id
+  WHERE a.id = ANY(v_assignment_ids);
+
+  IF v_schedule_count + v_bundle_schedule_count > 4 THEN
     RAISE EXCEPTION 'The replacement would exceed the four-services-per-day limit';
   END IF;
 
