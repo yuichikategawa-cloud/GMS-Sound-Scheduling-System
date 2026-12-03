@@ -99,6 +99,7 @@ Deno.test("serving request persistence inserts replacement requests without alte
 Deno.test("replacement bundle persistence creates one request for all same-day assignments", async () => {
   const { client, calls } = createClient();
   await createReplacementRequestBundle(client, {
+    scheduleId: "clicked-karawaci-schedule",
     assignmentIds: ["service-3-assignment", "service-4-assignment"],
     details: "Family commitment",
   });
@@ -106,6 +107,7 @@ Deno.test("replacement bundle persistence creates one request for all same-day a
   assertEqual(calls.rpc, [{
     functionName: "create_replacement_request_bundle",
     args: {
+      p_schedule_id: "clicked-karawaci-schedule",
       p_assignment_ids: ["service-3-assignment", "service-4-assignment"],
       p_details: "Family commitment",
     },
