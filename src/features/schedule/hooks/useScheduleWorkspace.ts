@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, today, todayInJakarta } from "../../../shared/formatters";
-import { countUpcomingUniqueServingDaysForMonth } from "../services/servingDayWorkload";
+import { countUpcomingUniqueServingDaysForMonth } from "../../../shared/scheduling/servingDayWorkload";
 
 export type CalendarView = "week" | "month";
 export type AdminScheduleView = "overview" | "assignments" | "setup" | "calendar";
