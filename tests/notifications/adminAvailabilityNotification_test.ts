@@ -18,6 +18,16 @@ Deno.test("servant availability changes notify every administrator through the I
     "Each availability change must use an idempotency key.");
   assert(migration.includes("OLD.status IS NOT DISTINCT FROM NEW.status"),
     "No-op upserts must not generate duplicate notifications.");
+  assert(migration.includes("submission_group_id uuid"),
+    "Dated availability rows must share a bulk submission identifier.");
+  assert(migration.includes("availability-bulk-submission:"),
+    "A bulk availability action must use one idempotency key for its notification.");
+  assert(migration.includes("Bulk availability submitted"),
+    "Administrators should receive one bulk summary notification instead of one alert per date.");
+  assert(migration.includes("min(av.service_date)") && migration.includes("max(av.service_date)"),
+    "The bulk notification must summarize the submitted date range.");
+  assert(migration.includes("submission_group_id\nON public.servant_availability"),
+    "Updates to the batch identifier must also pass through the notification trigger.");
 });
 
 Deno.test("admin notification history exposes separate category filters and paginates the filtered result", async () => {
