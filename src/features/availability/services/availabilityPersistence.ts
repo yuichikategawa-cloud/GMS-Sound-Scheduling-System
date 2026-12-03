@@ -10,7 +10,7 @@ export interface AvailabilitySubmissionRow {
   service_date: string;
   status: AvailabilityStatus;
   notes: string;
-  submission_group_id?: string;
+  submission_group_id?: string | null;
 }
 
 export interface AvailabilityRulePayload {
