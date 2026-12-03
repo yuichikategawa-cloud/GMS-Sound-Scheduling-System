@@ -37,4 +37,7 @@ Deno.test("replacement bundle migration creates and resolves one request for all
     "All bundle assignments must be changed through one guarded database update.");
   assert(migration.includes("string_agg(s.service_name"),
     "Replacement notifications must summarize the service group in one message.");
+  assert(migration.includes("v_bundle_schedule_count") &&
+    migration.includes("v_schedule_count + v_bundle_schedule_count > 4"),
+    "Replacement daily workload must count distinct service schedules rather than assignment-role rows.");
 });
