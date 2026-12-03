@@ -1,7 +1,7 @@
 import type { ScheduleView, Servant } from "../../../types";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
-import { getAvailabilityStatusForDate } from "../../schedule/services/assignmentValidation";
-import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../../schedule/services/servingDayWorkload";
+import { getAvailabilityStatusForDate } from "../../../shared/scheduling/availabilityStatus";
+import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../../../shared/scheduling/servingDayWorkload";
 
 export type CoverCandidate = {
   servant: Servant;
