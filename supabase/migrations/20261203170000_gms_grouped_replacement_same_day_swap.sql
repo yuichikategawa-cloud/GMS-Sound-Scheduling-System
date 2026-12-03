@@ -614,7 +614,6 @@ BEGIN
 
   IF v_first_schedule.service_date IS DISTINCT FROM v_service_date
      OR v_second_schedule.service_date IS DISTINCT FROM v_service_date
-     OR v_first_schedule.location_id = v_second_schedule.location_id
      OR v_first_schedule.status <> 'published'
      OR v_second_schedule.status <> 'published'
      OR (v_service_date + v_first_schedule.start_time) AT TIME ZONE 'Asia/Jakarta' <= pg_catalog.now()
