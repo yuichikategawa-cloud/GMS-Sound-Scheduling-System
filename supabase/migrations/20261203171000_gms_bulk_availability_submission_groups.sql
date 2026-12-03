@@ -19,6 +19,9 @@ AS $function$
 DECLARE
   v_servant_name text;
   v_status_label text;
+  v_group_status text;
+  v_servant_count integer;
+  v_status_count integer;
   v_admin record;
   v_event_key text;
   v_date_count integer;
@@ -55,17 +58,48 @@ BEGIN
   END;
 
   IF NEW.submission_group_id IS NOT NULL THEN
-    -- AFTER ROW triggers run after the multi-row statement has written its
-    -- rows, so every invocation observes the complete group.
-    SELECT count(*)::integer, min(av.service_date), max(av.service_date)
-      INTO v_date_count, v_first_date, v_last_date
+    -- A bulk action may contain several servants. Aggregate over the whole
+    -- submission group and use one idempotency key for the complete action.
+    SELECT
+      count(DISTINCT av.servant_id)::integer,
+      count(DISTINCT av.service_date)::integer,
+      min(av.service_date),
+      max(av.service_date),
+      count(DISTINCT av.status::text)::integer,
+      max(av.status::text)
+    INTO
+      v_servant_count,
+      v_date_count,
+      v_first_date,
+      v_last_date,
+      v_status_count,
+      v_group_status
     FROM public.servant_availability av
-    WHERE av.submission_group_id = NEW.submission_group_id
-      AND av.servant_id = NEW.servant_id
-      AND av.status = NEW.status;
+    WHERE av.submission_group_id = NEW.submission_group_id;
+
+    IF v_servant_count = 1 THEN
+      SELECT min(s.full_name) INTO v_servant_name
+      FROM public.servants s
+      WHERE s.id IN (
+        SELECT DISTINCT av.servant_id
+        FROM public.servant_availability av
+        WHERE av.submission_group_id = NEW.submission_group_id
+      );
+    ELSE
+      v_servant_name := v_servant_count::text || ' servants';
+    END IF;
+
+    v_status_label := CASE
+      WHEN v_status_count <> 1 THEN 'multiple availability statuses'
+      ELSE CASE v_group_status
+        WHEN 'unavailable' THEN 'Unavailable'
+        WHEN 'prefer_not' THEN 'Prefer not to serve'
+        ELSE 'Available'
+      END
+    END;
 
     v_event_key := 'availability-bulk-submission:' ||
-      NEW.submission_group_id::text || ':' || NEW.servant_id::text || ':' || NEW.status;
+      NEW.submission_group_id::text;
   ELSE
     v_date_count := 1;
     v_first_date := NEW.service_date;
@@ -128,6 +162,6 @@ FOR EACH ROW
 EXECUTE FUNCTION public.gms_notify_availability_submission();
 
 COMMENT ON FUNCTION public.gms_notify_availability_submission() IS
-  'Creates one admin notification per bulk availability submission, or one per single dated availability change.';
+  'Creates one admin notification per bulk availability submission across all selected servants, or one per single dated availability change.';
 
 COMMIT;
