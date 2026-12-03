@@ -158,6 +158,7 @@ DECLARE
   v_target_schedule_id uuid;
   v_selected_count integer;
   v_source_count integer;
+  v_expected_source_ids uuid[];
 BEGIN
   IF NOT public.is_admin() THEN RAISE EXCEPTION 'Only administrators can execute swap offers'; END IF;
   SELECT * INTO v_offer FROM public.grouped_swap_offers WHERE id=p_offer_id FOR UPDATE;
@@ -339,6 +340,20 @@ BEGIN
   WHERE id=v_source.schedule_id;
   IF v_source_schedule.id IS NULL THEN
     RAISE EXCEPTION 'The original service could not be found';
+  END IF;
+
+  SELECT array_agg(a.id ORDER BY s.start_time,a.id)
+    INTO v_expected_source_ids
+  FROM public.assignments a
+  JOIN public.schedules s ON s.id=a.schedule_id
+  WHERE a.servant_id=v_req.requester_servant_id
+    AND s.service_date=v_source_schedule.service_date
+    AND s.location_id=v_source_schedule.location_id
+    AND s.status='published'
+    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>now();
+
+  IF v_expected_source_ids IS DISTINCT FROM v_source_ids THEN
+    RAISE EXCEPTION 'The requester service bundle changed after the offer was created. Refresh and submit a new offer';
   END IF;
 
   IF EXISTS (
