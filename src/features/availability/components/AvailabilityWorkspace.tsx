@@ -89,7 +89,6 @@ export default function AvailabilityWorkspace({client,servants,availability,rule
  const applicableRecurringRuleIds=dateFilter?new Set(availability.filter(a=>a.is_recurring&&a.service_date===dateFilter&&(isAdmin||a.servant_id===myServant?.id)).map(a=>a.rule_id).filter((id):id is string=>!!id)):null;
  const visibleRules=ownRules.filter(rule=>!dateFilter||!!rule.id&&!!applicableRecurringRuleIds?.has(rule.id));
  const eligibleRows=availability.filter(a=>!a.is_recurring&&(isAdmin||a.servant_id===myServant?.id)&&(!isAdmin||!servantFilter||a.servant_id===servantFilter)&&(dateFilter||a.service_date>=today())).sort((a,b)=>a.service_date.localeCompare(b.service_date));
- const rows=dateFilter?eligibleRows.filter(a=>a.service_date===dateFilter):eligibleRows;
  const overviewGroups=groupAvailabilityOverviewRows(eligibleRows,dateFilter);
  const availabilityPageSize=10;
  const availabilityPageCount=Math.max(1,Math.ceil(overviewGroups.length/availabilityPageSize));
