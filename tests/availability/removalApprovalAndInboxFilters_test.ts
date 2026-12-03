@@ -27,8 +27,8 @@ Deno.test("availability creator tracking and removal approvals are protected by 
 
 Deno.test("servants cannot submit duplicate availability removal requests from the overview", async () => {
   const source = await Deno.readTextFile(new URL("../../src/features/availability/components/AvailabilityWorkspace.tsx", import.meta.url));
-  assert(source.includes('request.availability_id===a.id&&request.status==="pending"'), "Existing pending requests must be detected by availability record.");
-  assert(source.includes('disabled={pending||removalBusy===a.id}'), "The request action must stay disabled after the first successful submission.");
+  assert(source.includes('request.availability_id===record.id&&request.status==="pending"'), "Existing pending requests must be detected by availability record.");
+  assert(source.includes('disabled={pending||removalBusy===record.id}'), "The request action must stay disabled after the first successful submission.");
   assert(source.includes('pending?"Removal requested":"Request removal"'), "The button must clearly show the pending state.");
 });
 Deno.test("servant receives an Inbox notification after availability removal approval or decline", async () => {
