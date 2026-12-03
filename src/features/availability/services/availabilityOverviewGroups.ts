@@ -21,7 +21,7 @@ export function groupAvailabilityOverviewRows(
 
   for (const record of records) {
     const key = record.submission_group_id
-      ? `submission:${record.submission_group_id}`
+      ? `submission:${record.submission_group_id}:${record.servant_id}:${record.status}`
       : `record:${record.id ?? `${record.servant_id}:${record.service_date}`}`;
     const current = groups.get(key) ?? [];
     current.push(record);
