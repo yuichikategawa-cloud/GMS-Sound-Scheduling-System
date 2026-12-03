@@ -101,6 +101,8 @@ jobs:
         run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
       - name: Test complete same-day assignment block swap eligibility
         run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
+      - name: Test current-month upcoming serving-day summary
+        run: deno test --no-lock tests/schedule/currentMonthServingDays_test.ts
       - name: Test same-church same-day swap and grouped replacement migrations
         run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/sameDaySwapSameChurchMigration_test.ts
       - name: Test Production compatibility of exact-date availability migration
