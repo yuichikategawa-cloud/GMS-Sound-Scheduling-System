@@ -94,9 +94,8 @@ BEGIN
     FROM public.assignments
     WHERE id = NEW.assignment_id;
 
-    IF NOT FOUND
-       OR v_assignment.servant_id IS DISTINCT FROM NEW.requester_servant_id THEN
-      RAISE EXCEPTION 'Replacement request no longer points to the requester original assignment';
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Replacement request no longer points to an existing original assignment';
     END IF;
 
     SELECT * INTO v_schedule
@@ -116,7 +115,6 @@ BEGIN
            LEFT JOIN public.assignments a ON a.id = selected_id
            LEFT JOIN public.schedules s ON s.id = a.schedule_id
            WHERE a.id IS NULL
-              OR a.servant_id IS DISTINCT FROM NEW.requester_servant_id
               OR s.service_date IS DISTINCT FROM v_schedule.service_date
               OR s.location_id IS DISTINCT FROM v_schedule.location_id
          )
