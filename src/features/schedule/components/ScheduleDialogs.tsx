@@ -5,7 +5,7 @@ import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { today, fmtDate, shortTime, isScheduleUpcoming } from "../../../shared/formatters";
 import { ROLES } from "../constants";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
-import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../services/servingDayWorkload";
+import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../../../shared/scheduling/servingDayWorkload";
 
 export function DirectSwapModal({source,schedules,locations,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];locations:Location[];servantId:string;onClose:()=>void;onSubmit:(sourceAssignmentIds:string[],targetServantId:string,targetDate:string,targetLocationId:string,details:string)=>Promise<string|null>}){
   const dayServiceRows=schedules.filter(schedule=>schedule.service_date===source.service_date&&schedule.location_id===source.location_id&&schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)).sort((a,b)=>a.start_time.localeCompare(b.start_time));
