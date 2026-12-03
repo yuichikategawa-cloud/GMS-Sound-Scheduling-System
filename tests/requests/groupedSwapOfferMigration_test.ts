@@ -79,7 +79,7 @@ Deno.test("same-day grouped swap execution exchanges both blocks atomically and 
   ]) {
     if (!executor.includes(fragment)) throw new Error("Same-day grouped swap executor is missing " + fragment);
   }
-  if (!executor.includes("v_selected_count>4") || !executor.includes("cardinality(v_source_ids)>4")) {
+  if (!executor.includes("v_selected_count NOT BETWEEN 1 AND 4") || !executor.includes("cardinality(v_source_ids) NOT BETWEEN 1 AND 4") || !executor.includes(")+v_selected_count>4") || !executor.includes(")+cardinality(v_source_ids)>4")) {
     throw new Error("Same-day grouped swaps must retain the four-service daily limit.");
   }
 });
