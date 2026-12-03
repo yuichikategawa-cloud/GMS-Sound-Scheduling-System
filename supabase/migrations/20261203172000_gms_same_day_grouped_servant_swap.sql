@@ -173,9 +173,9 @@ BEGIN
     RAISE EXCEPTION 'The requester service bundle is invalid';
   END IF;
   SELECT a.* INTO v_source FROM public.assignments a
-  WHERE a.id=v_source_ids[1] AND a.servant_id=v_req.requester_servant_id FOR UPDATE;
+  WHERE a.id=v_source_ids[1] AND a.servant_id=v_req.requester_servant_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'The original assignment is no longer valid'; END IF;
-  SELECT * INTO v_source_schedule FROM public.schedules WHERE id=v_source.schedule_id FOR UPDATE;
+  SELECT * INTO v_source_schedule FROM public.schedules WHERE id=v_source.schedule_id;
 
   SELECT count(*) INTO v_source_count
   FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
@@ -284,12 +284,61 @@ BEGIN
     )
   ) THEN RAISE EXCEPTION 'A servant is not qualified for one or more incoming roles at the destination church'; END IF;
 
-  PERFORM s.id FROM public.schedules s JOIN public.assignments a ON a.schedule_id=s.id
-  WHERE a.id=ANY(v_source_ids) OR a.id=ANY(v_offer.selected_assignment_ids)
-  ORDER BY s.id FOR UPDATE OF s;
-  PERFORM a.id FROM public.assignments a
-  WHERE a.id=ANY(v_source_ids) OR a.id=ANY(v_offer.selected_assignment_ids)
-  ORDER BY a.id FOR UPDATE;
+  -- Serialize all writes that could affect either servant on the two
+  -- exchange dates, then lock their existing schedules and assignments in a
+  -- stable order before the final eligibility and conflict checks.
+  PERFORM public.gms_lock_assignment_conflict_keys(
+    v_req.requester_servant_id,
+    v_source_schedule.service_date,
+    v_offer.target_servant_id,
+    v_offer.target_service_date
+  );
+  PERFORM public.gms_lock_availability_servants(
+    v_req.requester_servant_id,
+    v_offer.target_servant_id
+  );
+
+  PERFORM s.id
+  FROM public.schedules s
+  WHERE s.id IN (
+    SELECT a.schedule_id
+    FROM public.assignments a
+    WHERE a.id=ANY(v_source_ids||v_offer.selected_assignment_ids)
+  ) OR (
+    s.service_date IN (v_source_schedule.service_date,v_offer.target_service_date)
+    AND EXISTS (
+      SELECT 1
+      FROM public.assignments a
+      WHERE a.schedule_id=s.id
+        AND a.servant_id IN (v_req.requester_servant_id,v_offer.target_servant_id)
+    )
+  )
+  ORDER BY s.id
+  FOR UPDATE OF s;
+
+  PERFORM a.id
+  FROM public.assignments a
+  JOIN public.schedules s ON s.id=a.schedule_id
+  WHERE a.id=ANY(v_source_ids||v_offer.selected_assignment_ids)
+     OR (
+       a.servant_id IN (v_req.requester_servant_id,v_offer.target_servant_id)
+       AND s.service_date IN (v_source_schedule.service_date,v_offer.target_service_date)
+     )
+  ORDER BY a.id
+  FOR UPDATE OF a;
+
+  SELECT * INTO v_source
+  FROM public.assignments
+  WHERE id=v_source_ids[1];
+  IF v_source.id IS NULL OR v_source.servant_id IS DISTINCT FROM v_req.requester_servant_id THEN
+    RAISE EXCEPTION 'The original assignment changed while preparing the grouped swap';
+  END IF;
+  SELECT * INTO v_source_schedule
+  FROM public.schedules
+  WHERE id=v_source.schedule_id;
+  IF v_source_schedule.id IS NULL THEN
+    RAISE EXCEPTION 'The original service could not be found';
+  END IF;
 
   IF EXISTS (
     SELECT 1 FROM unnest(v_source_ids) source_id
@@ -312,6 +361,52 @@ BEGIN
       OR s.status<>'published'
       OR (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'<=now()
   ) THEN RAISE EXCEPTION 'One or more assignments changed while preparing the grouped swap'; END IF;
+
+  -- Recheck cross-church and overlap constraints after advisory and row locks.
+  IF EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=v_req.requester_servant_id
+      AND s.service_date=v_offer.target_service_date
+      AND s.location_id<>v_offer.target_location_id
+      AND a.id<>ALL(v_source_ids)
+  ) OR EXISTS (
+    SELECT 1 FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
+    WHERE a.servant_id=v_offer.target_servant_id
+      AND s.service_date=v_source_schedule.service_date
+      AND s.location_id<>v_source_schedule.location_id
+      AND a.id<>ALL(v_offer.selected_assignment_ids)
+  ) THEN
+    RAISE EXCEPTION 'The grouped swap would leave a same-day assignment at another church';
+  END IF;
+
+  IF v_offer.target_service_date=v_source_schedule.service_date AND (
+    EXISTS (
+      SELECT 1
+      FROM public.assignments incoming
+      JOIN public.schedules incoming_s ON incoming_s.id=incoming.schedule_id
+      JOIN public.assignments retained ON retained.servant_id=v_req.requester_servant_id
+        AND retained.id<>ALL(v_source_ids)
+      JOIN public.schedules retained_s ON retained_s.id=retained.schedule_id
+      WHERE incoming.id=ANY(v_offer.selected_assignment_ids)
+        AND retained_s.service_date=v_source_schedule.service_date
+        AND incoming_s.start_time<retained_s.end_time
+        AND incoming_s.end_time>retained_s.start_time
+    )
+    OR EXISTS (
+      SELECT 1
+      FROM public.assignments incoming
+      JOIN public.schedules incoming_s ON incoming_s.id=incoming.schedule_id
+      JOIN public.assignments retained ON retained.servant_id=v_offer.target_servant_id
+        AND retained.id<>ALL(v_offer.selected_assignment_ids)
+      JOIN public.schedules retained_s ON retained_s.id=retained.schedule_id
+      WHERE incoming.id=ANY(v_source_ids)
+        AND retained_s.service_date=v_source_schedule.service_date
+        AND incoming_s.start_time<retained_s.end_time
+        AND incoming_s.end_time>retained_s.start_time
+    )
+  ) THEN
+    RAISE EXCEPTION 'The same-day swap would create an overlapping service for one of the servants';
+  END IF;
 
   IF v_offer.target_service_date=v_source_schedule.service_date THEN
     -- Both blocks move in one statement. The transaction context bypasses
