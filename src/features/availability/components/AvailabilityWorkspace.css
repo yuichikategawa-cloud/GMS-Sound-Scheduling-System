@@ -1769,3 +1769,68 @@
 :root[data-theme="dark"] .availability-origin-badge.self{background:#194b39;color:#b8f2d2;border-color:#367b5c}
 :root[data-theme="dark"] .availability-origin-badge.unknown{background:#303d52;color:#d2dced;border-color:#53637a}
 @media(max-width:640px){.availability-removal-actions{width:100%}.availability-removal-actions .btn{flex:1}}
+
+
+/* Bulk availability submissions stay one compact row until their dates are expanded. */
+.availability-overview .availability-bulk-row {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.availability-bulk-row > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.availability-bulk-row > summary::-webkit-details-marker { display: none; }
+.availability-bulk-row > summary > .availability-date { min-width: 135px; }
+.availability-bulk-expand-label {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.availability-bulk-details {
+  display: grid;
+  gap: 0;
+  padding: 2px 16px 10px 165px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+}
+.availability-bulk-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+.availability-bulk-detail-row:last-child { border-bottom: 0; }
+.availability-bulk-detail-row > span:first-child {
+  min-width: 130px;
+  font-weight: 700;
+}
+.availability-bulk-detail-row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .availability-bulk-row > summary { color: #e8edf7; }
+:root[data-theme="dark"] .availability-bulk-details {
+  background: #202c42;
+  border-color: #394660;
+}
+:root[data-theme="dark"] .availability-bulk-detail-row { border-color: #394660; }
+@media (max-width: 760px) {
+  .availability-bulk-row > summary { flex-wrap: wrap; gap: 8px; }
+  .availability-bulk-row > summary > .availability-date { min-width: 100%; }
+  .availability-bulk-details { padding: 4px 12px 10px; }
+  .availability-bulk-detail-row { flex-wrap: wrap; gap: 7px; }
+  .availability-bulk-detail-row > span:first-child { min-width: 100%; }
+  .availability-bulk-detail-row > span:nth-child(2) { flex-basis: 100%; }
+}
