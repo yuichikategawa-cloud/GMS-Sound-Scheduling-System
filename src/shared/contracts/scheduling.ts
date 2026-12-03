@@ -44,6 +44,8 @@ export interface ServingRequestRecord {
   id: string;
   schedule_id: string;
   assignment_id?: string | null;
+  /** Complete same-day assignment bundle for grouped replacement requests. */
+  assignment_ids?: string[] | null;
   requester_servant_id: string;
   request_type: ServingRequestType;
   details?: string | null;
