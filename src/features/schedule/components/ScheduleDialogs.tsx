@@ -30,7 +30,7 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
   const [targetServantId,setTargetServantId]=useState("");
   const [details,setDetails]=useState("");
   const [validationError,setValidationError]=useState("");
-  const candidates=schedules.filter(schedule=>schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)&&schedule.id!==source.id&&schedule.service_date!==source.service_date);
+  const candidates=schedules.filter(schedule=>schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)&&schedule.id!==source.id);
   const churchSchedules=candidates.filter(schedule=>schedule.location_id===locationId);
   const availableDates=[...new Set(churchSchedules.map(schedule=>schedule.service_date))].sort();
   const dateSchedules=churchSchedules.filter(schedule=>schedule.service_date===serviceDate);
@@ -40,8 +40,20 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
   const targetConflict=targetServantId&&serviceDate?schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&item.assignments.some(a=>a.servant_id===targetServantId)):null;
   // Check both servants on both exchange dates. In particular, the requester
   // must not retain an assignment at another church on the date they receive.
-  const requesterDestinationConflict=targetServantId&&serviceDate?schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&item.assignments.some(a=>a.servant_id===servantId)):null;
-  const recipientSourceConflict=targetServantId?schedules.find(item=>item.service_date===source.service_date&&item.location_id!==source.location_id&&item.assignments.some(a=>a.servant_id===targetServantId)):null;
+  const sourceBlockScheduleIds=sourceBundle.map(row=>row.schedule.id);
+  const targetBlockScheduleIds=[...new Set(selectedServices.map(row=>row.schedule.id))];
+  // When the exchange is on the same date, the source and target blocks are
+  // moving to one another's churches. Exclude those blocks from the retained
+  // cross-church conflict check; unrelated assignments at another church
+  // still block the offer.
+  const requesterDestinationConflict=targetServantId&&serviceDate
+    ? schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&
+        !sourceBlockScheduleIds.includes(item.id)&&item.assignments.some(a=>a.servant_id===servantId))
+    : null;
+  const recipientSourceConflict=targetServantId
+    ? schedules.find(item=>item.service_date===source.service_date&&item.location_id!==source.location_id&&
+        !targetBlockScheduleIds.includes(item.id)&&item.assignments.some(a=>a.servant_id===targetServantId))
+    : null;
   const offerBlocked=Boolean(sourceConflict||targetConflict||requesterDestinationConflict||recipientSourceConflict);
   const handleSubmit=async()=>{
     if(sourceConflict){setValidationError(`You already have a service at ${sourceConflict.location_name} on this date. You cannot offer a swap for another church on the same day.`);return;}
@@ -60,7 +72,7 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
     <div className="swap-source"><div className="swap-source-heading"><b>Your services</b><span>{fmtDate(source.service_date)} · {source.location_name}</span></div><div className="swap-source-options"><div className="swap-source-primary"><strong>{source.service_name}</strong><small>Selected · {shortTime(source.start_time)}–{shortTime(source.end_time)}</small></div>{sourceBundle.filter(row=>row.schedule.id!==source.id).map(row=><div key={row.assignment.id} className="swap-source-option swap-source-required"><span aria-hidden="true" className="swap-source-required-mark">✓</span><span><strong>{row.schedule.service_name}</strong><small>Included · {shortTime(row.schedule.start_time)}–{shortTime(row.schedule.end_time)}</small></span></div>)}</div></div>
     <div className="swap-flow-fields">
       <label>Local church<select value={locationId} onChange={e=>{setLocationId(e.target.value);setServiceDate("");setTargetServantId("");setValidationError("");}}><option value="">Select local church</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-      <label>Day<select value={serviceDate} disabled={!locationId} onChange={e=>{setServiceDate(e.target.value);setTargetServantId("");setValidationError("");}}><option value="">Select a date</option>{availableDates.map(d=><option key={d} value={d}>{fmtDate(d)}</option>)}</select></label>
+      <label>Day (same day or another day)<select value={serviceDate} disabled={!locationId} onChange={e=>{setServiceDate(e.target.value);setTargetServantId("");setValidationError("");}}><option value="">Select a date</option>{availableDates.map(d=><option key={d} value={d}>{fmtDate(d)}</option>)}</select></label>
       <label className="swap-flow-service">Servant<select value={targetServantId} disabled={!serviceDate} onChange={e=>{setTargetServantId(e.target.value);setValidationError("");}}><option value="">Select servant</option>{targetServants.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     </div>
     {targetServantId&&<div className="swap-exchange-preview"><div className="swap-exchange-side"><b>You give</b><strong>{selectedSourceIds.length} service{selectedSourceIds.length===1?"":"s"}</strong><small>{source.location_name} · {fmtDate(source.service_date)}</small>{sourceBundle.filter(row=>selectedSourceIds.includes(row.assignment.id!)).map(row=><span key={row.assignment.id}>{row.schedule.service_name} · {row.schedule.location_name} · {shortTime(row.schedule.start_time)}–{shortTime(row.schedule.end_time)}</span>)}</div><div className="swap-exchange-arrow"><ArrowLeftRight size={19}/></div><div className="swap-exchange-side"><b>You receive</b><strong>{selectedServices.length} service{selectedServices.length===1?"":"s"}</strong><small>{locations.find(item=>item.id===locationId)?.name} · {fmtDate(serviceDate)}</small>{selectedServices.map(({schedule,assignment})=><span key={assignment.id}>{schedule.service_name} · {shortTime(schedule.start_time)}–{shortTime(schedule.end_time)}</span>)}</div></div>}
