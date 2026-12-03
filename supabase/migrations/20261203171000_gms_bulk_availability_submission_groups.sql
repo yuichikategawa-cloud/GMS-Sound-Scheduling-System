@@ -65,7 +65,7 @@ BEGIN
       AND av.status = NEW.status;
 
     v_event_key := 'availability-bulk-submission:' ||
-      NEW.submission_group_id::text || ':' || NEW.servant_id::text;
+      NEW.submission_group_id::text || ':' || NEW.servant_id::text || ':' || NEW.status;
   ELSE
     v_date_count := 1;
     v_first_date := NEW.service_date;
