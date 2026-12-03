@@ -28,7 +28,7 @@ Deno.test("servant availability changes notify every administrator through the I
   assert(bulkMigration.includes("count(DISTINCT av.servant_id)") &&
     bulkMigration.includes("count(DISTINCT av.service_date)"),
     "The bulk summary must aggregate the whole submission across servants and distinct dates.");
-  assert(bulkMigration.includes("NEW.submission_group_id::text;") &&
+  assert(bulkMigration.includes("v_group.submission_group_id::text;") &&
     !bulkMigration.includes("NEW.servant_id::text"),
     "The bulk idempotency key must represent the submission, not create one notification per servant.");
   assert(bulkMigration.includes("Bulk availability submitted"),
