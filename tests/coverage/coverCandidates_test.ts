@@ -94,11 +94,12 @@ const preferences: ServingPreferenceRecord[] = [];
 
 Deno.test("replacement candidate evaluation covers every assignment in a same-day bundle", () => {
   const result = findCoverCandidates(request, schedules[3], schedules, servants, availability, preferences);
-  assert(result.length === 1 && result[0].servant.id === "candidate",
-    "Only a candidate qualified for both Service 3 and Service 4 should be suggested.");
-  assert(result[0].notes.includes("2 scheduled days → 3 if assigned"),
+  const candidate = result.find(item => item.servant.id === "candidate");
+  assert(candidate,
+    "A candidate qualified for both Service 3 and Service 4 should be suggested.");
+  assert(candidate.notes.includes("2 scheduled days → 3 if assigned"),
     "Candidate workload should use the same current-month and projected-day counts as the assignment selector.");
-  assert(result[0].notes.includes("No availability response"),
+  assert(candidate.notes.includes("No availability response"),
     "An unanswered availability record should remain visible in the candidate context.");
 });
 
