@@ -66,7 +66,11 @@ export function useScheduleWorkspace({
   const currentMonthEndKey = currentMonthEndDate.toISOString().slice(0, 10);
   const currentMonthUniqueServingDays = new Set(
     myPublishedSchedules
-      .filter(schedule => schedule.service_date >= currentMonthStartKey && schedule.service_date <= currentMonthEndKey)
+      .filter(schedule =>
+        schedule.service_date >= currentMonthStartKey &&
+        schedule.service_date <= currentMonthEndKey &&
+        isScheduleUpcoming(schedule.service_date, schedule.start_time, now)
+      )
       .map(schedule => schedule.service_date)
   ).size;
   const currentMonthLabel = new Date(`${currentMonthStartKey}T12:00:00Z`).toLocaleDateString("en-US", {
