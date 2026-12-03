@@ -38,7 +38,7 @@ export function countUpcomingUniqueServingDaysForMonth(
   schedules: readonly {
     service_date: string;
     start_time: string;
-    status: "draft" | "published" | undefined;
+    status?: "draft" | "published";
   }[],
   targetDate: string,
   now = new Date(),
