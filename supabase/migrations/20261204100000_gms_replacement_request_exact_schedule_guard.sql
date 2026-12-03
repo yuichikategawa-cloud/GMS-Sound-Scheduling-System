@@ -39,16 +39,33 @@ BEGIN
     AND servant_id = v_requester_id
   FOR UPDATE;
 
-  IF NOT FOUND OR v_first_assignment.schedule_id IS DISTINCT FROM p_schedule_id THEN
-    RAISE EXCEPTION 'The selected assignment does not belong to the service you selected. Refresh the schedule and try again';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The selected assignment is no longer assigned to you';
   END IF;
 
   SELECT * INTO v_schedule
   FROM public.schedules
   WHERE id = p_schedule_id;
 
-  IF NOT FOUND OR v_schedule.status <> 'published' THEN
-    RAISE EXCEPTION 'The selected service is no longer published';
+  IF NOT FOUND OR v_schedule.status <> 'published'
+     OR NOT EXISTS (
+       SELECT 1
+       FROM public.assignments selected
+       WHERE selected.id = ANY(p_assignment_ids)
+         AND selected.servant_id = v_requester_id
+         AND selected.schedule_id = p_schedule_id
+     )
+     OR v_schedule.service_date IS DISTINCT FROM (
+       SELECT seed.service_date
+       FROM public.schedules seed
+       WHERE seed.id = v_first_assignment.schedule_id
+     )
+     OR v_schedule.location_id IS DISTINCT FROM (
+       SELECT seed.location_id
+       FROM public.schedules seed
+       WHERE seed.id = v_first_assignment.schedule_id
+     ) THEN
+    RAISE EXCEPTION 'The selected schedule does not match the requested assignment group. Refresh the schedule and try again';
   END IF;
 
   RETURN gms_internal.create_replacement_request_bundle(p_assignment_ids, p_details);
