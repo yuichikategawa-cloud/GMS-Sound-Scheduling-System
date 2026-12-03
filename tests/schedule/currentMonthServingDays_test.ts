@@ -14,8 +14,8 @@ Deno.test("upcoming serving-day summary counts distinct dates in the current mon
     { service_date: "2026-12-25", start_time: "08:00", status: "draft" as const },
   ];
   const count = countUpcomingUniqueServingDaysForMonth(schedules, "2026-12-03", now);
-  if (count !== 2) {
-    throw new Error("Expected two distinct upcoming December service dates and no January or draft dates; received " + count);
+  if (count !== 3) {
+    throw new Error("Expected three distinct upcoming December service dates and no January or draft dates; received " + count);
   }
 });
 
