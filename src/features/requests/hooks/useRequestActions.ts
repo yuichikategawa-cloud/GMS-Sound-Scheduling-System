@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ScheduleView, Servant } from "../../../types";
-import { isScheduleUpcoming } from "../../../shared/formatters";
+import { isScheduleUpcoming, isServingRequestWithinCutoff } from "../../../shared/formatters";
 import type { ServingRequestRecord, ServingRequestReadMarker } from "../services/requestData";
 import {
   createServingRequest,
@@ -60,6 +60,10 @@ export function useRequestActions({
       setMessage("This service has already started. Swap and replacement requests are no longer available.");
       return;
     }
+    if (!isServingRequestWithinCutoff(schedule.service_date)) {
+      setMessage("Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.");
+      return;
+    }
     if (kind === "swap") {
       setSwapDraft(schedule);
       return;
@@ -75,6 +79,15 @@ export function useRequestActions({
       "Reason (optional)",
     );
     if (note === null) return;
+    // The reason dialog may remain open across midnight; recheck at submission.
+    if (!isScheduleUpcoming(schedule.service_date, schedule.start_time)) {
+      setMessage("This service has already started. Swap and replacement requests are no longer available.");
+      return;
+    }
+    if (!isServingRequestWithinCutoff(schedule.service_date)) {
+      setMessage("Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.");
+      return;
+    }
     const { error } = await createServingRequest(client, {
       schedule_id: schedule.id,
       assignment_id: own.id,
@@ -102,6 +115,9 @@ export function useRequestActions({
     const source = swapDraft;
     if (!isScheduleUpcoming(source.service_date, source.start_time)) {
       return "The original service has already started. This swap can no longer be submitted.";
+    }
+    if (!isServingRequestWithinCutoff(source.service_date)) {
+      return "Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.";
     }
     const own = source.assignments.find(assignment => assignment.servant_id === myServant.id);
     const requesterConflict = findCrossLocationAssignmentConflict(schedules, myServant.id, source.service_date, source.location_id, [source.id]);

@@ -8,6 +8,9 @@ import {
   fmtDateTime,
   localDateKey,
   isScheduleUpcoming,
+  isServingRequestWithinCutoff,
+  isSwapRequestWithinCutoff,
+  servingRequestDeadlineDate,
   shortTime,
   today,
   todayInJakarta,
@@ -112,4 +115,31 @@ Deno.test("shared timestamp formatter keeps the shared date style and preserves 
   const expected = fmtDate(localDateKey(date)) + " · " + date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   assertEqual(fmtDateTime(value), expected, "Timestamps should use the same date style and retain their time.");
   assertEqual(fmtDateTime("invalid"), "invalid", "Invalid timestamps should remain unchanged.");
+});
+
+
+Deno.test("swap request D-3 cutoff uses Jakarta calendar dates and keeps all of D-3 eligible", () => {
+  // Jakarta midnight is 17:00 UTC on the previous date.
+  assertEqual(isSwapRequestWithinCutoff("2026-11-12", new Date("2026-11-07T17:00:00Z")), true, "D-4 must be eligible.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-07T17:00:00Z")), true, "D-3 must be eligible at the start of the Jakarta day.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T16:59:59Z")), true, "D-3 must remain eligible through 23:59:59 WIB.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T17:00:00Z")), false, "D-2 must be blocked starting at 00:00 WIB.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-10", new Date("2026-11-08T17:00:00Z")), false, "D-2 must be blocked.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-09", new Date("2026-11-08T17:00:00Z")), false, "D-1 must be blocked.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-08", new Date("2026-11-08T17:00:00Z")), false, "Service day must be blocked.");
+  assertEqual(isSwapRequestWithinCutoff("invalid", new Date("2026-11-08T17:00:00Z")), false, "Invalid service dates must fail closed.");
+  assertEqual(isSwapRequestWithinCutoff("2026-02-30", new Date("2026-02-01T00:00:00Z")), false, "Impossible service dates must fail closed.");
+});
+
+Deno.test("swap request cutoff is independent of the device timezone", () => {
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T16:59:59Z")), true, "The cutoff uses the Jakarta date even if the device is in another timezone.");
+  assertEqual(isSwapRequestWithinCutoff("2026-11-11", new Date("2026-11-08T17:00:00Z")), false, "The Jakarta midnight boundary must be exact.");
+});
+
+Deno.test("serving request deadline helper returns the actual D-3 calendar date", () => {
+  assertEqual(servingRequestDeadlineDate("2026-12-01"), "2026-11-28", "December service dates must roll back into November correctly.");
+  assertEqual(servingRequestDeadlineDate("2027-01-02"), "2026-12-30", "Year boundaries must be handled correctly.");
+  assertEqual(servingRequestDeadlineDate("2026-03-01"), "2026-02-26", "Month boundaries must be handled correctly.");
+  assertEqual(servingRequestDeadlineDate("2026-02-30"), "2026-02-30", "Invalid dates must be returned unchanged for safe display.");
+  assertEqual(servingRequestDeadlineDate("invalid"), "invalid", "Malformed dates must be returned unchanged.");
 });

@@ -3365,3 +3365,102 @@
 :root[data-theme="dark"] .swap-modal .swap-exchange-side>small{color:#c4d1e3}
 :root[data-theme="dark"] .swap-modal .swap-exchange-side>span{border-color:#40516d}
 @media(max-width:520px){.swap-modal .swap-exchange-preview{grid-template-columns:minmax(0,1fr)}.swap-modal .swap-exchange-arrow{transform:rotate(90deg);min-height:24px}.swap-modal .swap-exchange-side>strong{font-size:16px}}
+
+
+/* Production release: D-3 request controls and desktop alignment. */
+@media(min-width:1024px){
+  .my-upcoming-item{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(400px,440px);
+    column-gap:18px;
+  }
+  .my-upcoming-info{min-width:0}
+  .my-upcoming-info > b{
+    display:inline-flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    white-space:nowrap;
+    column-gap:8px;
+    max-width:100%;
+  }
+  .my-upcoming-info > b .service-category-label{
+    display:inline-flex;
+    flex:0 0 auto;
+    align-items:center;
+    align-self:center;
+    margin:0;
+    line-height:1;
+    vertical-align:middle;
+    transform:none;
+  }
+  .my-upcoming-actions{
+    display:flex;
+    flex-flow:row wrap;
+    justify-content:flex-end;
+    align-items:center;
+    gap:5px 8px;
+    width:100%;
+    max-width:none;
+  }
+  .my-upcoming-actions > button{
+    flex:0 0 auto;
+    width:auto!important;
+    min-width:0!important;
+    white-space:nowrap;
+  }
+  .my-upcoming-actions .request-cutoff-note{
+    display:block;
+    box-sizing:border-box;
+    flex:0 0 100%;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    margin:0;
+    text-align:right;
+    font-size:10px;
+    white-space:nowrap;
+    overflow-wrap:normal;
+    line-height:1.4;
+  }
+}
+/* Disabled request actions must look disabled in both themes while preserving
+   their original dimensions and right-edge alignment. */
+.my-upcoming-actions > button:disabled{
+  background:#e8edf3!important;
+  border-color:#cbd5e1!important;
+  color:#7b8794!important;
+  opacity:1!important;
+  box-shadow:none!important;
+  filter:none!important;
+  cursor:not-allowed!important;
+  pointer-events:none;
+  transform:none!important;
+}
+:root[data-theme="dark"] .my-upcoming-actions > button:disabled{
+  background:#344258!important;
+  border-color:#52627a!important;
+  color:#aab7ca!important;
+  opacity:1!important;
+  box-shadow:none!important;
+}
+@media(max-width:1023px){
+  .my-upcoming-info > b{
+    display:inline-flex;
+    align-items:center;
+    flex-wrap:wrap;
+    column-gap:8px;
+  }
+  .my-upcoming-info > b .service-category-label{margin:0}
+  .my-upcoming-actions{
+    display:flex;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .my-upcoming-actions .request-cutoff-note{
+    flex:1 0 100%;
+    margin:0;
+    text-align:left;
+    white-space:normal;
+  }
+}
