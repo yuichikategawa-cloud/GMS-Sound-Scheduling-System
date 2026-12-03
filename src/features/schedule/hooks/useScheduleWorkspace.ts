@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, today, todayInJakarta } from "../../../shared/formatters";
+import { countUpcomingUniqueServingDaysForMonth } from "../services/servingDayWorkload";
 
 export type CalendarView = "week" | "month";
 export type AdminScheduleView = "overview" | "assignments" | "setup" | "calendar";
@@ -64,15 +65,11 @@ export function useScheduleWorkspace({
   currentMonthEndDate.setUTCMonth(currentMonthEndDate.getUTCMonth() + 1);
   currentMonthEndDate.setUTCDate(0);
   const currentMonthEndKey = currentMonthEndDate.toISOString().slice(0, 10);
-  const currentMonthUniqueServingDays = new Set(
-    myPublishedSchedules
-      .filter(schedule =>
-        schedule.service_date >= currentMonthStartKey &&
-        schedule.service_date <= currentMonthEndKey &&
-        isScheduleUpcoming(schedule.service_date, schedule.start_time, now)
-      )
-      .map(schedule => schedule.service_date)
-  ).size;
+  const currentMonthUniqueServingDays = countUpcomingUniqueServingDaysForMonth(
+    myPublishedSchedules,
+    currentJakartaDate,
+    now,
+  );
   const currentMonthLabel = new Date(`${currentMonthStartKey}T12:00:00Z`).toLocaleDateString("en-US", {
     month: "long", year: "numeric", timeZone: "UTC",
   });
