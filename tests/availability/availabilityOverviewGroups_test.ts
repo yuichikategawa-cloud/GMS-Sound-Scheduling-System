@@ -1,6 +1,7 @@
 /// <reference lib="deno.ns" />
 
-import { groupAvailabilityOverviewRows } from "../../src/features/availability/services/availabilityOverviewGroups.ts";
+import { groupAvailabilityOverviewRows, groupAvailabilityPreviewRows } from "../../src/features/availability/services/availabilityOverviewGroups.ts";
+import type { AvailabilitySubmissionRow } from "../../src/features/availability/services/availabilityPersistence.ts";
 import type { AvailabilityRecord } from "../../src/shared/contracts/scheduling.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -30,4 +31,21 @@ Deno.test("a date filter selects the matching bulk submission but keeps all serv
   const groups = groupAvailabilityOverviewRows(records, "2026-12-15");
   assert(groups.length === 1, "A date filter should return the one submission containing that date.");
   assert(groups[0].records.length === 4, "Filtering must not discard other dates or servants belonging to the selected bulk submission.");
+});
+
+
+Deno.test("bulk availability preview shows one compact group per servant and retains every selected date", () => {
+  const previewRows: AvailabilitySubmissionRow[] = [
+    { servant_id: "anna", service_date: "2026-12-07", status: "unavailable", notes: "" },
+    { servant_id: "mike", service_date: "2026-12-03", status: "unavailable", notes: "" },
+    { servant_id: "anna", service_date: "2026-12-14", status: "unavailable", notes: "" },
+    { servant_id: "anna", service_date: "2026-12-21", status: "unavailable", notes: "" },
+  ];
+  const groups = groupAvailabilityPreviewRows(previewRows);
+  assert(groups.length === 2, "A multi-servant preview should show one compact entry for each servant.");
+  const anna = groups.find(group => group.servantId === "anna");
+  assert(anna?.records.length === 3, "Expanding a servant entry must retain every selected date.");
+  assert(anna.startDate === "2026-12-07" && anna.endDate === "2026-12-21",
+    "Each preview group must summarize its date range.");
+  assert(groups[0].servantId === "mike", "Preview groups should be ordered by their first service date.");
 });
