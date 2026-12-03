@@ -1,6 +1,6 @@
 /// <reference lib="deno.ns" />
 
-import { countUpcomingUniqueServingDaysForMonth } from "../../src/features/schedule/services/servingDayWorkload.ts";
+import { countUpcomingUniqueServingDaysForMonth } from "../../src/shared/scheduling/servingDayWorkload.ts";
 
 const now = new Date("2026-12-03T10:00:00.000Z"); // 5:00 PM in Asia/Jakarta
 
