@@ -49,8 +49,10 @@ BEGIN
     RAISE EXCEPTION 'Your source service must still be published and in the future';
   END IF;
 
-  -- Every later upcoming service assigned to the requester at this church/date
-  -- is mandatory in the exchange bundle; clients cannot submit a partial bundle.
+  -- Every upcoming published service assigned to the requester at this
+  -- church/date is mandatory in the exchange bundle. The clicked service is
+  -- only the entry point; it does not decide which other same-day services
+  -- must be included.
   SELECT array_agg(a.id ORDER BY s.start_time,a.id) INTO v_expected_ids
   FROM public.assignments a
   JOIN public.schedules s ON s.id=a.schedule_id
@@ -58,10 +60,9 @@ BEGIN
     AND s.service_date=v_source_schedule.service_date
     AND s.location_id=v_source_schedule.location_id
     AND s.status='published'
-    AND s.start_time>=v_source_schedule.start_time
     AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>now();
   IF v_expected_ids IS DISTINCT FROM p_source_assignment_ids THEN
-    RAISE EXCEPTION 'Your offer must include all your remaining upcoming services at this church on this date';
+    RAISE EXCEPTION 'Your offer must include all your upcoming services at this church on this date';
   END IF;
 
   SELECT count(*) INTO v_source_count
