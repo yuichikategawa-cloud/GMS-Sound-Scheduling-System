@@ -5,7 +5,10 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 Deno.test("servant availability changes notify every administrator through the Inbox notification pipeline", async () => {
-  const migration = await Deno.readTextFile(new URL("../../supabase/migrations/20261125140000_gms_admin_availability_notifications.sql", import.meta.url));
+  const [migration, bulkMigration] = await Promise.all([
+    Deno.readTextFile(new URL("../../supabase/migrations/20261125140000_gms_admin_availability_notifications.sql", import.meta.url)),
+    Deno.readTextFile(new URL("../../supabase/migrations/20261203171000_gms_bulk_availability_submission_groups.sql", import.meta.url)),
+  ]);
   assert(migration.includes("AFTER INSERT OR UPDATE OF servant_id, service_date, status, notes"),
     "The notification trigger must cover new and changed dated availability.");
   assert(migration.includes("FROM public.profiles p") && migration.includes("p.role = 'admin'"),
@@ -18,15 +21,15 @@ Deno.test("servant availability changes notify every administrator through the I
     "Each availability change must use an idempotency key.");
   assert(migration.includes("OLD.status IS NOT DISTINCT FROM NEW.status"),
     "No-op upserts must not generate duplicate notifications.");
-  assert(migration.includes("submission_group_id uuid"),
+  assert(bulkMigration.includes("submission_group_id uuid"),
     "Dated availability rows must share a bulk submission identifier.");
-  assert(migration.includes("availability-bulk-submission:"),
+  assert(bulkMigration.includes("availability-bulk-submission:"),
     "A bulk availability action must use one idempotency key for its notification.");
-  assert(migration.includes("Bulk availability submitted"),
+  assert(bulkMigration.includes("Bulk availability submitted"),
     "Administrators should receive one bulk summary notification instead of one alert per date.");
-  assert(migration.includes("min(av.service_date)") && migration.includes("max(av.service_date)"),
+  assert(bulkMigration.includes("min(av.service_date)") && bulkMigration.includes("max(av.service_date)"),
     "The bulk notification must summarize the submitted date range.");
-  assert(migration.includes("submission_group_id\nON public.servant_availability"),
+  assert(bulkMigration.includes("submission_group_id\nON public.servant_availability"),
     "Updates to the batch identifier must also pass through the notification trigger.");
 });
 
