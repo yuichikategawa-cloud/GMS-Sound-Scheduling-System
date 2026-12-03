@@ -35,8 +35,13 @@ Deno.test("servant availability changes notify every administrator through the I
     "Administrators should receive one bulk summary notification instead of one alert per date.");
   assert(bulkMigration.includes("min(av.service_date)") && bulkMigration.includes("max(av.service_date)"),
     "The bulk notification must summarize the submitted date range.");
-  assert(bulkMigration.includes("submission_group_id\nON public.servant_availability"),
-    "Updates to the batch identifier must also pass through the notification trigger.");
+  assert(bulkMigration.includes("REFERENCING NEW TABLE AS new_rows") &&
+    bulkMigration.includes("FOR EACH STATEMENT") &&
+    bulkMigration.includes("FROM public.servant_availability av"),
+    "Bulk notifications must aggregate after the full INSERT or UPDATE statement so the complete submitted date range is visible.");
+  assert(bulkMigration.includes("NEW.submission_group_id IS NOT NULL") &&
+    bulkMigration.includes("RETURN NEW"),
+    "Grouped rows must bypass the single-row trigger to prevent notification bursts.");
 });
 
 Deno.test("admin notification history exposes separate category filters and paginates the filtered result", async () => {
