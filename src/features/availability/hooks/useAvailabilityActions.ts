@@ -124,10 +124,15 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
       setLoading(true);
       setMessage("");
       try {
-        const { error } = await upsertAvailabilityRecords(client, rows);
+        const submissionGroupId = crypto.randomUUID();
+        const groupedRows = rows.map(row => ({
+          ...row,
+          submission_group_id: submissionGroupId,
+        }));
+        const { error } = await upsertAvailabilityRecords(client, groupedRows);
         if (error) throw error;
         await loadData();
-        setMessage(rows.length + " availability record(s) saved.");
+        setMessage(rows.length + " availability record(s) saved as one submission.");
         return true;
       } catch (error) {
         setMessage(errorText(error));
