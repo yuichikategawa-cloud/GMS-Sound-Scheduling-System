@@ -83,12 +83,13 @@ const singleRow: AvailabilitySubmissionRow = {
 };
 
 const bulkRows: AvailabilitySubmissionRow[] = [
-  singleRow,
+  { ...singleRow, submission_group_id: "bulk-availability-1" },
   {
     servant_id: "servant-2",
     service_date: "2026-11-08",
     status: "available",
     notes: "",
+    submission_group_id: "bulk-availability-1",
   },
 ];
 
