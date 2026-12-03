@@ -29,8 +29,8 @@ Deno.test("replacement requests bind the clicked schedule to the requester's ass
     "The database must reject assignment groups spanning a different church.");
   assert(migration.includes("serving_requests_guard_replacement_assignment"),
     "Admin approval must run the replacement assignment consistency guard.");
-  assert(migration.includes("v_assignment.servant_id IS DISTINCT FROM NEW.requester_servant_id"),
-    "Admin approval must reject an assignment that no longer belongs to the requester.");
+  assert(migration.includes("selected.servant_id = v_requester_id"),
+    "Request creation must reject assignments that do not belong to the signed-in requester.");
   assert(migration.includes("v_schedule.id IS DISTINCT FROM NEW.schedule_id"),
     "Admin approval must reject a request whose schedule ID differs from the original assignment schedule.");
 });
