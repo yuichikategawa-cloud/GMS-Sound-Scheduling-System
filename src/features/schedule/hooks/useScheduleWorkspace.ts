@@ -61,10 +61,6 @@ export function useScheduleWorkspace({
 
   const currentJakartaDate = todayInJakarta(now);
   const currentMonthStartKey = `${currentJakartaDate.slice(0, 7)}-01`;
-  const currentMonthEndDate = new Date(`${currentMonthStartKey}T00:00:00Z`);
-  currentMonthEndDate.setUTCMonth(currentMonthEndDate.getUTCMonth() + 1);
-  currentMonthEndDate.setUTCDate(0);
-  const currentMonthEndKey = currentMonthEndDate.toISOString().slice(0, 10);
   const currentMonthUniqueServingDays = countUpcomingUniqueServingDaysForMonth(
     myPublishedSchedules,
     currentJakartaDate,
