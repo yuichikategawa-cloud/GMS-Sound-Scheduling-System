@@ -13,6 +13,8 @@ export interface AvailabilityRecord {
   status: AvailabilityStatus;
   notes?: string | null;
   created_by?: string | null;
+  /** Shared identifier for one multi-date availability submission. */
+  submission_group_id?: string | null;
   is_recurring?: boolean;
   rule_id?: string;
   service_scope_mode?: "all" | "only" | "except";
