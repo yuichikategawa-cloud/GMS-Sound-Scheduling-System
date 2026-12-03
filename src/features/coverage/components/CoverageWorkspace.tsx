@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Clock3, Users } from "lucide-r
 import type { ScheduleView, Servant } from "../../../types";
 import { fmtDate, isScheduleUpcoming } from "../../../shared/formatters";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
-import { findCoverCandidates } from "../services/coverCandidates";
+import { findCoverCandidates, getReplacementRequestEntries } from "../services/coverCandidates";
 import "./CoverageWorkspace.css";
 
 type CoverageWorkspaceProps = {
@@ -44,20 +44,25 @@ export default function CoverageWorkspace({
         <div className="coverage-case-list">
           {openRequests.map(request => {
             const schedule = schedules.find(item => item.id === request.schedule_id);
+            const entries = getReplacementRequestEntries(request, schedules);
             const assignment = schedule?.assignments.find(item => item.id === request.assignment_id);
             const originalServant = servants.find(person => person.id === request.requester_servant_id);
             const candidates = findCoverCandidates(request, schedule, schedules, servants, availability, preferences);
             const current = Boolean(
-              schedule && assignment && assignment.servant_id === request.requester_servant_id &&
-              schedule.status === "published" && isScheduleUpcoming(schedule.service_date, schedule.start_time),
+              entries.length > 0 && entries.every(({ schedule: item, assignment: source }) =>
+                source.servant_id === request.requester_servant_id &&
+                item.status === "published" && isScheduleUpcoming(item.service_date, item.start_time)
+              ),
             );
+            const bundleLabel = entries.map(({ schedule: item }) => item.service_name).join(" + ");
+            const bundleRoles = [...new Set(entries.map(({ assignment: source }) => source.role))].join(" + ");
 
             return (
               <article className={`coverage-case-card ${request.id === focusedRequestId ? "focused" : ""}`} key={request.id}>
                 <div className="coverage-case-heading">
                   <div className="coverage-case-icon"><Users size={18} /></div>
                   <div className="coverage-case-title">
-                    <div><h3>{schedule?.service_name ?? "Service unavailable"}</h3><span className="coverage-role-chip">{assignment?.role ?? "Role unavailable"}</span></div>
+                    <div><h3>{entries.length > 1 ? bundleLabel : schedule?.service_name ?? "Service unavailable"}</h3><span className="coverage-role-chip">{entries.length > 1 ? `${entries.length} services · ${bundleRoles}` : assignment?.role ?? "Role unavailable"}</span></div>
                     <p>{schedule ? `${fmtDate(schedule.service_date)} · ${schedule.start_time.slice(0, 5)} · ${schedule.location_name}` : "The original schedule could not be found."}</p>
                   </div>
                   <span className="coverage-status"><Clock3 size={13} /> Needs cover</span>
@@ -66,6 +71,9 @@ export default function CoverageWorkspace({
                 <div className="coverage-case-context">
                   <span>Replacing <b>{originalServant?.full_name ?? "Unknown servant"}</b></span>
                   <span>{request.details?.trim() || "No reason provided"}</span>
+                  {entries.length > 1 && <span>Included services: {entries.map(({ schedule: item, assignment: source }) =>
+                    `${item.service_name} (${source.role}, ${item.start_time.slice(0, 5)}–${item.end_time.slice(0, 5)})`
+                  ).join(" · ")}</span>}
                 </div>
 
                 {!current ? (
