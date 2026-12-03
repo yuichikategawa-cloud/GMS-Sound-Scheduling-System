@@ -37,7 +37,7 @@ BEGIN
   END IF;
 
   IF coalesce(cardinality(p_assignment_ids), 0) NOT BETWEEN 1 AND 4
-     OR (SELECT count(DISTINCT item_id) FROM unnest(p_assignment_ids) AS item_id) <> cardinality(p_assignment_ids) THEN
+     OR (SELECT count(DISTINCT selected_id) FROM unnest(p_assignment_ids) AS selected(selected_id)) <> cardinality(p_assignment_ids) THEN
     RAISE EXCEPTION 'A replacement request must include between one and four different services';
   END IF;
 
@@ -207,7 +207,7 @@ BEGIN
   END;
 
   IF coalesce(cardinality(v_assignment_ids), 0) NOT BETWEEN 1 AND 4
-     OR (SELECT count(DISTINCT item_id) FROM unnest(v_assignment_ids) AS item_id) <> cardinality(v_assignment_ids)
+     OR (SELECT count(DISTINCT selected_id) FROM unnest(v_assignment_ids) AS selected(selected_id)) <> cardinality(v_assignment_ids)
      OR req.assignment_id IS DISTINCT FROM v_assignment_ids[1] THEN
     RAISE EXCEPTION 'The replacement service bundle is invalid';
   END IF;
