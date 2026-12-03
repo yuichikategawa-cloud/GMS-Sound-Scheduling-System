@@ -1,0 +1,113 @@
+/// <reference lib="deno.ns" />
+
+import { findCoverCandidates } from "../../src/features/coverage/services/coverCandidates.ts";
+import type { ScheduleView, Servant } from "../../src/types.ts";
+import type { AvailabilityRecord, ServingRequestRecord, ServingPreferenceRecord } from "../../src/shared/contracts/scheduling.ts";
+
+function schedule(
+  id: string,
+  date: string,
+  locationId: string,
+  locationName: string,
+  serviceName: string,
+  start: string,
+  end: string,
+  assignments: ScheduleView["assignments"],
+): ScheduleView {
+  return {
+    id,
+    service_date: date,
+    location_id: locationId,
+    location_name: locationName,
+    service_name: serviceName,
+    start_time: start,
+    end_time: end,
+    status: "published",
+    assignments,
+  };
+}
+
+const targetDate = "2026-12-20";
+const requesterId = "requester";
+const request: ServingRequestRecord = {
+  id: "replacement-1",
+  schedule_id: "service-3",
+  assignment_id: "assignment-3",
+  assignment_ids: ["assignment-3", "assignment-4"],
+  requester_servant_id: requesterId,
+  request_type: "replacement",
+  details: "Family commitment",
+  status: "pending",
+  created_at: "2026-12-03T00:00:00Z",
+};
+
+const schedules: ScheduleView[] = [
+  schedule("prior-1", "2026-12-05", "bsd", "GMS BSD", "Service 1", "07:00", "09:00", [
+    { id: "prior-a", role: "FOH", servant_id: "candidate", servant_name: "Candidate" },
+  ]),
+  schedule("prior-2", "2026-12-05", "bsd", "GMS BSD", "Service 2", "09:00", "11:00", [
+    { id: "prior-b", role: "Monitor", servant_id: "candidate", servant_name: "Candidate" },
+  ]),
+  schedule("prior-3", "2026-12-12", "bsd", "GMS BSD", "Service 2", "07:00", "09:00", [
+    { id: "prior-c", role: "FOH", servant_id: "candidate", servant_name: "Candidate" },
+  ]),
+  schedule("service-3", targetDate, "bsd", "GMS BSD", "Service 3", "11:00", "13:00", [
+    { id: "assignment-3", role: "FOH", servant_id: requesterId, servant_name: "Requester" },
+  ]),
+  schedule("service-4", targetDate, "bsd", "GMS BSD", "Service 4", "13:00", "15:00", [
+    { id: "assignment-4", role: "Monitor", servant_id: requesterId, servant_name: "Requester" },
+  ]),
+];
+
+const servants: Servant[] = [
+  {
+    id: "candidate",
+    full_name: "Candidate",
+    active: true,
+    auth_user_id: null,
+    qualified_roles_by_location: { bsd: ["FOH", "Monitor"] },
+    monthly_serving_day_soft_limit: 5,
+  },
+  {
+    id: "partial",
+    full_name: "Partial Qualification",
+    active: true,
+    auth_user_id: null,
+    qualified_roles_by_location: { bsd: ["FOH"] },
+  },
+  {
+    id: "other-church",
+    full_name: "Other Church Conflict",
+    active: true,
+    auth_user_id: null,
+    qualified_roles_by_location: { bsd: ["FOH", "Monitor"] },
+  },
+];
+
+const availability: AvailabilityRecord[] = [];
+const preferences: ServingPreferenceRecord[] = [];
+
+Deno.test("replacement candidate evaluation covers every assignment in a same-day bundle", () => {
+  const result = findCoverCandidates(request, schedules[3], schedules, servants, availability, preferences);
+  assert(result.length === 1 && result[0].servant.id === "candidate",
+    "Only a candidate qualified for both Service 3 and Service 4 should be suggested.");
+  assert(result[0].notes.includes("2 scheduled days → 3 if assigned"),
+    "Candidate workload should use the same current-month and projected-day counts as the assignment selector.");
+  assert(result[0].notes.includes("No availability response"),
+    "An unanswered availability record should remain visible in the candidate context.");
+});
+
+Deno.test("replacement candidate evaluation suppresses cross-church same-day conflicts for the whole bundle", () => {
+  const otherChurch = schedule("other-church-service", targetDate, "alam", "GMS Alam Sutera", "Service 1", "08:00", "10:00", [
+    { id: "other-church-assignment", role: "FOH", servant_id: "other-church", servant_name: "Other Church Conflict" },
+  ]);
+  const result = findCoverCandidates(request, schedules[3], [...schedules, otherChurch], servants, availability, preferences);
+  assert(!result.some(candidate => candidate.servant.id === "other-church"),
+    "A servant already scheduled at another church on that date must not be suggested.");
+});
+
+Deno.test("replacement candidate evaluation respects every role qualification in the bundle", () => {
+  const result = findCoverCandidates(request, schedules[3], schedules, servants, availability, preferences);
+  assert(!result.some(candidate => candidate.servant.id === "partial"),
+    "A servant qualified only for the first service must not be suggested for the complete bundle.");
+});
