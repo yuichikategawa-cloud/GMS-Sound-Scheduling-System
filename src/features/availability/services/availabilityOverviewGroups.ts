@@ -1,4 +1,5 @@
 import type { AvailabilityRecord } from "../../../shared/contracts/scheduling.ts";
+import type { AvailabilitySubmissionRow } from "./availabilityPersistence.ts";
 
 export interface AvailabilityOverviewGroup {
   key: string;
@@ -45,5 +46,43 @@ export function groupAvailabilityOverviewRows(
     .sort((left, right) =>
       left.startDate.localeCompare(right.startDate) ||
       left.records[0].servant_id.localeCompare(right.records[0].servant_id)
+    );
+}
+
+
+export interface AvailabilityPreviewGroup {
+  servantId: string;
+  records: AvailabilitySubmissionRow[];
+  startDate: string;
+  endDate: string;
+}
+
+/** Groups the bulk-entry preview by servant while retaining every selected date. */
+export function groupAvailabilityPreviewRows(
+  records: readonly AvailabilitySubmissionRow[],
+): AvailabilityPreviewGroup[] {
+  const groups = new Map<string, AvailabilitySubmissionRow[]>();
+
+  for (const record of records) {
+    const current = groups.get(record.servant_id) ?? [];
+    current.push(record);
+    groups.set(record.servant_id, current);
+  }
+
+  return [...groups.entries()]
+    .map(([servantId, groupRecords]) => {
+      const sorted = [...groupRecords].sort((left, right) =>
+        left.service_date.localeCompare(right.service_date)
+      );
+      return {
+        servantId,
+        records: sorted,
+        startDate: sorted[0]?.service_date ?? "",
+        endDate: sorted[sorted.length - 1]?.service_date ?? "",
+      };
+    })
+    .sort((left, right) =>
+      left.records[0].service_date.localeCompare(right.records[0].service_date) ||
+      left.servantId.localeCompare(right.servantId)
     );
 }
