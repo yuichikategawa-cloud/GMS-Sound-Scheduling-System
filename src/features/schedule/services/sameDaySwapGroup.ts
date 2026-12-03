@@ -133,7 +133,7 @@ export function findSameDaySwapGroup(input: FindSameDaySwapGroupInput): SameDayS
   if (sourceLocations.size !== 1 || targetLocations.size !== 1) return null;
   const sourceLocationId = [...sourceLocations][0];
   const targetLocationId = [...targetLocations][0];
-  if (sourceLocationId !== sourceSchedule.location_id || sourceLocationId === targetLocationId) return null;
+  if (sourceLocationId !== sourceSchedule.location_id) return null;
 
   const allEntries = [...sourceEntries, ...targetEntries];
   if (allEntries.some(entry =>
