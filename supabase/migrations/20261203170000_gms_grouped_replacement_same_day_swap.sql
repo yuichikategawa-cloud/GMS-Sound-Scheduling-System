@@ -115,7 +115,14 @@ BEGIN
     WHERE r.status = 'pending'
       AND (
         r.assignment_id = ANY(p_assignment_ids)
+        OR r.target_assignment_id = ANY(p_assignment_ids)
         OR coalesce(r.assignment_ids, '{}'::uuid[]) && p_assignment_ids
+        OR r.schedule_id IN (
+          SELECT a.schedule_id FROM public.assignments a WHERE a.id = ANY(p_assignment_ids)
+        )
+        OR r.target_schedule_id IN (
+          SELECT a.schedule_id FROM public.assignments a WHERE a.id = ANY(p_assignment_ids)
+        )
       )
   ) THEN
     RAISE EXCEPTION 'A pending request already involves one of these services';
@@ -545,9 +552,9 @@ BEGIN
   WHERE id = v_second_schedule_id;
 
   IF v_first_schedule.id IS NULL OR v_second_schedule.id IS NULL
-     OR v_first_schedule.service_date <> v_second_schedule.service_date
-     THEN
-    RAISE EXCEPTION 'Choose two different servants with published assignments on the same service date';
+     OR v_first_schedule_id = v_second_schedule_id
+     OR v_first_schedule.service_date <> v_second_schedule.service_date THEN
+    RAISE EXCEPTION 'Choose assignments from two different services on the same service date';
   END IF;
 
   v_service_date := v_first_schedule.service_date;
