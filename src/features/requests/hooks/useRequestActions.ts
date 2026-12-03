@@ -3,7 +3,7 @@ import type { ScheduleView, Servant } from "../../../types";
 import { isScheduleUpcoming, isServingRequestWithinCutoff } from "../../../shared/formatters";
 import type { ServingRequestRecord, ServingRequestReadMarker } from "../services/requestData";
 import {
-  createServingRequest,
+  createReplacementRequestBundle,
   createGroupedSwapOffer,
   executeServingRequestSwap,
   markServingRequestRead,
@@ -69,38 +69,68 @@ export function useRequestActions({
       return;
     }
     if (!client || !myServant) return;
-    const own = schedule.assignments.find(assignment =>
-      assignment.servant_id === myServant.id
+    const sourceAssignment = schedule.assignments.find(assignment =>
+      assignment.servant_id === myServant.id && assignment.id &&
+      assignment.confirmation_status !== "declined"
     );
-    if (!own) return;
-    const note = await askText(
-      "Request a replacement",
-      "Tell the administrator why you need a replacement.",
-      "Reason (optional)",
-    );
-    if (note === null) return;
-    // The reason dialog may remain open across midnight; validate again at
-    // the actual submission boundary, not only when the dialog is opened.
-    if (!isScheduleUpcoming(schedule.service_date, schedule.start_time)) {
-      setMessage("This service has already started. Swap and replacement requests are no longer available.");
+    if (!sourceAssignment?.id) return;
+    // A replacement request covers the requester's complete upcoming same-day
+    // service block, not only the row whose button was clicked.
+    const sourceEntries = schedules
+      .filter(item =>
+        item.service_date === schedule.service_date &&
+        item.location_id === schedule.location_id &&
+        item.status === "published" &&
+        isScheduleUpcoming(item.service_date, item.start_time)
+      )
+      .flatMap(item => item.assignments
+        .filter(assignment =>
+          assignment.servant_id === myServant.id &&
+          !!assignment.id &&
+          assignment.confirmation_status !== "declined"
+        )
+        .map(assignment => ({ schedule: item, assignment }))
+      )
+      .sort((left, right) =>
+        left.schedule.start_time.localeCompare(right.schedule.start_time) ||
+        left.assignment.id!.localeCompare(right.assignment.id!)
+      );
+    const assignmentIds = sourceEntries.map(entry => entry.assignment.id!);
+    if (!assignmentIds.includes(sourceAssignment.id) || assignmentIds.length === 0 || assignmentIds.length > 4) {
+      setMessage("Your same-day replacement service group could not be verified. Refresh the schedule or contact an administrator.");
       return;
     }
-    if (!isServingRequestWithinCutoff(schedule.service_date)) {
+    if (sourceEntries.some(entry => !isServingRequestWithinCutoff(entry.schedule.service_date))) {
       setMessage("Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.");
       return;
     }
-    const { error } = await createServingRequest(client, {
-      schedule_id: schedule.id,
-      assignment_id: own.id,
-      requester_servant_id: myServant.id,
-      request_type: "replacement",
+    const note = await askText(
+      "Request a replacement",
+      `Your request will cover all ${assignmentIds.length} upcoming service(s) you are assigned to at ${schedule.location_name} on this date. Tell the administrator why you need a replacement.`,
+      "Reason (optional)",
+    );
+    if (note === null) return;
+    // The reason dialog may remain open across midnight or a schedule edit.
+    const stillValid = sourceEntries.every(({ schedule: item, assignment }) =>
+      item.status === "published" &&
+      isScheduleUpcoming(item.service_date, item.start_time) &&
+      isServingRequestWithinCutoff(item.service_date) &&
+      item.assignments.some(current =>
+        current.id === assignment.id && current.servant_id === myServant.id
+      )
+    );
+    if (!stillValid) {
+      setMessage("One or more services in your same-day replacement group changed or passed the submission deadline. Refresh the schedule and try again.");
+      return;
+    }
+    const { error } = await createReplacementRequestBundle(client, {
+      assignmentIds,
       details: note.trim(),
-      status: "pending",
     });
     if (error) {
       setMessage(error.message);
     } else {
-      setMessage("Your replacement request has been sent to the administrator.");
+      setMessage(`Your replacement request covering ${assignmentIds.length} service(s) has been sent to the administrator.`);
       await loadData();
     }
   }
