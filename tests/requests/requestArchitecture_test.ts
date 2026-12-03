@@ -30,7 +30,7 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
   }
 
   assert(!actions.includes("client.from(") && !actions.includes("client.rpc("), "Requests workflow orchestration must delegate database operations to Requests services.");
-  for (const operation of ["createServingRequest", "executeServingRequestSwap", "markServingRequestRead", "updateServingRequestReview", "resolveServingRequestReplacement"]) {
+  for (const operation of ["createReplacementRequestBundle", "executeServingRequestSwap", "markServingRequestRead", "updateServingRequestReview", "resolveServingRequestReplacement"]) {
     assert(actions.includes(operation), "The Requests hook must delegate " + operation + " to the persistence boundary.");
   }
   assert(swapValidation.includes("findCrossLocationAssignmentConflict"), "Swap revalidation must remain in the Requests validation service.");
@@ -63,7 +63,7 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     "The Requests panel must show the recipient's proposed services and assignments in the exchange card before approval.");
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
-  assert(persistence.includes('from("serving_requests")') && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
+  assert(persistence.includes('from("serving_requests")') && persistence.includes("function createServingRequest(") && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
     "Request inserts, review writes, and guarded admin RPCs must remain in the Requests persistence service.");
 
   const forbiddenFeatureImports = ["features/availability/", "features/notifications/", "features/auth/", "features/statistics/", "features/audit/", "features/servants/", "features/schedule/"];
