@@ -151,7 +151,16 @@ export function useRequestActions({
       return "Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.";
     }
     const own = source.assignments.find(assignment => assignment.servant_id === myServant.id);
-    const requesterConflict = findCrossLocationAssignmentConflict(schedules, myServant.id, source.service_date, source.location_id, [source.id]);
+    const sourceScheduleIds = schedules
+      .filter(schedule =>
+        schedule.service_date === source.service_date &&
+        schedule.location_id === source.location_id &&
+        sourceAssignmentIds.some(id => schedule.assignments.some(assignment => assignment.id === id))
+      )
+      .map(schedule => schedule.id);
+    const requesterConflict = findCrossLocationAssignmentConflict(
+      schedules, myServant.id, source.service_date, source.location_id, sourceScheduleIds
+    );
     if (requesterConflict) {
       return `Swap blocked: you already have an assignment at ${schedules.find(item => item.id === requesterConflict.id)?.location_name ?? "another church"} on the same day.`;
     }
@@ -169,7 +178,10 @@ export function useRequestActions({
         ? schedule.assignments.filter(assignment => assignment.servant_id === targetServantId).map(assignment => ({ schedule, assignment }))
         : [],
     );
-    const recipientConflict = findCrossLocationAssignmentConflict(schedules, targetServantId, targetDate, targetLocationId);
+    const targetScheduleIds = [...new Set(targetAssignments.map(entry => entry.schedule.id))];
+    const recipientConflict = findCrossLocationAssignmentConflict(
+      schedules, targetServantId, targetDate, targetLocationId, targetScheduleIds
+    );
     if (recipientConflict) {
       return `Swap blocked: the selected servant already has an assignment at ${recipientConflict.location_name} on the target date.`;
     }
