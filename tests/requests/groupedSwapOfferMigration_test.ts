@@ -41,6 +41,49 @@ Deno.test("admin grouped swap execution validates acceptance and performs one at
   }
 });
 
+const sameDayGroupedSwapMigration = await Deno.readTextFile("supabase/migrations/20261203172000_gms_same_day_grouped_servant_swap.sql");
+
+Deno.test("servant grouped swap creation accepts the same date while excluding only the exchanged blocks from church conflicts", () => {
+  const creatorStart = sameDayGroupedSwapMigration.indexOf("CREATE OR REPLACE FUNCTION gms_internal.create_grouped_swap_offer(");
+  const creatorEnd = sameDayGroupedSwapMigration.indexOf("$function$;", creatorStart);
+  const creator = sameDayGroupedSwapMigration.slice(creatorStart, creatorEnd);
+  for (const fragment of [
+    "p_target_servant_id = v_requester_id",
+    "s.service_date=p_target_service_date",
+    "a.id=ANY(p_source_assignment_ids)",
+    "s.location_id=p_target_location_id",
+    "The selected servant has another assignment at a different church",
+    "The requester service bundle",
+  ]) {
+    if (!creator.includes(fragment)) throw new Error("Same-day grouped swap creation is missing " + fragment);
+  }
+  if (creator.includes("Choose a different service date")) {
+    throw new Error("Grouped swap creation must no longer reject the source service date.");
+  }
+});
+
+Deno.test("same-day grouped swap execution exchanges both blocks atomically and retains the existing guardrails", () => {
+  const executorStart = sameDayGroupedSwapMigration.indexOf("CREATE OR REPLACE FUNCTION gms_internal.admin_execute_grouped_swap_offer(");
+  const executorEnd = sameDayGroupedSwapMigration.indexOf("$function$;", executorStart);
+  const executor = sameDayGroupedSwapMigration.slice(executorStart, executorEnd);
+  for (const fragment of [
+    "a.id<>ALL(v_source_ids)",
+    "a.id<>ALL(v_offer.selected_assignment_ids)",
+    "The same-day swap would create an overlapping service",
+    "gms_internal.assignment_operation_context",
+    "allow_same_day_swap",
+    "WHEN a.id=ANY(v_source_ids) THEN v_offer.target_servant_id",
+    "WHEN a.id=ANY(v_offer.selected_assignment_ids) THEN v_req.requester_servant_id",
+    "v_offer.target_service_date=v_source_schedule.service_date",
+    "no-consecutive-days",
+  ]) {
+    if (!executor.includes(fragment)) throw new Error("Same-day grouped swap executor is missing " + fragment);
+  }
+  if (!executor.includes("v_selected_count>4") || !executor.includes("cardinality(v_source_ids)>4")) {
+    throw new Error("Same-day grouped swaps must retain the four-service daily limit.");
+  }
+});
+
 const wrappers = await Deno.readTextFile("supabase/migrations/20261126093000_gms_grouped_swap_private_rpc_wrappers.sql");
 
 Deno.test("grouped swap privileged implementations remain private behind invoker RPC wrappers", () => {
@@ -158,6 +201,7 @@ Deno.test("grouped swap migrations are ordered after their prerequisite schema a
     "20261127111000_gms_grouped_swap_immutable_history.sql",
     "20261127112000_gms_grouped_swap_notifications_and_history_backfill.sql",
     "20261127113000_gms_grouped_swap_multi_service_invoker_wrapper.sql",
+    "20261203172000_gms_same_day_grouped_servant_swap.sql",
   ];
   const versions = orderedVersions.map((name) => Number(name.slice(0, 14)));
   for (let i = 1; i < versions.length; i++) {
