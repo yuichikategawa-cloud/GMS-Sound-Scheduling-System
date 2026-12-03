@@ -1,6 +1,10 @@
 /// <reference lib="deno.ns" />
 
 import { findCoverCandidates } from "../../src/features/coverage/services/coverCandidates.ts";
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
 import type { ScheduleView, Servant } from "../../src/types.ts";
 import type { AvailabilityRecord, ServingRequestRecord, ServingPreferenceRecord } from "../../src/shared/contracts/scheduling.ts";
 
