@@ -124,6 +124,7 @@ export function useRequestActions({
       return;
     }
     const { error } = await createReplacementRequestBundle(client, {
+      scheduleId: schedule.id,
       assignmentIds,
       details: note.trim(),
     });
