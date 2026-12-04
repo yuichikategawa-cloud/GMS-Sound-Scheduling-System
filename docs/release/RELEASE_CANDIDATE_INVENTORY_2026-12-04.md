@@ -8,7 +8,7 @@
 - Exact base SHA: `15edd1d9fb5c799247616a0521258e34c9d67101`
 - Selected develop integration SHA: `3802e24ddce1bdecf11b5bea69997ab6cef0c356`
 - Included develop integration: PR #339, merged as `3802e24ddce1bdecf11b5bea69997ab6cef0c356`
-- Status: inventory only; no application files or SQL migrations promoted by this commit.
+- Status: 31 application/source paths, all 13 PR #339 test paths, and both workflow updates have been selectively ported. Eight PR #339 migrations and one reviewed final replacement-approval guardrail migration are present as candidate SQL only. No database migration has been applied. Final-SHA checks and authenticated Preview QA remain outstanding.
 
 ## Branch policy
 
@@ -73,21 +73,49 @@ This candidate starts from Production `main`. Do not merge or replace the comple
 
 Review each diff and retain Production-specific assertions and protections. Add only validated develop checks.
 
-### Database migration package — blocked pending Production ledger/catalog crosswalk
+### Database migration package — source present, not applied
 
-The following nine migration files are in PR #339. Do not apply or include them in a Production SQL package until the live Production ledger, catalog, grants, and function definitions are compared and a separate migration plan is reviewed.
+The live Production crosswalk is complete at the catalog and migration-ledger level. Eight PR #339 migrations are included in the candidate, along with a new final guardrail migration. They are source files only; none has been applied to Production or Staging.
+
+Included PR #339 migrations:
 
 - `supabase/migrations/20261203170000_gms_grouped_replacement_same_day_swap.sql`
 - `supabase/migrations/20261203171000_gms_bulk_availability_submission_groups.sql`
 - `supabase/migrations/20261203172000_gms_same_day_grouped_servant_swap.sql`
 - `supabase/migrations/20261204100000_gms_replacement_request_exact_schedule_guard.sql`
 - `supabase/migrations/20261204110000_gms_replacement_rpc_invoker_wrappers.sql`
-- `supabase/migrations/20261204110500_gms_admin_replacement_invoker_wrapper_fix.sql`
 - `supabase/migrations/20261204120000_gms_replacement_bundle_invoker_wrapper.sql`
 - `supabase/migrations/20261204130000_gms_replacement_approval_full_bundle.sql`
 - `supabase/migrations/20261204140000_gms_same_day_swap_invoker_wrapper.sql`
 
-Staging cross-check: the existing single Staging project ledger has entries corresponding to eight of these nine files. The separate `20261204110500` wrapper-fix filename is not independently represented in the ledger. The live internal replacement-approval function has the expected full-bundle definition, but the migration provenance for that separate file remains unresolved. This is not evidence of Production application status.
+The original PR #339 file `20261204110500_gms_admin_replacement_invoker_wrapper_fix.sql` is intentionally excluded from this candidate. Its exact filename has no separate entry in either the Staging or Production ledger. More importantly, the later `04130000` migration replaces the resolver with a different, narrower implementation. Running the untracked `04110500` and then `04130000` would not retain the stronger checks from `04110500`.
+
+To make the final state explicit, the candidate adds:
+
+- `supabase/migrations/20261204150000_gms_replacement_approval_guardrails.sql`
+
+This migration reapplies the comprehensive bundle-aware resolver after `04130000`, including complete-bundle ownership and state validation, preference and availability checks, role qualification, no-consecutive-day and four-service limits, one atomic assignment update, and notifications to both servants. A dedicated test is added at `tests/requests/replacementApprovalGuardrailsMigration_test.ts` and wired into the Phase 1 workflow.
+
+### Read-only Production / Staging schema and ledger crosswalk
+
+**Production** (existing project `zqpmzvhudxprzdfijrtu`):
+
+- The migration ledger contains 56 entries; its current relevant release entry is `gms_serving_request_d3_calendar_cutoff` (version `20261203152737`). None of the PR #339 migration names is recorded.
+- `public.serving_requests.assignment_ids` is absent.
+- `public.servant_availability.submission_group_id` and its grouped-submission index are absent. The statement-level bulk-availability notification function/triggers are also absent; the existing row-level notification trigger remains.
+- Existing `grouped_swap_offers` and `grouped_swap_offer_items` tables, their indexes, RLS policies, private implementations, and public invoker wrappers are already present. This is why replay must be based on catalog differences, not just filename absence.
+- The current private `gms_internal.create_grouped_swap_offer` rejects same-day swaps. The current private `gms_internal.admin_execute_grouped_swap_offer` lacks the serialized assignment/availability conflict locks and same-day overlap checks found in Staging.
+- The existing `gms_internal.admin_swap_same_day_assignments` implementation and public invoker wrapper are already present and match the Staging implementation’s measured definition size and security markers; retain this Production history rather than replace it unnecessarily.
+- The public `admin_resolve_replacement` endpoint is already an invoker wrapper, but its private `gms_internal.admin_resolve_replacement` implementation is the old single-assignment resolver. It does not read `assignment_ids`.
+
+**Staging** (existing project `uurgomjrsvzfmcpsnitu`):
+
+- Eight of the nine original PR #339 migration filenames have corresponding ledger entries; `20261204110500` has no separate entry.
+- The two missing Production columns and the grouped availability index are present. The bulk availability statement triggers and function are also present.
+- Same-day grouped-swap creation/execution is present; the executor uses serialized conflict locks and checks overlapping service windows.
+- The live private replacement resolver reads `assignment_ids`, but its current definition does not contain the stronger preference, recurring availability, no-consecutive-day, bundle-workload, or dual-notification checks. The later `04130000` definition is not equivalent to the unrecorded `04110500` source.
+
+**Migration decision:** the eight included PR migrations provide the missing Production columns, bulk availability workflow, exact-schedule guard, same-day grouped-swap behavior, and invoker wrappers. The additional `04150000` migration ensures that the final replacement-approval function retains the complete set of guardrails after the narrower `04130000` definition. This is a proposed sequence only; the full migration source checks, rollback-only SQL tests, Staging execution decision, backup status, and recovery plan remain release gates.
 
 ## Explicit exclusions / safeguards
 
@@ -98,13 +126,19 @@ Staging cross-check: the existing single Staging project ledger has entries corr
 - Authenticated interactive Preview QA remains a separate gate; HTTP 200 and build success are not visual/workflow acceptance.
 - A Production migration package, merge to `main`, and Production deployment each require separate explicit approval.
 
-## Required next gates
+## Current candidate state and remaining gates
 
-1. Refresh recursive main/develop tree inventory at the recorded SHAs and assign a disposition to every main-only path.
-2. Review each PR #339 application path against current `main`; port only the coherent application changes and their required dependencies.
-3. Adapt tests to the Production branch's actual migration names and assertions without deleting Production-only regression coverage.
-4. Preserve Production workflow protections while integrating relevant checks.
-5. Obtain a read-only Production migration ledger/catalog crosswalk before proposing any SQL.
-6. Build and run the full release gate on the exact candidate SHA.
-7. Perform authenticated Preview workflow and mobile QA where access permits.
-8. Present the exact candidate SHA, diff, checks, Preview evidence, migration plan, backup status, and recovery plan for approval before any Production promotion.
+- All 31 application/source paths from PR #339 are selectively ported from the Production `main` baseline using their PR patches, not by replacing full files from `develop`.
+- All 13 PR #339 test paths are ported. Existing Production-specific tests and migration files remain in the candidate tree.
+- Both PR #339 workflow files retain the Production workflow content; only relevant test commands have been inserted.
+- All eight selected PR migrations and the final `04150000` guardrail migration are source-only. No SQL has been executed against either database during this release-candidate preparation.
+- Main-only migrations and historical release documents have not been deleted or rewritten.
+
+Remaining gates:
+
+1. Run the full frontend build, TypeScript checks, Deno suite, architecture/security tests, SQL migration source checks, and rollback-only SQL regressions against the exact candidate SHA.
+2. Create one Preview deployment for that exact SHA and check deployment/build logs and HTTP smoke response.
+3. Complete authenticated Preview workflows (login, schedule, replacement request/approval, same-day grouped swap, bulk availability, pagination, and mobile layout) where access permits. Do not describe HTTP 200 as authenticated workflow acceptance.
+4. Reconcile any failed tests or preview findings on the candidate, then rerun all relevant checks against its new exact SHA.
+5. Confirm Production backup availability and document a tested recovery/rollback plan before requesting promotion approval.
+6. Present the exact candidate SHA, diff, checks, Preview evidence, migration order, backup status, and recovery plan. No merge to `main`, Production migration, or Production deployment without separate explicit approval.
