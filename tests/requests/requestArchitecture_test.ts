@@ -9,12 +9,13 @@ async function readRepoFile(path: string): Promise<string> {
 }
 
 Deno.test("Requests workflow orchestration is owned by its feature hook", async () => {
-  const [app, actions, persistence, swapValidation, panel] = await Promise.all([
+  const [app, actions, persistence, swapValidation, panel, swapDialog] = await Promise.all([
     readRepoFile("src/App.tsx"),
     readRepoFile("src/features/requests/hooks/useRequestActions.ts"),
     readRepoFile("src/features/requests/services/requestPersistence.ts"),
     readRepoFile("src/features/requests/services/swapValidation.ts"),
     readRepoFile("src/features/requests/components/RequestsPanel.tsx"),
+    readRepoFile("src/features/schedule/components/ScheduleDialogs.tsx"),
   ]);
 
   assert(app.includes('import { useRequestActions } from "./features/requests/hooks/useRequestActions";'),
@@ -29,10 +30,16 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
   }
 
   assert(!actions.includes("client.from(") && !actions.includes("client.rpc("), "Requests workflow orchestration must delegate database operations to Requests services.");
-  for (const operation of ["createServingRequest", "executeServingRequestSwap", "markServingRequestRead", "updateServingRequestReview", "resolveServingRequestReplacement"]) {
+  for (const operation of ["createReplacementRequestBundle", "executeServingRequestSwap", "markServingRequestRead", "updateServingRequestReview", "resolveServingRequestReplacement"]) {
     assert(actions.includes(operation), "The Requests hook must delegate " + operation + " to the persistence boundary.");
   }
   assert(swapValidation.includes("findCrossLocationAssignmentConflict"), "Swap revalidation must remain in the Requests validation service.");
+  assert(swapDialog.includes('schedule.id!==source.id') &&
+    !swapDialog.includes('schedule.service_date!==source.service_date'),
+    "The servant grouped swap dialog must allow a published target service on the same date.");
+  assert(swapDialog.includes("sourceBlockScheduleIds") &&
+    swapDialog.includes("targetBlockScheduleIds"),
+    "Same-day swap destination checks must exclude the exchanged blocks but retain unrelated cross-church conflicts.");
   assert(swapValidation.includes("isCrossDateSwap") && actions.includes("Swap cannot be approved because its target details are incomplete"),
     "Swap approval must reject incomplete targets instead of falling through to a generic request review update.");
 
@@ -56,7 +63,7 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     "The Requests panel must show the recipient's proposed services and assignments in the exchange card before approval.");
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
-  assert(persistence.includes('from("serving_requests")') && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
+  assert(persistence.includes('from("serving_requests")') && persistence.includes("function createServingRequest(") && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
     "Request inserts, review writes, and guarded admin RPCs must remain in the Requests persistence service.");
 
   const forbiddenFeatureImports = ["features/availability/", "features/notifications/", "features/auth/", "features/statistics/", "features/audit/", "features/servants/", "features/schedule/"];
