@@ -243,7 +243,8 @@ export default function RequestsPanel({
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
                 <span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span>
-              </article>)}
+              </article>;
+              })}
             </div>
           )}
 
