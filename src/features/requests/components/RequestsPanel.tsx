@@ -217,7 +217,14 @@ export default function RequestsPanel({
     </nav>}
           {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No notifications match this filter."}</div> : (
             <div className="notification-history-list">
-              {visibleNotifications.map(notification => {\n                const linkedRequest = requests.find(request => request.id === notification.request_id);\n                const linkedIds = linkedRequest?.assignment_ids?.length ? linkedRequest.assignment_ids : linkedRequest?.assignment_id ? [linkedRequest.assignment_id] : [];\n                const linkedServices = linkedIds.map(id => { const schedule = schedules.find(item => item.assignments.some(assignment => assignment.id === id)); const assignment = schedule?.assignments.find(item => item.id === id); return schedule && assignment ? { schedule, assignment } : null; }).filter((entry): entry is { schedule: ScheduleView; assignment: ScheduleView["assignments"][number] } => Boolean(entry));\n                const replacementSummary = linkedRequest?.request_type === "replacement" && linkedServices.length > 0\n                  ? `Services: ${linkedServices.map(entry => entry.schedule.service_name).join(" • ")} · Church: ${linkedServices[0].schedule.location_name}${linkedRequest.details?.trim() ? ` · Reason: ${linkedRequest.details.trim()}` : " · Reason: No reason provided"}`\n                  : notification.body;\n                return <article
+              {visibleNotifications.map(notification => {
+                const linkedRequest = requests.find(request => request.id === notification.request_id);
+                const linkedIds = linkedRequest?.assignment_ids?.length ? linkedRequest.assignment_ids : linkedRequest?.assignment_id ? [linkedRequest.assignment_id] : [];
+                const linkedServices = linkedIds.map(id => { const schedule = schedules.find(item => item.assignments.some(assignment => assignment.id === id)); const assignment = schedule?.assignments.find(item => item.id === id); return schedule && assignment ? { schedule, assignment } : null; }).filter((entry): entry is { schedule: ScheduleView; assignment: ScheduleView["assignments"][number] } => Boolean(entry));
+                const replacementSummary = linkedRequest?.request_type === "replacement" && linkedServices.length > 0
+                  ? `Services: ${linkedServices.map(entry => entry.schedule.service_name).join(" • ")} · Church: ${linkedServices[0].schedule.location_name}${linkedRequest.details?.trim() ? ` · Reason: ${linkedRequest.details.trim()}` : " · Reason: No reason provided"}`
+                  : notification.body;
+                return <article
                 className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
                 key={notification.id}
                 role="button"
