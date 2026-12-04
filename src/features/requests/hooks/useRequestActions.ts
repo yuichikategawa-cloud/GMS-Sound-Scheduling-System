@@ -104,9 +104,19 @@ export function useRequestActions({
       setMessage("Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.");
       return;
     }
+    const includedServices = sourceEntries.map(({ schedule: item, assignment }) =>
+      `• ${item.service_name} — ${assignment.role} — ${item.start_time.slice(0, 5)}–${item.end_time.slice(0, 5)}`
+    ).join("\n");
     const note = await askText(
       "Request a replacement",
-      `Your request will cover all ${assignmentIds.length} upcoming service(s) you are assigned to at ${schedule.location_name} on this date. Tell the administrator why you need a replacement.`,
+      `Please review the exact services included in this request.
+
+Date: ${schedule.service_date}
+Church: ${schedule.location_name}
+Services (${assignmentIds.length}) — all of these will be included:
+${includedServices}
+
+Tell the administrator why you need a replacement.`,
       "Reason (optional)",
     );
     if (note === null) return;
