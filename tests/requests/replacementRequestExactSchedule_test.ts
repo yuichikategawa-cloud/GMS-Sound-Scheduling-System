@@ -21,7 +21,7 @@ Deno.test("replacement requests bind the clicked schedule to the requester's ass
   assert(actions.includes("scheduleId: schedule.id"),
     "The UI must send the exact schedule whose replacement button was clicked.");
   assert(actions.includes("const includedServices = sourceEntries.map") &&
-    actions.includes("Services (\\${assignmentIds.length}) — all of these will be included:") &&
+    actions.includes("Services (${assignmentIds.length}) — all of these will be included:") &&
     actions.includes("item.service_name") && actions.includes("assignment.role"),
     "The servant confirmation must list every included service, role and time before submission.");
   assert(coverage.includes("Services included in this request") &&
