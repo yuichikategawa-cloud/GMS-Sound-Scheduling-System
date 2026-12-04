@@ -9,8 +9,9 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 Deno.test("replacement requests bind the clicked schedule to the requester's assignment block", async () => {
-  const [actions, persistence, migration, adminWrapper, bundleWrapper] = await Promise.all([
+  const [actions, coverage, persistence, migration, adminWrapper, bundleWrapper] = await Promise.all([
     readRepoFile("src/features/requests/hooks/useRequestActions.ts"),
+    readRepoFile("src/features/coverage/components/CoverageWorkspace.tsx"),
     readRepoFile("src/features/requests/services/requestPersistence.ts"),
     readRepoFile("supabase/migrations/20261204100000_gms_replacement_request_exact_schedule_guard.sql"),
     readRepoFile("supabase/migrations/20261204110000_gms_replacement_rpc_invoker_wrappers.sql"),
@@ -19,6 +20,13 @@ Deno.test("replacement requests bind the clicked schedule to the requester's ass
 
   assert(actions.includes("scheduleId: schedule.id"),
     "The UI must send the exact schedule whose replacement button was clicked.");
+  assert(actions.includes("const includedServices = sourceEntries.map") &&
+    actions.includes("Services (\\${assignmentIds.length}) — all of these will be included:") &&
+    actions.includes("item.service_name") && actions.includes("assignment.role"),
+    "The servant confirmation must list every included service, role and time before submission.");
+  assert(coverage.includes("Services included in this request") &&
+    coverage.includes("item.service_name") && coverage.includes("source.role"),
+    "The admin coverage card must always identify every included service, role and time.");
   assert(persistence.includes("p_schedule_id: payload.scheduleId"),
     "The persistence boundary must forward the selected schedule ID to the database.");
   assert(migration.includes("selected.schedule_id = p_schedule_id"),
