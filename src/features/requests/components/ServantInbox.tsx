@@ -122,7 +122,16 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         </article>;
       }
       const request = item.request;
-      const schedule = schedules.find(candidate => candidate.id === request.schedule_id);
+      const requestAssignmentIds = request.assignment_ids?.length
+        ? request.assignment_ids
+        : request.assignment_id ? [request.assignment_id] : [];
+      const requestSchedules = requestAssignmentIds
+        .map(assignmentId => schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === assignmentId)))
+        .filter((candidate): candidate is ScheduleView => Boolean(candidate));
+      const schedule = requestSchedules[0] ?? schedules.find(candidate => candidate.id === request.schedule_id);
+      const replacementDate = requestSchedules[0]?.service_date ?? schedule?.service_date;
+      const serviceNames = [...new Set(requestSchedules.map(candidate => candidate.service_name))];
+      const churchName = requestSchedules[0]?.location_name ?? schedule?.location_name;
       const status = String(request.status ?? "").toLowerCase();
       const reviewed = ["approved", "declined", "rejected"].includes(status);
       const approved = status === "approved";
@@ -135,7 +144,12 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         <div className="inbox-item-body">
           <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`notification-kind-pill ${request.request_type}`}>{request.request_type === "swap" ? "Swap" : "Replacement"}</span><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
           <p>{reviewed ? approved ? "Your request was approved by the administrator." : wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request." : "Your request is waiting for administrator review."}</p>
-          <small>{schedule ? `${fmtDate(schedule.service_date)} · ${schedule.location_name} · ${schedule.service_name}` : "Schedule details unavailable"}</small>
+          {replacementDate && <small><b>{request.request_type === "replacement" ? "Replacement date:" : "Service date:"}</b> {fmtDate(replacementDate)}</small>}
+          {churchName && <small><b>Church:</b> {churchName}</small>}
+          {serviceNames.length > 0
+            ? <small><b>Services:</b> {serviceNames.join(" • ")}</small>
+            : schedule && <small><b>Service:</b> {schedule.service_name}</small>}
+          {!replacementDate && !schedule && <small>Schedule details unavailable</small>}
           {request.details && <small><b>Reason:</b> {request.details}</small>}
         </div>
       </article>;
