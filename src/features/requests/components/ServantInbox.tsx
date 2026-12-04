@@ -25,7 +25,7 @@ function getNotificationKindLabel(kind: NotificationKind): string {
 }
 
 type HistoryItem =
-  | { key: string; kind: "notification"; date: string; notification: ServingNotificationRecord }
+  | { key: string; kind: "notification"; date: string; notification: ServingNotificationRecord; groupedNotifications: ServingNotificationRecord[] }
   | { key: string; kind: "request"; date: string; request: ServingRequestRecord };
 
 function getHistoryItemKind(item: HistoryItem): NotificationKind {
@@ -51,14 +51,29 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const pageSize = 5;
   const historyItems = useMemo<HistoryItem[]>(() => {
-    const notificationItems: HistoryItem[] = notifications.map(notification => ({
-      key: `notification:${notification.id}`, kind: "notification", date: notification.created_at, notification,
+    const grouped = new Map<string, ServingNotificationRecord[]>();
+    for (const notification of notifications) {
+      const schedule = schedules.find(item => item.id === notification.schedule_id);
+      const kind = getNotificationKind(notification.title, notification.body, notification.notification_type);
+      const isScheduleChange = kind === "assignment" && Boolean(schedule);
+      const minute = notification.created_at.slice(0, 16);
+      const groupKey = isScheduleChange
+        ? `schedule-change:${notification.title}:${schedule!.service_date}:${schedule!.location_id}:${minute}`
+        : `notification:${notification.id}`;
+      grouped.set(groupKey, [...(grouped.get(groupKey) ?? []), notification]);
+    }
+    const notificationItems: HistoryItem[] = [...grouped.entries()].map(([key, items]) => ({
+      key,
+      kind: "notification",
+      date: items[0].created_at,
+      notification: items[0],
+      groupedNotifications: items,
     }));
     const requestItems: HistoryItem[] = requests.map(request => ({
       key: `request:${request.id}`, kind: "request", date: request.reviewed_at ?? request.created_at, request,
     }));
     return [...notificationItems, ...requestItems].sort((a, b) => b.date.localeCompare(a.date));
-  }, [notifications, requests]);
+  }, [notifications, requests, schedules]);
   const counts = useMemo(() => ({
     all: historyItems.length,
     assignment: historyItems.filter(item => getHistoryItemKind(item) === "assignment").length,
@@ -97,12 +112,12 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         const notification = item.notification;
         const kind = getNotificationKind(notification.title, notification.body, notification.notification_type);
         return <article className={`inbox-item ${notification.is_read ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
-          onClick={() => onNotificationRead(notification.id)}
-          onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onNotificationRead(notification.id); } }}>
+          onClick={() => item.groupedNotifications.forEach(entry => onNotificationRead(entry.id))}
+          onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
           <div className="inbox-item-icon"><ClipboardCheck size={19}/></div>
           <div className="inbox-item-body">
             <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${kind}`}>{getNotificationKindLabel(kind)}</span><span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span></div>
-            <p>{notification.body}</p><small>{fmtDateTime(notification.created_at)}</small>
+            <p>{item.groupedNotifications.length > 1 ? `Your assignments for ${item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "a service").join(" • ")} at ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "your church"} have changed. Please review your updated schedule.` : notification.body}</p><small>{fmtDateTime(notification.created_at)}</small>
           </div>
         </article>;
       }
@@ -121,7 +136,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
           <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`notification-kind-pill ${request.request_type}`}>{request.request_type === "swap" ? "Swap" : "Replacement"}</span><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
           <p>{reviewed ? approved ? "Your request was approved by the administrator." : wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request." : "Your request is waiting for administrator review."}</p>
           <small>{schedule ? `${fmtDate(schedule.service_date)} · ${schedule.location_name} · ${schedule.service_name}` : "Schedule details unavailable"}</small>
-          {request.details && <small>{request.details}</small>}
+          {request.details && <small><b>Reason:</b> {request.details}</small>}
         </div>
       </article>;
     })}
