@@ -54,7 +54,7 @@ export default function CoverageWorkspace({
                 item.status === "published" && isScheduleUpcoming(item.service_date, item.start_time)
               ),
             );
-            const bundleLabel = entries.map(({ schedule: item }) => item.service_name).join(" + ");
+            const bundleLabel = entries.map(({ schedule: item }) => item.service_name).join(" • ");
             const bundleRoles = [...new Set(entries.map(({ assignment: source }) => source.role))].join(" + ");
 
             return (
@@ -70,11 +70,11 @@ export default function CoverageWorkspace({
 
                 <div className="coverage-case-context">
                   <span>Replacing <b>{originalServant?.full_name ?? "Unknown servant"}</b></span>
-                  <span>{request.details?.trim() || "No reason provided"}</span>
+                  <span><b>Reason:</b> {request.details?.trim() || "No reason provided"}</span>
                   <span><b>Services included in this request ({entries.length}):</b> {entries.length > 0
                     ? entries.map(({ schedule: item, assignment: source }) =>
                       `${item.service_name} — ${source.role} — ${item.start_time.slice(0, 5)}–${item.end_time.slice(0, 5)}`
-                    ).join(" · ")
+                    ).join(" • ")
                     : "The original service assignments could not be loaded."}</span>
                 </div>
 
