@@ -163,6 +163,8 @@ jobs:
         run: deno test --no-lock tests/requests/requestPersistence_test.ts
       - name: Test full-bundle replacement candidate eligibility and monthly workload
         run: deno test --no-lock tests/coverage/coverCandidates_test.ts
+      - name: Test final full-bundle replacement approval guardrails
+        run: deno test --no-lock --allow-read=supabase/migrations tests/requests/replacementApprovalGuardrailsMigration_test.ts
       - name: Test grouped swap migration security and ordering
         run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
       - name: Test swap and replacement D-3 cutoff migration safeguards
