@@ -111,13 +111,31 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
       if (item.kind === "notification") {
         const notification = item.notification;
         const kind = getNotificationKind(notification.title, notification.body, notification.notification_type);
+        const linkedRequest = notification.request_id
+          ? requests.find(request => request.id === notification.request_id)
+          : undefined;
+        const linkedAssignmentIds = linkedRequest?.assignment_ids?.length
+          ? linkedRequest.assignment_ids
+          : linkedRequest?.assignment_id ? [linkedRequest.assignment_id] : [];
+        const linkedSchedules = linkedAssignmentIds
+          .map(assignmentId => schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === assignmentId)))
+          .filter((candidate): candidate is ScheduleView => Boolean(candidate));
+        const linkedServiceNames = [...new Set(linkedSchedules.map(candidate => candidate.service_name))];
+        const linkedSchedule = linkedSchedules[0] ?? schedules.find(candidate => candidate.id === (linkedRequest?.schedule_id ?? notification.schedule_id));
+        const linkedLocation = linkedSchedules[0]?.location_name ?? linkedSchedule?.location_name;
+        const linkedDate = linkedSchedules[0]?.service_date ?? linkedSchedule?.service_date;
+        const notificationBody = linkedRequest?.request_type === "replacement" && linkedServiceNames.length > 0
+          ? `Your replacement request for ${linkedServiceNames.join(" • ")} at ${linkedLocation ?? "your church"} on ${linkedDate ? fmtDate(linkedDate) : "the scheduled date"} was ${linkedRequest.status} by the administrator.`
+          : item.groupedNotifications.length > 1
+            ? `Your assignments for ${item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "a service").join(" • ")} at ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "your church"} have changed. Please review your updated schedule.`
+            : notification.body;
         return <article className={`inbox-item ${notification.is_read ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
           onClick={() => item.groupedNotifications.forEach(entry => onNotificationRead(entry.id))}
           onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
           <div className="inbox-item-icon"><ClipboardCheck size={19}/></div>
           <div className="inbox-item-body">
             <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${kind}`}>{getNotificationKindLabel(kind)}</span><span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span></div>
-            <p>{item.groupedNotifications.length > 1 ? `Your assignments for ${item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "a service").join(" • ")} at ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "your church"} have changed. Please review your updated schedule.` : notification.body}</p><small>{fmtDateTime(notification.created_at)}</small>
+            <p>{notificationBody}</p>{linkedRequest?.request_type === "replacement" && <small><b>Replacement date:</b> {linkedDate ? fmtDate(linkedDate) : "Date unavailable"}</small>}{linkedRequest?.request_type === "replacement" && linkedRequest.details && <small><b>Reason:</b> {linkedRequest.details}</small>}<small>{fmtDateTime(notification.created_at)}</small>
           </div>
         </article>;
       }
