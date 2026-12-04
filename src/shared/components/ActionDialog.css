@@ -117,3 +117,19 @@
 :root[data-theme="dark"] .action-dialog-message{background:#202d44!important;border-color:#40516d!important;color:#e0e8f5!important}
 :root[data-theme="dark"] .action-dialog .modal-actions{border-color:#40516d}
 @media(max-width:600px){.action-dialog{width:calc(100vw - 24px);padding:16px}.action-dialog-message{padding:12px;font-size:12px}}
+
+
+/* Keep the replacement summary panel aligned to the full dialog content width. */
+.action-dialog .modal-head > div{
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.action-dialog .action-dialog-message{
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
