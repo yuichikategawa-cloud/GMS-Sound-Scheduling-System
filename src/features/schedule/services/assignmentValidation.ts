@@ -5,71 +5,24 @@ import {
   type ServingPreferenceRule
 } from "./eligibility.ts";
 
-export type AssignmentAvailabilityEntry = {
-  servant_id: string;
-  service_date: string;
-  status: string;
-  /** Virtual rows expanded from recurring availability rules. */
-  is_recurring?: boolean;
-  service_scope_mode?: "all" | "only" | "except";
-  service_names?: string[] | null;
-};
+import {
+  getAvailabilityStatusForDate as resolveAvailabilityStatusForDate,
+  type AvailabilityStatusEntry,
+  type AvailabilityServiceScope,
+} from "../../../shared/scheduling/availabilityStatus.ts";
 
-export type ResolvedAvailabilityStatus = "available" | "unavailable" | "prefer_not" | "unknown";
+export type AssignmentAvailabilityEntry = AvailabilityStatusEntry;
+export type ResolvedAvailabilityStatus = import("../../../shared/scheduling/availabilityStatus.ts").ResolvedAvailabilityStatus;
+export type ServiceScopedAvailabilityOverride = AvailabilityServiceScope;
 
-export type ServiceScopedAvailabilityOverride = {
-  preferences: readonly ServingPreferenceRule[];
-  locationId: string;
-  serviceName: string;
-};
-
-/**
- * Explicit date submissions take precedence over virtual recurrence rows.
- * An exact-date allowed church/service preference can also override a
- * recurring Unavailable rule, but only for that exact service. An explicit
- * date-specific Unavailable submission remains a hard block.
- */
+/** Compatibility export for Schedule feature consumers; implementation lives in shared scheduling. */
 export function getAvailabilityStatusForDate(
   servantId: string,
   serviceDate: string,
   availability: readonly AssignmentAvailabilityEntry[],
   serviceScope?: ServiceScopedAvailabilityOverride,
 ): ResolvedAvailabilityStatus {
-  const matching = availability.filter(entry => {
-    if (entry.servant_id !== servantId || entry.service_date !== serviceDate) return false;
-    if (entry.is_recurring !== true) return true;
-    const mode = entry.service_scope_mode ?? "all";
-    const names = entry.service_names ?? [];
-    if (mode === "only") return !!serviceScope && names.includes(serviceScope.serviceName);
-    if (mode === "except") return !serviceScope || !names.includes(serviceScope.serviceName);
-    return true;
-  });
-  const dated = matching.filter(entry => entry.is_recurring !== true);
-
-  if (dated.some(entry => entry.status === "available")) return "available";
-  if (dated.some(entry => entry.status === "unavailable")) return "unavailable";
-
-  const hasRecurringUnavailable = matching.some(entry =>
-    entry.is_recurring === true && entry.status === "unavailable"
-  );
-  if (hasRecurringUnavailable) {
-    const exactServiceException = serviceScope?.preferences.some(rule =>
-      rule.servant_id === servantId &&
-      rule.active !== false &&
-      rule.rule_type === "allowed_specific_service_date" &&
-      rule.specific_service_date === serviceDate &&
-      rule.location_id === serviceScope.locationId &&
-      (rule.service_names ?? []).includes(serviceScope.serviceName)
-    ) ?? false;
-    if (exactServiceException) {
-      return dated.some(entry => entry.status === "prefer_not") ? "prefer_not" : "available";
-    }
-    return "unavailable";
-  }
-
-  if (dated.some(entry => entry.status === "prefer_not")) return "prefer_not";
-  if (matching.some(entry => entry.status === "prefer_not")) return "prefer_not";
-  return "unknown";
+  return resolveAvailabilityStatusForDate(servantId, serviceDate, availability, serviceScope);
 }
 export type ScheduleAssignmentConflict = { servantId: string; schedule: ScheduleView };
 export type HighWorkloadWarning = { servantId: string; days: number };
