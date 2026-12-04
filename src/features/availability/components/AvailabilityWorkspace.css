@@ -1909,3 +1909,27 @@
   .availability-bulk-detail-row > span:first-child { min-width: 100%; }
   .availability-bulk-detail-row > span:nth-child(2) { flex-basis: 100%; }
 }
+
+
+/* Date-specific availability records are one full-width list, not a multi-column people grid. */
+.availability-overview .availability-overview-group>.people-list{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  width:100%;
+  min-width:0;
+}
+.availability-overview .availability-overview-group>.people-list>.availability-row{
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.availability-overview .availability-row .availability-date{
+  flex:0 0 180px;
+  min-width:0;
+}
+@media(max-width:760px){
+  .availability-overview .availability-row .availability-date{
+    flex-basis:135px;
+  }
+}
