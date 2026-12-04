@@ -16,6 +16,17 @@ function minutes(time: string): number {
   return Number(hours) * 60 + Number(mins);
 }
 
+/** Returns the adjacent calendar dates without depending on the browser timezone. */
+function getAdjacentDateKeys(dateKey: string): Set<string> {
+  const date = new Date(`${dateKey}T12:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) return new Set();
+  return new Set([-1, 1].map(offset => {
+    const adjacent = new Date(date);
+    adjacent.setUTCDate(adjacent.getUTCDate() + offset);
+    return adjacent.toISOString().slice(0, 10);
+  }));
+}
+
 function eligibleForPreference(
   candidateId: string,
   schedule: ScheduleView,
@@ -129,6 +140,20 @@ export function findCoverCandidates(
         minutes(target.start_time) < minutes(item.end_time) &&
         minutes(target.end_time) > minutes(item.start_time)
       )
+    )) continue;
+
+    // Match the database resolver: a servant may not exceed four distinct
+    // services on this date after receiving the complete replacement bundle.
+    const sameDayServiceCount = new Set(sameDateAssignments.map(item => item.id)).size;
+    const replacementServiceCount = new Set(entries.map(entry => entry.schedule.id)).size;
+    if (sameDayServiceCount + replacementServiceCount > 4) continue;
+
+    // The database resolver also rejects a replacement if the selected
+    // servant is assigned on the previous or following calendar day.
+    const adjacentDates = getAdjacentDateKeys(sourceDate);
+    if (schedules.some(item =>
+      adjacentDates.has(item.service_date) &&
+      item.assignments.some(assignment => assignment.servant_id === servant.id)
     )) continue;
 
     const assignedDates = schedules

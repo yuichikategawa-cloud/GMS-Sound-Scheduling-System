@@ -117,3 +117,52 @@ Deno.test("replacement candidate evaluation respects every role qualification in
   assert(!result.some(candidate => candidate.servant.id === "partial"),
     "A servant qualified only for the first service must not be suggested for the complete bundle.");
 });
+
+Deno.test("replacement candidate evaluation excludes adjacent-day assignments", () => {
+  for (const adjacentDate of ["2026-12-19", "2026-12-21"]) {
+    const adjacentService = schedule(
+      `adjacent-${adjacentDate}`,
+      adjacentDate,
+      "bsd",
+      "GMS BSD",
+      "Adjacent service",
+      "07:00",
+      "09:00",
+      [{ id: `adjacent-assignment-${adjacentDate}`, role: "FOH", servant_id: "candidate", servant_name: "Candidate" }],
+    );
+    const result = findCoverCandidates(
+      request,
+      schedules[3],
+      [...schedules, adjacentService],
+      servants,
+      availability,
+      preferences,
+    );
+    assert(!result.some(item => item.servant.id === "candidate"),
+      `A servant already assigned on ${adjacentDate} must not be suggested for ${targetDate}.`);
+  }
+});
+
+Deno.test("replacement candidate evaluation enforces the four-services-per-day limit", () => {
+  const existingServices = [
+    schedule("candidate-same-day-1", targetDate, "bsd", "GMS BSD", "Existing service 1", "07:00", "08:00", [
+      { id: "candidate-same-day-assignment-1", role: "FOH", servant_id: "candidate", servant_name: "Candidate" },
+    ]),
+    schedule("candidate-same-day-2", targetDate, "bsd", "GMS BSD", "Existing service 2", "08:00", "09:00", [
+      { id: "candidate-same-day-assignment-2", role: "FOH", servant_id: "candidate", servant_name: "Candidate" },
+    ]),
+    schedule("candidate-same-day-3", targetDate, "bsd", "GMS BSD", "Existing service 3", "09:00", "10:00", [
+      { id: "candidate-same-day-assignment-3", role: "FOH", servant_id: "candidate", servant_name: "Candidate" },
+    ]),
+  ];
+  const result = findCoverCandidates(
+    request,
+    schedules[3],
+    [...schedules, ...existingServices],
+    servants,
+    availability,
+    preferences,
+  );
+  assert(!result.some(item => item.servant.id === "candidate"),
+    "A candidate with three existing services must not be suggested for a two-service bundle.");
+});
