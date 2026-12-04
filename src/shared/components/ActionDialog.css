@@ -133,3 +133,32 @@
   min-width: 0;
   box-sizing: border-box;
 }
+
+
+/* The close control must not reduce the width of the replacement summary. */
+.action-dialog .modal-head{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  width:100%;
+  min-width:0;
+  gap:12px;
+}
+.action-dialog .modal-head>div{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:none;
+}
+.action-dialog .modal-head .action-dialog-message{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  box-sizing:border-box;
+}
+.action-dialog .modal-head>.icon-btn{
+  grid-column:2;
+  grid-row:1;
+  flex:none;
+}
