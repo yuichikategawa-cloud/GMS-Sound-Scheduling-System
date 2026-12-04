@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { ClipboardCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
+import PaginationControls from "../../../shared/components/PaginationControls";
 import type { ReactNode } from "react";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
@@ -99,14 +100,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{counts[filter]}</span>
       </button>)}
     </nav>
-    {filteredItems.length > pageSize && <nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
-      <span>{`Showing ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, filteredItems.length)} of ${filteredItems.length} records`}</span>
-      <div>
-        <button type="button" disabled={safePage === 1} onClick={() => setHistoryPage(current => Math.max(1, current - 1))}><ChevronLeft size={14}/> Previous</button>
-        <button type="button" className="notification-page-indicator" disabled aria-live="polite">Page {safePage} of {pageCount}</button>
-        <button type="button" disabled={safePage === pageCount} onClick={() => setHistoryPage(current => Math.min(pageCount, current + 1))}>Next <ChevronRight size={14}/></button>
-      </div>
-    </nav>}
+    {filteredItems.length > pageSize && <PaginationControls className="notification-pagination notification-pagination-top" page={safePage} pageCount={pageCount} onPageChange={setHistoryPage} summary={`Showing ${(safePage-1)*pageSize+1}–${Math.min(safePage*pageSize,filteredItems.length)} of ${filteredItems.length} records`} label="Notification history pages" />}
     {visibleItems.map(item => {
       if (item.kind === "notification") {
         const notification = item.notification;
