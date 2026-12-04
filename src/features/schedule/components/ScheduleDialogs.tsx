@@ -5,24 +5,18 @@ import type { Location, Role, ScheduleView, Servant } from "../../../types";
 import { today, fmtDate, shortTime, isScheduleUpcoming } from "../../../shared/formatters";
 import { ROLES } from "../constants";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
-import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../services/servingDayWorkload";
+import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../../../shared/scheduling/servingDayWorkload";
 
 export function DirectSwapModal({source,schedules,locations,servantId,onClose,onSubmit}:{source:ScheduleView;schedules:ScheduleView[];locations:Location[];servantId:string;onClose:()=>void;onSubmit:(sourceAssignmentIds:string[],targetServantId:string,targetDate:string,targetLocationId:string,details:string)=>Promise<string|null>}){
   const dayServiceRows=schedules.filter(schedule=>schedule.service_date===source.service_date&&schedule.location_id===source.location_id&&schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)).sort((a,b)=>a.start_time.localeCompare(b.start_time));
-  const sourceIndex=dayServiceRows.findIndex(schedule=>schedule.id===source.id);
-  // A swap is a complete consecutive service block, regardless of which
-  // service the servant clicked. Expand left and right while their assignments
-  // remain consecutive in the day's published schedule.
-  const sourceBundle=(()=>{
-    if(sourceIndex<0)return [] as {schedule:ScheduleView;assignment:ScheduleView["assignments"][number]}[];
-    const assigned=dayServiceRows.map(schedule=>({schedule,assignment:schedule.assignments.find(a=>a.servant_id===servantId&&a.id)}));
-    if(!assigned[sourceIndex]?.assignment)return [];
-    let first=sourceIndex;
-    let last=sourceIndex;
-    while(first>0&&assigned[first-1]?.assignment)first-=1;
-    while(last<assigned.length-1&&assigned[last+1]?.assignment)last+=1;
-    return assigned.slice(first,last+1).filter((row):row is {schedule:ScheduleView;assignment:ScheduleView["assignments"][number]}=>Boolean(row.assignment));
-  })();
+  // A swap offer represents every upcoming published service assigned to
+  // the requester at this church on this date. It is independent of which
+  // service row opened the dialog, so clicking Service 3 or Service 4 yields
+  // the same complete source bundle.
+  const sourceBundle=dayServiceRows.flatMap(schedule=>{
+    const assignment=schedule.assignments.find(a=>a.servant_id===servantId&&a.id);
+    return assignment?[{schedule,assignment}]:[];
+  });
 
   const selectedSourceIds=sourceBundle.map(row=>row.assignment.id).filter((id):id is string=>Boolean(id));
   const [locationId,setLocationId]=useState("");
@@ -30,7 +24,7 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
   const [targetServantId,setTargetServantId]=useState("");
   const [details,setDetails]=useState("");
   const [validationError,setValidationError]=useState("");
-  const candidates=schedules.filter(schedule=>schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)&&schedule.id!==source.id&&schedule.service_date!==source.service_date);
+  const candidates=schedules.filter(schedule=>schedule.status==="published"&&isScheduleUpcoming(schedule.service_date,schedule.start_time)&&schedule.id!==source.id);
   const churchSchedules=candidates.filter(schedule=>schedule.location_id===locationId);
   const availableDates=[...new Set(churchSchedules.map(schedule=>schedule.service_date))].sort();
   const dateSchedules=churchSchedules.filter(schedule=>schedule.service_date===serviceDate);
@@ -40,8 +34,20 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
   const targetConflict=targetServantId&&serviceDate?schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&item.assignments.some(a=>a.servant_id===targetServantId)):null;
   // Check both servants on both exchange dates. In particular, the requester
   // must not retain an assignment at another church on the date they receive.
-  const requesterDestinationConflict=targetServantId&&serviceDate?schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&item.assignments.some(a=>a.servant_id===servantId)):null;
-  const recipientSourceConflict=targetServantId?schedules.find(item=>item.service_date===source.service_date&&item.location_id!==source.location_id&&item.assignments.some(a=>a.servant_id===targetServantId)):null;
+  const sourceBlockScheduleIds=sourceBundle.map(row=>row.schedule.id);
+  const targetBlockScheduleIds=[...new Set(selectedServices.map(row=>row.schedule.id))];
+  // When the exchange is on the same date, the source and target blocks are
+  // moving to one another's churches. Exclude those blocks from the retained
+  // cross-church conflict check; unrelated assignments at another church
+  // still block the offer.
+  const requesterDestinationConflict=targetServantId&&serviceDate
+    ? schedules.find(item=>item.service_date===serviceDate&&item.location_id!==locationId&&
+        !sourceBlockScheduleIds.includes(item.id)&&item.assignments.some(a=>a.servant_id===servantId))
+    : null;
+  const recipientSourceConflict=targetServantId
+    ? schedules.find(item=>item.service_date===source.service_date&&item.location_id!==source.location_id&&
+        !targetBlockScheduleIds.includes(item.id)&&item.assignments.some(a=>a.servant_id===targetServantId))
+    : null;
   const offerBlocked=Boolean(sourceConflict||targetConflict||requesterDestinationConflict||recipientSourceConflict);
   const handleSubmit=async()=>{
     if(sourceConflict){setValidationError(`You already have a service at ${sourceConflict.location_name} on this date. You cannot offer a swap for another church on the same day.`);return;}
@@ -60,7 +66,7 @@ export function DirectSwapModal({source,schedules,locations,servantId,onClose,on
     <div className="swap-source"><div className="swap-source-heading"><b>Your services</b><span>{fmtDate(source.service_date)} · {source.location_name}</span></div><div className="swap-source-options"><div className="swap-source-primary"><strong>{source.service_name}</strong><small>Selected · {shortTime(source.start_time)}–{shortTime(source.end_time)}</small></div>{sourceBundle.filter(row=>row.schedule.id!==source.id).map(row=><div key={row.assignment.id} className="swap-source-option swap-source-required"><span aria-hidden="true" className="swap-source-required-mark">✓</span><span><strong>{row.schedule.service_name}</strong><small>Included · {shortTime(row.schedule.start_time)}–{shortTime(row.schedule.end_time)}</small></span></div>)}</div></div>
     <div className="swap-flow-fields">
       <label>Local church<select value={locationId} onChange={e=>{setLocationId(e.target.value);setServiceDate("");setTargetServantId("");setValidationError("");}}><option value="">Select local church</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-      <label>Day<select value={serviceDate} disabled={!locationId} onChange={e=>{setServiceDate(e.target.value);setTargetServantId("");setValidationError("");}}><option value="">Select a date</option>{availableDates.map(d=><option key={d} value={d}>{fmtDate(d)}</option>)}</select></label>
+      <label>Day (same day or another day)<select value={serviceDate} disabled={!locationId} onChange={e=>{setServiceDate(e.target.value);setTargetServantId("");setValidationError("");}}><option value="">Select a date</option>{availableDates.map(d=><option key={d} value={d}>{fmtDate(d)}</option>)}</select></label>
       <label className="swap-flow-service">Servant<select value={targetServantId} disabled={!serviceDate} onChange={e=>{setTargetServantId(e.target.value);setValidationError("");}}><option value="">Select servant</option>{targetServants.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     </div>
     {targetServantId&&<div className="swap-exchange-preview"><div className="swap-exchange-side"><b>You give</b><strong>{selectedSourceIds.length} service{selectedSourceIds.length===1?"":"s"}</strong><small>{source.location_name} · {fmtDate(source.service_date)}</small>{sourceBundle.filter(row=>selectedSourceIds.includes(row.assignment.id!)).map(row=><span key={row.assignment.id}>{row.schedule.service_name} · {row.schedule.location_name} · {shortTime(row.schedule.start_time)}–{shortTime(row.schedule.end_time)}</span>)}</div><div className="swap-exchange-arrow"><ArrowLeftRight size={19}/></div><div className="swap-exchange-side"><b>You receive</b><strong>{selectedServices.length} service{selectedServices.length===1?"":"s"}</strong><small>{locations.find(item=>item.id===locationId)?.name} · {fmtDate(serviceDate)}</small>{selectedServices.map(({schedule,assignment})=><span key={assignment.id}>{schedule.service_name} · {shortTime(schedule.start_time)}–{shortTime(schedule.end_time)}</span>)}</div></div>}
@@ -150,7 +156,7 @@ export function ScheduleModal({locations,servants,availability,preferences,sched
  return <div className="modal-backdrop"><form className="modal-card" onSubmit={onSave}><div className="modal-head"><div><h2>{editing?"Edit service assignment":"Add service assignment"}</h2><p className="subtle">Add a regular or special service on any date, including weekdays. FOH and Monitor are required; Assistant is optional.</p></div><button type="button" className="icon-btn" onClick={onClose}><X/></button></div>
   <div className="form-grid"><label>Date<input name="service_date" type="date" required value={serviceDate} onChange={e=>setServiceDate(e.target.value)}/></label><label>Location<select name="location_id" required value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
    <label className="wide">Service name<input name="service_name" required value={serviceName} onChange={e=>setServiceName(e.target.value)} placeholder="e.g. Sunday Service, Christmas Celebration"/></label><label>Start time<input name="start_time" type="time" required value={startTime} onChange={e=>setStartTime(e.target.value)}/></label><label>End time<input name="end_time" type="time" required value={endTime} onChange={e=>setEndTime(e.target.value)}/></label>
-   {ROLES.map(r=>{const selectedId=roleSelections[r]??"";const feedback=roleFeedback(r,selectedId);const swap=getSameDaySwapProposal(r,selectedId);return <label className="wide role-assignment-field" key={r}>{r}{r==="Assistant"?" (optional)":" (required)"}<select name={r} required={r!=="Assistant"} value={selectedId} onChange={e=>setRoleSelections(current=>({...current,[r]:e.target.value}))}><option value="">{r==="Assistant"?"Not assigned":"Select servant"}</option>{servants.filter(p=>isQualifiedAtChurch(p,r)||selectedId===p.id).map(p=>{const av=availabilityStatus(p.id);const workload=workloadCounts(p.id);const days=workload.projected;const softLimit=p.monthly_serving_day_soft_limit;const limitLabel=typeof softLimit==="number"&&days>softLimit?` · SOFT LIMIT ${days}/${softLimit}`:"";const workloadLabel=workload.current===days?` · ${workload.current} scheduled days this month`:` · ${workload.current} scheduled days → ${days} if assigned`;const label=av==="unavailable"?" · UNAVAILABLE":av==="prefer_not"?" · PREFER NOT TO SERVE":av==="available"?" · Available":"";const eligibility=eligibilityNote(p.id);return <option key={p.id} value={p.id}>{p.full_name}{label}{eligibility}{workloadLabel}{limitLabel}</option>;})}</select>{feedback?.blockers.length?<small className="assignment-field-feedback blocked"><AlertTriangle size={13}/><span>{feedback.blockers.join(" · ")}</span></small>:feedback?.warnings.length?<small className="assignment-field-feedback warning"><Info size={13}/><span>{feedback.warnings.join(" · ")}</span></small>:feedback?.status==="available"?<small className="assignment-field-feedback clear"><CheckCircle2 size={13}/><span>Available on this date</span></small>:null}{swap&&<button type="button" className="bulk-swap-action schedule-inline-swap-action" onClick={async event=>{event.preventDefault();event.stopPropagation();const ok=await onSwapAssignments(swap.sourceAssignment.id!,swap.targetAssignment.id!);if(ok)onClose();}}><ArrowLeftRight size={13}/> Swap with {swap.targetAssignment.servant_name} at {swap.targetSchedule.location_name}</button>}{swap&&<small className="schedule-inline-swap-note">This moves {swap.sourceAssignment.servant_name} to the other church service. The database rechecks availability, qualifications, overlaps and workload rules before applying.</small>}</label>;})}
+   {ROLES.map(r=>{const selectedId=roleSelections[r]??"";const feedback=roleFeedback(r,selectedId);const swap=getSameDaySwapProposal(r,selectedId);return <label className="wide role-assignment-field" key={r}>{r}{r==="Assistant"?" (optional)":" (required)"}<select name={r} required={r!=="Assistant"} value={selectedId} onChange={e=>setRoleSelections(current=>({...current,[r]:e.target.value}))}><option value="">{r==="Assistant"?"Not assigned":"Select servant"}</option>{servants.filter(p=>isQualifiedAtChurch(p,r)||selectedId===p.id).map(p=>{const av=availabilityStatus(p.id);const workload=workloadCounts(p.id);const days=workload.projected;const softLimit=p.monthly_serving_day_soft_limit;const limitLabel=typeof softLimit==="number"&&days>softLimit?` · SOFT LIMIT ${days}/${softLimit}`:"";const workloadLabel=workload.current===days?` · ${workload.current} scheduled days this month`:` · ${workload.current} scheduled days → ${days} if assigned`;const label=av==="unavailable"?" · UNAVAILABLE":av==="prefer_not"?" · PREFER NOT TO SERVE":av==="available"?" · Available":"";const eligibility=eligibilityNote(p.id);return <option key={p.id} value={p.id}>{p.full_name}{label}{eligibility}{workloadLabel}{limitLabel}</option>;})}</select>{feedback?.blockers.length?<small className="assignment-field-feedback blocked"><AlertTriangle size={13}/><span>{feedback.blockers.join(" · ")}</span></small>:feedback?.warnings.length?<small className="assignment-field-feedback warning"><Info size={13}/><span>{feedback.warnings.join(" · ")}</span></small>:feedback?.status==="available"?<small className="assignment-field-feedback clear"><CheckCircle2 size={13}/><span>Available on this date</span></small>:null}{swap&&<button type="button" className="bulk-swap-action schedule-inline-swap-action" onClick={async event=>{event.preventDefault();event.stopPropagation();const ok=await onSwapAssignments(swap.sourceAssignment.id!,swap.targetAssignment.id!);if(ok)onClose();}}><ArrowLeftRight size={13}/> Swap with {swap.targetAssignment.servant_name} at {swap.targetSchedule.location_name}</button>}{swap&&<small className="schedule-inline-swap-note">This exchanges both complete same-day assignment blocks. They may be at the same church or different churches; the database rechecks availability, qualifications, preferences, overlaps, consecutive days and workload rules before applying.</small>}</label>;})}
   </div><label className="wide special-service-toggle"><input type="checkbox" name="is_special" checked={isSpecial} onChange={e=>setIsSpecial(e.target.checked)}/><span><b>Special / one-off service</b><small>Use the dedicated amber-gold schedule styling, regardless of the service name.</small></span></label><div className="availability-guidance"><div className="availability-guidance-title"><ShieldCheck size={17}/><b>Assignment guidance</b></div><p>Servant options include only people qualified for the selected role at this church. Workload counts unique serving dates across the entire selected calendar month, including later dates already assigned.</p><p>Unavailable servants and high-workload selections are checked again before saving.</p></div>{error&&<div className="schedule-error" role="alert"><AlertTriangle size={18}/><span>{error}</span></div>}<div className="modal-actions"><button type="button" className="btn secondary" onClick={onClose}>Cancel</button><button className="btn primary">Save assignment</button></div>
  </form></div>;
 }

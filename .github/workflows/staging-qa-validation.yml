@@ -56,6 +56,8 @@ jobs:
       - run: deno test --no-lock tests/schedule/dailyDisplay_test.ts
       - run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
       - run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
+      - run: deno test --no-lock tests/schedule/currentMonthServingDays_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/sameDaySwapSameChurchMigration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/privateDefinerRpcMigration_test.ts
       - run: deno test --no-lock tests/requests/swapValidation_test.ts

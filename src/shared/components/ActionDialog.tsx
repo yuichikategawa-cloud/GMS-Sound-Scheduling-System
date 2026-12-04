@@ -32,10 +32,7 @@ export default function ActionDialog({
         aria-labelledby="action-dialog-title"
       >
         <div className="modal-head">
-          <div>
-            <h2 id="action-dialog-title">{dialog.title}</h2>
-            <p className="subtle action-dialog-message">{dialog.message}</p>
-          </div>
+          <h2 id="action-dialog-title">{dialog.title}</h2>
           <button
             type="button"
             className="icon-btn"
@@ -45,6 +42,7 @@ export default function ActionDialog({
             <X />
           </button>
         </div>
+        <p className="subtle action-dialog-message">{dialog.message}</p>
         {dialog.inputLabel && (
           <label className="action-dialog-input">
             {dialog.inputLabel}

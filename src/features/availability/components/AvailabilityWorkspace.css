@@ -1461,6 +1461,59 @@
 }
 .bulk-preview-list>div>b{min-width:0;color:var(--text-primary,#182230);font-size:11px;font-weight:800;overflow-wrap:anywhere}
 .bulk-preview-list>div>span{flex:none;color:var(--text-secondary,#718096);font-size:10px;text-align:right}
+
+.bulk-preview-list>.bulk-preview-group{
+  display:block;
+  padding:0;
+  overflow:hidden;
+}
+.bulk-preview-group>summary{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  cursor:pointer;
+  list-style:none;
+}
+.bulk-preview-group>summary::-webkit-details-marker{display:none}
+.bulk-preview-group>summary>b{
+  min-width:110px;
+  color:var(--text-primary,#182230);
+  font-size:11px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+.bulk-preview-group>summary>span{
+  flex:1;
+  min-width:0;
+  color:var(--text-secondary,#718096);
+  font-size:10px;
+  text-align:right;
+}
+.bulk-preview-group>summary>small{
+  flex:none;
+  color:var(--text-secondary,#718096);
+  font-size:10px;
+  font-weight:750;
+}
+.bulk-preview-group-dates{
+  display:grid;
+  gap:0;
+  padding:2px 12px 8px;
+  border-top:1px solid var(--border-subtle,#e5e9f0);
+  background:var(--surface-muted,#f8fafc);
+}
+.bulk-preview-group-dates>div{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:6px 0;
+  border-bottom:1px solid var(--border-subtle,#e5e9f0);
+  color:var(--text-secondary,#718096);
+  font-size:10px;
+}
+.bulk-preview-group-dates>div:last-child{border-bottom:0}
+
 .bulk-preview-card>.btn{width:100%;min-height:44px;font-weight:800}
 :root[data-theme="dark"] .availability-form-panel .bulk-preview-card{
   border-color:#465873!important;
@@ -1488,12 +1541,34 @@
 :root[data-theme="dark"] .availability-form-panel .bulk-preview-list>div>span{
   color:#c8d4e7!important;
 }
+
+:root[data-theme="dark"] .availability-form-panel .bulk-preview-group>summary>b{
+  color:#f3f6fc!important;
+}
+:root[data-theme="dark"] .availability-form-panel .bulk-preview-group>summary>span,
+:root[data-theme="dark"] .availability-form-panel .bulk-preview-group>summary>small{
+  color:#c8d4e7!important;
+}
+:root[data-theme="dark"] .availability-form-panel .bulk-preview-group-dates{
+  border-color:#40516d!important;
+  background:#1d2b42!important;
+}
+:root[data-theme="dark"] .availability-form-panel .bulk-preview-group-dates>div{
+  border-color:#40516d!important;
+  color:#c8d4e7!important;
+}
+
 :root[data-theme="dark"] .availability-form-panel .bulk-preview-card>.btn{
   color:#ffffff!important;
 }
 @media(max-width:520px){
   .bulk-preview-list>div{align-items:flex-start;flex-direction:column;gap:5px}
   .bulk-preview-list>div>span{text-align:left}
+
+  .bulk-preview-group>summary{align-items:flex-start;flex-wrap:wrap;gap:5px}
+  .bulk-preview-group>summary>b{min-width:100%}
+  .bulk-preview-group>summary>span{flex-basis:calc(100% - 70px);text-align:left}
+
 }
 
 
@@ -1769,3 +1844,105 @@
 :root[data-theme="dark"] .availability-origin-badge.self{background:#194b39;color:#b8f2d2;border-color:#367b5c}
 :root[data-theme="dark"] .availability-origin-badge.unknown{background:#303d52;color:#d2dced;border-color:#53637a}
 @media(max-width:640px){.availability-removal-actions{width:100%}.availability-removal-actions .btn{flex:1}}
+
+
+/* Bulk availability submissions stay one compact row until their dates are expanded. */
+.availability-overview .availability-bulk-row {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.availability-bulk-row > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.availability-bulk-row > summary::-webkit-details-marker { display: none; }
+.availability-bulk-row > summary > .availability-date { min-width: 135px; }
+.availability-bulk-expand-label {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.availability-bulk-details {
+  display: grid;
+  gap: 0;
+  padding: 2px 16px 10px 165px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+}
+.availability-bulk-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+.availability-bulk-detail-row:last-child { border-bottom: 0; }
+.availability-bulk-detail-row > span:first-child {
+  min-width: 130px;
+  font-weight: 700;
+}
+.availability-bulk-detail-row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .availability-bulk-row > summary { color: #e8edf7; }
+:root[data-theme="dark"] .availability-bulk-details {
+  background: #202c42;
+  border-color: #394660;
+}
+:root[data-theme="dark"] .availability-bulk-detail-row { border-color: #394660; }
+@media (max-width: 760px) {
+  .availability-bulk-row > summary { flex-wrap: wrap; gap: 8px; }
+  .availability-bulk-row > summary > .availability-date { min-width: 100%; }
+  .availability-bulk-details { padding: 4px 12px 10px; }
+  .availability-bulk-detail-row { flex-wrap: wrap; gap: 7px; }
+  .availability-bulk-detail-row > span:first-child { min-width: 100%; }
+  .availability-bulk-detail-row > span:nth-child(2) { flex-basis: 100%; }
+}
+
+
+/* Date-specific availability records are one full-width list, not a multi-column people grid. */
+.availability-overview .availability-overview-group>.people-list{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  width:100%;
+  min-width:0;
+}
+.availability-overview .availability-overview-group>.people-list>.availability-row{
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.availability-overview .availability-row .availability-date{
+  flex:0 0 180px;
+  min-width:0;
+}
+@media(max-width:760px){
+  .availability-overview .availability-row .availability-date{
+    flex-basis:135px;
+  }
+}
+
+
+/* Expanded bulk date rows should align with the full card, not indent by the date column. */
+.availability-overview .availability-bulk-details{
+  padding-left:16px !important;
+  padding-right:16px !important;
+}
+@media(max-width:760px){
+  .availability-overview .availability-bulk-details{
+    padding-left:12px !important;
+    padding-right:12px !important;
+  }
+}

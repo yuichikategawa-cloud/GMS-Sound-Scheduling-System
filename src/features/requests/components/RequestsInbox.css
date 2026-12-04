@@ -573,3 +573,10 @@ gap:13px
 :root[data-theme="dark"] .servant-inbox-filters button.selected{background:#55448c;border-color:#8174c2;color:#fff}
 :root[data-theme="dark"] .servant-inbox-filters button span{background:rgba(255,255,255,.14);color:#fff}
 @media(max-width:560px){.servant-inbox-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.servant-inbox-filters button{justify-content:space-between}.servant-inbox-filters button:first-child{grid-column:1/-1}}
+
+/* Use the full content column for Inbox and notification cards; avoid an unused left grid track. */
+.servant-inbox,.requests-panel,.notification-history-section,.notification-history-list{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.notification-history-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.notification-history-list>.inbox-item,.servant-inbox>.inbox-item{width:100%;min-width:0;box-sizing:border-box}
+.notification-history-list .inbox-item-body,.servant-inbox .inbox-item-body{min-width:0;flex:1 1 auto}
+.notification-history-list .inbox-item-body p,.servant-inbox .inbox-item-body p{overflow-wrap:anywhere;line-height:1.55}
