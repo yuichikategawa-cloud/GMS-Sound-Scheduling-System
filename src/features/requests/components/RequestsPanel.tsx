@@ -221,8 +221,16 @@ export default function RequestsPanel({
                 const linkedRequest = requests.find(request => request.id === notification.request_id);
                 const linkedIds = linkedRequest?.assignment_ids?.length ? linkedRequest.assignment_ids : linkedRequest?.assignment_id ? [linkedRequest.assignment_id] : [];
                 const linkedServices = linkedIds.map(id => { const schedule = schedules.find(item => item.assignments.some(assignment => assignment.id === id)); const assignment = schedule?.assignments.find(item => item.id === id); return schedule && assignment ? { schedule, assignment } : null; }).filter((entry): entry is { schedule: ScheduleView; assignment: ScheduleView["assignments"][number] } => Boolean(entry));
-                const replacementSummary = linkedRequest?.request_type === "replacement" && linkedServices.length > 0
-                  ? `Services: ${linkedServices.map(entry => entry.schedule.service_name).join(" • ")} · Church: ${linkedServices[0].schedule.location_name}${linkedRequest.details?.trim() ? ` · Reason: ${linkedRequest.details.trim()}` : " · Reason: No reason provided"}`
+                const notificationSchedule = schedules.find(schedule => schedule.id === notification.schedule_id);
+                const replacementSchedule = linkedServices[0]?.schedule ?? notificationSchedule;
+                const replacementSummary = linkedRequest?.request_type === "replacement" || getNotificationKind(notification) === "replacement"
+                  ? [
+                      linkedServices.length > 0 ? `Services: ${[...new Set(linkedServices.map(entry => entry.schedule.service_name))].join(" • ")}` : null,
+                      (linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name)
+                        ? `Church: ${linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name}` : null,
+                      replacementSchedule?.service_date ? `Replacement date: ${fmtDate(replacementSchedule.service_date)}` : null,
+                      linkedRequest?.details?.trim() ? `Reason: ${linkedRequest.details.trim()}` : null,
+                    ].filter(Boolean).join(" · ") || notification.body
                   : notification.body;
                 return <article
                 className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
