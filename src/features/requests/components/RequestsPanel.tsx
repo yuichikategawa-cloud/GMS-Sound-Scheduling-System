@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, LifeBuoy, ChevronLeft, ChevronRight, ArrowLeftRight } from "lucide-react";
+import { AlertTriangle, Bell, LifeBuoy, ArrowLeftRight } from "lucide-react";
+import PaginationControls from "../../../shared/components/PaginationControls";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
@@ -207,14 +208,7 @@ export default function RequestsPanel({
               {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{notificationCounts[filter]}</span>
             </button>)}
           </nav>
-          {filteredNotifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
-      <span>{`Showing ${(notificationPage - 1) * notificationPageSize + 1}–${Math.min(notificationPage * notificationPageSize, filteredNotifications.length)} of ${filteredNotifications.length} notifications`}</span>
-      <div>
-        <button type="button" disabled={notificationPage === 1} onClick={() => setNotificationPage(current => Math.max(1, current - 1))}><ChevronLeft size={14}/> Previous</button>
-        <button type="button" className="notification-page-indicator" disabled aria-live="polite">Page {notificationPage} of {notificationPageCount}</button>
-        <button type="button" disabled={notificationPage === notificationPageCount} onClick={() => setNotificationPage(current => Math.min(notificationPageCount, current + 1))}>Next <ChevronRight size={14}/></button>
-      </div>
-    </nav>}
+          {filteredNotifications.length>notificationPageSize&&<PaginationControls className="notification-pagination notification-pagination-top" page={notificationPage} pageCount={notificationPageCount} onPageChange={setNotificationPage} summary={`Showing ${(notificationPage-1)*notificationPageSize+1}–${Math.min(notificationPage*notificationPageSize,filteredNotifications.length)} of ${filteredNotifications.length} notifications`} label="Notification history pages" />}
           {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No notifications match this filter."}</div> : (
             <div className="notification-history-list">
               {visibleNotifications.map(notification => {
