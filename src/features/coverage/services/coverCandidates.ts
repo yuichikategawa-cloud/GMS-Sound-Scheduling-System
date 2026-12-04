@@ -1,10 +1,13 @@
 import type { ScheduleView, Servant } from "../../../types";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
+import { getAvailabilityStatusForDate } from "../../../shared/scheduling/availabilityStatus";
+import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../../../shared/scheduling/servingDayWorkload";
 
 export type CoverCandidate = {
   servant: Servant;
   availability: AvailabilityRecord["status"] | null;
-  recentServingDays: number;
+  monthlyServingDays: number;
+  projectedServingDays: number;
   notes: string[];
 };
 
@@ -26,6 +29,10 @@ function eligibleForPreference(
   const weekday = new Date(`${schedule.service_date}T12:00:00`).getDay();
   const timeRules = rules.filter(rule => rule.rule_type === "allowed_time_window");
   const scopeRules = rules.filter(rule => rule.rule_type === "allowed_service_scope");
+  const specificDateRules = rules.filter(rule =>
+    rule.rule_type === "allowed_specific_service_date" &&
+    rule.specific_service_date === schedule.service_date,
+  );
   const timeAllowed = !timeRules.length || timeRules.some(rule =>
     (!rule.days_of_week?.length || rule.days_of_week.includes(weekday)) &&
     schedule.start_time.slice(0, 5) >= String(rule.start_time).slice(0, 5) &&
@@ -35,24 +42,44 @@ function eligibleForPreference(
     rule.location_id === schedule.location_id &&
     (!rule.service_names?.length || rule.service_names.includes(schedule.service_name)),
   );
-  return timeAllowed && serviceAllowed;
+  const exactDateAllowed = !specificDateRules.length || specificDateRules.some(rule =>
+    rule.location_id === schedule.location_id &&
+    (rule.service_names ?? []).includes(schedule.service_name),
+  );
+  return timeAllowed && serviceAllowed && exactDateAllowed;
 }
 
-function recentServingDays(
-  servantId: string,
-  schedule: ScheduleView,
+function qualificationMatches(servant: Servant, schedule: ScheduleView, role: string): boolean {
+  const locationRoles = servant.qualified_roles_by_location;
+  if (locationRoles) {
+    return Array.isArray(locationRoles[schedule.location_id]) &&
+      locationRoles[schedule.location_id].includes(role as never);
+  }
+  return !Array.isArray(servant.qualified_roles) || servant.qualified_roles.includes(role as never);
+}
+
+/**
+ * A replacement request may represent a complete same-day assignment block.
+ * Legacy requests without assignment_ids continue to resolve as one service.
+ */
+export function getReplacementRequestEntries(
+  request: ServingRequestRecord,
   schedules: readonly ScheduleView[],
-): number {
-  const from = new Date(`${schedule.service_date}T12:00:00`);
-  from.setDate(from.getDate() - 30);
-  const fromDate = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, "0")}-${String(from.getDate()).padStart(2, "0")}`;
-  return new Set(schedules
-    .filter(item => item.service_date >= fromDate && item.service_date < schedule.service_date)
-    .filter(item => item.assignments.some(assignment => assignment.servant_id === servantId))
-    .map(item => item.service_date)).size;
+): Array<{ schedule: ScheduleView; assignment: ScheduleView["assignments"][number] }> {
+  const assignmentIds = request.assignment_ids?.length
+    ? [...new Set(request.assignment_ids)]
+    : request.assignment_id ? [request.assignment_id] : [];
+  if (!assignmentIds.length) return [];
+  return assignmentIds.flatMap(id => {
+    for (const schedule of schedules) {
+      const assignment = schedule.assignments.find(item => item.id === id);
+      if (assignment) return [{ schedule, assignment }];
+    }
+    return [];
+  });
 }
 
-/** Finds qualified servants who can cover a replacement request without a known schedule conflict. */
+/** Finds servants who can cover every service in a replacement bundle. */
 export function findCoverCandidates(
   request: ServingRequestRecord,
   schedule: ScheduleView | undefined,
@@ -62,54 +89,87 @@ export function findCoverCandidates(
   preferences: readonly ServingPreferenceRecord[],
 ): CoverCandidate[] {
   if (!schedule || !request.assignment_id) return [];
-  const assignment = schedule.assignments.find(item => item.id === request.assignment_id);
-  if (!assignment || assignment.servant_id !== request.requester_servant_id) return [];
+  const entries = getReplacementRequestEntries(request, schedules);
+  if (!entries.length || !entries.some(entry => entry.assignment.id === request.assignment_id)) return [];
+  const sourceDate = entries[0].schedule.service_date;
+  const sourceLocation = entries[0].schedule.location_id;
+  if (entries.some(({ schedule: item, assignment }) =>
+    !assignment.id ||
+    assignment.servant_id !== request.requester_servant_id ||
+    item.service_date !== sourceDate ||
+    item.location_id !== sourceLocation
+  )) return [];
 
   const candidates: CoverCandidate[] = [];
   for (const servant of servants) {
-    if (!servant.active || servant.id === assignment.servant_id) continue;
-    const qualifiedRoles = servant.qualified_roles_by_location;
-    const qualified = qualifiedRoles
-      ? Array.isArray(qualifiedRoles[schedule.location_id]) && qualifiedRoles[schedule.location_id].includes(assignment.role)
-      : !Array.isArray(servant.qualified_roles) || servant.qualified_roles.includes(assignment.role);
-    if (!qualified || !eligibleForPreference(servant.id, schedule, preferences)) continue;
+    if (!servant.active || servant.id === request.requester_servant_id) continue;
 
-    const availabilityStatus = availability.find(record =>
-      record.servant_id === servant.id && record.service_date === schedule.service_date,
-    )?.status ?? null;
-    if (availabilityStatus === "unavailable") continue;
+    const allServicesEligible = entries.every(({ schedule: item, assignment }) => {
+      const availabilityStatus = getAvailabilityStatusForDate(servant.id, item.service_date, availability, {
+        preferences,
+        locationId: item.location_id,
+        serviceName: item.service_name,
+      });
+      return qualificationMatches(servant, item, assignment.role) &&
+        eligibleForPreference(servant.id, item, preferences) &&
+        availabilityStatus !== "unavailable" &&
+        !item.assignments.some(existing =>
+          existing.id !== assignment.id && existing.servant_id === servant.id
+        );
+    });
+    if (!allServicesEligible) continue;
 
-    const hasSameServiceRole = schedule.assignments.some(item =>
-      item.id !== assignment.id && item.servant_id === servant.id,
+    const sameDateAssignments = schedules.filter(item =>
+      item.service_date === sourceDate &&
+      item.assignments.some(assignment => assignment.servant_id === servant.id)
     );
-    if (hasSameServiceRole) continue;
-
-    const sameDateAssignments = schedules.flatMap(item =>
-      item.service_date === schedule.service_date && item.id !== schedule.id
-        ? item.assignments.filter(existing => existing.servant_id === servant.id).map(() => item)
-        : [],
-    );
-    if (sameDateAssignments.some(item => item.location_id !== schedule.location_id)) continue;
+    if (sameDateAssignments.some(item => item.location_id !== sourceLocation)) continue;
     if (sameDateAssignments.some(item =>
-      item.location_id === schedule.location_id &&
-      minutes(schedule.start_time) < minutes(item.end_time) &&
-      minutes(schedule.end_time) > minutes(item.start_time),
+      entries.some(({ schedule: target }) =>
+        minutes(target.start_time) < minutes(item.end_time) &&
+        minutes(target.end_time) > minutes(item.start_time)
+      )
     )) continue;
 
-    const workload = recentServingDays(servant.id, schedule, schedules);
+    const assignedDates = schedules
+      .filter(item => item.assignments.some(assignment =>
+        assignment.servant_id === servant.id && assignment.confirmation_status !== "declined"
+      ))
+      .map(item => item.service_date);
+    const monthlyServingDays = countAssignedUniqueServingDaysForMonth(assignedDates, sourceDate);
+    const projectedServingDays = countUniqueServingDaysForMonth(assignedDates, sourceDate);
+    const serviceStatuses = entries.map(({ schedule: item }) =>
+      getAvailabilityStatusForDate(servant.id, item.service_date, availability, {
+        preferences,
+        locationId: item.location_id,
+        serviceName: item.service_name,
+      })
+    );
+    const availabilityStatus: CoverCandidate["availability"] = serviceStatuses.every(status => status === "available")
+      ? "available"
+      : serviceStatuses.some(status => status === "prefer_not")
+        ? "prefer_not"
+        : null;
+    const workloadLabel = monthlyServingDays === projectedServingDays
+      ? `${monthlyServingDays} scheduled days this month`
+      : `${monthlyServingDays} scheduled days → ${projectedServingDays} if assigned`;
     const notes = [
-      availabilityStatus === "available" ? "Marked available" : "No availability response",
-      workload === 0 ? "No recent serving days" : `${workload} serving day${workload === 1 ? "" : "s"} in the previous 30 days`,
+      availabilityStatus === "available" ? "Marked available" :
+        availabilityStatus === "prefer_not" ? "Prefers not to serve on this date" :
+          "No availability response",
+      workloadLabel,
     ];
-    if (availabilityStatus === "prefer_not") notes.push("Prefers not to serve on this date");
-    candidates.push({ servant, availability: availabilityStatus, recentServingDays: workload, notes });
+    const softLimit = servant.monthly_serving_day_soft_limit;
+    if (typeof softLimit === "number" && projectedServingDays > softLimit) {
+      notes.push(`Soft limit ${projectedServingDays}/${softLimit}`);
+    }
+    candidates.push({ servant, availability: availabilityStatus, monthlyServingDays, projectedServingDays, notes });
   }
 
-  return candidates.sort((left, right) => {
-    const statusRank = (status: CoverCandidate["availability"]) =>
-      status === "available" ? 0 : status === "prefer_not" ? 2 : 1;
-    return statusRank(left.availability) - statusRank(right.availability) ||
-      left.recentServingDays - right.recentServingDays ||
-      left.servant.full_name.localeCompare(right.servant.full_name);
-  });
+  return candidates.sort((left, right) =>
+    (left.availability === "available" ? 0 : left.availability === "prefer_not" ? 2 : 1) -
+      (right.availability === "available" ? 0 : right.availability === "prefer_not" ? 2 : 1) ||
+    left.projectedServingDays - right.projectedServingDays ||
+    left.servant.full_name.localeCompare(right.servant.full_name)
+  );
 }
