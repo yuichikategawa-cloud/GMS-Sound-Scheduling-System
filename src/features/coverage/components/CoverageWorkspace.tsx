@@ -71,9 +71,11 @@ export default function CoverageWorkspace({
                 <div className="coverage-case-context">
                   <span>Replacing <b>{originalServant?.full_name ?? "Unknown servant"}</b></span>
                   <span>{request.details?.trim() || "No reason provided"}</span>
-                  {entries.length > 1 && <span>Included services: {entries.map(({ schedule: item, assignment: source }) =>
-                    `${item.service_name} (${source.role}, ${item.start_time.slice(0, 5)}–${item.end_time.slice(0, 5)})`
-                  ).join(" · ")}</span>}
+                  <span><b>Services included in this request ({entries.length}):</b> {entries.length > 0
+                    ? entries.map(({ schedule: item, assignment: source }) =>
+                      `${item.service_name} — ${source.role} — ${item.start_time.slice(0, 5)}–${item.end_time.slice(0, 5)}`
+                    ).join(" · ")
+                    : "The original service assignments could not be loaded."}</span>
                 </div>
 
                 {!current ? (
