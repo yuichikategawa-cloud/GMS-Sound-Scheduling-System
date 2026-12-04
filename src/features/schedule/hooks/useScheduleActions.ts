@@ -297,8 +297,8 @@ export function useScheduleActions({
     const assignedRows=schedules.flatMap(schedule=>schedule.assignments.map(assignment=>({schedule,assignment})));
     const first=assignedRows.find(row=>row.assignment.id===firstAssignmentId);
     const second=assignedRows.find(row=>row.assignment.id===secondAssignmentId);
-    if(!first||!second||first.schedule.service_date!==second.schedule.service_date||first.schedule.location_id===second.schedule.location_id){
-      setMessage("The direct swap requires two existing assignments at different churches on the same date.");
+    if(!first||!second||first.schedule.service_date!==second.schedule.service_date||first.schedule.id===second.schedule.id){
+      setMessage("The direct swap requires two different services on the same date.");
       return false;
     }
     const approved=await askAction(

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { ClipboardCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
+import PaginationControls from "../../../shared/components/PaginationControls";
 import type { ReactNode } from "react";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
@@ -25,7 +26,7 @@ function getNotificationKindLabel(kind: NotificationKind): string {
 }
 
 type HistoryItem =
-  | { key: string; kind: "notification"; date: string; notification: ServingNotificationRecord }
+  | { key: string; kind: "notification"; date: string; notification: ServingNotificationRecord; groupedNotifications: ServingNotificationRecord[] }
   | { key: string; kind: "request"; date: string; request: ServingRequestRecord };
 
 function getHistoryItemKind(item: HistoryItem): NotificationKind {
@@ -51,14 +52,29 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const pageSize = 5;
   const historyItems = useMemo<HistoryItem[]>(() => {
-    const notificationItems: HistoryItem[] = notifications.map(notification => ({
-      key: `notification:${notification.id}`, kind: "notification", date: notification.created_at, notification,
+    const grouped = new Map<string, ServingNotificationRecord[]>();
+    for (const notification of notifications) {
+      const schedule = schedules.find(item => item.id === notification.schedule_id);
+      const kind = getNotificationKind(notification.title, notification.body, notification.notification_type);
+      const isScheduleChange = kind === "assignment" && Boolean(schedule);
+      const minute = notification.created_at.slice(0, 16);
+      const groupKey = isScheduleChange
+        ? `schedule-change:${notification.title}:${schedule!.service_date}:${schedule!.location_id}:${minute}`
+        : `notification:${notification.id}`;
+      grouped.set(groupKey, [...(grouped.get(groupKey) ?? []), notification]);
+    }
+    const notificationItems: HistoryItem[] = [...grouped.entries()].map(([key, items]) => ({
+      key,
+      kind: "notification",
+      date: items[0].created_at,
+      notification: items[0],
+      groupedNotifications: items,
     }));
     const requestItems: HistoryItem[] = requests.map(request => ({
       key: `request:${request.id}`, kind: "request", date: request.reviewed_at ?? request.created_at, request,
     }));
     return [...notificationItems, ...requestItems].sort((a, b) => b.date.localeCompare(a.date));
-  }, [notifications, requests]);
+  }, [notifications, requests, schedules]);
   const counts = useMemo(() => ({
     all: historyItems.length,
     assignment: historyItems.filter(item => getHistoryItemKind(item) === "assignment").length,
@@ -84,30 +100,50 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{counts[filter]}</span>
       </button>)}
     </nav>
-    {filteredItems.length > pageSize && <nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
-      <span>{`Showing ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, filteredItems.length)} of ${filteredItems.length} records`}</span>
-      <div>
-        <button type="button" disabled={safePage === 1} onClick={() => setHistoryPage(current => Math.max(1, current - 1))}><ChevronLeft size={14}/> Previous</button>
-        <button type="button" className="notification-page-indicator" disabled aria-live="polite">Page {safePage} of {pageCount}</button>
-        <button type="button" disabled={safePage === pageCount} onClick={() => setHistoryPage(current => Math.min(pageCount, current + 1))}>Next <ChevronRight size={14}/></button>
-      </div>
-    </nav>}
+    {filteredItems.length > pageSize && <PaginationControls className="notification-pagination notification-pagination-top" page={safePage} pageCount={pageCount} onPageChange={setHistoryPage} summary={`Showing ${(safePage-1)*pageSize+1}–${Math.min(safePage*pageSize,filteredItems.length)} of ${filteredItems.length} records`} label="Notification history pages" />}
     {visibleItems.map(item => {
       if (item.kind === "notification") {
         const notification = item.notification;
         const kind = getNotificationKind(notification.title, notification.body, notification.notification_type);
+        const linkedRequest = notification.request_id
+          ? requests.find(request => request.id === notification.request_id)
+          : undefined;
+        const linkedAssignmentIds = linkedRequest?.assignment_ids?.length
+          ? linkedRequest.assignment_ids
+          : linkedRequest?.assignment_id ? [linkedRequest.assignment_id] : [];
+        const linkedSchedules = linkedAssignmentIds
+          .map(assignmentId => schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === assignmentId)))
+          .filter((candidate): candidate is ScheduleView => Boolean(candidate));
+        const linkedServiceNames = [...new Set(linkedSchedules.map(candidate => candidate.service_name))];
+        const linkedSchedule = linkedSchedules[0] ?? schedules.find(candidate => candidate.id === (linkedRequest?.schedule_id ?? notification.schedule_id));
+        const linkedLocation = linkedSchedules[0]?.location_name ?? linkedSchedule?.location_name;
+        const linkedDate = linkedSchedules[0]?.service_date ?? linkedSchedule?.service_date;
+        const notificationBody = linkedRequest?.request_type === "replacement" && linkedServiceNames.length > 0
+          ? `Your replacement request for ${linkedServiceNames.join(" • ")} at ${linkedLocation ?? "your church"} on ${linkedDate ? fmtDate(linkedDate) : "the scheduled date"} was ${linkedRequest.status} by the administrator.`
+          : item.groupedNotifications.length > 1
+            ? `Your assignments for ${item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "a service").join(" • ")} at ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "your church"} have changed. Please review your updated schedule.`
+            : notification.body;
         return <article className={`inbox-item ${notification.is_read ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
-          onClick={() => onNotificationRead(notification.id)}
-          onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onNotificationRead(notification.id); } }}>
+          onClick={() => item.groupedNotifications.forEach(entry => onNotificationRead(entry.id))}
+          onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
           <div className="inbox-item-icon"><ClipboardCheck size={19}/></div>
           <div className="inbox-item-body">
             <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${kind}`}>{getNotificationKindLabel(kind)}</span><span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span></div>
-            <p>{notification.body}</p><small>{fmtDateTime(notification.created_at)}</small>
+            <p>{notificationBody}</p>{linkedRequest?.request_type === "replacement" && <small><b>Replacement date:</b> {linkedDate ? fmtDate(linkedDate) : "Date unavailable"}</small>}{linkedRequest?.request_type === "replacement" && linkedRequest.details && <small><b>Reason:</b> {linkedRequest.details}</small>}<small>{fmtDateTime(notification.created_at)}</small>
           </div>
         </article>;
       }
       const request = item.request;
-      const schedule = schedules.find(candidate => candidate.id === request.schedule_id);
+      const requestAssignmentIds = request.assignment_ids?.length
+        ? request.assignment_ids
+        : request.assignment_id ? [request.assignment_id] : [];
+      const requestSchedules = requestAssignmentIds
+        .map(assignmentId => schedules.find(candidate => candidate.assignments.some(assignment => assignment.id === assignmentId)))
+        .filter((candidate): candidate is ScheduleView => Boolean(candidate));
+      const schedule = requestSchedules[0] ?? schedules.find(candidate => candidate.id === request.schedule_id);
+      const replacementDate = requestSchedules[0]?.service_date ?? schedule?.service_date;
+      const serviceNames = [...new Set(requestSchedules.map(candidate => candidate.service_name))];
+      const churchName = requestSchedules[0]?.location_name ?? schedule?.location_name;
       const status = String(request.status ?? "").toLowerCase();
       const reviewed = ["approved", "declined", "rejected"].includes(status);
       const approved = status === "approved";
@@ -120,8 +156,13 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         <div className="inbox-item-body">
           <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`notification-kind-pill ${request.request_type}`}>{request.request_type === "swap" ? "Swap" : "Replacement"}</span><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
           <p>{reviewed ? approved ? "Your request was approved by the administrator." : wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request." : "Your request is waiting for administrator review."}</p>
-          <small>{schedule ? `${fmtDate(schedule.service_date)} · ${schedule.location_name} · ${schedule.service_name}` : "Schedule details unavailable"}</small>
-          {request.details && <small>{request.details}</small>}
+          {replacementDate && <small><b>{request.request_type === "replacement" ? "Replacement date:" : "Service date:"}</b> {fmtDate(replacementDate)}</small>}
+          {churchName && <small><b>Church:</b> {churchName}</small>}
+          {serviceNames.length > 0
+            ? <small><b>Services:</b> {serviceNames.join(" • ")}</small>
+            : schedule && <small><b>Service:</b> {schedule.service_name}</small>}
+          {!replacementDate && !schedule && <small>Schedule details unavailable</small>}
+          {request.details && <small><b>Reason:</b> {request.details}</small>}
         </div>
       </article>;
     })}

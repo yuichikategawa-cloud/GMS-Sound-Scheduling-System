@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ClipboardCheck, Download } from "lucide-react";
 import { fmtDateTime } from "../../../shared/formatters";
+import PaginationControls from "../../../shared/components/PaginationControls";
 import "./AuditPanel.css";
 
 export default function AuditPanel({
@@ -46,13 +47,7 @@ export default function AuditPanel({
               <span>{log.actor_id ? "User " + String(log.actor_id).slice(0, 8) : "System"}</span>
             </div>)}
           </div>
-          <div className="audit-pagination">
-            <span>Page {page} of {pageCount} · {logs.length} events from the last 14 days</span>
-            <div>
-              <button className="btn secondary tiny" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</button>
-              <button className="btn secondary tiny" disabled={page >= pageCount} onClick={() => setPage(p => Math.min(pageCount, p + 1))}>Next</button>
-            </div>
-          </div>
+          <PaginationControls className="audit-pagination" page={page} pageCount={pageCount} onPageChange={setPage} summary={`${logs.length} events from the last 14 days`} label="Audit log pages" />
         </>
     }
   </>;

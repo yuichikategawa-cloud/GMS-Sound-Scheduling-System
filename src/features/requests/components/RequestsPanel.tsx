@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, LifeBuoy, ChevronLeft, ChevronRight, ArrowLeftRight } from "lucide-react";
+import { AlertTriangle, Bell, LifeBuoy, ArrowLeftRight } from "lucide-react";
+import PaginationControls from "../../../shared/components/PaginationControls";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
@@ -207,17 +208,25 @@ export default function RequestsPanel({
               {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{notificationCounts[filter]}</span>
             </button>)}
           </nav>
-          {filteredNotifications.length>notificationPageSize&&<nav className="notification-pagination notification-pagination-top" aria-label="Notification history pages">
-      <span>{`Showing ${(notificationPage - 1) * notificationPageSize + 1}–${Math.min(notificationPage * notificationPageSize, filteredNotifications.length)} of ${filteredNotifications.length} notifications`}</span>
-      <div>
-        <button type="button" disabled={notificationPage === 1} onClick={() => setNotificationPage(current => Math.max(1, current - 1))}><ChevronLeft size={14}/> Previous</button>
-        <button type="button" className="notification-page-indicator" disabled aria-live="polite">Page {notificationPage} of {notificationPageCount}</button>
-        <button type="button" disabled={notificationPage === notificationPageCount} onClick={() => setNotificationPage(current => Math.min(notificationPageCount, current + 1))}>Next <ChevronRight size={14}/></button>
-      </div>
-    </nav>}
+          {filteredNotifications.length>notificationPageSize&&<PaginationControls className="notification-pagination notification-pagination-top" page={notificationPage} pageCount={notificationPageCount} onPageChange={setNotificationPage} summary={`Showing ${(notificationPage-1)*notificationPageSize+1}–${Math.min(notificationPage*notificationPageSize,filteredNotifications.length)} of ${filteredNotifications.length} notifications`} label="Notification history pages" />}
           {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No notifications match this filter."}</div> : (
             <div className="notification-history-list">
-              {visibleNotifications.map(notification => <article
+              {visibleNotifications.map(notification => {
+                const linkedRequest = requests.find(request => request.id === notification.request_id);
+                const linkedIds = linkedRequest?.assignment_ids?.length ? linkedRequest.assignment_ids : linkedRequest?.assignment_id ? [linkedRequest.assignment_id] : [];
+                const linkedServices = linkedIds.map(id => { const schedule = schedules.find(item => item.assignments.some(assignment => assignment.id === id)); const assignment = schedule?.assignments.find(item => item.id === id); return schedule && assignment ? { schedule, assignment } : null; }).filter((entry): entry is { schedule: ScheduleView; assignment: ScheduleView["assignments"][number] } => Boolean(entry));
+                const notificationSchedule = schedules.find(schedule => schedule.id === notification.schedule_id);
+                const replacementSchedule = linkedServices[0]?.schedule ?? notificationSchedule;
+                const replacementSummary = linkedRequest?.request_type === "replacement" || getNotificationKind(notification) === "replacement"
+                  ? [
+                      linkedServices.length > 0 ? `Services: ${[...new Set(linkedServices.map(entry => entry.schedule.service_name))].join(" • ")}` : null,
+                      (linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name)
+                        ? `Church: ${linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name}` : null,
+                      replacementSchedule?.service_date ? `Replacement date: ${fmtDate(replacementSchedule.service_date)}` : null,
+                      linkedRequest?.details?.trim() ? `Reason: ${linkedRequest.details.trim()}` : null,
+                    ].filter(Boolean).join(" · ") || notification.body
+                  : notification.body;
+                return <article
                 className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
                 key={notification.id}
                 role="button"
@@ -232,11 +241,12 @@ export default function RequestsPanel({
               >
                 <div className="inbox-item-body">
                   <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
-                  <p>{notification.body}</p>
+                  <p>{replacementSummary}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
                 <span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span>
-              </article>)}
+              </article>;
+              })}
             </div>
           )}
 
