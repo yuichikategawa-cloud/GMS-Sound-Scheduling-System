@@ -32,6 +32,11 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Current pain points
 
+### 2026-12-07 — Overconfident completion claims and unverified delivery
+
+- The user reports that agents sometimes state very confidently that a fix is complete, but the user later discovers the delivered result does not match what was requested.
+- Agents must verify the actual requested behavior against explicit acceptance points and evidence, and distinguish implementation, merge, Preview deployment, Preview verification, and Production deployment. Confidence must match the evidence; unverified items must be labelled plainly rather than presented as done.
+
 ### 2026-12-07 — Perfectionism and excessive process rigor
 
 - The user reports that AI agents often aim for 100% perfection and sometimes make the process more rigorous than the task requires.
