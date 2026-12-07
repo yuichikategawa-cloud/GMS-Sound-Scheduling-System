@@ -126,3 +126,13 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - The connected Supabase project metadata did not expose backup/PITR restore-point status, and the available Supabase tools did not expose a backup-list/restore-point inspection operation. Production backup status therefore remains **unverified** and requires dashboard/operator confirmation.
 - No Production SQL, migration, data mutation, merge, or deployment was performed during this recheck.
 - **Source:** read-only Supabase project/migration queries and GitHub PR/review-thread queries, 2026-12-07.
+
+
+## 2026-12-07 — Historical evaluation example 1 of 10: CSS modularization
+
+- **Status:** confirmed by the user in this conversation.
+- The user identified the ongoing CSS modularization work as a historical example of repetitive effort.
+- The user confirmed all four sources of wasted effort: repeated audits, repeated testing, fixing the same CSS issues more than once, and revisiting work already completed.
+- A case folder with explicit pass/fail grader questions was created at `evals/case-01-css-modularization/README.md`.
+- Specific historical PRs, commit SHAs, file paths, audit findings, and test-run IDs have not yet been supplied or cross-referenced for this evaluation case. Do not fabricate them.
+- **Source:** user answers in chat, 2026-12-07.
