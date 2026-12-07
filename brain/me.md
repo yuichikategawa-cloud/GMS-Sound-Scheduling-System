@@ -34,7 +34,8 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 - AI agents may implement approved work by changing application code and the existing database in isolated feature branches and `develop`.
 - `main` is the Production-ready release branch. `develop` is the development-ready release branch used for Preview testing and deployment.
-- Only one active AI feature branch is allowed at a time. It must correspond to an approved feature or task. The working limit is no more than five active work branches total.
+- Only one active AI feature branch is allowed at a time. It must correspond to an approved feature or task.
+- The overall limit is five active work branches. Count only branches with work currently in progress; exclude permanent `main` and `develop` and old inactive branches.
 - The user must approve every merge. Agents must also obtain explicit approval before Preview deployments and Production releases.
 - Production changes remain protected and require explicit approval for the exact change/release.
 - After an approved feature branch is merged into `develop`, it should be removed according to the narrow branch-lifecycle exception in `brain/AGENTS.md`. No other deletion is allowed without explicit approval.
