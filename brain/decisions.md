@@ -15,31 +15,31 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 
 ## 2026-12-07 — Supervised development authority and branch lifecycle
 
-- **Decision:** AI agents may write and modify application code and the existing database in isolated feature branches and `develop`, within an approved feature/task scope.
-- **Branch model:** `main` is Production-ready; `develop` is development-ready and used for Preview testing/deployment.
+- **Decision:** AI agents may write and modify application code and the existing database in isolated feature branches and develop, within an approved feature/task scope.
+- **Branch model:** main is Production-ready; develop is development-ready and used for Preview testing/deployment.
 - **Feature branches:** At most one active AI feature branch at a time, tied to an approved feature or task.
-- **Branch cap:** Maximum five active work branches. Count only branches with work currently in progress. Exclude the permanent `main` and `develop` branches and old inactive branches.
+- **Branch cap:** Maximum five active work branches. Count only branches with work currently in progress. Exclude the permanent main and develop branches and old inactive branches.
 - **Urgent exception:** If an additional branch is urgently needed, stop and report the reason, proposed branch name, current active-work-branch count, and alternatives; wait for user approval before creating it.
-- **Merge gate:** User approval is required before every merge, including merge into `develop` or `main`.
+- **Merge gate:** User approval is required before every merge, including merge into develop or main.
 - **Deployment gates:** Explicit user approval is required before Preview deployment and before any Production release. Production changes remain protected.
-- **Branch lifecycle:** Once the feature is approved for integration and the merge into `develop` has been approved and completed, remove that completed feature branch. This is the only narrow exception to the general never-delete rule.
+- **Branch lifecycle:** Once the feature is approved for integration and the merge into develop has been approved and completed, remove that completed feature branch. This is the only narrow exception to the general never-delete rule.
 - **Database boundary:** Use the existing GMS database/backend. No additional database or project. Never modify Production database without explicit approval.
 - **Source:** User instruction in the interview, 2026-12-07.
-- **Implementation:** `brain/AGENTS.md` and `brain/me.md`.
+- **Implementation:** brain/AGENTS.md and brain/me.md.
 
 ## 2026-12-07 — Planning-first feature approval and implementation quality
 
 - **Decision:** Use option B. Before coding a requested feature or material UI/CSS change, agents must clarify the requirement, justify the need, inspect the application and check for existing or partial functionality, then present an implementation plan.
 - **Approval gate:** Wait for the user's explicit approval of the plan before creating the feature branch or writing implementation code.
 - **Clarification limit:** Ask no more than 10 clarification questions per feature request, one at a time; avoid questions that can be answered from the repository or existing records.
-- **CSS and technical debt:** Fix root causes rather than relying on override stacking, specificity escalation, unnecessary `!important`, or other band-aid styling that leaves the underlying issue and creates technical debt.
+- **CSS and technical debt:** Fix root causes rather than relying on override stacking, specificity escalation, unnecessary !important, or other band-aid styling that leaves the underlying issue and creates technical debt.
 - **Design consistency:** New pages and features should follow existing application standards, including typography/font family, card design, pagination, spacing, forms, and responsive behavior. Clarify before choosing when existing patterns are ambiguous or inconsistent.
 - **Source:** User instruction in the interview, 2026-12-07.
-- **Implementation:** `brain/AGENTS.md`, `brain/me.md`, and `brain/facts.md`.
+- **Implementation:** brain/AGENTS.md, brain/me.md, and brain/facts.md.
 
 ## 2026-12-07 — Isolated documentation setup
 
-- **Decision:** Create the brain workspace on `agents/brain-bootstrap-2026-12-07`, branched from `develop`.
+- **Decision:** Create the brain workspace on agents/brain-bootstrap-2026-12-07, branched from develop.
 - **Boundary:** No Production change, deployment, migration, merge, or database write is part of this setup.
 
 ## 2026-12-07 — Deployment efficiency and code review traceability
@@ -56,7 +56,7 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Pause conditions:** Stop only at genuine approval gates, irreversible/destructive actions, material scope changes, critical ambiguity/blockers, access/authentication requirements, or tasks requiring human action.
 - **Reason:** The user finds repeated "continue" prompts frustrating when the workflow is still in progress and no new decision is needed.
 - **Source:** User instruction in the interview, 2026-12-07.
-- **Implementation:** `brain/AGENTS.md` section "Continuous task execution and user interruptions".
+- **Implementation:** brain/AGENTS.md section "Continuous task execution and user interruptions".
 
 ## 2026-12-07 — Consolidated deployment-readiness reporting
 
@@ -65,4 +65,13 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Maximum split:** If one report would be too long or complex, use no more than three reports: (1) readiness and evidence; (2) review, risks, and blockers; (3) final human actions/approvals and readiness recommendation.
 - **Progress communication:** Keep execution moving between milestones. Reports do not create additional approval gates.
 - **Source:** User instruction in the interview, 2026-12-07.
-- **Implementation:** `brain/AGENTS.md` Work discipline section and `brain/me.md`.
+- **Implementation:** brain/AGENTS.md Work discipline section and brain/me.md.
+
+## 2026-12-07 — Combined develop-to-Production walkthrough
+
+- **Decision:** Use the user's preferred complete path: approved feature work → develop → Preview deployment → authenticated testing → Production release candidate → approved promotion to main → Production deployment → post-release verification.
+- **Release-history safeguard:** GMS main/develop intentionally diverge and Production has environment-specific files and migration history. Follow docs/release/RELEASE_PROCESS.md: identify the exact tested develop SHA, create the candidate from the current main baseline, and selectively port approved/tested changes using a release manifest. Do not wholesale merge develop into main or replace the main tree.
+- **Approval gates:** Keep feature plan approval, develop merge approval, Preview deployment approval, main promotion approval, Production migration approval, and Production deployment approval distinct.
+- **Walkthrough evidence:** Existing Draft PR #340 is being used as a validation-only walkthrough example. It remains Draft and must not be merged as part of this exercise. Human authenticated QA, Production backup/recovery confirmation, and final migration/recovery review remain outstanding.
+- **Source:** User's workflow selection and read-only GitHub/Vercel/repository-document review, 2026-12-07.
+- **Implementation:** brain/AGENTS.md release workflow and brain/facts.md.
