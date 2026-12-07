@@ -148,6 +148,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Source:** user statement in chat, 2026-12-07.
 
 
+## 2026-12-07 — Historical evaluation example 9 of 10: forgetting and breaking established rules
+
+- **Status:** confirmed by the user's statement in this conversation.
+- The user reports that agents sometimes forget simple instructions and established rules, and occasionally break rules the user has already laid out.
+- Required correction: reload current durable instructions for every task, apply task-relevant rules before consequential actions, resolve conflicts using recorded decisions and newer explicit instructions, and verify compliance before claiming completion.
+- A separate grader was created at `evals/case-09-rule-compliance/README.md`.
+- No specific rule violation, task transcript, or affected action has yet been supplied; do not invent one.
+- **Source:** user's statement in chat, 2026-12-07.
+
 ## 2026-12-07 — Historical evaluation example 8 of 10: failure to honor time restrictions and objectives
 
 - **Status:** confirmed by the user's statement in this conversation.
