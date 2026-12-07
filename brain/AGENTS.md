@@ -75,6 +75,16 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Promote changes from `develop` to `main` only through a user-approved release process. Obtain explicit approval for the merge and Production deployment separately unless the user clearly approves both exact actions.
 - Never force-push, rewrite shared branch history, or bypass required checks without explicit approval.
 
+## Continuous task execution and user interruptions
+
+- Once the user has authorized a task or approved a feature plan, complete all consecutive steps that are within that approved scope and do not require a new approval.
+- Do not pause after every tool call, subtask, test, or routine checkpoint to ask the user to say "continue". Do not ask for confirmation when the next step is already covered by the user's instruction and the approval boundaries.
+- Do not make the user act as the workflow orchestrator. Agents are responsible for carrying a task through inspection, implementation, proportionate testing, evidence collection, and reporting, as far as their tools and permissions allow.
+- Give concise milestone updates during longer work. Updates are informational; they must not turn into unnecessary approval requests.
+- Pause only when a genuine gate or blocker is reached: a required feature-plan approval, merge approval, Preview/Production deployment approval, irreversible or destructive action, branch-limit exception, material scope change, missing critical information, access/authentication requirement, or a human-only QA/action that the user must perform.
+- When pausing, explain exactly what decision or action is needed, why it cannot safely proceed without the user, and what will happen after the user responds.
+- If a step cannot be performed by the agent, provide complete step-by-step instructions for the user's part, then continue with other independent authorized work where possible.
+
 ## Work discipline
 
 - Prevent unauthorized, unnecessary, circular, and repetitive work.
