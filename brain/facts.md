@@ -69,6 +69,13 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - Agents should send concise milestone updates but pause only at genuine approval gates, critical blockers, material scope changes, irreversible actions, access/authentication requirements, or required human actions.
 - **Source:** user instruction in the interview, 2026-12-07.
 
+## 2026-12-07 — Deployment-readiness report preference
+
+- **Status:** confirmed by the user in the interview.
+- Default to one consolidated deployment-readiness report that includes exact commit/environment, passed checks and reused evidence, new checks/results, code-review references, outstanding risks/issues, required human actions/approvals, and a final READY or NOT READY recommendation.
+- If the report is too long or complex, split into no more than three reports.
+- **Source:** user instruction in the interview, 2026-12-07.
+
 ## 2026-12-07 — GMS repository
 
 - **Status:** verified via the connected GitHub repository lookup.
