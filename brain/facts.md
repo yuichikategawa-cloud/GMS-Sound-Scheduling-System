@@ -148,6 +148,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Source:** user statement in chat, 2026-12-07.
 
 
+## 2026-12-07 — Historical evaluation example 8 of 10: failure to honor time restrictions and objectives
+
+- **Status:** confirmed by the user's statement in this conversation.
+- The user reports that agents sometimes do not honor the time restrictions and objectives provided for time-sensitive work.
+- Required correction: treat the deadline/time budget and stated outcome as explicit constraints; assess feasibility early, plan the critical path and verification buffer, prioritize deadline-critical work, and warn the user early when delivery is at risk.
+- A separate grader was created at `evals/case-08-time-sensitive-execution/README.md`.
+- No specific past deadline, target time, task transcript, or missed deliverable has yet been supplied; do not invent one.
+- **Source:** user's statement in chat, 2026-12-07.
+
 ## 2026-12-07 — Historical evaluation example 7 of 10: premature fixing without clarification
 
 - **Status:** confirmed by the user's statement in this conversation.
