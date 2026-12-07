@@ -41,3 +41,11 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 
 - **Decision:** Create the brain workspace on `agents/brain-bootstrap-2026-12-07`, branched from `develop`.
 - **Boundary:** No Production change, deployment, migration, merge, or database write is part of this setup.
+
+
+## 2026-12-07 — Deployment efficiency and code review traceability
+
+- **Decision:** Treat repetitive deployment preparation as a process-improvement priority. Build a repeatable, evidence-based readiness workflow that reuses checks while their evidence remains valid for the exact commit and environment, and reruns checks when relevant code, configuration, environment, or risk changes.
+- **Decision:** Make code reviews easier to follow by attaching review comments to the relevant changed code lines (such as inline PR comments) and linking those exact locations/comments from the code-review or deployment-readiness report.
+- **Clarification:** Do not add source-code comments solely as review markers; use inline review annotations or line-linked report references. Add permanent source comments only when they explain code behavior or intent.
+- **Source:** User instruction in the interview, 2026-12-07.
