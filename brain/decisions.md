@@ -18,7 +18,8 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Decision:** AI agents may write and modify application code and the existing database in isolated feature branches and `develop`, within an approved feature/task scope.
 - **Branch model:** `main` is Production-ready; `develop` is development-ready and used for Preview testing/deployment.
 - **Feature branches:** At most one active AI feature branch at a time, tied to an approved feature or task.
-- **Branch cap:** No more than five active work branches at a time. If an additional branch is urgently needed, agents must stop and report the reason and current branch count before creating it.
+- **Branch cap:** Maximum five active work branches. Count only branches with work currently in progress. Exclude the permanent `main` and `develop` branches and old inactive branches.
+- **Urgent exception:** If another branch is urgently needed, stop and report the reason, proposed branch name, current active-work-branch count, and alternatives; wait for user approval before creating it.
 - **Merge gate:** User approval is required before every merge, including merge into `develop` or `main`.
 - **Deployment gates:** Explicit user approval is required before Preview deployment and before any Production release. Production changes remain protected.
 - **Branch lifecycle:** Once the feature is approved for integration and the merge into `develop` has been approved and completed, remove that completed feature branch. This is the only narrow exception to the general never-delete rule.
