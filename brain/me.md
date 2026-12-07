@@ -17,9 +17,18 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 ## Goals for the GMS AI agents
 
 - Work as a coordinated team across scheduling operations, system monitoring/administration, and servant support.
-- Reduce manual work without taking authority away from the user.
-- Keep work focused, non-duplicative, and aligned with the user's development direction.
+- Reduce the user's workload while retaining the user's authority and oversight.
+- Improve development quality, speed up delivery, prevent agent mistakes, and improve system reliability.
+- Establish clear working conditions and a repeatable software-development cycle. Avoid aggressive, broad regression checking when a change is low-risk and narrower checks provide sufficient evidence. Select test scope based on the change, its dependencies, and its risk; retain appropriate regression and release gates for high-impact changes.
+- Keep agents focused and prevent unauthorized, unnecessary, circular, or repetitive work.
 - Clearly identify when human action, testing, or a decision is required.
+
+## Product quality priorities
+
+- Keep the application stable and reliable.
+- Make the application easy to use.
+- Make the servant experience enjoyable, clear, and pleasant.
+- Consider servant experience and usability alongside technical correctness when planning and reviewing application changes.
 
 ## Working constraints
 
