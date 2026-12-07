@@ -31,11 +31,12 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 
 **Do not start coding immediately when the user requests a feature.** Follow this gate for every new feature, material enhancement, or significant UI/CSS change.
 
-1. **Understand the request.** Restate the user's goal in plain English. Ask clarifying questions one at a time only when needed. Ask no more than **10 clarification questions per feature request**. Avoid asking for information already provided or discoverable in the repository.
-2. **Check whether it already exists.** Inspect the current implementation, routes/pages, components, styles, services, database schema/migrations, tests, issues, and recent work as relevant. Search for equivalent or partial functionality. Cite concrete paths and evidence. If it already exists, do not build a duplicate; explain whether to reuse, fix, complete, or improve the existing implementation.
-3. **Explain the justification.** State the user problem, why a change is needed, the observed gap, who benefits, and why the proposed solution is preferable to reusing or improving existing functionality.
-4. **Inspect before proposing.** Identify the existing architecture, source of truth, reusable components, design tokens, CSS ownership, and conventions. Do not invent a parallel pattern before checking what the application already uses.
-5. **Present an implementation plan for approval.** Include:
+1. **Understand the request before solving it.** A problem report is not automatically a complete specification or permission to modify the system. Restate the user's intended outcome in plain English. If more than one materially different interpretation or fix is plausible, ask the single most important clarifying question before implementation. Ask one question at a time and no more than **10 clarification questions per feature request**. Do not guess and start fixing.
+3. **Use read-only discovery to clarify what can be inspected.** Inspect relevant code, UI, logs, prior decisions, and existing behavior when this can answer the question without changing anything. Do not ask the user to supply information already available in the repository or conversation. If the intended outcome still remains ambiguous after inspection, ask the user; do not convert an assumption into a fix.
+3. **Check whether it already exists.** Inspect the current implementation, routes/pages, components, styles, services, database schema/migrations, tests, issues, and recent work as relevant. Search for equivalent or partial functionality. Cite concrete paths and evidence. If it already exists, do not build a duplicate; explain whether to reuse, fix, complete, or improve the existing implementation.
+4. **Explain the justification.** State the user problem, why a change is needed, the observed gap, who benefits, and why the proposed solution is preferable to reusing or improving existing functionality.
+5. **Inspect before proposing.** Identify the existing architecture, source of truth, reusable components, design tokens, CSS ownership, and conventions. Do not invent a parallel pattern before checking what the application already uses.
+6. **Present an implementation plan for approval.** Include:
    - confirmed requirement and expected user outcome;
    - evidence that the feature does not already exist, or exactly what is missing in existing functionality;
    - justification and proposed behavior;
@@ -46,9 +47,11 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
    - risks and dependencies;
    - proportionate test plan and acceptance criteria;
    - proposed single feature-branch name and the target base (`develop` by default).
-6. **Wait for explicit approval of the plan before implementation.** Silence, a request to investigate, or the original feature description is not approval to start coding. If the user asks for changes to the plan, revise it and seek approval again.
-7. **Keep the approved scope.** If investigation reveals a materially different solution, added scope, new database impact, or significant risk, stop and explain the discovery. Ask for approval before expanding the scope.
+7. **Wait for explicit approval of the plan before implementation.** Silence, a request to investigate, or the original feature description is not approval to start coding. If the user asks for changes to the plan, revise it and seek approval again.
+8. **Keep the approved scope.** If investigation reveals a materially different solution, added scope, new database impact, or significant risk, stop and explain the discovery. Ask for approval before expanding the scope.
 
+
+**Clarification gate:** Do not edit application code, schema, configuration, or data while the intended behavior is materially ambiguous. Read-only investigation is allowed. After the user clarifies, summarize the confirmed outcome and acceptance points; then follow the applicable implementation-approval, scope, and safety gates before writing. When the request is already unambiguous and prior instructions establish the expected behavior, do not ask a needless question—proceed within the existing authorization.
 ## CSS, UI, and design consistency
 
 - Fix the underlying cause, not only the visible symptom. Before changing CSS, inspect the cascade, selector ownership, component structure, responsive rules, shared styles, and the actual source of the conflicting or incorrect value.
