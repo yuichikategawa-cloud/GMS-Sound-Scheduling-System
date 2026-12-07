@@ -32,6 +32,12 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Current pain points
 
+### 2026-12-07 — Unclear Git branch history and agent context
+
+- The user reports that the GitHub branch/merge flow became difficult to follow after AI agents were introduced into an existing project, and that confusing merge history causes agents to lose track of the correct branch/source of truth.
+- The user wants to keep the two long-lived branches `main` and `develop` without repeatedly explaining their relationship to agents.
+- Agents must read the established branch/release rules and verify exact live branch heads and PR relationships before acting. They must not assume the branches are identical or attempt unsafe history cleanup. The user should not need to repeat durable repository context on every task.
+
 ### 2026-12-07 — Repeated deployment preparation
 
 - The user dislikes deployment preparation that becomes unnecessarily long and repeats the same checks on every cycle.
