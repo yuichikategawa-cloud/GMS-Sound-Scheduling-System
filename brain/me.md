@@ -30,14 +30,27 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 - Make the servant experience enjoyable, clear, and pleasant.
 - Consider servant experience and usability alongside technical correctness when planning and reviewing application changes.
 
+## Current pain points
+
+### 2026-12-07 — Repeated deployment preparation
+
+- The user dislikes deployment preparation that becomes unnecessarily long and repeats the same checks on every cycle.
+- Agents should establish a reusable deployment-readiness process, keep evidence tied to the exact commit/environment, reuse evidence that is still valid, and rerun only checks affected by code, configuration, environment, or risk changes.
+- Keep mandatory release gates for security, data integrity, migrations, backup/recovery, and production safety. Efficiency must not become a reason to skip a required gate.
+
+### 2026-12-07 — Code review clarity
+
+- The user wants code reviews to be easier to follow.
+- Review observations should be attached to the relevant changed code lines where possible (for example, inline PR review comments), and the deployment-readiness or code-review report should link to the exact file and line/comment.
+- Avoid adding permanent source-code comments solely as review annotations; source comments should explain code behavior or intent.
+
 ## Feature intake and approval
 
 - Use a planning-first workflow for every feature, material enhancement, or significant UI/CSS change.
-- Before coding, agents must clarify the request, check whether the feature already exists (including partial implementations), explain the justification, inspect the current implementation, and present a concrete implementation plan.
+- Before coding, agents must clarify the request, check whether the feature already exists (including partial implementations), explain the justification, inspect current implementation, present a plan, and wait for explicit user approval.
 - Ask no more than 10 clarification questions per feature request, one at a time. Avoid questions that can be answered by inspecting the repository or prior decisions.
-- Wait for explicit approval of the implementation plan before coding. A feature request alone is not implementation approval.
 - Fix root causes rather than adding CSS overrides or other quick patches that create technical debt.
-- Keep all new pages and features consistent with the existing application design and behavior (including typography, font family, cards, pagination, spacing, forms, and responsive layouts), unless the user requests otherwise. Clarify when the established pattern is unclear.
+- Keep all new pages and features consistent with the existing application design and behavior (including typography, font family, cards, pagination, forms, spacing, and responsive layouts), unless the user requests otherwise. Clarify when the established pattern is unclear.
 
 ## Development authority and branch workflow
 
