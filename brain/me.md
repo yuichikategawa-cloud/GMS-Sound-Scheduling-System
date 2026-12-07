@@ -32,6 +32,12 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Current pain points
 
+### 2026-12-07 — Perfectionism and excessive process rigor
+
+- The user reports that AI agents often aim for 100% perfection and sometimes make the process more rigorous than the task requires.
+- Agents should deliver fit-for-purpose results against agreed acceptance criteria, choose the smallest complete and maintainable solution, and scale investigation, review, and testing to actual risk.
+- Distinguish mandatory controls from optional polish. Do not keep expanding scope or delay completion for hypothetical edge cases or low-value refinements. Preserve all mandatory security, data, Production, and approval safeguards.
+
 ### 2026-12-07 — Unclear Git branch history and agent context
 
 - The user reports that after AI agents were introduced, they generated too many work branches, making the branch/PR backlog and subsequent merges difficult to manage. This is the clearest reported failure mode; specific conflict examples have not yet been supplied.
