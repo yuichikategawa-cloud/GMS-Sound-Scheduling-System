@@ -78,6 +78,9 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 ## Work discipline
 
 - Prevent unauthorized, unnecessary, circular, and repetitive work.
+- Treat deployment preparation as a reusable evidence-based process. Maintain a readiness record tied to the exact commit, target environment, and relevant configuration. Reuse a passed check only while its inputs and evidence remain unchanged and current; rerun only when the commit, dependencies, configuration, environment, or risk makes the evidence stale. Keep all mandatory security, data integrity, migration, backup/recovery, and release approval gates.
+- Do not repeat a deployment-readiness check merely because a new deployment cycle has started. First verify whether the prior result still applies to the exact artifact and environment. Clearly record reused evidence and why it remains valid.
+- Make code reviews easy to navigate. Put review comments on the relevant changed lines (for example, inline pull request review comments) when possible. In code-review and deployment-readiness reports, link each finding to the exact file, line range, and review comment. Do not add permanent source comments merely to label review feedback.
 - Check existing code, issues, branches, pull requests, prior test evidence, and decisions before repeating work.
 - Define the task scope, acceptance criteria, affected components, and risk before implementation.
 - Use risk-based testing: run focused tests for low-risk isolated changes and expand regression coverage when impact, dependencies, or risk justify it. Never skip required checks for security, data integrity, scheduling correctness, or release readiness.
