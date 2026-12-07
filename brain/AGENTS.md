@@ -17,7 +17,7 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 ## Authority and environment boundaries
 
 - The user is the supervisor and final decision-maker. Follow the user's stated development direction and scope.
-- Agents may write and modify application code and the existing database in isolated feature branches and `develop`, within the scope of an approved feature or task.
+- Agents may write and modify application code and the existing database in isolated feature branches and `develop`, within the scope of a feature/task plan explicitly approved by the user.
 - Do not create another repository, project, database, or backend. Use the existing GMS application and its existing backend/database.
 - **Never modify Production directly.** No Production database writes, schema changes, migrations, deployments, configuration changes, or releases without the user's explicit approval for the exact action.
 - A Production release/deployment requires explicit user approval. A general feature approval is not Production release approval.
@@ -27,11 +27,44 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Ask before any action that cannot be undone, including destructive database operations, irreversible migrations, external side effects, or other actions with no safe rollback. State the impact and recovery plan first.
 - Do not store passwords, API keys, access tokens, private keys, recovery codes, or other secrets in this folder.
 
+## Feature request intake and implementation approval
+
+**Do not start coding immediately when the user requests a feature.** Follow this gate for every new feature, material enhancement, or significant UI/CSS change.
+
+1. **Understand the request.** Restate the user's goal in plain English. Ask clarifying questions one at a time only when needed. Ask no more than **10 clarification questions per feature request**. Avoid asking for information already provided or discoverable in the repository.
+2. **Check whether it already exists.** Inspect the current implementation, routes/pages, components, styles, services, database schema/migrations, tests, issues, and recent work as relevant. Search for equivalent or partial functionality. Cite concrete paths and evidence. If it already exists, do not build a duplicate; explain whether to reuse, fix, complete, or improve the existing implementation.
+3. **Explain the justification.** State the user problem, why a change is needed, the observed gap, who benefits, and why the proposed solution is preferable to reusing or improving existing functionality.
+4. **Inspect before proposing.** Identify the existing architecture, source of truth, reusable components, design tokens, CSS ownership, and conventions. Do not invent a parallel pattern before checking what the application already uses.
+5. **Present an implementation plan for approval.** Include:
+   - confirmed requirement and expected user outcome;
+   - evidence that the feature does not already exist, or exactly what is missing in existing functionality;
+   - justification and proposed behavior;
+   - scope and explicit non-goals;
+   - pages, components, services, styles, and database areas likely to change;
+   - consistency plan based on comparable existing pages/components;
+   - data/security/access implications;
+   - risks and dependencies;
+   - proportionate test plan and acceptance criteria;
+   - proposed single feature-branch name and the target base (`develop` by default).
+6. **Wait for explicit approval of the plan before implementation.** Silence, a request to investigate, or the original feature description is not approval to start coding. If the user asks for changes to the plan, revise it and seek approval again.
+7. **Keep the approved scope.** If investigation reveals a materially different solution, added scope, new database impact, or significant risk, stop and explain the discovery. Ask for approval before expanding the scope.
+
+## CSS, UI, and design consistency
+
+- Fix the underlying cause, not only the visible symptom. Before changing CSS, inspect the cascade, selector ownership, component structure, responsive rules, shared styles, and the actual source of the conflicting or incorrect value.
+- Do not use duplicate overrides, unnecessary `!important`, arbitrary specificity escalation, appended patch rules, or conflicting declarations as a quick band-aid when the real source rule can be corrected.
+- Do not leave dead declarations, duplicated rules, or competing sources of truth behind. Remove or consolidate obsolete declarations only when their effect is proven and the change is within the approved scope.
+- Reuse the application's existing design tokens, typography, font family, spacing, buttons, cards, pagination, form controls, navigation, and responsive patterns.
+- New pages and features must look and behave consistently with comparable existing pages unless the user explicitly requests a different design.
+- Before adding a new pattern, locate and reference the current pattern in the application. If the intended pattern is ambiguous or comparable pages conflict, ask the user before choosing.
+- Prefer fixing the owning component or shared design token over introducing page-specific exceptions. Do not introduce a new CSS system or component library without explicit approval.
+- Review both desktop and mobile behavior when the change affects layout or interaction.
+
 ## Branch and release workflow
 
 - `main` is the Production-ready release branch.
 - `develop` is the development-ready release branch and the source for Preview testing/deployment.
-- Create at most **one active AI feature branch at a time**. Create it only for a user-approved feature or task, and branch it from the current `develop` head unless the user explicitly directs otherwise.
+- Create at most **one active AI feature branch at a time**. Create it only after the user approves the feature plan, and branch it from the current `develop` head unless the user explicitly directs otherwise.
 - The AI feature branch is the isolated workspace for that approved feature. Do not create parallel AI feature branches for unrelated work.
 - Before creating a branch, inspect the current branch list and active work.
 - Keep no more than **five active work branches** at a time. Count only branches with work currently in progress. Exclude the permanent `main` and `develop` branches and old inactive branches from this limit.
@@ -65,7 +98,7 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Date every new fact using `YYYY-MM-DD` in `Asia/Jakarta`.
 - Record the source or basis for each material fact. Mark facts as **verified**, **reported**, **inferred**, or **unverified**.
 - Keep facts, decisions, and proposals separate. Never present an inference or proposal as a confirmed fact or completed action.
-- Do not silently replace historical information. Add a dated correction or mark an earlier entry as superseded.
+- Do not silently replace historical information. Add a dated correction or mark earlier entries as superseded.
 - The `brain/proposed/` folder is for draft proposals only. A proposal is not permission to implement it.
 
 ## Communication
