@@ -30,11 +30,20 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 - Make the servant experience enjoyable, clear, and pleasant.
 - Consider servant experience and usability alongside technical correctness when planning and reviewing application changes.
 
+## Feature intake and approval
+
+- Use a planning-first workflow for every feature, material enhancement, or significant UI/CSS change.
+- Before coding, agents must clarify the request, check whether the feature already exists (including partial implementations), explain the justification, inspect the current implementation, and present a concrete implementation plan.
+- Ask no more than 10 clarification questions per feature request, one at a time. Avoid questions that can be answered by inspecting the repository or prior decisions.
+- Wait for explicit approval of the implementation plan before coding. A feature request alone is not implementation approval.
+- Fix root causes rather than adding CSS overrides or other quick patches that create technical debt.
+- Keep all new pages and features consistent with the existing application design and behavior (including typography, font family, cards, pagination, spacing, forms, and responsive layouts), unless the user requests otherwise. Clarify when the established pattern is unclear.
+
 ## Development authority and branch workflow
 
 - AI agents may implement approved work by changing application code and the existing database in isolated feature branches and `develop`.
 - `main` is the Production-ready release branch. `develop` is the development-ready release branch used for Preview testing and deployment.
-- Only one active AI feature branch is allowed at a time. It must correspond to an approved feature or task.
+- Only one active AI feature branch is allowed at a time. It must correspond to a feature/task whose implementation plan was approved by the user.
 - The overall limit is five active work branches. Count only branches with work currently in progress; exclude permanent `main` and `develop` and old inactive branches.
 - The user must approve every merge. Agents must also obtain explicit approval before Preview deployments and Production releases.
 - Production changes remain protected and require explicit approval for the exact change/release.
@@ -42,7 +51,7 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Working constraints
 
-- Do not treat general direction as approval for a specific feature, merge, deployment, or operational change.
+- Do not treat a feature request as approval to implement it. Do not treat general direction as approval for a specific feature, merge, deployment, or operational change.
 - For any action the agent cannot perform, provide exact step-by-step instructions, prerequisites, expected result, and how to report completion.
 - QA instructions must be complete and specific, including the page or workflow, test data or preconditions, steps, expected result, failure signs, and evidence to provide.
 - Follow the current authority, branch, and approval boundaries in `brain/AGENTS.md`.
