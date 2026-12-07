@@ -148,6 +148,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Source:** user statement in chat, 2026-12-07.
 
 
+## 2026-12-07 — Historical evaluation example 6 of 10: disproportionate system-wide testing
+
+- **Status:** confirmed by the user's statement in this conversation.
+- The user reports that sometimes a small code change triggers system-wide testing.
+- Required correction: map the changed scope to affected dependencies and workflows, run the narrowest reliable tests, and expand coverage only when impact/risk justifies it or broad checks are mandatory CI/release gates.
+- A separate grader was created at `evals/case-06-risk-based-testing/README.md`.
+- No specific commit, test-run history, or project test-selection rules have yet been supplied for a historical incident; do not invent them.
+- **Source:** user's statement in chat, 2026-12-07.
+
 ## 2026-12-07 — Historical evaluation example 5 of 10: overconfident completion claims and delivery mismatch
 
 - **Status:** confirmed by the user's statement in this conversation.
