@@ -27,6 +27,16 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Source:** User instruction in the interview, 2026-12-07.
 - **Implementation:** `brain/AGENTS.md` and `brain/me.md`.
 
+## 2026-12-07 — Planning-first feature approval and implementation quality
+
+- **Decision:** Use option B. Before coding a requested feature or material UI/CSS change, agents must clarify the requirement, justify the need, inspect the application and check for existing or partial functionality, then present an implementation plan.
+- **Approval gate:** Wait for the user's explicit approval of the plan before creating the feature branch or writing implementation code.
+- **Clarification limit:** Ask no more than 10 clarification questions per feature request, one at a time; avoid questions that can be answered from the repository or existing records.
+- **CSS and technical debt:** Fix root causes rather than relying on override stacking, specificity escalation, unnecessary `!important`, or other band-aid styling that leaves the underlying issue and creates technical debt.
+- **Design consistency:** New pages and features should follow existing application standards, including typography/font family, card design, pagination, spacing, forms, and responsive behavior. Clarify before choosing when existing patterns are ambiguous or inconsistent.
+- **Source:** User instruction in the interview, 2026-12-07.
+- **Implementation:** `brain/AGENTS.md`, `brain/me.md`, and `brain/facts.md`.
+
 ## 2026-12-07 — Isolated documentation setup
 
 - **Decision:** Create the brain workspace on `agents/brain-bootstrap-2026-12-07`, branched from `develop`.
