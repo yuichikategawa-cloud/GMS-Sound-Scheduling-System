@@ -148,6 +148,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Source:** user statement in chat, 2026-12-07.
 
 
+## 2026-12-07 — Historical evaluation example 4 of 10: perfectionism and excessive process rigor
+
+- **Status:** confirmed by the user's statement in this conversation.
+- The user reports that AI agents often try to achieve 100% perfection and sometimes make the process too rigorous for the task.
+- Desired correction: use fit-for-purpose acceptance criteria, the smallest complete maintainable solution, and investigation/review/testing proportional to impact and risk. Keep mandatory security, data integrity, Production, and approval controls intact.
+- A separate grader was created at `evals/case-04-proportionate-quality/README.md`.
+- No specific historical task, transcript, or example of over-engineering has yet been supplied; do not invent one.
+- **Source:** user's statement in chat, 2026-12-07.
+
 ## 2026-12-07 — Historical evaluation example 3 of 10: unclear Git branch history and branch roles
 
 - **Status:** confirmed by the user in this conversation.
