@@ -33,8 +33,9 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - `develop` is the development-ready release branch and the source for Preview testing/deployment.
 - Create at most **one active AI feature branch at a time**. Create it only for a user-approved feature or task, and branch it from the current `develop` head unless the user explicitly directs otherwise.
 - The AI feature branch is the isolated workspace for that approved feature. Do not create parallel AI feature branches for unrelated work.
-- Before creating a branch, inspect the current branch list and active work. Keep no more than **five active work branches** at a time.
-- If an additional branch is urgently required, stop before creating it and report the reason, proposed branch name, current active-branch count, and alternatives to the user. Wait for approval.
+- Before creating a branch, inspect the current branch list and active work.
+- Keep no more than **five active work branches** at a time. Count only branches with work currently in progress. Exclude the permanent `main` and `develop` branches and old inactive branches from this limit.
+- If an additional branch is urgently required, stop before creating it and report the reason, proposed branch name, current active-work-branch count, and alternatives to the user. Wait for approval.
 - Complete and verify all work for the approved feature on its isolated branch. Then report the changed files, tests, risks, and remaining checks, and request explicit approval to merge it into `develop`.
 - After the approved merge into `develop`, remove that completed feature branch as part of the stated branch lifecycle. This is the sole narrow exception to the general no-deletion rule; do not delete any other branch or resource without explicit approval.
 - Test the merged changes in `develop`. Do not deploy Preview or Production until the corresponding deployment approval is received.
@@ -64,7 +65,7 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Date every new fact using `YYYY-MM-DD` in `Asia/Jakarta`.
 - Record the source or basis for each material fact. Mark facts as **verified**, **reported**, **inferred**, or **unverified**.
 - Keep facts, decisions, and proposals separate. Never present an inference or proposal as a confirmed fact or completed action.
-- Do not silently replace historical information. Add a dated correction or mark an earlier entry as superseded while preserving the history.
+- Do not silently replace historical information. Add a dated correction or mark an earlier entry as superseded.
 - The `brain/proposed/` folder is for draft proposals only. A proposal is not permission to implement it.
 
 ## Communication
