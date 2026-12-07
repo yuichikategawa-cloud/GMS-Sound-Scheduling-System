@@ -36,13 +36,13 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 ## 2026-12-07 — Updated agent development authority
 
 - **Status:** confirmed by the user's explicit instruction in this interview.
-- AI agents may write and modify application code and the existing database in isolated feature branches and `develop`.
-- `main` is the Production-ready release branch. `develop` is the development-ready release branch used for Preview testing/deployment.
+- AI agents may write and modify application code and the existing database in isolated feature branches and develop.
+- main is the Production-ready release branch. develop is the development-ready release branch used for Preview testing/deployment.
 - The user must approve merges, Preview deployments, and Production releases. Production modifications/releases require explicit approval.
 - Only one active AI feature branch may exist at a time.
-- The maximum of five active work branches counts only branches with work currently in progress. The permanent `main` and `develop` branches and old inactive branches are excluded.
+- The maximum of five active work branches counts only branches with work currently in progress. The permanent main and develop branches and old inactive branches are excluded.
 - If an additional branch is urgently required, agents must stop and report the reason and active-work-branch count before creating it.
-- After the approved merge into `develop`, the completed AI feature branch is to be removed as the stated branch-lifecycle exception. No other deletion is allowed without explicit approval.
+- After the approved merge into develop, the completed AI feature branch is to be removed as the stated branch-lifecycle exception. No other deletion is allowed without explicit approval.
 - **Source:** user instruction in the interview, 2026-12-07.
 
 ## 2026-12-07 — Feature approval and implementation quality
@@ -76,9 +76,23 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - If the report is too long or complex, split into no more than three reports.
 - **Source:** user instruction in the interview, 2026-12-07.
 
-## 2026-12-07 — GMS repository
+## 2026-12-07 — Combined develop-to-Production workflow
 
-- **Status:** verified via the connected GitHub repository lookup.
+- **Status:** confirmed by the user in the interview.
+- The user wants one end-to-end workflow combining develop, Preview deployment and testing, Production release preparation, main promotion, Production deployment, and post-release verification.
+- The intended sequence is: approved feature work → develop → approved Preview deployment → authenticated testing → Production release candidate → user-approved main promotion → user-approved Production deployment → post-release verification.
+- GMS main and develop have intentionally divergent histories and Production-only artifacts. The existing release process builds a candidate from current main and selectively ports approved/tested changes from a recorded develop SHA using a release manifest. Do not wholesale-merge the complete develop branch/tree into main.
+- **Source:** user instruction and repository review, 2026-12-07.
+- **Repository evidence:** docs/release/RELEASE_PROCESS.md; docs/IMPLEMENTATION_AND_RELEASE_RULES.md; docs/release/PRODUCTION_STAGING_PARITY_REFERENCE_2026-11-26.md.
+
+## 2026-12-07 — GMS deployment walkthrough baseline
+
+- **Status:** verified from connected GitHub and Vercel records; authenticated QA remains unverified.
 - Repository: `yuichikategawa-cloud/GMS-Sound-Scheduling-System`.
-- Default branch: `main`.
-- The brain setup is being isolated on branch `agents/brain-bootstrap-2026-12-07`, based on `develop` commit `3802e24ddce1bdecf11b5bea69997ab6cef0c356`.
+- main SHA: `15edd1d9fb5c799247616a0521258e34c9d67101`.
+- develop SHA: `3802e24ddce1bdecf11b5bea69997ab6cef0c356`.
+- Draft PR #340 uses candidate branch `release/2026-12-04`, head SHA `c461dfbb67858c2efc073f5815f18c1c4223601a`, targeting main. It remains open and Draft.
+- Four exact-SHA GitHub workflows completed successfully on the candidate on 2026-12-04: Production branch validation, Monthly Smart Scheduler validation, Staging QA validation, and Phase 1 full test set. One isolated Staging AI Worker check was skipped by its workflow condition; do not count it as a pass.
+- Vercel deployment `dpl_8uaiS6D9pkUEn4xTnW4WNxLC3D9t` for that exact SHA is currently reported READY and uses branch-scoped Preview-only Staging variables for the release branch.
+- The latest PR evidence still lists authenticated Preview functional QA, Production backup/restore confirmation, and final migration/recovery review as outstanding.
+- No merge or Production deployment was performed during this walkthrough.
