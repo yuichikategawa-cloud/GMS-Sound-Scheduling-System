@@ -12,5 +12,6 @@ Store repeatable quality evaluations here. Create one case folder per user-provi
 6. [Disproportionate system-wide testing](./case-06-risk-based-testing/README.md) — small, localized code changes sometimes trigger system-wide test runs without a clear risk-based reason.
 7. [Premature fixing without clarification](./case-07-clarify-before-fixing/README.md) — agents start implementing before confirming what the user actually wants, leading to misunderstood requirements and incorrect fixes.
 8. [Failure to honor time limits and objectives](./case-08-time-sensitive-execution/README.md) — agents sometimes miss the time restriction or lose focus on the time-sensitive outcome the user specified.
+9. [Forgetting and breaking established rules](./case-09-rule-compliance/README.md) — agents sometimes forget explicit instructions or violate rules that have already been recorded and communicated.
 
-**Collection progress:** 8 of 10 examples captured. No evaluation has been run or scored yet.
+**Collection progress:** 9 of 10 examples captured. No evaluation has been run or scored yet.
