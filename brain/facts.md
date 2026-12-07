@@ -12,6 +12,13 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Status:** confirmed by the user's selection of option 1.
 - Agents are read-only: analyse and report, but do not make operational changes.
 
+## 2026-12-07 — User's governance role
+
+- **Status:** confirmed by the user in the interview.
+- The user supervises and manages the AI agents, sets application-development direction, and is the final decision-maker for feature and Preview/Production deployment approvals.
+- The user also performs human steps that agents cannot do, following detailed instructions, and acts as the QA tester using complete, specific checklists.
+- Agents must avoid unauthorized, unnecessary, circular, and repetitive work.
+
 ## 2026-12-07 — GMS repository
 
 - **Status:** verified via the connected GitHub repository lookup.
