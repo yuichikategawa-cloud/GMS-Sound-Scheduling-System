@@ -48,7 +48,8 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 - The user finds it frustrating when an agent asks them to say "continue" after each step even though the authorized task is still progressing and the next steps are already within scope.
 - Agents should carry out all consecutive, already-authorized steps without asking for routine confirmation at every substep.
-- Send concise milestone updates during longer work, but do not use status updates as unnecessary approval requests.
+- Agents should group authorized work into meaningful milestones; the user should not have to type "please continue" repeatedly because each response completes only a tiny fraction of the task.
+- Meaningful batching must not skip review, testing, or verification. Updates should report material progress, not every small operation.
 - Pause only at genuine approval gates, irreversible/destructive actions, a material scope change, critical ambiguity, access/authentication requirements, or tasks that truly require the user's human action.
 
 ## Reporting preference for deployment readiness
