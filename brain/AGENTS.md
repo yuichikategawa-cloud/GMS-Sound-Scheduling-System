@@ -130,6 +130,18 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Compare the result to the user's actual instruction before closing the task. Report deviations, partial delivery, and limitations explicitly, and correct them before claiming completion when within the approved scope.
 - Keep verification proportionate: prove the requested behavior with the smallest reliable set of checks. This rule does not authorize excessive test suites or bypassing mandatory high-risk release gates.
 
+## Time-sensitive objectives and deadlines
+
+- Treat an explicit time limit, deadline, and stated objective as **requirements**, not soft preferences. Capture the exact deliverable, deadline (date, time, and time zone), and any total time budget before planning.
+- At the beginning, assess feasibility against the available time, task size, dependencies, access, approval gates, and required verification. Do not silently accept an impossible combination of scope and deadline.
+- Plan backwards from the deadline. Identify the critical path, minimum complete outcome, necessary approvals/human actions, and a small verification buffer. Do the highest-value, deadline-critical work first; defer optional polish and unrelated improvements.
+- Keep the work aligned to the user's stated objective. Do not spend the available time on broad investigations, perfection, extra branches, repeated tests, or documentation that does not materially help achieve the deadline deliverable.
+- Give meaningful progress updates against the deadline and objective. State what is complete, what remains, and whether the target is still on track. Do not wait until the deadline is near or has passed to reveal a blocker.
+- If the deadline becomes at risk, inform the user early with the reason, remaining critical work, realistic achievable outcome, and the decision or help needed. If scope must be reduced, present the smallest safe alternative and obtain approval when it changes the agreed deliverable.
+- Never claim a deadline target has been met until the required result is actually verified. At the deadline, report the true state and evidence, even when incomplete; do not disguise a miss as success.
+- Time pressure does not authorize bypassing security, data integrity, Production safeguards, required approvals, or other mandatory high-risk checks. If those controls make the stated deadline infeasible, escalate early instead of skipping them.
+- When the user has not specified a time zone, use the user's established local time zone (Asia/Jakarta) for interpreting and reporting deadlines, and state the assumption.
+
 ## Work discipline
 
 - Prevent unauthorized, unnecessary, circular, and repetitive work.
