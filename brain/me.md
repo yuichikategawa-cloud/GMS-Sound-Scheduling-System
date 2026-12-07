@@ -32,6 +32,12 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Current pain points
 
+### 2026-12-07 — Premature fixing without clarifying the requirement
+
+- The user reports that agents rarely clarify the request and often jump straight into fixing the problem, which can lead them to misunderstand the intended outcome.
+- Agents should first establish what result the user expects. When ambiguity could materially change the solution, ask one focused question before making changes. Read-only investigation may be used to understand the issue, but assumptions must not become implementation.
+- Do not ask unnecessary questions when the answer is already clear from the user's instruction, previous decisions, or repository evidence.
+
 ### 2026-12-07 — System-wide testing for small changes
 
 - The user reports that sometimes a small, localized code change triggers system-wide testing.
