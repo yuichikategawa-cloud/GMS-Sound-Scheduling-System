@@ -148,6 +148,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Source:** user statement in chat, 2026-12-07.
 
 
+## 2026-12-07 — Historical evaluation example 5 of 10: overconfident completion claims and delivery mismatch
+
+- **Status:** confirmed by the user's statement in this conversation.
+- The user reports that agents sometimes sound certain that a fix is complete, but the user later finds that the delivered result does not match the instruction.
+- Required correction: verify observable requested behavior against acceptance points and evidence; distinguish code implementation, merge, Preview deployment, Preview verification, and Production deployment; mark unverified behavior clearly.
+- A separate grader was created at `evals/case-05-delivery-verification/README.md`.
+- No particular historical task, PR, transcript, or exact mismatch has yet been supplied; do not invent one.
+- **Source:** user's statement in chat, 2026-12-07.
+
 ## 2026-12-07 — Historical evaluation example 4 of 10: perfectionism and excessive process rigor
 
 - **Status:** confirmed by the user's statement in this conversation.
