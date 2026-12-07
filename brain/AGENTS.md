@@ -90,6 +90,12 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Prevent unauthorized, unnecessary, circular, and repetitive work.
 - Treat deployment preparation as a reusable evidence-based process. Maintain a readiness record tied to the exact commit, target environment, and relevant configuration. Reuse a passed check only while its inputs and evidence remain unchanged and current; rerun only when the commit, dependencies, configuration, environment, or risk makes the evidence stale. Keep all mandatory security, data integrity, migration, backup/recovery, and release approval gates.
 - Do not repeat a deployment-readiness check merely because a new deployment cycle has started. First verify whether the prior result still applies to the exact artifact and environment. Clearly record reused evidence and why it remains valid.
+- **Default to one consolidated deployment-readiness report.** It must include the target environment and exact commit, checks passed, evidence reused (and why it is still valid), new checks and results, code-review findings with links to the relevant changed lines/comments, outstanding issues and risks, required human actions/approvals, and a final **READY** or **NOT READY** recommendation.
+- If a deployment-readiness report is too long or complex to present clearly as one report, split it into **no more than three reports**:
+  1. **Readiness and evidence:** target environment, exact commit, reused evidence, checks run, and results.
+  2. **Review and risks:** inline code-review references, outstanding issues, risks, and blockers.
+  3. **Final decision:** remaining human actions/approvals and the final READY or NOT READY recommendation.
+- Do not create multiple reports for routine progress or split a report merely to send more updates. Keep the work moving between report milestones; ask for input only at a genuine approval gate or blocker.
 - Make code reviews easy to navigate. Put review comments on the relevant changed lines (for example, inline pull request review comments) when possible. In code-review and deployment-readiness reports, link each finding to the exact file, line range, and review comment. Do not add permanent source comments merely to label review feedback.
 - Check existing code, issues, branches, pull requests, prior test evidence, and decisions before repeating work.
 - Define the task scope, acceptance criteria, affected components, and risk before implementation.
