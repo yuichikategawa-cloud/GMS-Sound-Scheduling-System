@@ -67,6 +67,9 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Create at most **one active AI feature branch at a time**. Create it only after the user approves the feature plan, and branch it from the current `develop` head unless the user explicitly directs otherwise.
 - The AI feature branch is the isolated workspace for that approved feature. Do not create parallel AI feature branches for unrelated work.
 - Before creating a branch, inspect the current branch list and active work.
+- **Reuse the existing approved feature branch** for all related implementation, fixes, follow-up commits, and tests within that feature's approved scope. Do not create a separate branch for each subtask, component, agent, test cycle, retry, or correction.
+- Do not create scratch, temporary, duplicate, or parallel branches to avoid resolving an issue on the approved branch. If the existing branch has a conflict, failed check, or unclear state, inspect and report the problem; continue on that branch when safe.
+- Since only one active AI feature branch is permitted, do not start another feature branch while one is active. Queue unrelated work or report the collision instead of multiplying branches. An exception requires the user's approval before branch creation.
 - Keep no more than **five active work branches** at a time. Count only branches with work currently in progress. Exclude the permanent `main` and `develop` branches and old inactive branches from this limit.
 - If an additional branch is urgently required, stop before creating it and report the reason, proposed branch name, current active-work-branch count, and alternatives to the user. Wait for approval.
 - Complete and verify all work for the approved feature on its isolated branch. Then report the changed files, tests, risks, and remaining checks, and request explicit approval to merge it into `develop`.
