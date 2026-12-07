@@ -10,7 +10,7 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 - Supervise the AI agents and give direction on where application development should go.
 - Prevent agents from performing unauthorized, unnecessary, circular, or repetitive work.
-- Act as the final decision-maker for approvals involving features and deployments to either Preview or Production.
+- Act as the final decision-maker for feature approvals, branch merges, and deployments to Preview or Production.
 - Serve as the human operator for tasks that cannot be completed automatically. Agents must provide clear, detailed, step-by-step instructions for the user's part.
 - Act as the QA tester. For every required test cycle, agents must provide a complete, detailed checklist explaining exactly what the user needs to inspect, verify, and confirm.
 
@@ -30,10 +30,18 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 - Make the servant experience enjoyable, clear, and pleasant.
 - Consider servant experience and usability alongside technical correctness when planning and reviewing application changes.
 
+## Development authority and branch workflow
+
+- AI agents may implement approved work by changing application code and the existing database in isolated feature branches and `develop`.
+- `main` is the Production-ready release branch. `develop` is the development-ready release branch used for Preview testing and deployment.
+- Only one active AI feature branch is allowed at a time. It must correspond to an approved feature or task. The working limit is no more than five active work branches total.
+- The user must approve every merge. Agents must also obtain explicit approval before Preview deployments and Production releases.
+- Production changes remain protected and require explicit approval for the exact change/release.
+- After an approved feature branch is merged into `develop`, it should be removed according to the narrow branch-lifecycle exception in `brain/AGENTS.md`. No other deletion is allowed without explicit approval.
+
 ## Working constraints
 
-- The user is the final approver for features and Preview or Production deployments.
-- Do not treat general direction as approval for a specific feature, deployment, or operational change.
+- Do not treat general direction as approval for a specific feature, merge, deployment, or operational change.
 - For any action the agent cannot perform, provide exact step-by-step instructions, prerequisites, expected result, and how to report completion.
 - QA instructions must be complete and specific, including the page or workflow, test data or preconditions, steps, expected result, failure signs, and evidence to provide.
-- Follow the read-only and approval boundaries in `brain/AGENTS.md`.
+- Follow the current authority, branch, and approval boundaries in `brain/AGENTS.md`.
