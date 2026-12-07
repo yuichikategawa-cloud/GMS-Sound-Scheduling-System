@@ -96,3 +96,11 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - Vercel deployment `dpl_8uaiS6D9pkUEn4xTnW4WNxLC3D9t` for that exact SHA is currently reported READY and uses branch-scoped Preview-only Staging variables for the release branch.
 - The latest PR evidence still lists authenticated Preview functional QA, Production backup/restore confirmation, and final migration/recovery review as outstanding.
 - No merge or Production deployment was performed during this walkthrough.
+
+## 2026-12-07 — Staging QA accounts for deployment walkthrough
+
+- **Status:** confirmed by the user's direct answer to the request for designated Staging QA accounts; individual account access and test data have not yet been independently verified.
+- Administrator account: `admin`.
+- Servant accounts: `michaeljames` and `mike1234`.
+- Use these identities only for the authenticated Preview QA against the Staging-backed candidate. Do not record or request passwords in the brain files.
+- **Source:** user confirmation in chat, 2026-12-07.
