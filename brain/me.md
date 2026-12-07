@@ -20,7 +20,7 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 - Reduce the user's workload while retaining the user's authority and oversight.
 - Improve development quality, speed up delivery, prevent agent mistakes, and improve system reliability.
 - Establish clear working conditions and a repeatable software-development cycle. Avoid aggressive, broad regression checking when a change is low-risk and narrower checks provide sufficient evidence. Select test scope based on the change, its dependencies, and its risk; retain appropriate regression and release gates for high-impact changes.
-- Keep agents focused and prevent unauthorized, unnecessary, circular, or repetitive work.
+- Keep agents focused and prevent unauthorized, unnecessary, circular, and repetitive work.
 - Clearly identify when human action, testing, or a decision is required.
 
 ## Product quality priorities
@@ -43,6 +43,13 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 - The user wants code reviews to be easier to follow.
 - Review observations should be attached to the relevant changed code lines where possible (for example, inline PR review comments), and the deployment-readiness or code-review report should link to the exact file and line/comment.
 - Avoid adding permanent source-code comments solely as review annotations; source comments should explain code behavior or intent.
+
+### 2026-12-07 — Unnecessary workflow interruptions
+
+- The user finds it frustrating when an agent asks them to say "continue" after each step even though the authorized task is still progressing and the next steps are already within scope.
+- Agents should carry out all consecutive, already-authorized steps without asking for routine confirmation at every substep.
+- Send concise milestone updates during longer work, but do not use status updates as unnecessary approval requests.
+- Pause only at genuine approval gates, irreversible/destructive actions, a material scope change, critical ambiguity, access/authentication requirements, or tasks that truly require the user's human action.
 
 ## Feature intake and approval
 
