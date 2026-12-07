@@ -1,16 +1,16 @@
 # Verified Facts
 
-Only add facts with a date and a source or basis. Keep reported, inferred, and unverified information clearly labelled.
+Only add facts with a date and a source or basis. Keep reported, inferred, and unverified information clearly labelled. Preserve earlier entries when a decision changes; mark them as superseded.
 
 ## 2026-12-07 — Initial agent scope
 
 - **Status:** confirmed by the user in this conversation.
 - The user wants AI agents covering all three areas: scheduling operations, system monitoring and administration, and servant support.
 
-## 2026-12-07 — Agent permission level
+## 2026-12-07 — Initial read-only permission selection (superseded)
 
-- **Status:** confirmed by the user's selection of option 1.
-- Agents are read-only: analyse and report, but do not make operational changes.
+- **Status:** later superseded by the user's more detailed development-permission instruction dated 2026-12-07.
+- The user initially selected read-only agents. The updated authority model is recorded below and in `brain/AGENTS.md`.
 
 ## 2026-12-07 — User's governance role
 
@@ -32,6 +32,17 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - The user wants to reduce their workload, improve development quality, prevent agent mistakes, speed up delivery, and improve system reliability.
 - The user wants clearly defined working conditions and a repeatable software-development cycle. Test scope should be proportionate to the change and its risk, rather than repeatedly running aggressive checks across all features when they are not needed.
 - The application should be stable, reliable, easy to use, and provide servants with an enjoyable experience.
+
+## 2026-12-07 — Updated agent development authority
+
+- **Status:** confirmed by the user's explicit instruction in this interview.
+- AI agents may write and modify application code and the existing database in isolated feature branches and `develop`.
+- `main` is the Production-ready release branch. `develop` is the development-ready release branch used for Preview testing/deployment.
+- The user must approve merges, Preview deployments, and Production releases. Production modifications/releases require explicit approval.
+- Only one active AI feature branch may exist at a time, and no more than five active work branches may be active at once.
+- If an additional branch is urgently required, agents must stop and report the reason and branch count before creating it.
+- After the approved merge into `develop`, the completed AI feature branch is to be removed as the stated branch-lifecycle exception. No other deletion is allowed without explicit approval.
+- **Source:** user instruction in the interview, 2026-12-07.
 
 ## 2026-12-07 — GMS repository
 
