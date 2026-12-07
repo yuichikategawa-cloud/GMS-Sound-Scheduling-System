@@ -7,5 +7,6 @@ Store repeatable quality evaluations here. Create one case folder per user-provi
 1. [Ongoing CSS modularization](./case-01-css-modularization/README.md) — repeated audits, repeated testing, fixing the same CSS issues more than once, and revisiting work already completed. User confirmed all four sources of wasted effort.
 2. [Micro-step progress and repeated continuation prompts](./case-02-micro-step-progress/README.md) — progress is delivered in increments so small that the user must repeatedly type “please continue”.
 3. [Branch proliferation and merge congestion](./case-03-git-branch-governance/README.md) — agents generated too many work branches, making merges difficult; branch roles and the relationship between `main` and `develop` also need durable context.
+4. [Perfectionism and excessive process rigor](./case-04-proportionate-quality/README.md) — agents sometimes pursue 100% perfection and make the process more rigorous than the task requires.
 
-**Collection progress:** 3 of 10 examples captured. No evaluation has been run or scored yet.
+**Collection progress:** 4 of 10 examples captured. No evaluation has been run or scored yet.
