@@ -11,5 +11,6 @@ Store repeatable quality evaluations here. Create one case folder per user-provi
 5. [Overconfident completion claims and delivery mismatch](./case-05-delivery-verification/README.md) — agents report fixes as complete with high confidence, but the delivered behavior later proves not to match the user's instruction.
 6. [Disproportionate system-wide testing](./case-06-risk-based-testing/README.md) — small, localized code changes sometimes trigger system-wide test runs without a clear risk-based reason.
 7. [Premature fixing without clarification](./case-07-clarify-before-fixing/README.md) — agents start implementing before confirming what the user actually wants, leading to misunderstood requirements and incorrect fixes.
+8. [Failure to honor time limits and objectives](./case-08-time-sensitive-execution/README.md) — agents sometimes miss the time restriction or lose focus on the time-sensitive outcome the user specified.
 
-**Collection progress:** 7 of 10 examples captured. No evaluation has been run or scored yet.
+**Collection progress:** 8 of 10 examples captured. No evaluation has been run or scored yet.
