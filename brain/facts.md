@@ -152,6 +152,7 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 
 - **Status:** confirmed by the user in this conversation.
 - The user reports that GitHub branch/merge history became difficult to follow after AI agents were introduced into the existing project, with earlier merges contributing to confusion and unpredictable agent behavior.
+- The user specifically reports that agents generated too many work branches, and the resulting branch volume made merging difficult. This confirms branch proliferation as the concrete failure mode; the exact problematic PRs, conflicts, merge order, or affected commit SHAs have not yet been identified.
 - The user wants to retain two long-lived branches, `main` and `develop`, without having to repeat their relationship and roles to each agent.
 - Repository policy already defines `main` as Production release line and `develop` as development integration/Preview line; Production candidates are built from current `main` and selectively import approved/tested changes from an exact `develop` SHA. The branches are not assumed to be identical.
 - A case folder with 10 pass/fail grader questions was created at `evals/case-03-git-branch-governance/README.md`.
