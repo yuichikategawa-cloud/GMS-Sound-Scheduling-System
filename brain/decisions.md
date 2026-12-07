@@ -1,17 +1,30 @@
 # Decisions Log
 
-Append new decisions with a date. Do not erase or silently rewrite earlier decisions.
+Append new decisions with a date. Do not erase or silently rewrite earlier decisions. When a decision changes, preserve the prior entry and mark it as superseded.
 
 ## 2026-12-07 — AI agent coverage
 
 - **Decision:** Build coordinated AI agents for all three areas: scheduling operations, monitoring/administration, and servant support.
 - **Source:** User confirmed "All three" in this conversation.
 
-## 2026-12-07 — Agent authority
+## 2026-12-07 — Initial agent authority (superseded)
 
-- **Decision:** Read-only. Agents may inspect, analyse, answer, and recommend; they may not change operational GMS data or configuration.
-- **Source:** User selected option 1 (read-only).
-- **Implementation:** Agent-wide guardrails are in `brain/AGENTS.md`.
+- **Previous decision:** Read-only. Agents may inspect, analyse, answer, and recommend; they may not change operational GMS data or configuration.
+- **Source:** User initially selected option 1.
+- **Status:** Superseded on 2026-12-07 by the more detailed development-authority decision below. Preserve this entry as history; do not apply it as the current permission model.
+
+## 2026-12-07 — Supervised development authority and branch lifecycle
+
+- **Decision:** AI agents may write and modify application code and the existing database in isolated feature branches and `develop`, within an approved feature/task scope.
+- **Branch model:** `main` is Production-ready; `develop` is development-ready and used for Preview testing/deployment.
+- **Feature branches:** At most one active AI feature branch at a time, tied to an approved feature or task.
+- **Branch cap:** No more than five active work branches at a time. If an additional branch is urgently needed, agents must stop and report the reason and current branch count before creating it.
+- **Merge gate:** User approval is required before every merge, including merge into `develop` or `main`.
+- **Deployment gates:** Explicit user approval is required before Preview deployment and before any Production release. Production changes remain protected.
+- **Branch lifecycle:** Once the feature is approved for integration and the merge into `develop` has been approved and completed, remove that completed feature branch. This is the only narrow exception to the general never-delete rule.
+- **Database boundary:** Use the existing GMS database/backend. No additional database or project. Never modify Production database without explicit approval.
+- **Source:** User instruction in the interview, 2026-12-07.
+- **Implementation:** `brain/AGENTS.md` and `brain/me.md`.
 
 ## 2026-12-07 — Isolated documentation setup
 
