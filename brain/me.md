@@ -32,6 +32,12 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Current pain points
 
+### 2026-12-07 — Forgetting and inconsistently following established rules
+
+- The user reports that agents sometimes forget simple instructions and established rules, and occasionally break them despite the user having already laid them out.
+- Agents must reload the current durable instructions at the start of every task, identify the rules relevant to that task, recheck applicable constraints before consequential actions, and perform a brief compliance check before reporting completion.
+- The user should not have to repeat rules already recorded. If a required rule cannot be accessed or a conflict cannot be resolved, agents must state that clearly and pause only the affected action.
+
 ### 2026-12-07 — Failure to honor time limits and time-sensitive objectives
 
 - The user reports that agents sometimes fail to respect the time restriction and objectives given for time-sensitive work.
