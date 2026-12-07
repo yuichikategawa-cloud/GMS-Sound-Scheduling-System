@@ -114,3 +114,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - This closes the authenticated Preview QA gate based on the user's test and acceptance. The user did not provide an itemized per-test result or screenshots, so do not invent separate evidence for individual test cases.
 - This result does not close the separate Production backup/restore, migration/recovery, or final code-review gates.
 - **Source:** user's direct confirmation in chat, 2026-12-07.
+
+
+## 2026-12-07 — Current read-only release-gate recheck
+
+- **Status:** verified through connected Supabase and GitHub reads on 2026-12-07.
+- Existing Production Supabase project `zqpmzvhudxprzdfijrtu` and existing Staging project `uurgomjrsvzfmcpsnitu` both report `ACTIVE_HEALTHY`; both report PostgreSQL 17.11.0.011.
+- The current Production migration ledger contains 56 entries and ends at version `20261203152737` (`gms_serving_request_d3_calendar_cutoff`). The current Staging ledger contains 107 entries and ends at version `20261204012935` (`gms_same_day_swap_invoker_wrapper`). Count differences are not, by themselves, proof of schema drift.
+- Of the nine named candidate release migrations reviewed for PR #340, eight are present in the Staging ledger and none are present in the Production ledger. The final candidate guardrail migration `gms_replacement_approval_guardrails` is present in neither ledger. This is migration provenance evidence only; it does not authorize replay. Check actual catalog objects and the approved sequence before any Production migration.
+- PR #340 remains open and Draft at candidate SHA `c461dfbb67858c2efc073f5815f18c1c4223601a`. Current GitHub read returns zero formal review submissions and zero inline review threads.
+- The connected Supabase project metadata did not expose backup/PITR restore-point status, and the available Supabase tools did not expose a backup-list/restore-point inspection operation. Production backup status therefore remains **unverified** and requires dashboard/operator confirmation.
+- No Production SQL, migration, data mutation, merge, or deployment was performed during this recheck.
+- **Source:** read-only Supabase project/migration queries and GitHub PR/review-thread queries, 2026-12-07.
