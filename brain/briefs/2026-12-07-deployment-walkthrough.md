@@ -76,6 +76,15 @@ These are not complete and must not be treated as passed:
 3. **Final migration/recovery review:** cross-check the exact candidate SQL sequence against current Production and Staging migration ledgers and live objects. Confirm rollback/recovery implications; do not replay migrations by filename alone.
 4. **Code review traceability:** PR #340 currently has no inline review threads. During the final code review, attach material findings to changed lines where possible and link those findings from the consolidated readiness report.
 
+## 6.1 Current read-only release-gate recheck — 2026-12-07
+
+- Existing Production Supabase project `zqpmzvhudxprzdfijrtu` and Staging project `uurgomjrsvzfmcpsnitu` both report `ACTIVE_HEALTHY` and PostgreSQL 17.11.0.011.
+- The Production migration ledger currently contains 56 entries and ends at `20261203152737` (`gms_serving_request_d3_calendar_cutoff`). Staging contains 107 entries and ends at `20261204012935` (`gms_same_day_swap_invoker_wrapper`). Different counts are expected to be assessed by object-level crosswalk, not equalized.
+- A read-only name comparison shows eight of the nine named candidate migrations in Staging and none in Production. The final candidate migration `gms_replacement_approval_guardrails` appears in neither ledger. This is not approval to replay any migration; review the actual live objects and exact SQL sequence first.
+- PR #340 is still open and Draft at SHA `c461dfbb67858c2efc073f5815f18c1c4223601a`. GitHub currently returns zero formal review submissions and zero inline review threads.
+- Supabase project metadata exposes no backup/PITR restore-point status through the connected tools. Production backup status remains **UNVERIFIED** until an operator checks the dashboard and documents the restore point/recovery plan.
+- No Production write, migration, merge, or deployment was performed during this recheck.
+
 ## 7. Authenticated Preview QA — accounts and human checklist
 
 ### Designated QA accounts
