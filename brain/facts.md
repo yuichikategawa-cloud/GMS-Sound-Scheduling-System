@@ -45,6 +45,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - After the approved merge into `develop`, the completed AI feature branch is to be removed as the stated branch-lifecycle exception. No other deletion is allowed without explicit approval.
 - **Source:** user instruction in the interview, 2026-12-07.
 
+## 2026-12-07 — Feature approval and implementation quality
+
+- **Status:** confirmed by the user in the interview.
+- Use option B: before coding a feature, agents must clarify what is needed, justify the feature, check whether it already exists, inspect current implementation, present a plan, and wait for explicit user approval.
+- Ask no more than 10 clarification questions per feature request.
+- Avoid CSS or application changes that merely override existing values as a band-aid and create technical debt. Investigate and fix the underlying cause.
+- New pages and features should follow the existing application's visual and interaction patterns (for example, typography, font family, cards, pagination, and layout) unless the user directs otherwise. Clarify when the correct pattern is unclear.
+- **Source:** user instruction in the interview, 2026-12-07.
+
 ## 2026-12-07 — GMS repository
 
 - **Status:** verified via the connected GitHub repository lookup.
