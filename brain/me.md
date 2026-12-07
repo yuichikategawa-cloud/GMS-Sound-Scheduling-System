@@ -34,9 +34,9 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ### 2026-12-07 — Unclear Git branch history and agent context
 
-- The user reports that the GitHub branch/merge flow became difficult to follow after AI agents were introduced into an existing project, and that confusing merge history causes agents to lose track of the correct branch/source of truth.
+- The user reports that after AI agents were introduced, they generated too many work branches, making the branch/PR backlog and subsequent merges difficult to manage. This is the clearest reported failure mode; specific conflict examples have not yet been supplied.
 - The user wants to keep the two long-lived branches `main` and `develop` without repeatedly explaining their relationship to agents.
-- Agents must read the established branch/release rules and verify exact live branch heads and PR relationships before acting. They must not assume the branches are identical or attempt unsafe history cleanup. The user should not need to repeat durable repository context on every task.
+- Agents must reuse the one approved feature branch for related subtasks instead of creating branch-per-task or parallel branches, respect the one-active-AI-feature-branch limit and five-active-work-branch ceiling, and verify exact live branch heads and PR relationships before acting. They must not assume the long-lived branches are identical or attempt unsafe history cleanup.
 
 ### 2026-12-07 — Repeated deployment preparation
 
