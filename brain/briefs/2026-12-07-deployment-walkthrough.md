@@ -1,6 +1,6 @@
 # Deployment workflow walkthrough — 2026-12-07
 
-**Status:** IN PROGRESS — authenticated human QA and release-gate review are still outstanding.  
+**Status:** IN PROGRESS — authenticated Preview QA is user-confirmed PASS; Production backup/restore, migration/recovery, and final code-review gates remain outstanding.  
 **Purpose:** Walk through the complete develop → Preview → testing → Production candidate → main → Production path once, then turn the verified procedure into a reusable skill in `skills/`.
 
 ## 1. User-selected workflow
@@ -71,7 +71,7 @@ No secret values were decrypted or included in this note. The current Vercel dep
 
 These are not complete and must not be treated as passed:
 
-1. **Authenticated Preview QA:** a human must sign in and exercise the release workflows. A successful build, HTTP 200, or Vercel READY state does not prove authenticated user workflows.
+1. <badge>**PASS — user-confirmed**</badge> **Authenticated Preview QA:** the user confirmed that all three QA accounts worked as intended and all features included in the QA exercise behaved as expected. This is human acceptance reported by the user, not an independently reproduced agent test. No itemized sub-test results or screenshots were supplied, so none are claimed.
 2. **Production backup and recovery:** verify the latest Production backup/PITR restore point through the Supabase dashboard and document the operator-approved recovery plan. The connected read-only project lookup does not expose sufficient backup status to confirm this.
 3. **Final migration/recovery review:** cross-check the exact candidate SQL sequence against current Production and Staging migration ledgers and live objects. Confirm rollback/recovery implications; do not replay migrations by filename alone.
 4. **Code review traceability:** PR #340 currently has no inline review threads. During the final code review, attach material findings to changed lines where possible and link those findings from the consolidated readiness report.
@@ -89,6 +89,10 @@ The user confirmed these accounts for the Staging QA exercise:
 | Servant 2 | `mike1234` |
 
 The account roles are user-reported. Individual sign-in access and current test assignments have not yet been independently verified. Do not store passwords, OTPs, recovery codes, or session tokens in this repository or brain files.
+
+### QA result — user-confirmed PASS (2026-12-07)
+
+The user reports that all three accounts (`admin`, `michaeljames`, and `mike1234`) worked as intended and that all features covered in the QA exercise worked. The authenticated Preview QA gate is therefore marked **PASS based on user confirmation**. The agent did not independently sign in or reproduce these workflows, and no itemized per-test result or screenshot was supplied. The detailed checklist below remains as a reusable test procedure for future candidate releases.
 
 ### Before testing
 
@@ -169,4 +173,4 @@ Do not delete test records as routine cleanup. Any cleanup requires separate app
 
 ## 9. Next step
 
-Complete the authenticated QA checklist above using the designated accounts. Record any scenario that cannot be exercised because suitable Staging data is missing as **BLOCKED**, not PASS. After human QA and the remaining backup, migration and review gates are recorded, finalize the reusable skill in `skills/deployment-readiness.md`.
+Authenticated Preview QA is now user-confirmed **PASS**. Continue with the Production backup/restore confirmation, final migration/recovery review, and code-review traceability. Do not merge PR #340 or perform Production changes without the required separate approvals. After the remaining release-preparation gates have been reviewed and documented, finalize the reusable skill in `skills/deployment-readiness.md`.
