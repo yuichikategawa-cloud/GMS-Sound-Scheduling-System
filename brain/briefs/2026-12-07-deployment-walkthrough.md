@@ -71,7 +71,7 @@ No secret values were decrypted or included in this note. The current Vercel dep
 
 These are not complete and must not be treated as passed:
 
-1. <badge>**PASS — user-confirmed**</badge> **Authenticated Preview QA:** the user confirmed that all three QA accounts worked as intended and all features included in the QA exercise behaved as expected. This is human acceptance reported by the user, not an independently reproduced agent test. No itemized sub-test results or screenshots were supplied, so none are claimed.
+1. **PASS — user-confirmed** **Authenticated Preview QA:** the user confirmed that all three QA accounts worked as intended and all features included in the QA exercise behaved as expected. This is human acceptance reported by the user, not an independently reproduced agent test. No itemized sub-test results or screenshots were supplied, so none are claimed.
 2. **Production backup and recovery:** verify the latest Production backup/PITR restore point through the Supabase dashboard and document the operator-approved recovery plan. The connected read-only project lookup does not expose sufficient backup status to confirm this.
 3. **Final migration/recovery review:** cross-check the exact candidate SQL sequence against current Production and Staging migration ledgers and live objects. Confirm rollback/recovery implications; do not replay migrations by filename alone.
 4. **Code review traceability:** PR #340 currently has no inline review threads. During the final code review, attach material findings to changed lines where possible and link those findings from the consolidated readiness report.
