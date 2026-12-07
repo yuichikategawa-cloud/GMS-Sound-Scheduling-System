@@ -76,20 +76,88 @@ These are not complete and must not be treated as passed:
 3. **Final migration/recovery review:** cross-check the exact candidate SQL sequence against current Production and Staging migration ledgers and live objects. Confirm rollback/recovery implications; do not replay migrations by filename alone.
 4. **Code review traceability:** PR #340 currently has no inline review threads. During the final code review, attach material findings to changed lines where possible and link those findings from the consolidated readiness report.
 
-## 7. Human QA preparation needed
+## 7. Authenticated Preview QA — accounts and human checklist
 
-Before running any flow that writes to Staging, use designated non-Production QA accounts and test data only. Do not use real servants' active schedules or send real notifications as test data.
+### Designated QA accounts
 
-The initial QA scope from PR #340 is:
+The user confirmed these accounts for the Staging QA exercise:
 
-- Login and dashboard/schedule loading.
-- Replacement request and administrator approval.
-- Same-day grouped swap.
-- Bulk availability and its notifications/Inbox results.
-- Pagination.
-- Desktop and mobile layout, including narrow iPhone widths.
+| Role | Account |
+|---|---|
+| Administrator | `admin` |
+| Servant 1 | `michaeljames` |
+| Servant 2 | `mike1234` |
 
-Exact steps and expected results must be finalized against the current Preview UI and available QA accounts before testing. Do not delete test records as routine cleanup; any cleanup requires separate approval under the never-delete rule.
+The account roles are user-reported. Individual sign-in access and current test assignments have not yet been independently verified. Do not store passwords, OTPs, recovery codes, or session tokens in this repository or brain files.
+
+### Before testing
+
+1. Open only the [candidate Preview URL](https://gms-sound-scheduling-system-3r52863zh-mike-s6.vercel.app).
+2. Confirm that the page is the candidate Preview, not the Production domain.
+3. Use separate browser profiles or private sessions for the administrator and each servant so that role sessions do not overwrite each other.
+4. Use only QA data in the Staging-backed Preview. Do not use real servants' active schedules or send test notifications to real users.
+5. Do not create or change schedules just to force a test precondition. If the two servant accounts do not already have suitable assignments, record the scenario as blocked and ask for a safe test-data plan.
+
+### Test A — sign-in and role access
+
+- Sign in as `admin`; verify the administrator lands on the expected admin workspace and can open schedule, requests, availability and audit/paginated areas.
+- Sign in as `michaeljames`; verify the servant sees their own schedule and servant actions, not administrator-only controls.
+- Sign in as `mike1234`; repeat the servant-role check.
+- **Pass:** all three accounts authenticate, load their expected pages, and see only actions appropriate to their roles.
+- **Fail:** login errors, blank or stuck loading, wrong account data, unauthorized admin controls, or access to another servant's private schedule.
+
+### Test B — replacement request and administrator approval
+
+- Choose a future Staging assignment belonging to one of the servant accounts. Use an existing suitable assignment; do not alter a real schedule.
+- From the servant session, submit a replacement request for the intended assignment or full assignment bundle.
+- In the admin session, locate the request and inspect the candidate list.
+- Check that candidates with an assignment on the previous or next calendar day are excluded, and that a candidate who would exceed four distinct services on the target date is excluded.
+- Approve a valid candidate and inspect both servants' schedules, the request status, Inbox and notifications.
+- **Pass:** the request represents the intended assignment bundle; only eligible candidates are offered; approval updates the entire bundle atomically; the request state and notifications are consistent for both servants.
+- **Fail:** a disallowed candidate appears or can be approved, only part of the bundle changes, assignments duplicate/disappear, or the request/notification state disagrees with the schedules.
+
+### Test C — same-day grouped swap
+
+- First verify that `michaeljames` and `mike1234` already have suitable assignments on the same date and same church in Staging. The services must satisfy the app's swap rules.
+- Using the relevant servant sessions, create and respond to the grouped swap offer through the UI.
+- Inspect both servants' schedules and the swap/Inbox status after completion.
+- **Pass:** the app accepts only an eligible same-day group, applies the exchange consistently to both servants, and does not create overlapping or duplicate assignments.
+- **Fail:** an ineligible group is accepted, only one side updates, assignments overlap, or either servant sees a contradictory final state.
+- **Blocked:** no suitable same-date/same-church test assignments exist. Do not manufacture them without an approved test-data plan.
+
+### Test D — bulk availability and notifications
+
+- From a servant session, submit availability for multiple dates using the bulk workflow.
+- In the admin session, verify that the submitted dates appear as one coherent grouped submission and that the appropriate notification/Inbox item is visible.
+- Check the saved dates and status by reopening the availability view.
+- **Pass:** all intended dates are saved once, grouped consistently, and visible to the administrator with the expected notification.
+- **Fail:** dates are missing or duplicated, separate fragments appear unexpectedly, or the administrator is not notified.
+
+### Test E — pagination
+
+- Open an affected list that contains enough rows to span at least two pages.
+- Move to the next page, return to the previous page, and verify the summary, row count, and visible records.
+- **Pass:** page controls enable/disable correctly, the page summary is accurate, and records are not duplicated or skipped.
+- **Blocked:** available QA data does not produce multiple pages; do not create bulk records solely to force this test.
+
+### Test F — desktop and mobile layout
+
+- On desktop, inspect the schedule, availability, requests/Inbox and pagination areas.
+- Repeat at a narrow mobile width (approximately 390 px) and check that cards, controls, dialogs, text and navigation fit without horizontal clipping or overlapping.
+- **Pass:** controls remain readable and usable, dialogs fit the viewport, and important content is not clipped or hidden.
+- **Fail:** horizontal overflow, overlapping controls, inaccessible dialogs, broken card layout, or unusable pagination.
+
+### Evidence to return
+
+For each test, record **PASS**, **FAIL**, or **BLOCKED**, plus:
+- account role (never password);
+- exact page/workflow and test date;
+- brief description of the result;
+- screenshot for any failure or unexpected result;
+- request/swap/submission reference ID if the UI shows one;
+- device/browser and viewport for layout findings.
+
+Do not delete test records as routine cleanup. Any cleanup requires separate approval under the never-delete rule.
 
 ## 8. Actions not taken
 
@@ -101,4 +169,4 @@ Exact steps and expected results must be finalized against the current Preview U
 
 ## 9. Next step
 
-Confirm whether designated Staging QA accounts exist for both an administrator and at least one servant (preferably two servants for the grouped-swap scenario). Then complete the authenticated Preview QA checklist. After the human checks and remaining release-gate review are recorded, finalize the repeatable skill in `skills/deployment-readiness.md`.
+Complete the authenticated QA checklist above using the designated accounts. Record any scenario that cannot be exercised because suitable Staging data is missing as **BLOCKED**, not PASS. After human QA and the remaining backup, migration and review gates are recorded, finalize the reusable skill in `skills/deployment-readiness.md`.
