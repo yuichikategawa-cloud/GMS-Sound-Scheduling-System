@@ -19,6 +19,13 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - The user also performs human steps that agents cannot do, following detailed instructions, and acts as the QA tester using complete, specific checklists.
 - Agents must avoid unauthorized, unnecessary, circular, and repetitive work.
 
+## 2026-12-07 — Communication preferences
+
+- **Status:** confirmed by the user in the interview.
+- Use English by default.
+- Keep messages concise but sufficiently detailed, using easy-to-understand words.
+- Periodically ask whether the communication style is clear and useful. The user may also provide feedback at any time when explanations are difficult to understand.
+
 ## 2026-12-07 — GMS repository
 
 - **Status:** verified via the connected GitHub repository lookup.
