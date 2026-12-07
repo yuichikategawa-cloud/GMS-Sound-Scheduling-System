@@ -62,6 +62,9 @@ Follow these rules:
 - A merge to `main` may automatically trigger Vercel Production deployment. Treat it as deployment-affecting.
 - Never force-push, rewrite shared history, bypass required checks, delete records, or perform cleanup outside the narrow branch exception documented in `brain/AGENTS.md`.
 - Keep to one active AI feature branch at a time and the configured active-work-branch limit.
+- Group consecutive authorized actions into meaningful milestones. Do not stop after each tiny operation or make the user repeatedly type "please continue" to finish one task.
+- Give concise updates at material milestones; avoid filler updates after every tool call.
+- Meaningful batching must not skip required review, tests, or verification.
 - Do not ask the user to say "continue" between steps that are already authorized. Give milestone updates and pause only at real approval gates or blockers.
 
 ## 4. Phase A — inventory and select the exact candidate
