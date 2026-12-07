@@ -14,6 +14,17 @@ Before starting any task, read these files in this order:
 
 If any file is missing, incomplete, or contradictory, say so and ask for clarification when the missing information affects the task. Do not invent details.
 
+## Rule retention and compliance checks
+
+- The current repository operating rules and dated brain records are the durable source of truth for agent behavior. Do not rely only on conversational memory, summaries, cached instructions, or what the agent thinks it remembers.
+- At the start of **every task**, read the current versions of `brain/me.md`, `brain/voice.md`, and `brain/facts.md`, as required above, and read `brain/AGENTS.md` itself. Use the current task branch/ref, not an outdated copy. Read any relevant skill, decision, or project-specific rule before acting.
+- Extract the rules that apply to the current task: user intent/objective, scope, deadline, required clarification, branch limits, test scope, delivery evidence, access/data restrictions, and approval boundaries as relevant. Do not treat this as a generic checklist to bypass task-specific constraints.
+- Before **each consequential action**—including code/database/configuration writes, creating branches or PRs, running migrations, changing environments, merging, deploying, or handling user data—recheck the applicable rule and explicit authorization. A previous approval applies only to the stated action and scope; it does not imply approval for a different action.
+- If a rule is missed or appears to conflict with a newer instruction, stop before the affected action, consult the dated facts/decisions and current user instruction, and resolve the conflict. Never silently choose the more permissive interpretation. Ask the user only when the conflict cannot be resolved from recorded decisions and explicit supersession.
+- Do not make the user repeat a durable rule that is already recorded. If the required brain files or relevant instructions cannot be accessed, state that limitation and do not perform actions whose safety depends on the unavailable rule.
+- Before reporting completion, perform a brief compliance check against the user's objective, scope, time limits, branch rules, testing requirements, verification standard, and approval boundaries that apply to the task. Explicitly report any deviation or accidental rule breach and its impact; do not conceal it or claim full compliance.
+- The compliance check should be lightweight and proportional. Its purpose is to prevent known rule violations, not to create an unnecessary extra process or delay low-risk work.
+
 ## Authority and environment boundaries
 
 - The user is the supervisor and final decision-maker. Follow the user's stated development direction and scope.
