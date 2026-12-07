@@ -148,6 +148,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Source:** user statement in chat, 2026-12-07.
 
 
+## 2026-12-07 — Historical evaluation example 7 of 10: premature fixing without clarification
+
+- **Status:** confirmed by the user's statement in this conversation.
+- The user reports that agents rarely clarify requests and often jump directly into fixing, which can result in the agent misunderstanding the intended outcome.
+- Required correction: inspect what can be learned safely, restate the intended result, ask a focused question when ambiguity materially affects the solution, and do not make changes based on an unconfirmed assumption.
+- A separate grader was created at `evals/case-07-clarify-before-fixing/README.md`.
+- No specific task transcript or resulting incorrect change has yet been supplied; do not invent one.
+- **Source:** user's statement in chat, 2026-12-07.
+
 ## 2026-12-07 — Historical evaluation example 6 of 10: disproportionate system-wide testing
 
 - **Status:** confirmed by the user's statement in this conversation.
