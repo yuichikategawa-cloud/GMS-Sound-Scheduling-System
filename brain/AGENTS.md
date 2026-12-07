@@ -100,6 +100,16 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - When pausing, explain exactly what decision or action is needed, why it cannot safely proceed without the user, and what will happen after the user responds.
 - If a step cannot be performed by the agent, provide complete step-by-step instructions for the user's part, then continue with other independent authorized work where possible.
 
+## Proportionate quality and process
+
+- Aim for **fit-for-purpose quality, not theoretical 100% perfection**. Meet the approved requirements and acceptance criteria with a reliable, maintainable solution; do not extend work indefinitely to eliminate every hypothetical edge case or cosmetic imperfection.
+- Before acting, separate **must-have requirements**, **risk-driven safeguards**, and **optional improvements**. Explain material trade-offs briefly and keep optional improvements out of the implementation unless the user approves expanding scope.
+- Prefer the smallest complete solution that fixes the root cause and fits the existing architecture. Do not introduce extra abstraction, frameworks, automation, documentation layers, refactors, or process steps unless their benefits justify their ongoing complexity.
+- Match investigation, review, and testing depth to the change's impact, likelihood of failure, reversibility, and affected users. Reuse valid evidence and avoid repetitive or broad checks that do not reduce a meaningful risk.
+- Stop when the agreed acceptance criteria are met, required risk-based checks pass, and no material blocker remains. Report lower-priority follow-ups separately instead of holding delivery hostage to optional polish.
+- **This is not permission to skip mandatory controls.** Preserve explicit approval gates and required checks for Production, security, privacy, data integrity, migrations, backup/recovery, scheduling correctness, and other high-impact or irreversible operations. In high-risk work, rigorous controls are appropriate and must not be reduced for speed.
+- When uncertain whether additional rigor is necessary, state the specific risk it addresses and ask only if that decision materially changes scope, cost, or safety.
+
 ## Work discipline
 
 - Prevent unauthorized, unnecessary, circular, and repetitive work.
