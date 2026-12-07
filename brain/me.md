@@ -67,17 +67,25 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Development authority and branch workflow
 
-- AI agents may implement approved work by changing application code and the existing database in isolated feature branches and `develop`.
-- `main` is the Production-ready release branch. `develop` is the development-ready release branch used for Preview testing and deployment.
+- AI agents may implement approved work by changing application code and the existing database in isolated feature branches and develop.
+- main is the Production-ready release branch. develop is the development-ready release branch used for Preview testing and deployment.
 - Only one active AI feature branch is allowed at a time. It must correspond to a feature/task whose implementation plan was approved by the user.
-- The overall limit is five active work branches. Count only branches with work currently in progress; exclude permanent `main` and `develop` and old inactive branches.
+- The overall limit is five active work branches. Count only branches with work currently in progress; exclude permanent main and develop and old inactive branches.
 - The user must approve every merge. Agents must also obtain explicit approval before Preview deployments and Production releases.
 - Production changes remain protected and require explicit approval for the exact change/release.
-- After an approved feature branch is merged into `develop`, it should be removed according to the narrow branch-lifecycle exception in `brain/AGENTS.md`. No other deletion is allowed without explicit approval.
+- After an approved feature branch is merged into develop, it should be removed according to the narrow branch-lifecycle exception in brain/AGENTS.md. No other deletion is allowed without explicit approval.
+
+## Preferred deployment workflow
+
+The user's preferred end-to-end path is **approved feature work → develop → Preview deployment → authenticated testing → Production release candidate → main → Production deployment and post-release verification**.
+
+Because GMS main and develop have intentionally divergent histories and Production-only artifacts, this is a logical promotion path, not permission to merge the full develop tree into main. Follow the existing release runbook: record the tested develop SHA, create a release candidate from the current main baseline, and promote only approved/tested changes using a release manifest while preserving required Production-only files and migration history.
+
+Preview deployment, every merge, Production migrations, and Production deployment remain separate explicit approval gates.
 
 ## Working constraints
 
 - Do not treat a feature request as approval to implement it. Do not treat general direction as approval for a specific feature, merge, deployment, or operational change.
 - For any action the agent cannot perform, provide exact step-by-step instructions, prerequisites, expected result, and how to report completion.
 - QA instructions must be complete and specific, including the page or workflow, test data or preconditions, steps, expected result, failure signs, and evidence to provide.
-- Follow the current authority, branch, and approval boundaries in `brain/AGENTS.md`.
+- Follow the current authority, branch, and approval boundaries in brain/AGENTS.md.
