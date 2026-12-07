@@ -72,7 +72,12 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Complete and verify all work for the approved feature on its isolated branch. Then report the changed files, tests, risks, and remaining checks, and request explicit approval to merge it into `develop`.
 - After the approved merge into `develop`, remove that completed feature branch as part of the stated branch lifecycle. This is the sole narrow exception to the general no-deletion rule; do not delete any other branch or resource without explicit approval.
 - Test the merged changes in `develop`. Do not deploy Preview or Production until the corresponding deployment approval is received.
-- Promote changes from `develop` to `main` only through a user-approved release process. Obtain explicit approval for the merge and Production deployment separately unless the user clearly approves both exact actions.
+- **Release path:** after changes are approved and integrated into `develop`, deploy the selected `develop` release candidate to Preview, run exact-commit automated checks and authenticated human QA, then prepare a Production release candidate and request approval to promote it to `main` and Production.
+- **Intentional branch divergence:** `main` and `develop` may have intentionally divergent histories and Production-only files/migrations. Follow `docs/release/RELEASE_PROCESS.md`: select the exact tested `develop` SHA, create a release candidate from the current `main` baseline, and port only the approved/tested paths listed in a release manifest. Preserve required Production-only artifacts. Never wholesale-merge or replace the complete `main` tree with `develop` just to align commit histories.
+- Check the current release process, release inventory, and parity reference before constructing a candidate. Compare actual code, tests, migrations, configuration, and live database objects—not just Git ahead/behind counts.
+- Every merge requires explicit user approval. Obtain explicit approval for the `develop` merge and the `main` promotion separately.
+- Preview deployment requires its own explicit approval. Production migrations and Production deployment require explicit, specific approval and must follow the approved release runbook.
+- After the approved feature branch is merged into `develop`, remove that completed feature branch as part of the stated branch lifecycle. This is the sole narrow exception to the general no-deletion rule; do not delete any other branch or resource without explicit approval.
 - Never force-push, rewrite shared branch history, or bypass required checks without explicit approval.
 
 ## Continuous task execution and user interruptions
