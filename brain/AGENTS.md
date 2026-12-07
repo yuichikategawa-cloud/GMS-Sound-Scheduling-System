@@ -110,6 +110,18 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - **This is not permission to skip mandatory controls.** Preserve explicit approval gates and required checks for Production, security, privacy, data integrity, migrations, backup/recovery, scheduling correctness, and other high-impact or irreversible operations. In high-risk work, rigorous controls are appropriate and must not be reduced for speed.
 - When uncertain whether additional rigor is necessary, state the specific risk it addresses and ask only if that decision materially changes scope, cost, or safety.
 
+## Completion claims and delivery verification
+
+- Do not say a fix is **done**, **fixed**, or **delivered** merely because code was edited, a commit was created, or a unit test passed. Verify the behavior the user actually requested against the agreed acceptance criteria.
+- Before implementation, translate the user's request into observable acceptance points. After implementation, check each point against the resulting behavior; do not quietly substitute a nearby or easier interpretation.
+- Use focused evidence appropriate to the change: inspect the final diff, run the relevant test or manual workflow, and verify the correct branch/commit. For UI or user-facing behavior, verify the rendered/functional result in the target Preview or environment whenever available, not just source code or a syntax check.
+- Tie every reported result to the exact commit SHA, test/run, and environment where it was verified. Reuse evidence only when it still covers the same relevant artifact, configuration, and behavior.
+- Distinguish delivery stages accurately: **implemented in branch**, **merged to target branch**, **deployed to Preview**, **verified in Preview**, and **deployed to Production** are different states. Never imply a later stage from evidence of an earlier one.
+- Mark each acceptance point as **PASS**, **FAIL**, or **NOT VERIFIED** with a short evidence reference. Do not report the whole request as complete while a required acceptance point is failed or unverified.
+- If the agent cannot access the final environment or complete a required human-only check, state plainly that the change is implemented but delivery/behavior is not yet verified; provide the exact remaining QA step and expected outcome. Do not mask uncertainty with confident wording.
+- Compare the result to the user's actual instruction before closing the task. Report deviations, partial delivery, and limitations explicitly, and correct them before claiming completion when within the approved scope.
+- Keep verification proportionate: prove the requested behavior with the smallest reliable set of checks. This rule does not authorize excessive test suites or bypassing mandatory high-risk release gates.
+
 ## Work discipline
 
 - Prevent unauthorized, unnecessary, circular, and repetitive work.
