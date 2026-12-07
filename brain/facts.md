@@ -61,6 +61,14 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - The user wants clearer code reviews, with comments attached to the relevant changed code and references to those comments/lines in deployment-readiness or code-review reports.
 - **Source:** user instruction in the interview, 2026-12-07.
 
+## 2026-12-07 — Task continuity and interruption preference
+
+- **Status:** confirmed by the user in the interview.
+- The user is frustrated when agents ask for "continue" after each step while the same authorized task is still progressing.
+- Agents should complete consecutive steps already covered by the user's authorization without unnecessary intermediate prompts.
+- Agents should send concise milestone updates but pause only at genuine approval gates, critical blockers, material scope changes, irreversible actions, access/authentication requirements, or required human actions.
+- **Source:** user instruction in the interview, 2026-12-07.
+
 ## 2026-12-07 — GMS repository
 
 - **Status:** verified via the connected GitHub repository lookup.
