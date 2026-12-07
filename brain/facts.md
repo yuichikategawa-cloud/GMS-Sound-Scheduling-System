@@ -94,7 +94,7 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - Draft PR #340 uses candidate branch `release/2026-12-04`, head SHA `c461dfbb67858c2efc073f5815f18c1c4223601a`, targeting main. It remains open and Draft.
 - Four exact-SHA GitHub workflows completed successfully on the candidate on 2026-12-04: Production branch validation, Monthly Smart Scheduler validation, Staging QA validation, and Phase 1 full test set. One isolated Staging AI Worker check was skipped by its workflow condition; do not count it as a pass.
 - Vercel deployment `dpl_8uaiS6D9pkUEn4xTnW4WNxLC3D9t` for that exact SHA is currently reported READY and uses branch-scoped Preview-only Staging variables for the release branch.
-- The latest PR evidence still lists authenticated Preview functional QA, Production backup/restore confirmation, and final migration/recovery review as outstanding.
+- At the time of the initial baseline review, authenticated Preview functional QA, Production backup/restore confirmation, and final migration/recovery review were outstanding. Authenticated QA was subsequently reported complete by the user below; the backup and migration/recovery gates remain open.
 - No merge or Production deployment was performed during this walkthrough.
 
 ## 2026-12-07 — Staging QA accounts for deployment walkthrough
@@ -104,3 +104,13 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - Servant accounts: `michaeljames` and `mike1234`.
 - Use these identities only for the authenticated Preview QA against the Staging-backed candidate. Do not record or request passwords in the brain files.
 - **Source:** user confirmation in chat, 2026-12-07.
+
+
+## 2026-12-07 — Authenticated Preview QA result
+
+- **Status:** user-reported human QA pass; not independently reproduced by the agent.
+- The user confirmed that all three QA testing accounts worked as intended and that all features included in their QA exercise worked as expected.
+- The three accounts were the administrator `admin` and servants `michaeljames` and `mike1234`.
+- This closes the authenticated Preview QA gate based on the user's test and acceptance. The user did not provide an itemized per-test result or screenshots, so do not invent separate evidence for individual test cases.
+- This result does not close the separate Production backup/restore, migration/recovery, or final code-review gates.
+- **Source:** user's direct confirmation in chat, 2026-12-07.
