@@ -39,8 +39,9 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - AI agents may write and modify application code and the existing database in isolated feature branches and `develop`.
 - `main` is the Production-ready release branch. `develop` is the development-ready release branch used for Preview testing/deployment.
 - The user must approve merges, Preview deployments, and Production releases. Production modifications/releases require explicit approval.
-- Only one active AI feature branch may exist at a time, and no more than five active work branches may be active at once.
-- If an additional branch is urgently required, agents must stop and report the reason and branch count before creating it.
+- Only one active AI feature branch may exist at a time.
+- The maximum of five active work branches counts only branches with work currently in progress. The permanent `main` and `develop` branches and old inactive branches are excluded.
+- If an additional branch is urgently required, agents must stop and report the reason and active-work-branch count before creating it.
 - After the approved merge into `develop`, the completed AI feature branch is to be removed as the stated branch-lifecycle exception. No other deletion is allowed without explicit approval.
 - **Source:** user instruction in the interview, 2026-12-07.
 
