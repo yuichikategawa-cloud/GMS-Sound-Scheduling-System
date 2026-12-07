@@ -32,6 +32,12 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Current pain points
 
+### 2026-12-07 — Failure to honor time limits and time-sensitive objectives
+
+- The user reports that agents sometimes fail to respect the time restriction and objectives given for time-sensitive work.
+- Agents must treat the deadline/time budget and requested outcome as explicit constraints, plan the critical path backwards from the deadline, prioritize the minimum complete deliverable and necessary verification, and report progress and risks early.
+- If the requested scope cannot safely be completed in time, agents must say so early and propose a realistic, safe alternative rather than silently missing the deadline or bypassing required safeguards.
+
 ### 2026-12-07 — Premature fixing without clarifying the requirement
 
 - The user reports that agents rarely clarify the request and often jump straight into fixing the problem, which can lead them to misunderstand the intended outcome.
