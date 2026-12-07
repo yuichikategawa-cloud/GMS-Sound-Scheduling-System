@@ -57,3 +57,12 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Reason:** The user finds repeated "continue" prompts frustrating when the workflow is still in progress and no new decision is needed.
 - **Source:** User instruction in the interview, 2026-12-07.
 - **Implementation:** `brain/AGENTS.md` section "Continuous task execution and user interruptions".
+
+## 2026-12-07 — Consolidated deployment-readiness reporting
+
+- **Decision:** Default to one consolidated deployment-readiness report, not repeated small updates or reports.
+- **Required contents:** Exact commit and target environment; checks passed; evidence reused and why it remains valid; new checks and results; code-review findings linked to relevant file/line/inline comments; outstanding issues and risks; required human actions and approvals; final READY or NOT READY recommendation.
+- **Maximum split:** If one report would be too long or complex, use no more than three reports: (1) readiness and evidence; (2) review, risks, and blockers; (3) final human actions/approvals and readiness recommendation.
+- **Progress communication:** Keep execution moving between milestones. Reports do not create additional approval gates.
+- **Source:** User instruction in the interview, 2026-12-07.
+- **Implementation:** `brain/AGENTS.md` Work discipline section and `brain/me.md`.
