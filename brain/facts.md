@@ -1,0 +1,20 @@
+# Verified Facts
+
+Only add facts with a date and a source or basis. Keep reported, inferred, and unverified information clearly labelled.
+
+## 2026-12-07 — Initial agent scope
+
+- **Status:** confirmed by the user in this conversation.
+- The user wants AI agents covering all three areas: scheduling operations, system monitoring and administration, and servant support.
+
+## 2026-12-07 — Agent permission level
+
+- **Status:** confirmed by the user's selection of option 1.
+- Agents are read-only: analyse and report, but do not make operational changes.
+
+## 2026-12-07 — GMS repository
+
+- **Status:** verified via the connected GitHub repository lookup.
+- Repository: `yuichikategawa-cloud/GMS-Sound-Scheduling-System`.
+- Default branch: `main`.
+- The brain setup is being isolated on branch `agents/brain-bootstrap-2026-12-07`, based on `develop` commit `3802e24ddce1bdecf11b5bea69997ab6cef0c356`.
