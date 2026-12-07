@@ -32,6 +32,12 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Current pain points
 
+### 2026-12-07 — System-wide testing for small changes
+
+- The user reports that sometimes a small, localized code change triggers system-wide testing.
+- Agents should map the changed area to its affected dependencies and workflows, then run the narrowest reliable tests. Broader integration/regression/system-wide suites should be selected only when impact or risk justifies them or when they are mandatory CI/release gates.
+- Reports should identify what was tested, what was not tested, and why the selected scope is sufficient; agents must not bypass mandatory checks.
+
 ### 2026-12-07 — Overconfident completion claims and unverified delivery
 
 - The user reports that agents sometimes state very confidently that a fix is complete, but the user later discovers the delivered result does not match what was requested.
