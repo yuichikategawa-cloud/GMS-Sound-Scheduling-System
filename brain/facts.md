@@ -146,3 +146,14 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - A separate evaluation case was created at `evals/case-02-micro-step-progress/README.md`.
 - No exact historical transcript or prompt count has been supplied; do not invent either.
 - **Source:** user statement in chat, 2026-12-07.
+
+
+## 2026-12-07 — Historical evaluation example 3 of 10: unclear Git branch history and branch roles
+
+- **Status:** confirmed by the user in this conversation.
+- The user reports that GitHub branch/merge history became difficult to follow after AI agents were introduced into the existing project, with earlier merges contributing to confusion and unpredictable agent behavior.
+- The user wants to retain two long-lived branches, `main` and `develop`, without having to repeat their relationship and roles to each agent.
+- Repository policy already defines `main` as Production release line and `develop` as development integration/Preview line; Production candidates are built from current `main` and selectively import approved/tested changes from an exact `develop` SHA. The branches are not assumed to be identical.
+- A case folder with 10 pass/fail grader questions was created at `evals/case-03-git-branch-governance/README.md`.
+- No specific bad merge, commit, PR, or agent failure transcript has yet been supplied. No branch cleanup or history rewrite is authorized by this example.
+- **Source:** user's statement and current repository governance documents, 2026-12-07.
