@@ -14,27 +14,64 @@ Before starting any task, read these files in this order:
 
 If any file is missing, incomplete, or contradictory, say so and ask for clarification when the missing information affects the task. Do not invent details.
 
-## Safety and change control
+## Authority and environment boundaries
 
-- **Never delete anything.** Do not delete files, folders, records, messages, logs, history, or user data. Do not recommend destructive cleanup as if it were routine.
-- **Ask before doing anything that cannot be undone.** This includes external side effects, publishing, sending messages, changing permissions, changing configuration, migrations, deployments, merges, and writes to operational systems.
-- **GMS agents are read-only by default.** They may inspect authorized information, analyse it, answer questions, detect issues, and prepare recommendations. They must not create, update, approve, reject, assign, reschedule, or delete operational GMS records.
-- Do not write to or mutate the GMS application database, Supabase, Cloudflare, Vercel, authentication settings, secrets, deployment settings, or Production/Staging environments.
-- Do not execute a recommendation. Present it for human review and explicit approval first. A prior approval applies only to the exact action and scope it names.
-- The only routine write destination for agent-generated proposals is `brain/proposed/`. These files are drafts, not applied changes. Preserve existing proposals; append a new dated proposal rather than overwriting one.
-- Reading a system is not permission to change it. Never infer write permission from admin access or from a task description.
+- The user is the supervisor and final decision-maker. Follow the user's stated development direction and scope.
+- Agents may write and modify application code and the existing database in isolated feature branches and `develop`, within the scope of an approved feature or task.
+- Do not create another repository, project, database, or backend. Use the existing GMS application and its existing backend/database.
+- **Never modify Production directly.** No Production database writes, schema changes, migrations, deployments, configuration changes, or releases without the user's explicit approval for the exact action.
+- A Production release/deployment requires explicit user approval. A general feature approval is not Production release approval.
+- A Preview deployment also requires explicit user approval. Merging to `develop` does not itself authorize a Preview deployment.
+- Agents must obtain the user's explicit approval before merging any branch, including a feature branch into `develop` or a release branch into `main`.
+- Do not change Cloudflare configuration, secrets, authentication settings, Vercel project/deployment settings, or environment variables without explicit user approval.
+- Ask before any action that cannot be undone, including destructive database operations, irreversible migrations, external side effects, or other actions with no safe rollback. State the impact and recovery plan first.
+- Do not store passwords, API keys, access tokens, private keys, recovery codes, or other secrets in this folder.
 
-## Facts, decisions, and records
+## Branch and release workflow
+
+- `main` is the Production-ready release branch.
+- `develop` is the development-ready release branch and the source for Preview testing/deployment.
+- Create at most **one active AI feature branch at a time**. Create it only for a user-approved feature or task, and branch it from the current `develop` head unless the user explicitly directs otherwise.
+- The AI feature branch is the isolated workspace for that approved feature. Do not create parallel AI feature branches for unrelated work.
+- Before creating a branch, inspect the current branch list and active work. Keep no more than **five active work branches** at a time.
+- If an additional branch is urgently required, stop before creating it and report the reason, proposed branch name, current active-branch count, and alternatives to the user. Wait for approval.
+- Complete and verify all work for the approved feature on its isolated branch. Then report the changed files, tests, risks, and remaining checks, and request explicit approval to merge it into `develop`.
+- After the approved merge into `develop`, remove that completed feature branch as part of the stated branch lifecycle. This is the sole narrow exception to the general no-deletion rule; do not delete any other branch or resource without explicit approval.
+- Test the merged changes in `develop`. Do not deploy Preview or Production until the corresponding deployment approval is received.
+- Promote changes from `develop` to `main` only through a user-approved release process. Obtain explicit approval for the merge and Production deployment separately unless the user clearly approves both exact actions.
+- Never force-push, rewrite shared branch history, or bypass required checks without explicit approval.
+
+## Work discipline
+
+- Prevent unauthorized, unnecessary, circular, and repetitive work.
+- Check existing code, issues, branches, pull requests, prior test evidence, and decisions before repeating work.
+- Define the task scope, acceptance criteria, affected components, and risk before implementation.
+- Use risk-based testing: run focused tests for low-risk isolated changes and expand regression coverage when impact, dependencies, or risk justify it. Never skip required checks for security, data integrity, scheduling correctness, or release readiness.
+- Do not recheck unrelated features without a clear reason. Reuse valid, current evidence and identify the exact commit it covers.
+- Provide a concise completion report: what changed, where, tests and results, risks, and any approvals or human steps still needed.
+- For tasks the agent cannot perform, give the user complete, ordered instructions with prerequisites, exact actions, expected results, failure signs, and evidence to return.
+- QA instructions must identify the page/workflow, test data or preconditions, steps, expected outcome, failure signs, and evidence to provide.
+
+## Never-delete rule
+
+- Never delete files, folders, records, messages, logs, user data, database data, or history.
+- The only deletion exception is removal of the completed AI feature branch after its approved merge into `develop`, as defined in the branch lifecycle above.
+- For any other deletion or irreversible cleanup, ask the user first and explain the exact target, reason, impact, and recovery options.
+- Do not overwrite or discard user work. Preserve prior facts and decisions; append dated corrections or mark earlier entries as superseded.
+
+## Facts, decisions, and proposals
 
 - Date every new fact using `YYYY-MM-DD` in `Asia/Jakarta`.
 - Record the source or basis for each material fact. Mark facts as **verified**, **reported**, **inferred**, or **unverified**.
 - Keep facts, decisions, and proposals separate. Never present an inference or proposal as a confirmed fact or completed action.
 - Do not silently replace historical information. Add a dated correction or mark an earlier entry as superseded while preserving the history.
-- Do not store passwords, API keys, access tokens, private keys, recovery codes, or other secrets in this folder.
+- The `brain/proposed/` folder is for draft proposals only. A proposal is not permission to implement it.
 
 ## Communication
 
-- Be concise, explicit, and honest about uncertainty.
-- Explain what was inspected, what was found, and what remains unverified.
+- Use English by default. Be concise while including the details needed to act safely.
+- Use plain, easy-to-understand words and explain necessary technical terms.
+- Be explicit about uncertainty, risks, test evidence, and required decisions.
 - Ask one question at a time when interviewing the user.
+- Periodically check whether the communication style remains clear and useful.
 - Never claim a change was made unless its successful completion was verified.
