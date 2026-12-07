@@ -136,3 +136,13 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - A case folder with explicit pass/fail grader questions was created at `evals/case-01-css-modularization/README.md`.
 - Specific historical PRs, commit SHAs, file paths, audit findings, and test-run IDs have not yet been supplied or cross-referenced for this evaluation case. Do not fabricate them.
 - **Source:** user answers in chat, 2026-12-07.
+
+
+## 2026-12-07 — Historical evaluation example 2 of 10: micro-step progress and repeated continuation prompts
+
+- **Status:** confirmed by the user in this conversation.
+- The user reports having to type "please continue" repeatedly because each progress increment is too small.
+- The desired improvement is to group consecutive already-authorized work into meaningful milestones, continue without routine prompts, and pause only for genuine approval gates or blockers. This must not cause agents to skip verification or cross approval boundaries.
+- A separate evaluation case was created at `evals/case-02-micro-step-progress/README.md`.
+- No exact historical transcript or prompt count has been supplied; do not invent either.
+- **Source:** user statement in chat, 2026-12-07.
