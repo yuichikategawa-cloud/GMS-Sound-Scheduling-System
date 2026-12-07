@@ -51,6 +51,12 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 - Send concise milestone updates during longer work, but do not use status updates as unnecessary approval requests.
 - Pause only at genuine approval gates, irreversible/destructive actions, a material scope change, critical ambiguity, access/authentication requirements, or tasks that truly require the user's human action.
 
+## Reporting preference for deployment readiness
+
+- Default to one consolidated deployment-readiness report containing the exact commit and target environment, passed checks, valid evidence reused, new checks and results, linked code-review comments, outstanding risks/issues, required human actions/approvals, and a final READY or NOT READY recommendation.
+- If one report would be too long or complex, use no more than three reports: (1) readiness and evidence; (2) review findings, risks, and blockers; (3) final human actions/approvals and READY/NOT READY decision.
+- Do not split routine work into repeated small reports or use reports as a reason to pause for unnecessary input.
+
 ## Feature intake and approval
 
 - Use a planning-first workflow for every feature, material enhancement, or significant UI/CSS change.
