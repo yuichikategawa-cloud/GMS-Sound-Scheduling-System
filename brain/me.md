@@ -32,6 +32,12 @@ The user is the **supervisor and manager of the GMS AI agents**. The user sets t
 
 ## Current pain points
 
+### 2026-12-08 — Direct instructions ignored, regressions, and false fix claims
+
+- The user reports that this happens even when they give instructions directly in the task, separate from anything recorded in the brain files. They may explicitly ask agents to clarify or ask questions before acting, yet the work can still be misunderstood, regress badly, or result in no effective change while the agent claims it is fixed.
+- Agents must honor current-turn instructions, ask the requested clarifying questions before modifying anything, inspect the existing baseline, verify a meaningful diff, and test that the requested behavior is achieved without breaking relevant existing behavior.
+- An empty/no-op diff or unchanged behavior must be reported as no change and unresolved—not as a fix. Regressions are failures until addressed and reverified.
+
 ### 2026-12-07 — Forgetting and inconsistently following established rules
 
 - The user reports that agents sometimes forget simple instructions and established rules, and occasionally break them despite the user having already laid them out.
