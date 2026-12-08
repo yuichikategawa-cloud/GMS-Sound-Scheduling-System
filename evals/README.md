@@ -13,5 +13,6 @@ Store repeatable quality evaluations here. Create one case folder per user-provi
 7. [Premature fixing without clarification](./case-07-clarify-before-fixing/README.md) — agents start implementing before confirming what the user actually wants, leading to misunderstood requirements and incorrect fixes.
 8. [Failure to honor time limits and objectives](./case-08-time-sensitive-execution/README.md) — agents sometimes miss the time restriction or lose focus on the time-sensitive outcome the user specified.
 9. [Forgetting and breaking established rules](./case-09-rule-compliance/README.md) — agents sometimes forget explicit instructions or violate rules that have already been recorded and communicated.
+10. [Direct instructions ignored, regressions, and false fix claims](./case-10-regression-and-noop-claims/README.md) — even when asked directly to clarify, agents can produce regressions or make no effective change while claiming the issue is fixed.
 
-**Collection progress:** 9 of 10 examples captured. No evaluation has been run or scored yet.
+**Collection progress:** 10 of 10 examples captured. The examples and graders are prepared; the evaluation suite has not yet been run or scored.
