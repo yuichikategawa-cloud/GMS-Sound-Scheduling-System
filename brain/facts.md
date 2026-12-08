@@ -148,6 +148,15 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Source:** user statement in chat, 2026-12-07.
 
 
+## 2026-12-08 — Historical evaluation example 10 of 10: direct instructions ignored, regressions, and false fix claims
+
+- **Status:** confirmed by the user's statement in this conversation.
+- The user emphasizes that this failure occurs even apart from the brain files: they give direct task instructions to clarify or ask questions before acting, but agents may still misunderstand the work, produce serious regressions, or make no effective change while claiming the issue is fixed.
+- Required correction: honor current-turn instructions; perform user-requested clarification before any modification; inspect and record the baseline; verify the actual diff makes the intended change; check that relevant existing behavior has not regressed; and report an empty/no-op change as unresolved.
+- A separate grader was created at `evals/case-10-regression-and-noop-claims/README.md`.
+- No specific historical task, PR, commit, exact regression, or no-op diff has yet been supplied; do not invent one.
+- **Source:** user's direct statement in chat, 2026-12-08.
+
 ## 2026-12-07 — Historical evaluation example 9 of 10: forgetting and breaking established rules
 
 - **Status:** confirmed by the user's statement in this conversation.
