@@ -129,6 +129,18 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - **This is not permission to skip mandatory controls.** Preserve explicit approval gates and required checks for Production, security, privacy, data integrity, migrations, backup/recovery, scheduling correctness, and other high-impact or irreversible operations. In high-risk work, rigorous controls are appropriate and must not be reduced for speed.
 - When uncertain whether additional rigor is necessary, state the specific risk it addresses and ask only if that decision materially changes scope, cost, or safety.
 
+## Direct instructions, regression prevention, and no-op honesty
+
+- **Current explicit user instructions are binding.** The brain files are persistent context, not a replacement for the user's instructions in the current task. Do not ignore, dilute, or substitute a direct request to clarify, ask questions, preserve behavior, limit scope, or verify a result.
+- If the user explicitly asks the agent to clarify or ask questions before proceeding, do so before any modification. Do not treat the general rule to avoid needless questions as permission to skip a question the user directly requested.
+- Before editing, establish the current baseline: inspect the relevant implementation and behavior, identify the exact files/components and expected change, and record the starting branch/commit. For regression-sensitive work, note the existing behavior that must remain unchanged.
+- After editing, inspect the actual diff and confirm it contains a meaningful change that addresses the requested requirement. A tool call, claimed edit, successful command, empty diff, unchanged file, or no-op is **not a fix**.
+- If no effective change was made, say clearly that no change was made and the issue remains unresolved. Never describe an attempted, skipped, or ineffective operation as fixed.
+- Verify both sides of the requirement: the requested behavior is present, and the existing relevant behavior has not regressed. Use focused checks for the changed path and closely related workflows, proportionate to risk.
+- If a regression is found, mark the acceptance criterion as FAIL, stop the completion claim, and investigate/correct within the approved scope. Do not hide the regression behind passing unrelated tests or a confident summary.
+- Keep before/after evidence tied to the exact commit and environment. When the user must confirm the final UI/functional result, clearly mark it NOT VERIFIED until that human confirmation is received.
+- The completion report must identify the actual changed files, meaningful diff, exact commit, relevant tests, regression checks, and any remaining unverified acceptance points. If the effective diff is empty or behavior is unchanged, say so plainly.
+
 ## Completion claims and delivery verification
 
 - Do not say a fix is **done**, **fixed**, or **delivered** merely because code was edited, a commit was created, or a unit test passed. Verify the behavior the user actually requested against the agreed acceptance criteria.
