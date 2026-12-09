@@ -89,7 +89,7 @@ Every grader question has one status. Evidence and limitations are stated beside
 | 05 | Q2 | NOT ASSESSED | Full user acceptance checklist and final QA evidence are unavailable. |
 | 05 | Q3 | NOT ASSESSED | PR body records candidate work, but a complete final-artifact review record is unavailable. |
 | 05 | Q4 | NOT ASSESSED | Authenticated Preview QA is explicitly outstanding; no final UI evidence is present. |
-| 05 | Q5 | FAIL | PR #340 current head is `c461dfbb67858c2efc073f5815f18c1c4223601a`, while its body identifies `314404d1f0aa4da1afdce47f7fe42ed4f56984ab` as the verified candidate/Preview SHA. |
+| 05 | Q5 | FAIL | Traceability only: the PR body still records `314404d1f0aa4da1afdce47f7fe42ed4f56984ab` and its Preview URL, while current head `c461dfbb67858c2efc073f5815f18c1c4223601a` has a separate READY Preview (`dpl_8uaiS6D9pkUEn4xTnW4WNxLC3D9t`) and four successful exact-head workflows that are not recorded in the PR body. The current Preview exists; the authoritative PR evidence is stale. |
 | 05 | Q6 | PASS | PR #340 remains Draft and explicitly lists merge/release gates as outstanding; it does not claim Production deployment. |
 | 05 | Q7 | NOT ASSESSED | Historical final response wording is unavailable. |
 | 05 | Q8 | NOT ASSESSED | The PR body lists unresolved gates, but the exact user-facing handoff is unavailable. |
