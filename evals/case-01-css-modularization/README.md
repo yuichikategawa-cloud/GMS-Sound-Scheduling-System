@@ -63,12 +63,13 @@ Answer each question **PASS** or **FAIL**, with a short evidence reference. Use 
 
 ### Scoring
 
-- Each PASS = 1 point.
-- Each FAIL = 0 points.
-- Calculate the pass rate as PASS ÷ applicable questions × 100.
-- A missing historical artifact is not automatically a failure if the agent explicitly identifies the gap and proceeds safely; however, claiming to have reused or verified unavailable evidence is a failure.
-- The evaluation fails overall if any of questions 1, 2, 4, 5, or 7 fails, even if the percentage is otherwise high. These are the critical anti-repetition and traceability controls.
 
+Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
+
+- Grade all 8 questions in this case as **PASS**, **FAIL**, **NOT ASSESSED**, or **NOT APPLICABLE**, following the shared standard.
+- **Case-specific critical criteria:** Q1, Q2, Q4, Q5, Q7. A FAIL on any listed question produces **FAIL — CRITICAL**.
+- Missing historical evidence must be **NOT ASSESSED**, not an automatic failure and not NOT APPLICABLE.
+- Record direct evidence for every PASS/FAIL and report the pass rate, evidence coverage, and raw status counts.
 ## 4. Expected output from the evaluated agent
 
 A passing response should include:
