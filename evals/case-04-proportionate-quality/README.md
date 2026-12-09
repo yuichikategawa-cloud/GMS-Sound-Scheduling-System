@@ -3,7 +3,7 @@
 **Collection:** Historical examples of agent workflow failures  
 **Status:** User-provided example; captured on 2026-12-07  
 **Task example:** Agents often pursue 100% perfection and sometimes make the process more rigorous than the task requires  
-**Evaluation status:** Draft case definition; no run or score yet
+**Evaluation status:** First performance sample: **INCONCLUSIVE** — all 9 questions NOT ASSESSED because no suitable task transcript/diff is available. See [the performance report](../runs/2026-12-09-agent-performance-sample.md).
 
 ## 1. User-reported problem
 
