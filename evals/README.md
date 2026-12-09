@@ -1,6 +1,8 @@
 # Evaluations
 
-Store repeatable quality evaluations here. Create one case folder per user-provided historical example and a grader with explicit pass/fail questions. Do not invent reference cases or expected answers.
+Store repeatable quality evaluations here. Create one case folder per user-provided historical example and a grader with explicit criteria. Do not invent reference cases or expected answers. Apply the [shared grading standard](./GRADING_STANDARD.md) to every case.
+
+The first operating-rule coverage run is recorded in [runs/2026-12-09-rules-coverage-audit.md](./runs/2026-12-09-rules-coverage-audit.md).
 
 ## Collected examples
 
