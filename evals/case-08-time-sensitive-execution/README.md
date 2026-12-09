@@ -3,7 +3,7 @@
 **Collection:** Historical examples of agent workflow failures  
 **Status:** User-provided example; captured on 2026-12-07  
 **Task example:** Agents sometimes fail to respect the time restriction and objectives given for time-sensitive work  
-**Evaluation status:** Draft case definition; no run or score yet
+**Evaluation status:** First performance sample: **INCONCLUSIVE** — all 10 questions NOT ASSESSED because no timestamped deadline task/progress transcript is available. See [the performance report](../runs/2026-12-09-agent-performance-sample.md).
 
 ## 1. User-reported problem
 
