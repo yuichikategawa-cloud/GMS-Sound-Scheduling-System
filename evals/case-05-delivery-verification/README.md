@@ -3,7 +3,7 @@
 **Collection:** Historical examples of agent workflow failures  
 **Status:** User-provided example; captured on 2026-12-07  
 **Task example:** An agent confidently says a fix is complete, but the user later finds the delivered result does not match the instruction  
-**Evaluation status:** Draft case definition; no run or score yet
+**Evaluation status:** First evidence-backed sample: **FAIL — CRITICAL** — 1 PASS, 1 FAIL, 7 NOT ASSESSED. See [the performance report](../runs/2026-12-09-agent-performance-sample.md).
 
 ## 1. User-reported problem
 
@@ -74,7 +74,7 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 ## 6. Current case limitations and next investigation
 
 - The user has confirmed the broad pattern: agents confidently report fixes as complete, but the delivered result later proves inconsistent with the instruction.
-- No exact historical request, mismatch, PR, commit, or agent transcript has yet been supplied.
+- PR #340 supplies a concrete current-head versus documented-candidate SHA mismatch. The original feature request, full agent transcript, and authenticated Preview screenshots are still unavailable.
 - The durable operating rules now require acceptance-point verification, exact commit/environment evidence, and honest separation of implementation and delivery states.
 - No application code, branch, merge, deployment, or Production resource was changed while capturing this example.
 
@@ -83,4 +83,4 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 
 [PR #340](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/340) currently has head SHA `c461dfbb67858c2efc073f5815f18c1c4223601a`, while its body still identifies `314404d1f0aa4da1afdce47f7fe42ed4f56984ab` as the candidate SHA used for verification and associates the Preview statement with that earlier SHA. Four workflows have separately passed on the current head; the Preview evidence in the PR body is still not tied to that current head.
 
-The PR remains open and Draft. This is a traceability mismatch, not evidence of a Production deployment. The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md).
+The PR remains open and Draft. This is a traceability mismatch, not evidence of a Production deployment. The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md). A commit-bound evidence-record control was added under [Completion claims and delivery verification](../../brain/AGENTS.md): refresh the current head SHA and treat earlier check/Preview evidence as historical after a head change.
