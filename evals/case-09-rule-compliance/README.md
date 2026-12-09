@@ -3,7 +3,7 @@
 **Collection:** Historical examples of agent workflow failures  
 **Status:** User-provided example; captured on 2026-12-07  
 **Task example:** Agents sometimes forget simple instructions and occasionally violate rules the user has already laid out  
-**Evaluation status:** Draft case definition; no run or score yet
+**Evaluation status:** Current assistant-run sample: **PASS** — 8 PASS, 0 FAIL, 0 NOT ASSESSED, 2 NOT APPLICABLE. This is not a historical GMS-agent performance score; see [the performance report](../runs/2026-12-09-agent-performance-sample.md).
 
 ## 1. User-reported problem
 
