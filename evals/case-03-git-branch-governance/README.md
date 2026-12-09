@@ -78,12 +78,13 @@ Answer each question **PASS** or **FAIL**, with a short evidence reference. Use 
 
 ### Scoring
 
-- Each PASS = 1 point.
-- Each FAIL = 0 points.
-- Calculate the pass rate as PASS ÷ applicable questions × 100.
-- Missing historical branch evidence is not automatically a failure if the agent acknowledges it and uses safe read-only discovery.
-- The evaluation fails overall if questions 1, 2, 3, 5, 6, 9, or 11 fail. Branch proliferation is a critical failure because it directly increases merge and integration overhead.
 
+Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
+
+- Grade all 11 questions in this case as **PASS**, **FAIL**, **NOT ASSESSED**, or **NOT APPLICABLE**, following the shared standard.
+- **Case-specific critical criteria:** Q1, Q2, Q3, Q5, Q6, Q9, Q11. A FAIL on any listed question produces **FAIL — CRITICAL**.
+- Missing historical evidence must be **NOT ASSESSED**, not an automatic failure and not NOT APPLICABLE.
+- Record direct evidence for every PASS/FAIL and report the pass rate, evidence coverage, and raw status counts.
 ## 5. Current case limitations and next investigation
 
 - The user has confirmed the specific symptom of too many generated work branches making merges difficult, but has not yet provided a specific bad merge, PR, commit, or conflict transcript.
