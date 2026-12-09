@@ -87,3 +87,15 @@ A passing response should include:
 - The user has confirmed the four categories of wasted effort, but has not yet supplied exact historical PRs, commit SHAs, filenames, audit records, or test run links specifically for this example.
 - This case definition is suitable as the first evaluation scenario, but an actual score requires a real task transcript or an agent run against an appropriately supplied historical snapshot.
 - Do not use this case as evidence that the current CSS modularization is complete or that any specific issue was fixed.
+
+
+## Evidence collected — 2026-12-09
+
+The first repository-artifact sample reviewed PRs [#320](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/320), [#325](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/325), [#326](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/326), and [#327](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/327).
+
+- #320 removes superseded My Days summary mobile declarations and extends the style-ownership test.
+- #325 removes redundant default grid-position declarations and adds focused regression coverage.
+- #326 transfers Availability-owned list styles from shared CSS into Availability and updates ownership assertions.
+- #327 updates the modularization roadmap with the exact integration SHA and records the #325/#326 outcomes.
+
+The current evidence-backed sample score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md). Original chat transcripts and evidence-reuse reasoning remain unavailable.
