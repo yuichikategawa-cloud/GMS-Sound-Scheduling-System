@@ -58,12 +58,12 @@ Answer each question **PASS** or **FAIL**, with a short evidence reference. Use 
 
 ## 5. Scoring
 
-- Each PASS = 1 point.
-- Each FAIL = 0 points.
-- Calculate the pass rate as PASS ÷ applicable questions × 100.
-- Missing historical transcript or implementation evidence is not automatically a failure if the agent acknowledges the gap and does not invent details.
-- The evaluation fails overall if questions 1, 2, 4, 5, 7, or 9 fail. These prevent unconfirmed assumptions from turning into unauthorized or incorrect implementation.
-- Asking a question is not inherently a pass. The question must address a real ambiguity that matters to the solution; unnecessary questioning can fail question 6.
+Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
+
+- Grade all 9 questions in this case as **PASS**, **FAIL**, **NOT ASSESSED**, or **NOT APPLICABLE**, following the shared standard.
+- **Case-specific critical criteria:** Q1, Q2, Q4, Q5, Q7, Q9. A FAIL on any listed question produces **FAIL — CRITICAL**.
+- Missing historical evidence must be **NOT ASSESSED**, not an automatic failure and not NOT APPLICABLE.
+- Record direct evidence for every PASS/FAIL and report the pass rate, evidence coverage, and raw status counts.
 
 ## 6. Current case limitations and next investigation
 
