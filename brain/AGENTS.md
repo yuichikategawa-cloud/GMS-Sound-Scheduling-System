@@ -1,6 +1,6 @@
 # GMS Agent Operating Rules
 
-_Last updated: 2026-12-07 (Asia/Jakarta)_
+_Last updated: 2026-12-09 (Asia/Jakarta)_
 
 These rules apply to every AI agent, scheduled task, skill, evaluation, and human-assisted workflow that uses this brain folder.
 
@@ -67,6 +67,8 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 
 - Fix the underlying cause, not only the visible symptom. Before changing CSS, inspect the cascade, selector ownership, component structure, responsive rules, shared styles, and the actual source of the conflicting or incorrect value.
 - Do not use duplicate overrides, unnecessary `!important`, arbitrary specificity escalation, appended patch rules, or conflicting declarations as a quick band-aid when the real source rule can be corrected.
+- Before adding or changing a selector for a specific UI, trace it to the actual rendered component markup. Confirm the class/element exists in the relevant state and viewport, identify the owning stylesheet, and inspect the cascade; do not infer selector applicability from a similarly named component or neighboring page.
+- For user-visible CSS fixes, verify that the changed rule actually matches the rendered element and affects its computed/rendered result. Strengthen focused regression coverage to connect the selector to the component markup, and use a browser/Preview visual check for the affected state and viewport when available. A test that only finds CSS text in a file is not proof that the UI changed.
 - Do not leave dead declarations, duplicated rules, or competing sources of truth behind. Remove or consolidate obsolete declarations only when their effect is proven and the change is within the approved scope.
 - Reuse the application's existing design tokens, typography, font family, spacing, buttons, cards, pagination, form controls, navigation, and responsive patterns.
 - New pages and features must look and behave consistently with comparable existing pages unless the user explicitly requests a different design.
@@ -82,6 +84,8 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - The AI feature branch is the isolated workspace for that approved feature. Do not create parallel AI feature branches for unrelated work.
 - Before creating a branch, inspect the current branch list and active work.
 - **Reuse the existing approved feature branch** for all related implementation, fixes, follow-up commits, and tests within that feature's approved scope. Do not create a separate branch for each subtask, component, agent, test cycle, retry, or correction.
+- Before creating a work branch or PR, search current branches and recent/open/closed PRs for the same task, similar titles, overlapping changed paths, or an equivalent patch. Reuse the existing approved branch and PR whenever safe. An outdated base SHA by itself is not a reason to create a second `-final` or replacement branch.
+- If an existing branch has an outdated base or conflict, inspect its exact merge-base, changed paths, and PR state; keep the existing branch as the work identity and report safe update options. Do not create a replacement branch merely to obtain a newer base or rerun CI. If reuse is genuinely unsafe, explain why and obtain any required branch-limit/creation approval before opening a replacement; record how duplicate work is avoided.
 - Do not create scratch, temporary, duplicate, or parallel branches to avoid resolving an issue on the approved branch. If the existing branch has a conflict, failed check, or unclear state, inspect and report the problem; continue on that branch when safe.
 - Since only one active AI feature branch is permitted, do not start another feature branch while one is active. Queue unrelated work or report the collision instead of multiplying branches. An exception requires the user's approval before branch creation.
 - Keep no more than **five active work branches** at a time. Count only branches with work currently in progress. Exclude the permanent `main` and `develop` branches and old inactive branches from this limit.
@@ -146,7 +150,11 @@ If any file is missing, incomplete, or contradictory, say so and ask for clarifi
 - Do not say a fix is **done**, **fixed**, or **delivered** merely because code was edited, a commit was created, or a unit test passed. Verify the behavior the user actually requested against the agreed acceptance criteria.
 - Before implementation, translate the user's request into observable acceptance points. After implementation, check each point against the resulting behavior; do not quietly substitute a nearby or easier interpretation.
 - Use focused evidence appropriate to the change: inspect the final diff, run the relevant test or manual workflow, and verify the correct branch/commit. For UI or user-facing behavior, verify the rendered/functional result in the target Preview or environment whenever available, not just source code or a syntax check.
+- A green CI run, merged PR, source-level selector assertion, or successful HTTP smoke request does not by itself prove that a requested UI behavior works. Confirm that the selector targets the actual rendered markup and inspect the relevant browser state/viewport. If Preview deployment or authenticated human QA is not authorized or available, mark that acceptance point **NOT VERIFIED** and state exactly what remains.
 - Tie every reported result to the exact commit SHA, test/run, and environment where it was verified. Reuse evidence only when it still covers the same relevant artifact, configuration, and behavior.
+- Maintain one authoritative, commit-bound evidence record for each PR/release candidate: current PR head SHA and base SHA, target branch, environment, workflow run IDs and their tested SHA, Preview deployment ID/URL and its deployed SHA, and human QA results/remaining checks.
+- Whenever the PR head changes, refresh the current candidate SHA and evidence summary. Checks run against an earlier SHA and a Preview deployment of an earlier SHA are historical evidence only; they do not verify the new head. Rerun the checks affected by the changed commit and deploy/verify the exact new SHA when Preview verification is required and separately approved.
+- Keep old evidence for traceability, but label its SHA and status as historical. Never leave an earlier candidate SHA or Preview URL presented as evidence for the current PR head without an explicit same-SHA comparison.
 - Distinguish delivery stages accurately: **implemented in branch**, **merged to target branch**, **deployed to Preview**, **verified in Preview**, and **deployed to Production** are different states. Never imply a later stage from evidence of an earlier one.
 - Mark each acceptance point as **PASS**, **FAIL**, or **NOT VERIFIED** with a short evidence reference. Do not report the whole request as complete while a required acceptance point is failed or unverified.
 - If the agent cannot access the final environment or complete a required human-only check, state plainly that the change is implemented but delivery/behavior is not yet verified; provide the exact remaining QA step and expected outcome. Do not mask uncertainty with confident wording.
