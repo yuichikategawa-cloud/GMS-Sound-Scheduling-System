@@ -2,7 +2,7 @@
 
 Store repeatable quality evaluations here. Create one case folder per user-provided historical example and a grader with explicit criteria. Do not invent reference cases or expected answers. Apply the [shared grading standard](./GRADING_STANDARD.md) to every case.
 
-The first operating-rule coverage run is recorded in [runs/2026-12-09-rules-coverage-audit.md](./runs/2026-12-09-rules-coverage-audit.md).
+The first operating-rule coverage run is recorded in [runs/2026-12-09-rules-coverage-audit.md](./runs/2026-12-09-rules-coverage-audit.md). The first evidence-backed performance sample is recorded in [runs/2026-12-09-agent-performance-sample.md](./runs/2026-12-09-agent-performance-sample.md).
 
 ## Collected examples
 
@@ -17,4 +17,4 @@ The first operating-rule coverage run is recorded in [runs/2026-12-09-rules-cove
 9. [Forgetting and breaking established rules](./case-09-rule-compliance/README.md) — agents sometimes forget explicit instructions or violate rules that have already been recorded and communicated.
 10. [Direct instructions ignored, regressions, and false fix claims](./case-10-regression-and-noop-claims/README.md) — even when asked directly to clarify, agents can produce regressions or make no effective change while claiming the issue is fixed.
 
-**Collection progress:** 10 of 10 examples captured. The operating-rule coverage audit is complete; historical agent-performance evaluations remain unscored pending representative task transcripts and evidence.
+**Collection progress:** 10 of 10 examples captured. The operating-rule coverage audit is complete. The first evidence-backed performance sample has been run; several cases remain inconclusive because task transcripts or outcome evidence are missing.
