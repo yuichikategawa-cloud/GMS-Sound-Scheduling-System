@@ -91,3 +91,12 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 - The current documented release strategy already preserves the two long-lived branches and their different roles. This does not prove that every live branch, PR, or merge has clean provenance.
 - A future branch-governance remediation should begin with a read-only branch/PR/commit inventory and a consolidation proposal. Do not merge, rebase, reset, delete, or rewrite shared history during evidence collection.
 - No branch cleanup or history modification is authorized by this example.
+
+
+## Evidence collected — 2026-12-09
+
+PRs [#321](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/321) and [#322](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/322) have the same title, four changed files, 46 additions, 23 deletions, and identical fetched patch content. #321 used an older `develop` base SHA and was closed unmerged; #322 used a newer base SHA after #320 merged and was merged. This is one concrete duplicate-branch/PR example. It does not prove the maximum active-branch limit was breached.
+
+[PR #327](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/327) refreshed the modularization roadmap and integration SHA after #325/#326.
+
+The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md).
