@@ -486,6 +486,7 @@ AS $wrapper$
 $wrapper$;
 
 GRANT USAGE ON SCHEMA gms_internal TO authenticated;
+REVOKE ALL ON FUNCTION gms_internal.admin_swap_same_day_assignments(uuid, uuid) FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION gms_internal.admin_swap_same_day_assignments(uuid, uuid) TO authenticated;
 REVOKE ALL ON FUNCTION public.admin_swap_same_day_assignments(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_swap_same_day_assignments(uuid, uuid) TO authenticated;
