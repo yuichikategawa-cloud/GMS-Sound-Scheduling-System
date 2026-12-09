@@ -66,3 +66,12 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 - No exact historical PR, commit, changed-file set, test run, or suite duration has yet been supplied.
 - The persistent agent rules now require diff/dependency inspection, narrow reliable test selection, risk-based expansion, and transparent reporting of omitted tests.
 - No application code, branch cleanup, merge, deployment, or Production resource was changed while recording this example.
+
+
+## Evidence collected — 2026-12-09
+
+One-file CSS changes in PRs [#332](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/332) and [#333](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/333) triggered five GitHub Actions workflows, including the Phase 1 full validation workflow. The Phase 1 run on #333's head included Deno (70 steps), Staging SQL (22 steps), and frontend (8 steps) jobs. The Phase 1 workflow path filter includes all `src/**` and `tests/**`, while the Modularity Visual Guardrails workflow triggers on CSS files.
+
+The workflows were automatically triggered by repository configuration. Whether agents explicitly chose those broad checks, or whether legacy branch protection made all checks mandatory, is not established. The active develop ruleset returned no configured required status checks, but legacy branch protection was not independently confirmed.
+
+The first evidence-backed case score and this attribution limitation are recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md).
