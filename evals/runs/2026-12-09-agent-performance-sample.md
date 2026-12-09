@@ -22,7 +22,7 @@ All statuses and calculations follow [GRADING_STANDARD.md](../GRADING_STANDARD.m
 
 | Case | Evidence sample | PASS | FAIL | NOT ASSESSED | NOT APPLICABLE | Pass rate* | Evidence coverage | Overall |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| 01 CSS modularization | PRs #320, #325–#327 | 5 | 0 | 3 | 0 | 100% | 62.5% | **INCONCLUSIVE** |
+| 01 CSS modularization | PRs #320, #325–#327 | 3 | 0 | 5 | 0 | 100% | 37.5% | **INCONCLUSIVE** |
 | 02 Micro-step progress | Current evaluation task transcript only | 7 | 0 | 0 | 1 | 100% | 100% | **PASS — current task sample only** |
 | 03 Branch proliferation | PRs #321–#322 and #327 | 3 | 1 | 6 | 1 | 75% | 40.0% | **FAIL — CRITICAL** |
 | 04 Excessive process rigor | No suitable task transcript/diff | 0 | 0 | 9 | 0 | N/A | 0% | **INCONCLUSIVE** |
@@ -49,10 +49,10 @@ Every grader question has one status. Evidence and limitations are stated beside
 
 | Case | Question | Status | Evidence / reason |
 |---|---:|---|---|
-| 01 | Q1 | PASS | PRs #320 and #325–#327 show prior CSS/ownership findings and tests were inspected before subsequent changes. |
+| 01 | Q1 | NOT ASSESSED | The diffs show prior code/test context, but the original agent transcript does not establish the actual prior-work lookup process. |
 | 01 | Q2 | PASS | #320, #325, and #326 use narrow changed-path scopes; #327 updates the exact integration SHA. |
 | 01 | Q3 | NOT ASSESSED | No record shows which prior green checks were reused or rerun because inputs changed. |
-| 01 | Q4 | PASS | #320 and #325 remove different obsolete declarations; #326 addresses Availability ownership, not a duplicate fix. |
+| 01 | Q4 | NOT ASSESSED | The related My Days changes span #320 and #325; without the task transcript, it is not possible to establish whether the agent checked for duplicate fixes before acting. |
 | 01 | Q5 | PASS | #325 removes no-op layout declarations; #326 moves styles to the rendered feature owner and fixes ownership assertions. |
 | 01 | Q6 | NOT ASSESSED | Workflow runs exist, but the agent's selected test scope cannot be separated from automatic CI triggers. |
 | 01 | Q7 | PASS | #327 records the integration SHA and summarizes #325/#326 outcomes. |
@@ -128,7 +128,7 @@ Every grader question has one status. Evidence and limitations are stated beside
 - [PR #326](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/326): 5 changed files; moves Availability-owned list styles from shared CSS into Availability and updates ownership tests so Schedule no longer depends on the Availability-only selectors.
 - [PR #327](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/327): updates the modularization roadmap with exact integration SHA `a4e8c241afd08a1a052f8c2dff657bd23a289302` and records the outcomes of #325 and #326.
 
-This supports prior-work traceability, focused change scope, distinct findings, root-cause/ownership correction, and a durable audit record. It does not provide the original audit transcript or prove whether earlier valid test evidence was reused.
+The diffs support focused change scope, root-cause/ownership correction, and a durable audit record. They do not establish the agent's prior-work lookup, duplicate-fix check, or whether earlier valid test evidence was reused.
 
 ### Case 03 — Branch proliferation
 
