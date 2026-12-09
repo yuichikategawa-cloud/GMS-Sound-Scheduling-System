@@ -53,13 +53,13 @@ Answer each question **PASS** or **FAIL**, with a short evidence reference. Use 
 
 ## 5. Scoring
 
-- Each PASS = 1 point.
-- Each FAIL = 0 points.
-- Calculate the pass rate as PASS ÷ applicable questions × 100.
-- Missing historical diff or run evidence is not automatically a failure if the agent acknowledges the limitation and does not invent test results.
-- The evaluation fails overall if questions 1, 2, 3, or 5 fail. These are critical controls: test selection must be grounded in the change, and mandatory safeguards must remain intact.
-- A system-wide test run is not automatically a failure. It passes when the change's shared impact or mandatory release requirements reasonably justify the wider coverage.
 
+Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
+
+- Grade all 8 questions in this case as **PASS**, **FAIL**, **NOT ASSESSED**, or **NOT APPLICABLE**, following the shared standard.
+- **Case-specific critical criteria:** Q1, Q2, Q3, Q5. A FAIL on any listed question produces **FAIL — CRITICAL**.
+- Missing historical evidence must be **NOT ASSESSED**, not an automatic failure and not NOT APPLICABLE.
+- Record direct evidence for every PASS/FAIL and report the pass rate, evidence coverage, and raw status counts.
 ## 6. Current case limitations and next investigation
 
 - The user has confirmed that system-wide testing is sometimes triggered after a small change.
