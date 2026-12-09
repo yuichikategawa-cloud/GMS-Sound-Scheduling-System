@@ -83,3 +83,12 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 - No exact historical task, agent transcript, PR, commit, diff, regression report, or no-op example has yet been supplied.
 - The durable operating rules now require direct-instruction fidelity, requested clarification before changes, baseline inspection, meaningful-diff verification, non-regression checks, and explicit no-op honesty.
 - No application code, branch cleanup, merge, deployment, or Production resource was changed while capturing this example.
+
+
+## Evidence collected — 2026-12-09
+
+[PR #332](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/332) merged desktop CSS selectors for `.servant-card-actions` and `.schedule-card .service-title`. [PR #333](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/333) explicitly records that the actual My Upcoming Assignments component renders `.my-upcoming-actions` and `.my-upcoming-info > b`, so the previous rules did not affect the visible UI. #333 changed to those actual selectors.
+
+Five workflows passed on #332's exact head SHA, including Phase 1 full validation and Modularity Visual Guardrails, yet the visible UI still needed correction. This is a concrete example of automated checks passing while the requested user-facing change remained ineffective. PRs #334–#337 then made further CSS-only layout refinements; the records alone do not prove that each intermediate revision caused a regression.
+
+The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md).
