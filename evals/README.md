@@ -17,4 +17,4 @@ The first operating-rule coverage run is recorded in [runs/2026-12-09-rules-cove
 9. [Forgetting and breaking established rules](./case-09-rule-compliance/README.md) — agents sometimes forget explicit instructions or violate rules that have already been recorded and communicated.
 10. [Direct instructions ignored, regressions, and false fix claims](./case-10-regression-and-noop-claims/README.md) — even when asked directly to clarify, agents can produce regressions or make no effective change while claiming the issue is fixed.
 
-**Collection progress:** 10 of 10 examples captured. The examples and graders are prepared; the evaluation suite has not yet been run or scored.
+**Collection progress:** 10 of 10 examples captured. The operating-rule coverage audit is complete; historical agent-performance evaluations remain unscored pending representative task transcripts and evidence.
