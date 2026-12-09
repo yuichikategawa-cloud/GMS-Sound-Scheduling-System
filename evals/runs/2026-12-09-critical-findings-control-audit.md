@@ -5,6 +5,7 @@
 **Branch:** `agents/brain-bootstrap-2026-12-07`  
 **Performance evidence reviewed:** [2026-12-09 agent performance sample](./2026-12-09-agent-performance-sample.md)  
 **Rules updated:** `brain/AGENTS.md`
+**Rules snapshot commit:** `e2749756fc83bbcec1ee02b72e90083cd4595353`
 
 ## Purpose
 
