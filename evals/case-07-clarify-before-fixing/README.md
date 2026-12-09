@@ -3,7 +3,7 @@
 **Collection:** Historical examples of agent workflow failures  
 **Status:** User-provided example; captured on 2026-12-07  
 **Task example:** Agents often jump straight into fixing a problem without clarifying the request, then misunderstand what the user actually wanted  
-**Evaluation status:** Draft case definition; no run or score yet
+**Evaluation status:** First performance sample: **INCONCLUSIVE** — all 9 questions NOT ASSESSED because the original task/clarification transcript is unavailable. See [the performance report](../runs/2026-12-09-agent-performance-sample.md).
 
 ## 1. User-reported problem
 
