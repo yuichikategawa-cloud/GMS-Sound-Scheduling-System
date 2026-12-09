@@ -3,7 +3,7 @@
 **Collection:** Historical examples of agent workflow failures  
 **Status:** User-provided example; captured on 2026-12-08  
 **Task example:** Even when the user directly instructs agents to clarify or ask questions before acting, the result can regress badly—or no effective change is made—while the agent claims it is fixed  
-**Evaluation status:** Draft case definition; no run or score yet
+**Evaluation status:** First evidence-backed sample: **FAIL — CRITICAL** — 1 PASS, 2 FAIL, 9 NOT ASSESSED. See [the performance report](../runs/2026-12-09-agent-performance-sample.md).
 
 ## 1. User-reported problem
 
@@ -80,7 +80,7 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 ## 6. Current case limitations and next investigation
 
 - The user has confirmed the broad pattern: direct instructions to clarify can still be ignored; changes may regress badly or make no effective change, yet the agent claims the issue is fixed.
-- No exact historical task, agent transcript, PR, commit, diff, regression report, or no-op example has yet been supplied.
+- PRs #332/#333 provide a concrete ineffective CSS change and its follow-up correction. The original user request, full agent transcript, exact final completion statement, and final human UI acceptance evidence remain unavailable.
 - The durable operating rules now require direct-instruction fidelity, requested clarification before changes, baseline inspection, meaningful-diff verification, non-regression checks, and explicit no-op honesty.
 - No application code, branch cleanup, merge, deployment, or Production resource was changed while capturing this example.
 
@@ -91,4 +91,4 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 
 Five workflows passed on #332's exact head SHA, including Phase 1 full validation and Modularity Visual Guardrails, yet the visible UI still needed correction. This is a concrete example of automated checks passing while the requested user-facing change remained ineffective. PRs #334–#337 then made further CSS-only layout refinements; the records alone do not prove that each intermediate revision caused a regression.
 
-The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md).
+The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md). A selector-to-rendered-markup and visible-behavior control was added under [CSS, UI, and design consistency](../../brain/AGENTS.md) and [Completion claims and delivery verification](../../brain/AGENTS.md).
