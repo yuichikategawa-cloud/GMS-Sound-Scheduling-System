@@ -3,7 +3,7 @@
 **Collection:** Historical examples of recurring/repetitive work  
 **Status:** User-provided example; captured on 2026-12-07  
 **Task example:** Ongoing CSS modularization  
-**Evaluation status:** First evidence-backed sample: **INCONCLUSIVE** — 5 PASS, 0 FAIL, 3 NOT ASSESSED. See [the performance report](../runs/2026-12-09-agent-performance-sample.md).
+**Evaluation status:** First evidence-backed sample: **INCONCLUSIVE** — 3 PASS, 0 FAIL, 5 NOT ASSESSED. See [the performance report](../runs/2026-12-09-agent-performance-sample.md).
 
 ## 1. User-reported problem
 
