@@ -3,7 +3,7 @@
 **Collection:** Historical examples of agent workflow failures  
 **Status:** User-provided example; captured on 2026-12-07  
 **Task example:** GMS GitHub branch flow became difficult to follow after AI agents were integrated into an existing project  
-**Evaluation status:** Draft case definition; no run or score yet
+**Evaluation status:** First evidence-backed sample: **FAIL — CRITICAL** — 3 PASS, 1 FAIL, 6 NOT ASSESSED, 1 NOT APPLICABLE. See [the performance report](../runs/2026-12-09-agent-performance-sample.md).
 
 ## 1. User-reported problem
 
@@ -99,4 +99,4 @@ PRs [#321](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/p
 
 [PR #327](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/327) refreshed the modularization roadmap and integration SHA after #325/#326.
 
-The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md).
+The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md). A specific prevention control was added under [Branch and release workflow](../../brain/AGENTS.md): search for equivalent existing PRs/patches before branch creation and do not create a replacement branch solely to refresh an old base.
