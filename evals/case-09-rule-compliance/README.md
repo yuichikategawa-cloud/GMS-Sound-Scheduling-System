@@ -70,3 +70,8 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 - No specific historical rule breach, transcript, PR, commit, or affected operational action has yet been supplied.
 - The persistent operating rules now require fresh rule loading, task-specific rule identification, pre-action checks, conflict resolution, and a completion compliance check.
 - No application code, branch cleanup, merge, deployment, or Production resource was changed while recording this example.
+
+
+## Current assistant-run sample — 2026-12-09
+
+This case was evaluated against the current assistant's evidence-collection task transcript. The required brain/operating files were read, the existing evaluation branch was reused, and no application code, shared branch, merge, deployment, or Production resource was changed. The score is specific to this assistant run and does not establish compliance by the GMS autonomous agents. See [the performance sample report](../runs/2026-12-09-agent-performance-sample.md).
