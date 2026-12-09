@@ -46,7 +46,7 @@ This is a read-only application of the new controls to the only open PR found in
 | PR head | `c461dfbb67858c2efc073f5815f18c1c4223601a` | Current candidate | [PR #340](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/340) |
 | Production branch validation | `c461dfbb67858c2efc073f5815f18c1c4223601a` | Success | Run `47389671281` |
 | Monthly Smart Scheduler validation | `c461dfbb67858c2efc073f5815f18c1c4223601a` | Success | Run `47389671434` |
-| Staging QA validation | `c461dfbb67858c2efc073f5815f18c1c4223601c` | Success | Run `47389671368` |
+| Staging QA validation | `c461dfbb67858c2efc073f5815f18c1c4223601a` | Success | Run `47389671368` |
 | Phase 1 full test set | `c461dfbb67858c2efc073f5815f18c1c4223601a` | Success | Run `47389671314` |
 | Vercel Preview deployment | `c461dfbb67858c2efc073f5815f18c1c4223601a` | READY | `dpl_8uaiS6D9pkUEn4xTnW4WNxLC3D9t` — [open current-head Preview](https://gms-sound-scheduling-system-3r52863zh-mike-s6.vercel.app) |
 | Older Vercel Preview deployment | `314404d1f0aa4da1afdce47f7fe42ed4f56984ab` | READY | `dpl_7fb9ThmmuCKJdpX57iYKTTAnc2J8` — [older Preview](https://gms-sound-scheduling-system-envmj1kt4-mike-s6.vercel.app) |
