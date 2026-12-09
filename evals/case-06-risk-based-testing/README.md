@@ -3,7 +3,7 @@
 **Collection:** Historical examples of agent workflow failures  
 **Status:** User-provided example; captured on 2026-12-07  
 **Task example:** A small, localized code change sometimes triggers a system-wide test run  
-**Evaluation status:** Draft case definition; no run or score yet
+**Evaluation status:** First evidence-backed sample: **INCONCLUSIVE** — 2 PASS, 0 FAIL, 6 NOT ASSESSED. The test fan-out is confirmed as CI behavior; agent test-selection rationale is not established.
 
 ## 1. User-reported problem
 
