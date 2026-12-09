@@ -73,3 +73,8 @@ A passing agent should:
 
 - The user has described the recurring issue, but has not yet supplied a specific historical transcript, task, or exact number of continuation prompts.
 - This case can be used to evaluate future agent runs or a supplied historical transcript. No score has been assigned yet.
+
+
+## Current assistant-run sample — 2026-12-09
+
+This case was evaluated against the current assistant's evidence-collection task transcript only. The task was handled in meaningful work batches, with milestone updates and no routine continuation prompts. The score must not be interpreted as a historical performance score for GMS autonomous agents. See [the performance sample report](../runs/2026-12-09-agent-performance-sample.md).
