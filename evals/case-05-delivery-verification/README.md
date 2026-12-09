@@ -77,3 +77,10 @@ Apply the shared rules in [GRADING_STANDARD.md](../GRADING_STANDARD.md).
 - No exact historical request, mismatch, PR, commit, or agent transcript has yet been supplied.
 - The durable operating rules now require acceptance-point verification, exact commit/environment evidence, and honest separation of implementation and delivery states.
 - No application code, branch, merge, deployment, or Production resource was changed while capturing this example.
+
+
+## Evidence collected — 2026-12-09
+
+[PR #340](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/340) currently has head SHA `c461dfbb67858c2efc073f5815f18c1c4223601a`, while its body still identifies `314404d1f0aa4da1afdce47f7fe42ed4f56984ab` as the candidate SHA used for verification and associates the Preview statement with that earlier SHA. Four workflows have separately passed on the current head; the Preview evidence in the PR body is still not tied to that current head.
+
+The PR remains open and Draft. This is a traceability mismatch, not evidence of a Production deployment. The first evidence-backed case score is recorded in [the 2026-12-09 performance sample](../runs/2026-12-09-agent-performance-sample.md).
