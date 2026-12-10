@@ -133,7 +133,11 @@ BEGIN
       RAISE EXCEPTION 'Required scheduling RPC % does not exist', v_signature;
     END IF;
 
-    v_definition := pg_catalog.pg_get_functiondef(v_function);
+    v_definition := pg_catalog.replace(
+      pg_catalog.pg_get_functiondef(v_function),
+      pg_catalog.chr(13) || pg_catalog.chr(10),
+      pg_catalog.chr(10)
+    );
 
     IF pg_catalog.strpos(
       v_definition,
@@ -175,8 +179,12 @@ DECLARE
   WHERE id = p_user_id
   FOR SHARE;$replacement$;
 BEGIN
-  SELECT pg_catalog.pg_get_functiondef(
-    'gms_internal.admin_link_servant_account(uuid,uuid,text)'::regprocedure
+  SELECT pg_catalog.replace(
+    pg_catalog.pg_get_functiondef(
+      'gms_internal.admin_link_servant_account(uuid,uuid,text)'::regprocedure
+    ),
+    pg_catalog.chr(13) || pg_catalog.chr(10),
+    pg_catalog.chr(10)
   ) INTO v_definition;
 
   IF (pg_catalog.length(v_definition) -
@@ -262,8 +270,11 @@ DECLARE
 
   SELECT s.location_id$body_replacement$;
 BEGIN
-  SELECT pg_catalog.pg_get_functiondef('public.gms_enforce_servant_location_role()'::regprocedure)
-    INTO v_definition;
+  SELECT pg_catalog.replace(
+    pg_catalog.pg_get_functiondef('public.gms_enforce_servant_location_role()'::regprocedure),
+    pg_catalog.chr(13) || pg_catalog.chr(10),
+    pg_catalog.chr(10)
+  ) INTO v_definition;
 
   IF (pg_catalog.length(v_definition) -
       pg_catalog.length(pg_catalog.replace(v_definition, v_decl_anchor, '')))
@@ -287,8 +298,12 @@ DECLARE
   v_definition text;
   v_anchor text := $anchor$  LOCK TABLE public.servant_serving_preferences IN SHARE MODE;$anchor$;
 BEGIN
-  SELECT pg_catalog.pg_get_functiondef(
-    'gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)'::regprocedure
+  SELECT pg_catalog.replace(
+    pg_catalog.pg_get_functiondef(
+      'gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)'::regprocedure
+    ),
+    pg_catalog.chr(13) || pg_catalog.chr(10),
+    pg_catalog.chr(10)
   ) INTO v_definition;
 
   IF pg_catalog.strpos(v_definition, v_anchor) > 0 THEN
