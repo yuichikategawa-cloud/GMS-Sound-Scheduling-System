@@ -138,12 +138,17 @@ The replacement guardrail migration reapplies the comprehensive bundle-aware res
 
 Current validation evidence:
 
-- The immediately preceding code candidate SHA `d6b822132b13eddb855bc147275288c2f9610c6b` passed all four required workflows: Phase 1 full validation, Staging QA validation, Production branch validation, and Monthly Smart Scheduler validation.
-- This inventory update is documentation-only. Its resulting new head SHA must receive fresh CI before it is treated as the final validated candidate.
-- Any subsequent code, migration, test, workflow, or release-document commit must be checked against its own exact head SHA.
+- Current code candidate SHA: `88f5509dd39478f1702d5da53020efd54a03d841`.
+- All four required workflows passed on this exact SHA: Phase 1 full validation, Staging QA validation, Production branch validation, and Monthly Smart Scheduler validation.
+- Replacement-candidate eligibility now mirrors the live database semantics for exact-date church/service allow-lists. The source also rejects incomplete or duplicate replacement bundles instead of silently reducing them to a partial list. Regression tests cover unrelated exact-date scopes, disallowed dates, missing assignment rows, and duplicate IDs.
+- The client replacement-request RPC signature was cross-checked against the ordered SQL migrations; the `p_schedule_id, p_assignment_ids, p_details` overload and its invoker wrapper are present.
+- Read-only Staging catalog review surfaced a remaining concurrency review item: `gms_internal.admin_resolve_replacement` currently validates the replacement servant's same-day workload and adjacent-day assignments before acquiring the advisory conflict/availability locks used by assignment-write triggers. Those trigger locks are acquired when the later assignment UPDATE runs, so the earlier validation reads are not held inside the same serialized window. The release needs an operator/code review decision on hardening/revalidation before this is treated as release-ready. No Staging database change was made for this finding.
+- All ten migration filenames still match exact existing Staging ledger versions and remain in ascending order. This continuation made no database changes.
+- Current PR #340 head remains a Draft and unmerged. No Production database changes or Preview deployment were made.
 
 Remaining gates:
 
-1. Authenticated Preview QA remains a separate release gate and is outside the current scope; do not create a Preview deployment without separate approval.
-2. Confirm Production backup availability and document an operator-reviewed recovery/rollback plan before requesting promotion approval.
-3. Complete human review of the full release diff and ordered migration package, then present the exact candidate SHA, checks, Preview evidence when separately authorized, backup status, and recovery plan. No merge to `main`, Production migration, or Production deployment without separate explicit approval.
+1. Resolve or formally accept the replacement-approval concurrency finding. Do not promote the resolver until its locking/revalidation guarantees have been reviewed.
+2. Authenticated Preview QA remains a separate release gate and is outside the current scope; do not create a Preview deployment without separate approval.
+3. Confirm Production backup availability and document an operator-reviewed recovery/rollback plan before requesting promotion approval.
+4. Complete human review of the full release diff and ordered migration package. No merge to `main`, Production migration, or Production deployment without separate explicit approval.
