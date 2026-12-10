@@ -200,24 +200,101 @@ $patch$;
 DO $patch$
 DECLARE
   v_definition text;
-  v_anchor text := $anchor$  -- Preference rows have no servant-scoped write trigger/advisory lock.
+  v_decl_anchor text := $decl_anchor$  v_lock record;$decl_anchor$;
+  v_decl_replacement text := $decl_replacement$  v_conflict_lock_key bigint;
+  v_availability_lock_key integer;$decl_replacement$;
+  v_lock_anchor text := $lock_anchor$  -- Serialize conflict and availability writes using the same advisory-lock
+  -- namespaces as existing GMS assignment and availability triggers.
+  FOR v_lock IN
+    SELECT DISTINCT scope.servant_id, scope.service_date
+    FROM (
+      SELECT a.servant_id, a.service_date
+      FROM pg_temp.gms_monthly_expected_assignments a
+      UNION
+      SELECT p.servant_id, p.service_date
+      FROM pg_temp.gms_monthly_plan p
+    ) AS scope
+    ORDER BY scope.servant_id, scope.service_date
+  LOOP
+    PERFORM public.gms_lock_assignment_conflict_keys(
+      NULL, NULL, v_lock.servant_id, v_lock.service_date
+    );
+  END LOOP;
+
+  FOR v_lock IN
+    SELECT DISTINCT scope.servant_id
+    FROM (
+      SELECT a.servant_id FROM pg_temp.gms_monthly_expected_assignments a
+      UNION
+      SELECT p.servant_id FROM pg_temp.gms_monthly_plan p
+    ) AS scope
+    ORDER BY scope.servant_id
+  LOOP
+    PERFORM public.gms_lock_availability_servants(NULL, v_lock.servant_id);
+  END LOOP;$lock_anchor$;
+  v_lock_replacement text := $lock_replacement$  -- Acquire every conflict key across the complete plan in one global order.
+  -- This matches the lock ordering used by assignment-update triggers and avoids
+  -- deadlocks against a concurrent multi-servant operation.
+  FOR v_conflict_lock_key IN
+    SELECT DISTINCT pg_catalog.hashtextextended(
+      scope.servant_id::text || ':' ||
+      pg_catalog.to_char(scope.service_date, 'YYYYMMDD'),
+      6172026
+    ) AS lock_key
+    FROM (
+      SELECT a.servant_id, a.service_date
+      FROM pg_temp.gms_monthly_expected_assignments a
+      UNION
+      SELECT p.servant_id, p.service_date
+      FROM pg_temp.gms_monthly_plan p
+    ) AS scope
+    WHERE scope.servant_id IS NOT NULL
+      AND scope.service_date IS NOT NULL
+    ORDER BY lock_key
+  LOOP
+    PERFORM pg_catalog.pg_advisory_xact_lock(v_conflict_lock_key);
+  END LOOP;
+
+  -- Then acquire every per-servant availability key in hash order, exactly
+  -- matching gms_lock_availability_servants for a multi-servant scope.
+  FOR v_availability_lock_key IN
+    SELECT DISTINCT pg_catalog.hashtext(scope.servant_id::text) AS lock_key
+    FROM (
+      SELECT a.servant_id FROM pg_temp.gms_monthly_expected_assignments a
+      UNION
+      SELECT p.servant_id FROM pg_temp.gms_monthly_plan p
+    ) AS scope
+    WHERE scope.servant_id IS NOT NULL
+    ORDER BY lock_key
+  LOOP
+    PERFORM pg_catalog.pg_advisory_xact_lock(6172027, v_availability_lock_key);
+  END LOOP;$lock_replacement$;
+  v_table_anchor text := $table_anchor$  -- Preference rows have no servant-scoped write trigger/advisory lock.
   -- A short SHARE table lock prevents a concurrent allow-list change from
   -- slipping between final preference validation and assignment insertion.
-  LOCK TABLE public.servant_serving_preferences IN SHARE MODE;$anchor$;
-  v_replacement text := $replacement$  -- Preference and church-qualification writes now take the same per-servant
-  -- availability locks through row-level triggers. The sorted lock pass above
-  -- protects these eligibility reads without a conflicting table-wide lock.$replacement$;
+  LOCK TABLE public.servant_serving_preferences IN SHARE MODE;$table_anchor$;
+  v_table_replacement text := $table_replacement$  -- Preference and church-qualification writes take these same per-servant
+  -- availability locks through row-level triggers. Avoid a table-wide SHARE
+  -- lock here so configuration writes never form a table/advisory lock cycle.$table_replacement$;
 BEGIN
   SELECT pg_catalog.pg_get_functiondef('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)'::regprocedure)
     INTO v_definition;
 
   IF (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_anchor, '')))
-      / pg_catalog.length(v_anchor) <> 1 THEN
-    RAISE EXCEPTION 'Eligibility serialization anchor missing or ambiguous in gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)';
+      pg_catalog.length(pg_catalog.replace(v_definition, v_decl_anchor, '')))
+      / pg_catalog.length(v_decl_anchor) <> 1
+     OR (pg_catalog.length(v_definition) -
+      pg_catalog.length(pg_catalog.replace(v_definition, v_lock_anchor, '')))
+      / pg_catalog.length(v_lock_anchor) <> 1
+     OR (pg_catalog.length(v_definition) -
+      pg_catalog.length(pg_catalog.replace(v_definition, v_table_anchor, '')))
+      / pg_catalog.length(v_table_anchor) <> 1 THEN
+    RAISE EXCEPTION 'Eligibility serialization anchors missing or ambiguous in admin_apply_monthly_schedule_plan';
   END IF;
 
-  v_definition := pg_catalog.replace(v_definition, v_anchor, v_replacement);
+  v_definition := pg_catalog.replace(v_definition, v_decl_anchor, v_decl_replacement);
+  v_definition := pg_catalog.replace(v_definition, v_lock_anchor, v_lock_replacement);
+  v_definition := pg_catalog.replace(v_definition, v_table_anchor, v_table_replacement);
   EXECUTE v_definition;
 END;
 $patch$;
