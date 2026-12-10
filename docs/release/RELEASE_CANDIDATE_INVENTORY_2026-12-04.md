@@ -8,7 +8,7 @@
 - Exact base SHA: `15edd1d9fb5c799247616a0521258e34c9d67101`
 - Selected develop integration SHA: `3802e24ddce1bdecf11b5bea69997ab6cef0c356`
 - Included develop integration: PR #339, merged as `3802e24ddce1bdecf11b5bea69997ab6cef0c356`
-- Status: 31 application/source paths, all 13 PR #339 test paths, and both workflow updates have been selectively ported. The eight selected PR #339 migrations and the two final corrections have been applied to the existing Staging project only. All ten candidate migration filenames now match their exact Staging ledger versions. Production remains untouched. Fresh CI must pass on the exact final candidate SHA; authenticated Preview QA remains a separate release gate.
+- Status: 31 application/source paths, all 13 PR #339 test paths, and both workflow updates have been selectively ported. The eight selected PR #339 migrations and three final corrections (`20261210025545`, `20261210025600`, `20261210135219`) have been applied to the existing Staging project only. Those eleven filenames match exact Staging ledger versions. A twelfth migration candidate (`20261210153100`) is now on the release branch but has not been applied to Staging; its live database verification remains a release gate. Production remains untouched. Fresh CI must pass on the exact final candidate SHA; authenticated Preview QA remains a separate release gate.
 
 ## Branch policy
 
@@ -75,7 +75,7 @@ Review each diff and retain Production-specific assertions and protections. Add 
 
 ### Database migration package — Staging-verified final migrations; Production unapplied
 
-The live Production crosswalk is complete at the catalog and migration-ledger level. The eight selected PR #339 migrations are already represented in the Staging ledger under versions `20261203173728`, `20261203174101`, `20261203174346`, `20261204003831`, `20261204010319`, `20261204010408`, `20261204012419`, and `20261204012935`. The final replacement guardrail and same-church swap correction were subsequently applied to Staging under versions `20261210025545` and `20261210025600`. The read-only Production crosswalk found none of these candidate migration names recorded there; no candidate migration has been applied to Production.
+The live Production crosswalk is complete at the catalog and migration-ledger level. The eight selected PR #339 migrations are already represented in the Staging ledger under versions `20261203173728`, `20261203174101`, `20261203174346`, `20261204003831`, `20261204010319`, `20261204010408`, `20261204012419`, and `20261204012935`. The final replacement guardrail, same-church swap correction, and serialized replacement revalidation were subsequently applied to Staging under versions `20261210025545`, `20261210025600`, and `20261210135219`. The new eligibility-edit serialization migration `20261210153100` is not recorded in the Staging ledger and has not been applied there. The read-only Production crosswalk found none of these candidate migration names recorded there; no candidate migration has been applied to Production.
 
 Included PR #339 migrations:
 
@@ -94,6 +94,8 @@ To make the final state explicit, the candidate adds:
 
 - `supabase/migrations/20261210025545_gms_replacement_approval_guardrails.sql`
 - `supabase/migrations/20261210025600_gms_same_day_swap_private_same_church_fix.sql`
+- `supabase/migrations/20261210135219_gms_replacement_approval_serialized_revalidation.sql`
+- `supabase/migrations/20261210153100_gms_replacement_eligibility_edit_serialization.sql`
 
 The replacement guardrail migration reapplies the comprehensive bundle-aware resolver after `04130000`, including complete-bundle ownership and state validation, preference and availability checks, role qualification, no-consecutive-day and four-service limits, one atomic assignment update, and notifications to both servants. A dedicated test is added at `tests/requests/replacementApprovalGuardrailsMigration_test.ts` and wired into the Phase 1 workflow.
 
@@ -112,12 +114,12 @@ The replacement guardrail migration reapplies the comprehensive bundle-aware res
 **Staging** (existing project `uurgomjrsvzfmcpsnitu`):
 
 - Eight selected PR #339 migration artifacts are recorded in the Staging ledger under the exact versions listed below; `20261204110500` has no separate entry. The release-branch filenames for the eight selected migrations are normalized to those recorded ledger versions, so Supabase CLI status/push operations will not mistake them for pending replays.
-- The final replacement guardrail and same-church swap correction are recorded as Staging ledger versions `20261210025545` and `20261210025600`, respectively. Their repository filenames have been renamed to match these exact versions so future Supabase CLI migration status/push operations do not treat them as pending replays.
+- The replacement guardrail, same-church swap correction, and serialized replacement revalidation are recorded as Staging ledger versions `20261210025545`, `20261210025600`, and `20261210135219`, respectively. The eligibility-edit serialization migration `20261210153100` remains pending on Staging. Their repository filenames have been renamed to match these exact versions so future Supabase CLI migration status/push operations do not treat them as pending replays.
 - The two missing Production columns and the grouped availability index are present. The bulk availability statement triggers and function are also present.
 - Same-day grouped-swap creation/execution is present; the executor uses serialized conflict locks and checks overlapping service windows.
 - The live private replacement resolver reads `assignment_ids`, but its current definition does not contain the stronger preference, recurring availability, no-consecutive-day, bundle-workload, or dual-notification checks. The later `04130000` definition is not equivalent to the unrecorded `04110500` source.
 
-**Migration decision:** the eight included PR migrations provide the missing Production columns, bulk availability workflow, exact-schedule guard, same-day grouped-swap behavior, and invoker wrappers. The final replacement-approval migration (`20261210025545`) ensures that the function retains the complete set of guardrails after the narrower `04130000` definition. The same-church swap correction (`20261210025600`) follows it in migration order. The two final migrations (`20261210025545`, then `20261210025600`) were applied in order to the existing Staging project and verified with live catalog checks and passing CI source regressions. The eight selected PR #339 migrations are already represented in the Staging migration ledger and must not be replayed there. Their release-branch filenames now use the exact existing Staging ledger versions. They remain part of the proposed Production migration package, subject to the separate Production catalog crosswalk and explicit promotion approval. Production backup status and recovery planning remain release gates.
+**Migration decision:** the eight included PR migrations provide the missing Production columns, bulk availability workflow, exact-schedule guard, same-day grouped-swap behavior, and invoker wrappers. The final replacement-approval migration (`20261210025545`) ensures that the function retains the complete set of guardrails after the narrower `04130000` definition. The same-church swap correction (`20261210025600`) follows it in migration order. The three Staging migrations (`20261210025545`, `20261210025600`, then `20261210135219`) were applied in order to the existing Staging project and verified with live catalog checks and passing CI source regressions. The new `20261210153100` migration is a separate branch candidate; it has passed source-level CI but has not been applied or live-tested in Staging. The eight selected PR #339 migrations are already represented in the Staging migration ledger and must not be replayed there. Their release-branch filenames now use the exact existing Staging ledger versions. They remain part of the proposed Production migration package, subject to the separate Production catalog crosswalk and explicit promotion approval. Production backup status and recovery planning remain release gates.
 
 ## Explicit exclusions / safeguards
 
@@ -138,12 +140,13 @@ The replacement guardrail migration reapplies the comprehensive bundle-aware res
 
 Current validation evidence:
 
-- Current code candidate SHA after serialized replacement revalidation: `46bcd80687be881db2054b6b6d8f0dae108b7c58`.
-- All four required workflows passed on this exact SHA: Phase 1 full validation (run `48561741257`), Staging QA validation (run `48561741255`), Production branch validation (run `48561741268`), and Monthly Smart Scheduler validation (run `48561741234`). The Phase 1 full Deno suite includes the updated replacement-approval guardrail test.
+- Earlier code candidate SHA after serialized replacement revalidation: `46bcd80687be881db2054b6b8d0fdae108b7c58`.
+- Current code candidate SHA after eligibility-edit lock ordering and regression coverage: `d5724110b90112e2ff80cfd6e5ab20f172523bf1`.
+- All four required workflows passed on the current exact SHA: Phase 1 full validation (run `48586821666`), Staging QA validation (run `48586821758`), Production branch validation (run `48586822973`), and Monthly Smart Scheduler validation (run `48586821619`). Phase 1 passed the new preference/qualification lock-order, servant-management row/advisory lock-order, monthly global lock-order, and inactive-servant assignment guard assertions.
 - Replacement-candidate eligibility now mirrors the live database semantics for exact-date church/service allow-lists. The source also rejects incomplete or duplicate replacement bundles instead of silently reducing them to a partial list. Regression tests cover unrelated exact-date scopes, disallowed dates, missing assignment rows, and duplicate IDs.
 - The client replacement-request RPC signature was cross-checked against the ordered SQL migrations; the `p_schedule_id, p_assignment_ids, p_details` overload and its invoker wrapper are present.
 - The earlier pre-lock finding (workload and adjacent-day validation before acquiring assignment conflict/availability locks) is partially fixed by `20261210135219`. The resolver now acquires globally sorted conflict keys for requester/candidate source date and candidate adjacent dates, the existing availability locks, and stable schedule/assignment row locks before re-reading the seed and complete requester bundle. Workload and adjacent-day checks run after those locks. Dated and recurring availability write triggers use the same availability lock helper. The live catalog has no matching lock-taking DML triggers on `servant_serving_preferences` or `servant_location_roles`. `servant_serving_preferences` permits authenticated self/admin insert and delete; admin RPCs that mutate roles/preferences also do not call the same lock helper. Concurrent preference and role-qualification edits are therefore not yet demonstrated to serialize with approval. Keep this broader concurrency gate open pending separate review and regression coverage.
-- All eleven migration filenames match exact existing Staging ledger versions and remain in ascending order. Migration `20261210135219` was applied to the existing Staging project and its live resolver definition was checked. No Production database changes or Preview deployment were made.
+- The eleven previously applied migration filenames match exact existing Staging ledger versions and remain in ascending order. The twelfth candidate, `20261210153100`, is intentionally not present in the Staging ledger because it has not been applied. No Production database changes or Preview deployment were made.
 - Current PR #340 head remains a Draft and unmerged. No Production database changes or Preview deployment were made.
 
 Remaining gates:
@@ -168,3 +171,22 @@ The earlier pre-lock validation finding has been partially addressed on the rele
 **Residual concurrency gate — not closed:** the live Staging catalog has no DML triggers on `servant_serving_preferences` or `servant_location_roles` that acquire the same availability lock namespace. Their writes are therefore not demonstrated to serialize with the resolver's preference and role-qualification reads. The assignment update guards still re-check some eligibility constraints during assignment writes, but that is not proof that concurrent preference/qualification edits cannot race with approval. These two edit paths require a separate design review and regression strategy before the replacement-approval concurrency gate can be marked closed.
 
 All four required workflows passed on the source-and-test commit `46bcd80687be881db2054b6b6d8f0dae108b7c58`. This inventory-only documentation update creates a new PR head and triggers a fresh run; the final run IDs and exact head should be confirmed in PR #340. Keep the PR Draft and unmerged pending the remaining concurrency review, authenticated Preview QA, Production backup/recovery confirmation, and full human review.
+
+
+## Eligibility-edit concurrency hardening candidate — 2026-12-10 (branch only; Staging not applied)
+
+A new migration and source regression test extend the lock protocol to preference and church-qualification edits:
+
+- Added `supabase/migrations/20261210153100_gms_replacement_eligibility_edit_serialization.sql` and expanded `tests/requests/replacementApprovalGuardrailsMigration_test.ts`.
+- BEFORE INSERT/UPDATE/DELETE triggers on `servant_serving_preferences` and `servant_location_roles` call the established per-servant availability-lock helper, using both OLD and NEW servant IDs for moves.
+- The assignment church-role guard takes the same availability lock, share-locks the servant row, and rejects assignments to inactive servants before reading the church-specific qualification matrix.
+- The servant role-matrix setter, account-link, merge, and inactive-servant delete paths now take the shared eligibility lock before their servant row locks. Account-link rechecks that the source servant row did not change while it was preparing the operation.
+- Servant merge captures all affected assignment dates, takes both servants’ conflict keys in one globally sorted pass, then availability locks, rechecks the date scope, and only then takes servant row locks. This avoids conflict/availability/servant-row lock inversion with schedule writers.
+- The monthly schedule-plan RPC now acquires the complete conflict-key set in hash order followed by the complete availability-key set in hash order, matching the shared helpers. The previous table-wide SHARE lock on preferences is removed to avoid a table-lock/advisory-lock cycle after row triggers are introduced.
+- The migration uses guarded `pg_get_functiondef` anchor patches rather than copying Staging-only code into Production; the account-link function is different between Production and Staging, so its body is preserved and only the required lock/revalidation fragments are inserted.
+- **Not applied to Staging:** migration `20261210153100` is not in the Staging migration ledger. The user has not authorized another Staging write in this continuation. Do not claim live database verification from CI source checks.
+- Static source preflight confirmed each patch anchor is unique in the inspected Production/Staging definitions. The Phase 1 Deno suite includes assertions for lock order, post-lock revalidation, the monthly global lock order, and inactive-servant assignment rejection.
+
+**CI evidence on current branch head `d5724110b90112e2ff80cfd6e5ab20f172523bf1`:** all four required workflows passed — Phase 1 `48586821666`, Staging QA `48586821758`, Production branch validation `48586822973`, and Monthly Smart Scheduler `48586821619`.
+
+**Remaining gate:** apply this migration to the existing Staging project only after explicit authorization, then inspect the installed triggers and updated function definitions and run rollback-only behavior/concurrency checks. Keep PR #340 Draft and unmerged until that live Staging verification, authenticated Preview QA, Production backup/recovery confirmation, and full human review are complete.
