@@ -202,7 +202,7 @@ Deno.test("exact-date preferences for this church/service block other dates", ()
 Deno.test("replacement candidate evaluation rejects a bundle with a missing assignment", () => {
   const partialScheduleData = schedules.filter(item => item.id !== "service-4");
   const result = findCoverCandidates(
-    request, partialScheduleData[2], partialScheduleData, servants, availability, preferences,
+    request, partialScheduleData[3], partialScheduleData, servants, availability, preferences,
   );
   assert(result.length === 0,
     "The admin must not be offered candidates for a partial bundle when one requested assignment is missing.");
