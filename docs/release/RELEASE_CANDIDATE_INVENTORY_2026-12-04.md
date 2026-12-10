@@ -189,7 +189,7 @@ A new migration and source regression test extend the lock protocol to preferenc
 
 **Source/test CI evidence on candidate SHA `d5724110b90112e2ff80cfd6e5ab20f172523bf1`:** all four required workflows passed — Phase 1 `48586821666`, Staging QA `48586821758`, Production branch validation `48586822973`, and Monthly Smart Scheduler `48586821619`.
 
-**Latest full CI evidence on current PR head `0e830798ca8b78a465776a09b76424078bd6d5f0`:** all four required workflows passed — Phase 1 `48589288673`, Staging QA `48589288730`, Production branch validation `48589288373`, and Monthly Smart Scheduler `48589288310`. This head includes the global-lock-order audit documentation; the unresolved deadlock review is not cleared by CI.
+**Latest full CI evidence on current PR head `0632d8dbe25c99207bb60a0213206fb9d46e9877`:** all four required workflows passed — Phase 1 `48589689990`, Staging QA `48589690019`, Production branch validation `48589690003`, and Monthly Smart Scheduler `48589690013`. This head includes the global-lock-order audit documentation; the unresolved deadlock review is not cleared by CI.
 
 **Remaining gate:** apply this migration to the existing Staging project only after explicit authorization, then inspect the installed triggers and updated function definitions and run rollback-only behavior/concurrency checks. Keep PR #340 Draft and unmerged until that live Staging verification, authenticated Preview QA, Production backup/recovery confirmation, and full human review are complete.
 
