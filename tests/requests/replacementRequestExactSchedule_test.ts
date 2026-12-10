@@ -13,9 +13,9 @@ Deno.test("replacement requests bind the clicked schedule to the requester's ass
     readRepoFile("src/features/requests/hooks/useRequestActions.ts"),
     readRepoFile("src/features/coverage/components/CoverageWorkspace.tsx"),
     readRepoFile("src/features/requests/services/requestPersistence.ts"),
-    readRepoFile("supabase/migrations/20261204100000_gms_replacement_request_exact_schedule_guard.sql"),
-    readRepoFile("supabase/migrations/20261204110000_gms_replacement_rpc_invoker_wrappers.sql"),
-    readRepoFile("supabase/migrations/20261204120000_gms_replacement_bundle_invoker_wrapper.sql"),
+    readRepoFile("supabase/migrations/20261204003831_gms_replacement_request_exact_schedule_guard.sql"),
+    readRepoFile("supabase/migrations/20261204010319_gms_replacement_rpc_invoker_wrappers.sql"),
+    readRepoFile("supabase/migrations/20261204010408_gms_replacement_bundle_invoker_wrapper.sql"),
   ]);
 
   assert(actions.includes("scheduleId: schedule.id"),

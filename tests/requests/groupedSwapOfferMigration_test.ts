@@ -41,7 +41,7 @@ Deno.test("admin grouped swap execution validates acceptance and performs one at
   }
 });
 
-const sameDayGroupedSwapMigration = await Deno.readTextFile("supabase/migrations/20261203172000_gms_same_day_grouped_servant_swap.sql");
+const sameDayGroupedSwapMigration = await Deno.readTextFile("supabase/migrations/20261203174346_gms_same_day_grouped_servant_swap.sql");
 
 Deno.test("servant grouped swap creation accepts the same date while excluding only the exchanged blocks from church conflicts", () => {
   const creatorStart = sameDayGroupedSwapMigration.indexOf("CREATE OR REPLACE FUNCTION gms_internal.create_grouped_swap_offer(");
@@ -208,7 +208,7 @@ Deno.test("grouped swap migrations are ordered after their prerequisite schema a
     "20261127112000_gms_grouped_swap_notifications_and_history_backfill.sql",
     "20261127113000_gms_grouped_swap_multi_service_invoker_wrapper.sql",
     "20261127114000_gms_grouped_swap_offer_creation_guard_and_notification.sql",
-    "20261203172000_gms_same_day_grouped_servant_swap.sql",
+    "20261203174346_gms_same_day_grouped_servant_swap.sql",
   ];
   const versions = orderedVersions.map((name) => Number(name.slice(0, 14)));
   for (let i = 1; i < versions.length; i++) {

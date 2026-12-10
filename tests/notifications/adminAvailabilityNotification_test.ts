@@ -7,7 +7,7 @@ function assert(condition: unknown, message: string): asserts condition {
 Deno.test("servant availability changes notify every administrator through the Inbox notification pipeline", async () => {
   const [migration, bulkMigration] = await Promise.all([
     Deno.readTextFile(new URL("../../supabase/migrations/20261125140000_gms_admin_availability_notifications.sql", import.meta.url)),
-    Deno.readTextFile(new URL("../../supabase/migrations/20261203171000_gms_bulk_availability_submission_groups.sql", import.meta.url)),
+    Deno.readTextFile(new URL("../../supabase/migrations/20261203174101_gms_bulk_availability_submission_groups.sql", import.meta.url)),
   ]);
   assert(migration.includes("AFTER INSERT OR UPDATE OF servant_id, service_date, status, notes"),
     "The notification trigger must cover new and changed dated availability.");
