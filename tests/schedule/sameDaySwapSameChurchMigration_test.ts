@@ -8,6 +8,11 @@ const migration = await Deno.readTextFile(
   new URL("../../supabase/migrations/20261210025600_gms_same_day_swap_private_same_church_fix.sql", import.meta.url),
 );
 
+Deno.test("same-church swap correction is a single transactional migration", () => {
+  assert(/^\\s*BEGIN;/m.test(migration), "The migration must start a transaction.");
+  assert(/COMMIT;\\s*$/.test(migration), "The migration must commit as one unit.");
+});
+
 Deno.test("final private same-day swap function permits same-church blocks without weakening single-church invariants", () => {
   const start = migration.indexOf(
     "CREATE OR REPLACE FUNCTION gms_internal.admin_swap_same_day_assignments(",
