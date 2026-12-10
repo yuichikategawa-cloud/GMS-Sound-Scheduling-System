@@ -157,8 +157,8 @@ Deno.test("preference and church-role edits share replacement eligibility locks"
   const monthlyAvailabilityLock = monthlyBody.indexOf("FOR v_availability_lock_key IN");
   if (
     monthlyStart < 0 || monthlyEnd < 0 ||
-    !monthlyBody.includes("v_conflict_lock_key bigint") ||
-    !monthlyBody.includes("v_availability_lock_key integer") ||
+    !eligibilityEditMigration.includes("v_conflict_lock_key bigint") ||
+    !eligibilityEditMigration.includes("v_availability_lock_key integer") ||
     monthlyConflictLock < 0 ||
     monthlyAvailabilityLock <= monthlyConflictLock ||
     !monthlyBody.includes("ORDER BY lock_key") ||
