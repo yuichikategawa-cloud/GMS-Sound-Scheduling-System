@@ -149,12 +149,41 @@ Deno.test("preference and church-role edits share replacement eligibility locks"
   }
 
   const monthlyStart = eligibilityEditMigration.indexOf(
-    "v_replacement text := $replacement$  -- Preference and church-qualification writes",
+    "v_lock_replacement text := $lock_replacement$",
   );
-  const monthlyEnd = eligibilityEditMigration.indexOf("$replacement$;", monthlyStart);
+  const monthlyEnd = eligibilityEditMigration.indexOf("END;\n$patch$;", monthlyStart);
   const monthlyBody = eligibilityEditMigration.slice(monthlyStart, monthlyEnd);
-  if (monthlyStart < 0 || monthlyEnd < 0 || monthlyBody.includes("LOCK TABLE")) {
-    throw new Error("Monthly plan must use per-servant locks, not a table-wide preference lock.");
+  const monthlyConflictLock = monthlyBody.indexOf("FOR v_conflict_lock_key IN");
+  const monthlyAvailabilityLock = monthlyBody.indexOf("FOR v_availability_lock_key IN");
+  if (
+    monthlyStart < 0 || monthlyEnd < 0 ||
+    !monthlyBody.includes("v_conflict_lock_key bigint") ||
+    !monthlyBody.includes("v_availability_lock_key integer") ||
+    monthlyConflictLock < 0 ||
+    monthlyAvailabilityLock <= monthlyConflictLock ||
+    !monthlyBody.includes("ORDER BY lock_key") ||
+    !monthlyBody.includes("pg_advisory_xact_lock(6172027, v_availability_lock_key)")
+  ) {
+    throw new Error("Monthly plan must acquire all conflict keys, then availability keys, in global lock-key order.");
+  }
+
+  const tableLockReplacementStart = eligibilityEditMigration.indexOf(
+    "v_table_replacement text := $table_replacement$",
+  );
+  const tableLockReplacementEnd = eligibilityEditMigration.indexOf(
+    "$table_replacement$;",
+    tableLockReplacementStart,
+  );
+  const tableLockReplacement = eligibilityEditMigration.slice(
+    tableLockReplacementStart,
+    tableLockReplacementEnd,
+  );
+  if (
+    tableLockReplacementStart < 0 ||
+    tableLockReplacementEnd < 0 ||
+    tableLockReplacement.includes("LOCK TABLE")
+  ) {
+    throw new Error("Monthly plan must remove the table-wide preference lock.");
   }
 
   const roleStart = eligibilityEditMigration.indexOf(
