@@ -117,6 +117,8 @@ Deno.test("all scheduling writes acquire a transaction mutex before row-level wo
   for (const fragment of [
     "CREATE OR REPLACE FUNCTION gms_internal.acquire_scheduling_write_mutex()",
     "pg_catalog.pg_advisory_xact_lock(6172028, 1)",
+    "GRANT EXECUTE ON FUNCTION gms_internal.acquire_scheduling_write_mutex()",
+    "TO authenticated, service_role",
     "CREATE OR REPLACE FUNCTION gms_internal.serialize_scheduling_table_write()",
     "BEFORE INSERT OR UPDATE OR DELETE ON public.%I",
     "FOR EACH STATEMENT",
@@ -140,6 +142,9 @@ Deno.test("all scheduling writes acquire a transaction mutex before row-level wo
     "public.request_availability_removal(uuid)",
     "public.admin_review_availability_removal(uuid,boolean)",
     "public.auto_confirm_d1_assignments()",
+    "v_anchor text := $anchor$  SELECT role",
+    "WHERE id = p_user_id",
+    "FOR SHARE;$replacement$",
   ]) {
     if (!eligibilityEditMigration.includes(fragment)) {
       throw new Error("Transaction-wide scheduling serialization is missing: " + fragment);
@@ -160,8 +165,6 @@ Deno.test("all scheduling writes acquire a transaction mutex before row-level wo
     "availability_removal_requests",
     "service_templates",
     "locations",
-    "member_profiles",
-    "profiles",
   ]) {
     if (!eligibilityEditMigration.includes("'" + table + "'")) {
       throw new Error("The transaction mutex must cover public." + table);
