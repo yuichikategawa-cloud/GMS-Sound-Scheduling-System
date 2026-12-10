@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 
 const migration = await Deno.readTextFile(
-  "supabase/migrations/20261204150000_gms_replacement_approval_guardrails.sql",
+  "supabase/migrations/20261210025545_gms_replacement_approval_guardrails.sql",
 );
 
 Deno.test("final replacement approval migration preserves all bundle guardrails", () => {
