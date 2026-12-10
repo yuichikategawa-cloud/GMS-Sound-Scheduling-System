@@ -8,7 +8,7 @@
 - Exact base SHA: `15edd1d9fb5c799247616a0521258e34c9d67101`
 - Selected develop integration SHA: `3802e24ddce1bdecf11b5bea69997ab6cef0c356`
 - Included develop integration: PR #339, merged as `3802e24ddce1bdecf11b5bea69997ab6cef0c356`
-- Status: 31 application/source paths, all 13 PR #339 test paths, and both workflow updates have been selectively ported. Eight PR #339 migrations and one reviewed final replacement-approval guardrail migration are present as candidate SQL only. No database migration has been applied. Final-SHA checks and authenticated Preview QA remain outstanding.
+- Status: 31 application/source paths, all 13 PR #339 test paths, and both workflow updates have been selectively ported. Eight PR #339 migrations remain candidate SQL only. The final replacement guardrail and same-church correction have been applied to the existing Staging project only; their filenames now match the Staging ledger. Production remains untouched. Final-SHA checks passed; authenticated Preview QA remains outstanding.
 
 ## Branch policy
 
@@ -75,7 +75,7 @@ Review each diff and retain Production-specific assertions and protections. Add 
 
 ### Database migration package — source present, not applied
 
-The live Production crosswalk is complete at the catalog and migration-ledger level. Eight PR #339 migrations are included in the candidate, along with a new final guardrail migration. They are source files only; none has been applied to Production or Staging.
+The live Production crosswalk is complete at the catalog and migration-ledger level. Eight PR #339 migrations are included as source files only. The final replacement guardrail and same-church swap correction have been applied to Staging only, under ledger versions `20261210025545` and `20261210025600`. No candidate migration has been applied to Production.
 
 Included PR #339 migrations:
 
@@ -92,7 +92,8 @@ The original PR #339 file `20261204110500_gms_admin_replacement_invoker_wrapper_
 
 To make the final state explicit, the candidate adds:
 
-- `supabase/migrations/20261204150000_gms_replacement_approval_guardrails.sql`
+- `supabase/migrations/20261210025545_gms_replacement_approval_guardrails.sql`
+- `supabase/migrations/20261210025600_gms_same_day_swap_private_same_church_fix.sql`
 
 This migration reapplies the comprehensive bundle-aware resolver after `04130000`, including complete-bundle ownership and state validation, preference and availability checks, role qualification, no-consecutive-day and four-service limits, one atomic assignment update, and notifications to both servants. A dedicated test is added at `tests/requests/replacementApprovalGuardrailsMigration_test.ts` and wired into the Phase 1 workflow.
 
@@ -115,7 +116,7 @@ This migration reapplies the comprehensive bundle-aware resolver after `04130000
 - Same-day grouped-swap creation/execution is present; the executor uses serialized conflict locks and checks overlapping service windows.
 - The live private replacement resolver reads `assignment_ids`, but its current definition does not contain the stronger preference, recurring availability, no-consecutive-day, bundle-workload, or dual-notification checks. The later `04130000` definition is not equivalent to the unrecorded `04110500` source.
 
-**Migration decision:** the eight included PR migrations provide the missing Production columns, bulk availability workflow, exact-schedule guard, same-day grouped-swap behavior, and invoker wrappers. The additional `04150000` migration ensures that the final replacement-approval function retains the complete set of guardrails after the narrower `04130000` definition. This is a proposed sequence only; the full migration source checks, rollback-only SQL tests, Staging execution decision, backup status, and recovery plan remain release gates.
+**Migration decision:** the eight included PR migrations provide the missing Production columns, bulk availability workflow, exact-schedule guard, same-day grouped-swap behavior, and invoker wrappers. The additional `04150000` migration ensures that the final replacement-approval function retains the complete set of guardrails after the narrower `04130000` definition. The two final migrations were applied in order to the existing Staging project and verified with live catalog checks and passing CI source regressions. The other eight PR #339 migrations remain unapplied to Staging and Production. Production backup status and recovery planning remain release gates.
 
 ## Explicit exclusions / safeguards
 
@@ -131,7 +132,7 @@ This migration reapplies the comprehensive bundle-aware resolver after `04130000
 - All 31 application/source paths from PR #339 are selectively ported from the Production `main` baseline using their PR patches, not by replacing full files from `develop`.
 - All 13 PR #339 test paths are ported. Existing Production-specific tests and migration files remain in the candidate tree.
 - Both PR #339 workflow files retain the Production workflow content; only relevant test commands have been inserted.
-- All eight selected PR migrations and the final `04150000` guardrail migration are source-only. No SQL has been executed against either database during this release-candidate preparation.
+- The eight selected PR #339 migrations remain source-only. The final replacement guardrail and same-church swap correction were applied to Staging only; their filenames now match the exact ledger versions (`20261210025545` and `20261210025600`). No candidate migration has been applied to Production.
 - Main-only migrations and historical release documents have not been deleted or rewritten.
 
 Remaining gates:
