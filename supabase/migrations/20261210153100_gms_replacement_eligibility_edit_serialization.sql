@@ -147,7 +147,7 @@ BEGIN
     v_patched_definition := pg_catalog.regexp_replace(
       v_definition,
       pg_catalog.chr(10) || '([[:blank:]]*BEGIN[[:blank:]]*)' || pg_catalog.chr(10),
-      E'\\\\1  PERFORM gms_internal.acquire_scheduling_write_mutex();' || pg_catalog.chr(10),
+      E'\\1  PERFORM gms_internal.acquire_scheduling_write_mutex();' || pg_catalog.chr(10),
       'i'
     );
 
