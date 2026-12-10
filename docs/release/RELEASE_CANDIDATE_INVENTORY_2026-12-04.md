@@ -73,7 +73,7 @@ This candidate starts from Production `main`. Do not merge or replace the comple
 
 Review each diff and retain Production-specific assertions and protections. Add only validated develop checks.
 
-### Database migration package — source present, not applied
+### Database migration package — Staging-verified final migrations; Production unapplied
 
 The live Production crosswalk is complete at the catalog and migration-ledger level. Eight PR #339 migrations are included as source files only. The final replacement guardrail and same-church swap correction have been applied to Staging only, under ledger versions `20261210025545` and `20261210025600`. No candidate migration has been applied to Production.
 
@@ -95,7 +95,7 @@ To make the final state explicit, the candidate adds:
 - `supabase/migrations/20261210025545_gms_replacement_approval_guardrails.sql`
 - `supabase/migrations/20261210025600_gms_same_day_swap_private_same_church_fix.sql`
 
-This migration reapplies the comprehensive bundle-aware resolver after `04130000`, including complete-bundle ownership and state validation, preference and availability checks, role qualification, no-consecutive-day and four-service limits, one atomic assignment update, and notifications to both servants. A dedicated test is added at `tests/requests/replacementApprovalGuardrailsMigration_test.ts` and wired into the Phase 1 workflow.
+The replacement guardrail migration reapplies the comprehensive bundle-aware resolver after `04130000`, including complete-bundle ownership and state validation, preference and availability checks, role qualification, no-consecutive-day and four-service limits, one atomic assignment update, and notifications to both servants. A dedicated test is added at `tests/requests/replacementApprovalGuardrailsMigration_test.ts` and wired into the Phase 1 workflow.
 
 ### Read-only Production / Staging schema and ledger crosswalk
 
@@ -112,11 +112,12 @@ This migration reapplies the comprehensive bundle-aware resolver after `04130000
 **Staging** (existing project `uurgomjrsvzfmcpsnitu`):
 
 - Eight of the nine original PR #339 migration filenames have corresponding ledger entries; `20261204110500` has no separate entry.
+- The final replacement guardrail and same-church swap correction are recorded as Staging ledger versions `20261210025545` and `20261210025600`, respectively. Their repository filenames have been renamed to match these exact versions so future Supabase CLI migration status/push operations do not treat them as pending replays.
 - The two missing Production columns and the grouped availability index are present. The bulk availability statement triggers and function are also present.
 - Same-day grouped-swap creation/execution is present; the executor uses serialized conflict locks and checks overlapping service windows.
 - The live private replacement resolver reads `assignment_ids`, but its current definition does not contain the stronger preference, recurring availability, no-consecutive-day, bundle-workload, or dual-notification checks. The later `04130000` definition is not equivalent to the unrecorded `04110500` source.
 
-**Migration decision:** the eight included PR migrations provide the missing Production columns, bulk availability workflow, exact-schedule guard, same-day grouped-swap behavior, and invoker wrappers. The additional `04150000` migration ensures that the final replacement-approval function retains the complete set of guardrails after the narrower `04130000` definition. The two final migrations were applied in order to the existing Staging project and verified with live catalog checks and passing CI source regressions. The other eight PR #339 migrations remain unapplied to Staging and Production. Production backup status and recovery planning remain release gates.
+**Migration decision:** the eight included PR migrations provide the missing Production columns, bulk availability workflow, exact-schedule guard, same-day grouped-swap behavior, and invoker wrappers. The final replacement-approval migration (`20261210025545`) ensures that the function retains the complete set of guardrails after the narrower `04130000` definition. The same-church swap correction (`20261210025600`) follows it in migration order. The two final migrations (`20261210025545`, then `20261210025600`) were applied in order to the existing Staging project and verified with live catalog checks and passing CI source regressions. The other eight PR #339 migrations remain unapplied to Staging and Production. Production backup status and recovery planning remain release gates.
 
 ## Explicit exclusions / safeguards
 
