@@ -61,7 +61,9 @@ DECLARE
     'grouped_swap_offer_items',
     'availability_removal_requests',
     'service_templates',
-    'locations'
+    'locations',
+    'member_profiles',
+    'profiles'
   ];
 BEGIN
   FOREACH v_table IN ARRAY v_tables LOOP
@@ -119,7 +121,10 @@ DECLARE
     'public.create_replacement_request_bundle(uuid,uuid[],text)',
     'public.request_availability_removal(uuid)',
     'public.admin_review_availability_removal(uuid,boolean)',
-    'public.auto_confirm_d1_assignments()'
+    'public.auto_confirm_d1_assignments()',
+    'public.cleanup_expired_servant_availability()',
+    'public.handle_new_user()',
+    'public.sync_member_profile_name()'
   ];
 BEGIN
   FOREACH v_signature IN ARRAY v_signatures LOOP
