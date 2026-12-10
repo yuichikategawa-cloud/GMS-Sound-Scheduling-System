@@ -107,3 +107,63 @@ Deno.test("replacement approval takes conflict and availability locks before pro
     throw new Error("Authenticated execution grant is missing.");
   }
 });
+
+
+const eligibilityEditMigration = await Deno.readTextFile(
+  "supabase/migrations/20261210153100_gms_replacement_eligibility_edit_serialization.sql",
+);
+
+Deno.test("preference and church-role edits share replacement eligibility locks", () => {
+  const required = [
+    "CREATE OR REPLACE FUNCTION gms_internal.lock_servant_eligibility_config_write()",
+    "PERFORM public.gms_lock_availability_servants(",
+    "CREATE TRIGGER gms_lock_serving_preferences_before_write",
+    "CREATE TRIGGER gms_lock_servant_location_roles_before_write",
+    "BEFORE INSERT OR UPDATE OR DELETE ON public.servant_serving_preferences",
+    "BEFORE INSERT OR UPDATE OR DELETE ON public.servant_location_roles",
+    "PERFORM public.gms_lock_availability_servants(v_source.id, p_servant_id)",
+    "PERFORM public.gms_lock_availability_servants(NULL, p_servant_id)",
+    "PERFORM public.gms_lock_availability_servants(NULL, NEW.servant_id)",
+    "pg_catalog.pg_advisory_xact_lock(v_lock_key)",
+    "ORDER BY lock_key",
+    "gms_internal.admin_merge_servant_records(uuid,uuid,boolean,jsonb,boolean)",
+    "gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)",
+    "LOCK TABLE public.servant_serving_preferences IN SHARE MODE",
+  ];
+  for (const fragment of required) {
+    if (!eligibilityEditMigration.includes(fragment)) {
+      throw new Error("Eligibility serialization migration is missing: " + fragment);
+    }
+  }
+
+  const mergeStart = eligibilityEditMigration.indexOf(
+    "v_body_replacement text := $body_replacement$",
+  );
+  const mergeEnd = eligibilityEditMigration.indexOf("$body_replacement$;", mergeStart);
+  const mergeBody = eligibilityEditMigration.slice(mergeStart, mergeEnd);
+  const conflictLock = mergeBody.indexOf("FOR v_lock_key IN");
+  const availabilityLock = mergeBody.indexOf("gms_lock_availability_servants");
+  if (mergeStart < 0 || mergeEnd < 0 || conflictLock < 0 ||
+      availabilityLock <= conflictLock) {
+    throw new Error("Servant merge must acquire all conflict keys before availability locks.");
+  }
+
+  const monthlyStart = eligibilityEditMigration.indexOf(
+    "v_replacement text := $replacement$  -- Preference and church-qualification writes",
+  );
+  const monthlyEnd = eligibilityEditMigration.indexOf("$replacement$;", monthlyStart);
+  const monthlyBody = eligibilityEditMigration.slice(monthlyStart, monthlyEnd);
+  if (monthlyStart < 0 || monthlyEnd < 0 || monthlyBody.includes("LOCK TABLE")) {
+    throw new Error("Monthly plan must use per-servant locks, not a table-wide preference lock.");
+  }
+
+  const roleStart = eligibilityEditMigration.indexOf(
+    "v_replacement text := $replacement$BEGIN\n  -- The cross-location and overlap guards",
+  );
+  const roleEnd = eligibilityEditMigration.indexOf("$replacement$;", roleStart);
+  const roleBody = eligibilityEditMigration.slice(roleStart, roleEnd);
+  if (roleStart < 0 || roleEnd < 0 ||
+      roleBody.indexOf("gms_lock_availability_servants") > roleBody.indexOf("SELECT s.location_id")) {
+    throw new Error("The assignment role guard must lock before reading qualifications.");
+  }
+});
