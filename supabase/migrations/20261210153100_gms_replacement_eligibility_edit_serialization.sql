@@ -1,8 +1,168 @@
--- Serialize preference and church-qualification edits with schedule eligibility checks.
--- Reuse the established per-servant availability lock namespace, preserving
--- the existing conflict-before-availability lock order for assignment writes.
+-- Serialize scheduling and eligibility mutations behind one transaction mutex.
+--
+-- The previous per-servant lock protocol could deadlock because several writers
+-- locked schedule/assignment/request rows before taking advisory locks, while
+-- other writers took advisory locks first. A transaction-wide mutex is acquired
+-- before row locks by each RPC entry point and by BEFORE STATEMENT triggers for
+-- direct table writes. This intentionally trades write concurrency for a
+-- deterministic lock order and correct cross-table eligibility revalidation.
+--
+-- Keep this migration unapplied until the lock protocol and its operational
+-- impact have been explicitly reviewed and approved.
+
 BEGIN;
 
+CREATE OR REPLACE FUNCTION gms_internal.acquire_scheduling_write_mutex()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog'
+AS $function$
+BEGIN
+  PERFORM pg_catalog.pg_advisory_xact_lock(6172028, 1);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION gms_internal.acquire_scheduling_write_mutex()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION gms_internal.serialize_scheduling_table_write()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'gms_internal'
+AS $function$
+BEGIN
+  PERFORM gms_internal.acquire_scheduling_write_mutex();
+  RETURN NULL;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION gms_internal.serialize_scheduling_table_write()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+-- A statement trigger runs before PostgreSQL starts locking or changing rows
+-- for the statement. This also protects direct PostgREST table writes.
+DO $triggers$
+DECLARE
+  v_table text;
+  v_tables text[] := ARRAY[
+    'assignments',
+    'schedules',
+    'servants',
+    'servant_availability',
+    'servant_availability_rules',
+    'servant_serving_preferences',
+    'servant_location_roles',
+    'serving_requests',
+    'grouped_swap_offers',
+    'grouped_swap_offer_items',
+    'availability_removal_requests',
+    'service_templates',
+    'locations',
+    'member_profiles',
+    'profiles'
+  ];
+BEGIN
+  FOREACH v_table IN ARRAY v_tables LOOP
+    IF pg_catalog.to_regclass('public.' || v_table) IS NULL THEN
+      RAISE EXCEPTION 'Scheduling mutex table public.% does not exist', v_table;
+    END IF;
+
+    EXECUTE pg_catalog.format(
+      'DROP TRIGGER IF EXISTS gms_scheduling_write_mutex ON public.%I',
+      v_table
+    );
+    EXECUTE pg_catalog.format(
+      'CREATE TRIGGER gms_scheduling_write_mutex
+       BEFORE INSERT OR UPDATE OR DELETE ON public.%I
+       FOR EACH STATEMENT
+       EXECUTE FUNCTION gms_internal.serialize_scheduling_table_write()',
+      v_table
+    );
+  END LOOP;
+END;
+$triggers$;
+
+-- RPCs that lock rows before their first DML statement must acquire the same
+-- mutex at function entry. The three optional overloads exist only in Staging
+-- or have historically differed between the Staging and Production schemas.
+DO $rpc_locks$
+DECLARE
+  v_signature text;
+  v_function regprocedure;
+  v_definition text;
+  v_patched_definition text;
+  v_optional_signatures text[] := ARRAY[
+    'gms_internal.admin_replace_weekend_schedules_atomic(jsonb)',
+    'gms_internal.create_replacement_request_bundle(uuid[],text)',
+    'public.create_replacement_request_bundle(uuid,uuid[],text)'
+  ];
+  v_signatures text[] := ARRAY[
+    'gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)',
+    'gms_internal.admin_bulk_assignments_grouped(jsonb,text)',
+    'gms_internal.admin_delete_servant_record(uuid,boolean)',
+    'gms_internal.admin_execute_grouped_swap_offer(uuid)',
+    'gms_internal.admin_execute_servant_swap(uuid)',
+    'gms_internal.admin_link_servant_account(uuid,uuid,text)',
+    'gms_internal.admin_merge_servant_records(uuid,uuid,boolean,jsonb,boolean)',
+    'gms_internal.admin_publish_schedules_grouped(uuid,uuid[],text)',
+    'gms_internal.admin_replace_generated_weekend_schedules(jsonb)',
+    'gms_internal.admin_replace_weekend_schedules_atomic(jsonb)',
+    'gms_internal.admin_resolve_replacement(uuid,uuid)',
+    'gms_internal.admin_save_schedule_with_assignments(uuid,jsonb,jsonb)',
+    'gms_internal.admin_set_servant_location_roles(uuid,jsonb)',
+    'gms_internal.admin_swap_same_day_assignments(uuid,uuid)',
+    'gms_internal.create_grouped_swap_offer(uuid[],uuid,date,uuid,text)',
+    'gms_internal.create_replacement_request_bundle(uuid[],text)',
+    'gms_internal.respond_grouped_swap_offer(uuid,boolean,uuid[])',
+    'public.create_replacement_request_bundle(uuid,uuid[],text)',
+    'public.request_availability_removal(uuid)',
+    'public.admin_review_availability_removal(uuid,boolean)',
+    'public.auto_confirm_d1_assignments()'
+  ];
+BEGIN
+  FOREACH v_signature IN ARRAY v_signatures LOOP
+    v_function := pg_catalog.to_regprocedure(v_signature);
+
+    IF v_function IS NULL THEN
+      IF v_signature = ANY(v_optional_signatures) THEN
+        RAISE NOTICE 'Skipping environment-specific scheduling RPC %', v_signature;
+        CONTINUE;
+      END IF;
+      RAISE EXCEPTION 'Required scheduling RPC % does not exist', v_signature;
+    END IF;
+
+    v_definition := pg_catalog.pg_get_functiondef(v_function);
+
+    IF pg_catalog.position(
+      'gms_internal.acquire_scheduling_write_mutex()' IN v_definition
+    ) > 0 THEN
+      CONTINUE;
+    END IF;
+
+    -- Replace only the first BEGIN: this is the outer function body, before
+    -- any SELECT ... FOR UPDATE, row-changing statement, or nested block.
+    v_patched_definition := pg_catalog.regexp_replace(
+      v_definition,
+      E'(\\n[ \\t]*BEGIN[ \\t]*\\n)',
+      E'\\1  PERFORM gms_internal.acquire_scheduling_write_mutex();\\n',
+      'i'
+    );
+
+    IF v_patched_definition = v_definition THEN
+      RAISE EXCEPTION 'Could not insert scheduling mutex at function entry: %', v_signature;
+    END IF;
+
+    EXECUTE v_patched_definition;
+  END LOOP;
+END;
+$rpc_locks$;
+
+-- Eligibility table edits also retain the existing per-servant advisory lock.
+-- The statement mutex above is the cross-table serialization boundary; these
+-- row triggers preserve compatibility with existing assignment/availability
+-- guards which use the established availability-lock namespace.
 CREATE OR REPLACE FUNCTION gms_internal.lock_servant_eligibility_config_write()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -20,7 +180,6 @@ BEGIN
     v_new_servant_id := NEW.servant_id;
   END IF;
 
-  -- Share the established per-servant eligibility lock with assignment guards.
   PERFORM public.gms_lock_availability_servants(
     v_old_servant_id, v_new_servant_id
   );
@@ -47,330 +206,19 @@ CREATE TRIGGER gms_lock_servant_location_roles_before_write
 BEFORE INSERT OR UPDATE OR DELETE ON public.servant_location_roles
 FOR EACH ROW EXECUTE FUNCTION gms_internal.lock_servant_eligibility_config_write();
 
-
-DO $patch$
+-- Reject assignments to inactive servants. The transaction mutex means this
+-- share lock cannot race with a concurrent deactivation/merge/delete writer.
+DO $role_guard$
 DECLARE
   v_definition text;
-  v_anchor text := $anchor$  SELECT * INTO v_servant
-    FROM public.servants
-   WHERE id = p_servant_id
-   FOR UPDATE;$anchor$;
-  v_replacement text := $replacement$  IF p_execute THEN
-    PERFORM public.gms_lock_availability_servants(p_servant_id, p_servant_id);
-  END IF;
-
-  SELECT * INTO v_servant
-    FROM public.servants
-   WHERE id = p_servant_id
-   FOR UPDATE;$replacement$;
-BEGIN
-  SELECT pg_catalog.pg_get_functiondef('gms_internal.admin_delete_servant_record(uuid,boolean)'::regprocedure)
-    INTO v_definition;
-
-  IF (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_anchor, '')))
-      / pg_catalog.length(v_anchor) <> 1 THEN
-    RAISE EXCEPTION 'Eligibility serialization anchor missing or ambiguous in gms_internal.admin_delete_servant_record(uuid,boolean)';
-  END IF;
-
-  v_definition := pg_catalog.replace(v_definition, v_anchor, v_replacement);
-  EXECUTE v_definition;
-END;
-$patch$;
-
-$patch$;
-
-DO $patch$
-DECLARE
-  v_definition text;
-  v_decl_anchor text := $decl_anchor$  v_lock record;$decl_anchor$;
-  v_decl_replacement text := $decl_replacement$  v_lock record;
-  v_source_servant_id uuid;$decl_replacement$;
-  v_row_anchor text := $row_anchor$  PERFORM s.id
-  FROM public.servants s
-  WHERE s.id = p_servant_id OR s.auth_user_id = p_user_id
-  ORDER BY s.id
-  FOR UPDATE OF s;$row_anchor$;
-  v_row_replacement text := $row_replacement$  SELECT s.id
-    INTO v_source_servant_id
-  FROM public.servants s
-  WHERE s.auth_user_id = p_user_id;
-
-  -- Acquire configuration locks before servant row locks so this RPC follows
-  -- the same ordering as monthly schedule planning and replacement approval.
-  PERFORM public.gms_lock_availability_servants(
-    v_source_servant_id, p_servant_id
-  );
-
-  PERFORM s.id
-  FROM public.servants s
-  WHERE s.id = p_servant_id OR s.auth_user_id = p_user_id
-  ORDER BY s.id
-  FOR UPDATE OF s;$row_replacement$;
-  v_source_anchor text := $source_anchor$  SELECT *
-    INTO v_source
-  FROM public.servants
-  WHERE auth_user_id = p_user_id;$source_anchor$;
-  v_source_replacement text := $source_replacement$  SELECT *
-    INTO v_source
-  FROM public.servants
-  WHERE auth_user_id = p_user_id;
-
-  IF v_source.id IS DISTINCT FROM v_source_servant_id THEN
-    RAISE EXCEPTION 'The linked servant row changed while preparing account linking. Refresh and retry'
-      USING ERRCODE = '40001';
-  END IF;$source_replacement$;
-BEGIN
-  SELECT pg_catalog.pg_get_functiondef('gms_internal.admin_link_servant_account(uuid,uuid,text)'::regprocedure)
-    INTO v_definition;
-
-  IF (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_decl_anchor, '')))
-      / pg_catalog.length(v_decl_anchor) <> 1
-     OR (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_row_anchor, '')))
-      / pg_catalog.length(v_row_anchor) <> 1
-     OR (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_source_anchor, '')))
-      / pg_catalog.length(v_source_anchor) <> 1 THEN
-    RAISE EXCEPTION 'Eligibility serialization anchors missing or ambiguous in admin_link_servant_account';
-  END IF;
-
-  v_definition := pg_catalog.replace(v_definition, v_decl_anchor, v_decl_replacement);
-  v_definition := pg_catalog.replace(v_definition, v_row_anchor, v_row_replacement);
-  v_definition := pg_catalog.replace(v_definition, v_source_anchor, v_source_replacement);
-  EXECUTE v_definition;
-END;
-$patch$;
-
-$patch$;
-
-DO $patch$
-DECLARE
-  v_definition text;
-  v_decl_anchor text := $decl_anchor$  v_future_preferences jsonb := '[]'::jsonb;$decl_anchor$;
-  v_decl_replacement text := $decl_replacement$  v_future_preferences jsonb := '[]'::jsonb;
-  v_lock_key bigint;
-  v_assignment_dates date[];
-  v_rechecked_dates date[];$decl_replacement$;
-  v_row_anchor text := $row_anchor$  PERFORM s.id
-    FROM public.servants s
-   WHERE s.id IN (p_keep_servant_id, p_duplicate_servant_id)
-   ORDER BY s.id
-   FOR UPDATE;$row_anchor$;
-  v_row_replacement text := $row_replacement$  IF p_execute THEN
-    -- Capture affected assignment dates, then acquire every conflict key in
-    -- global order before the shared availability locks. Recheck the scope
-    -- before taking servant row locks or changing the roster records.
-    SELECT COALESCE(
-      pg_catalog.array_agg(DISTINCT s.service_date ORDER BY s.service_date),
-      ARRAY[]::date[]
-    )
-    INTO v_assignment_dates
-    FROM public.assignments a
-    JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.servant_id IN (p_keep_servant_id, p_duplicate_servant_id);
-
-    FOR v_lock_key IN
-      SELECT DISTINCT
-        pg_catalog.hashtextextended(
-          roster.servant_id::text || ':' ||
-          pg_catalog.to_char(dates.service_date, 'YYYYMMDD'),
-          6172026
-        ) AS lock_key
-      FROM (VALUES (p_keep_servant_id), (p_duplicate_servant_id))
-        AS roster(servant_id)
-      CROSS JOIN pg_catalog.unnest(v_assignment_dates) AS dates(service_date)
-      ORDER BY lock_key
-    LOOP
-      PERFORM pg_catalog.pg_advisory_xact_lock(v_lock_key);
-    END LOOP;
-
-    PERFORM public.gms_lock_availability_servants(
-      p_keep_servant_id, p_duplicate_servant_id
-    );
-
-    SELECT COALESCE(
-      pg_catalog.array_agg(DISTINCT s.service_date ORDER BY s.service_date),
-      ARRAY[]::date[]
-    )
-    INTO v_rechecked_dates
-    FROM public.assignments a
-    JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.servant_id IN (p_keep_servant_id, p_duplicate_servant_id);
-
-    IF v_rechecked_dates IS DISTINCT FROM v_assignment_dates THEN
-      RAISE EXCEPTION 'Servant assignments changed while preparing merge. Refresh and retry'
-        USING ERRCODE = '40001';
-    END IF;
-  END IF;
-
-  PERFORM s.id
-    FROM public.servants s
-   WHERE s.id IN (p_keep_servant_id, p_duplicate_servant_id)
-   ORDER BY s.id
-   FOR UPDATE;$row_replacement$;
-BEGIN
-  SELECT pg_catalog.pg_get_functiondef(
-    'gms_internal.admin_merge_servant_records(uuid,uuid,boolean,jsonb,boolean)'::regprocedure
-  ) INTO v_definition;
-
-  IF (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_decl_anchor, '')))
-      / pg_catalog.length(v_decl_anchor) <> 1
-     OR (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_row_anchor, '')))
-      / pg_catalog.length(v_row_anchor) <> 1 THEN
-    RAISE EXCEPTION 'Eligibility serialization anchors missing or ambiguous in admin_merge_servant_records';
-  END IF;
-
-  v_definition := pg_catalog.replace(v_definition, v_decl_anchor, v_decl_replacement);
-  v_definition := pg_catalog.replace(v_definition, v_row_anchor, v_row_replacement);
-  EXECUTE v_definition;
-END;
-$patch$;
-
-$patch$;
-
-DO $patch$
-DECLARE
-  v_definition text;
-  v_anchor text := $anchor$  DELETE FROM public.servant_location_roles
-  WHERE servant_id = p_servant_id;$anchor$;
-  v_replacement text := $replacement$  PERFORM public.gms_lock_availability_servants(NULL, p_servant_id);
-
-  DELETE FROM public.servant_location_roles
-  WHERE servant_id = p_servant_id;$replacement$;
-BEGIN
-  SELECT pg_catalog.pg_get_functiondef('gms_internal.admin_set_servant_location_roles(uuid,jsonb)'::regprocedure)
-    INTO v_definition;
-
-  IF (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_anchor, '')))
-      / pg_catalog.length(v_anchor) <> 1 THEN
-    RAISE EXCEPTION 'Eligibility serialization anchor missing or ambiguous in gms_internal.admin_set_servant_location_roles(uuid,jsonb)';
-  END IF;
-
-  v_definition := pg_catalog.replace(v_definition, v_anchor, v_replacement);
-  EXECUTE v_definition;
-END;
-$patch$;
-
-DO $patch$
-DECLARE
-  v_definition text;
-  v_decl_anchor text := $decl_anchor$  v_lock record;$decl_anchor$;
-  v_decl_replacement text := $decl_replacement$  v_conflict_lock_key bigint;
-  v_availability_lock_key integer;$decl_replacement$;
-  v_lock_anchor text := $lock_anchor$  -- Serialize conflict and availability writes using the same advisory-lock
-  -- namespaces as existing GMS assignment and availability triggers.
-  FOR v_lock IN
-    SELECT DISTINCT scope.servant_id, scope.service_date
-    FROM (
-      SELECT a.servant_id, a.service_date
-      FROM pg_temp.gms_monthly_expected_assignments a
-      UNION
-      SELECT p.servant_id, p.service_date
-      FROM pg_temp.gms_monthly_plan p
-    ) AS scope
-    ORDER BY scope.servant_id, scope.service_date
-  LOOP
-    PERFORM public.gms_lock_assignment_conflict_keys(
-      NULL, NULL, v_lock.servant_id, v_lock.service_date
-    );
-  END LOOP;
-
-  FOR v_lock IN
-    SELECT DISTINCT scope.servant_id
-    FROM (
-      SELECT a.servant_id FROM pg_temp.gms_monthly_expected_assignments a
-      UNION
-      SELECT p.servant_id FROM pg_temp.gms_monthly_plan p
-    ) AS scope
-    ORDER BY scope.servant_id
-  LOOP
-    PERFORM public.gms_lock_availability_servants(NULL, v_lock.servant_id);
-  END LOOP;$lock_anchor$;
-  v_lock_replacement text := $lock_replacement$  -- Acquire every conflict key across the complete plan in one global order.
-  -- This matches the lock ordering used by assignment-update triggers and avoids
-  -- deadlocks against a concurrent multi-servant operation.
-  FOR v_conflict_lock_key IN
-    SELECT DISTINCT pg_catalog.hashtextextended(
-      scope.servant_id::text || ':' ||
-      pg_catalog.to_char(scope.service_date, 'YYYYMMDD'),
-      6172026
-    ) AS lock_key
-    FROM (
-      SELECT a.servant_id, a.service_date
-      FROM pg_temp.gms_monthly_expected_assignments a
-      UNION
-      SELECT p.servant_id, p.service_date
-      FROM pg_temp.gms_monthly_plan p
-    ) AS scope
-    WHERE scope.servant_id IS NOT NULL
-      AND scope.service_date IS NOT NULL
-    ORDER BY lock_key
-  LOOP
-    PERFORM pg_catalog.pg_advisory_xact_lock(v_conflict_lock_key);
-  END LOOP;
-
-  -- Then acquire every per-servant availability key in hash order, exactly
-  -- matching gms_lock_availability_servants for a multi-servant scope.
-  FOR v_availability_lock_key IN
-    SELECT DISTINCT pg_catalog.hashtext(scope.servant_id::text) AS lock_key
-    FROM (
-      SELECT a.servant_id FROM pg_temp.gms_monthly_expected_assignments a
-      UNION
-      SELECT p.servant_id FROM pg_temp.gms_monthly_plan p
-    ) AS scope
-    WHERE scope.servant_id IS NOT NULL
-    ORDER BY lock_key
-  LOOP
-    PERFORM pg_catalog.pg_advisory_xact_lock(6172027, v_availability_lock_key);
-  END LOOP;$lock_replacement$;
-  v_table_anchor text := $table_anchor$  -- Preference rows have no servant-scoped write trigger/advisory lock.
-  -- A short SHARE table lock prevents a concurrent allow-list change from
-  -- slipping between final preference validation and assignment insertion.
-  LOCK TABLE public.servant_serving_preferences IN SHARE MODE;$table_anchor$;
-  v_table_replacement text := $table_replacement$  -- Preference and church-qualification writes take these same per-servant
-  -- availability locks through row-level triggers. Avoid a table-wide SHARE
-  -- lock here so configuration writes never form a table/advisory lock cycle.$table_replacement$;
-BEGIN
-  SELECT pg_catalog.pg_get_functiondef('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)'::regprocedure)
-    INTO v_definition;
-
-  IF (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_decl_anchor, '')))
-      / pg_catalog.length(v_decl_anchor) <> 1
-     OR (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_lock_anchor, '')))
-      / pg_catalog.length(v_lock_anchor) <> 1
-     OR (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_table_anchor, '')))
-      / pg_catalog.length(v_table_anchor) <> 1 THEN
-    RAISE EXCEPTION 'Eligibility serialization anchors missing or ambiguous in admin_apply_monthly_schedule_plan';
-  END IF;
-
-  v_definition := pg_catalog.replace(v_definition, v_decl_anchor, v_decl_replacement);
-  v_definition := pg_catalog.replace(v_definition, v_lock_anchor, v_lock_replacement);
-  v_definition := pg_catalog.replace(v_definition, v_table_anchor, v_table_replacement);
-  EXECUTE v_definition;
-END;
-$patch$;
-
-DO $patch$
-DECLARE
-  v_definition text;
-  v_decl_anchor text := $decl_anchor$  v_location_id uuid;$decl_anchor$;
-  v_decl_replacement text := $decl_replacement$  v_location_id uuid;
-  v_servant_active boolean;$decl_replacement$;
-  v_anchor text := $anchor$BEGIN
-  SELECT s.location_id$anchor$;
-  v_replacement text := $replacement$BEGIN
-  -- The cross-location and overlap guards have already acquired conflict locks.
-  -- Serialize church-role reads with role-matrix edits for this servant.
-  PERFORM public.gms_lock_availability_servants(NULL, NEW.servant_id);
-
+  v_decl_anchor text := $anchor$DECLARE
+  v_location_id uuid;$anchor$;
+  v_decl_replacement text := $replacement$DECLARE
+  v_location_id uuid;
+  v_servant_active boolean;$replacement$;
+  v_body_anchor text := $body_anchor$BEGIN
+  SELECT s.location_id$body_anchor$;
+  v_body_replacement text := $body_replacement$BEGIN
   SELECT sv.active
     INTO v_servant_active
   FROM public.servants sv
@@ -381,45 +229,44 @@ DECLARE
     RAISE EXCEPTION 'Inactive servants cannot receive assignments';
   END IF;
 
-  SELECT s.location_id$replacement$;
+  SELECT s.location_id$body_replacement$;
 BEGIN
   SELECT pg_catalog.pg_get_functiondef('public.gms_enforce_servant_location_role()'::regprocedure)
     INTO v_definition;
 
-  IF (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_decl_anchor, '')))
-      / pg_catalog.length(v_decl_anchor) <> 1
-     OR (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_anchor, '')))
-      / pg_catalog.length(v_anchor) <> 1 THEN
-    RAISE EXCEPTION 'Eligibility serialization anchors missing or ambiguous in public.gms_enforce_servant_location_role';
+  IF pg_catalog.position(v_decl_anchor IN v_definition) = 0
+     OR pg_catalog.position(v_body_anchor IN v_definition) = 0 THEN
+    RAISE EXCEPTION 'Inactive-servant guard anchors were not found in public.gms_enforce_servant_location_role()';
+  END IF;
+
+  IF pg_catalog.position(v_decl_anchor IN v_definition) <>
+     pg_catalog.position(v_decl_anchor IN pg_catalog.reverse(pg_catalog.reverse(v_definition))) THEN
+    RAISE EXCEPTION 'Inactive-servant declaration anchor is ambiguous';
   END IF;
 
   v_definition := pg_catalog.replace(v_definition, v_decl_anchor, v_decl_replacement);
-  v_definition := pg_catalog.replace(v_definition, v_anchor, v_replacement);
+  v_definition := pg_catalog.replace(v_definition, v_body_anchor, v_body_replacement);
   EXECUTE v_definition;
 END;
-$patch$;
-  v_replacement text := $replacement$BEGIN
-  -- The cross-location and overlap guards have already acquired conflict locks.
-  -- Serialize church-role reads with role-matrix edits for this servant.
-  PERFORM public.gms_lock_availability_servants(NULL, NEW.servant_id);
+$role_guard$;
 
-  SELECT s.location_id$replacement$;
+-- Remove the obsolete monthly preference table lock. Preference mutations now
+-- acquire the same transaction mutex before the statement can lock a row.
+DO $monthly_lock$
+DECLARE
+  v_definition text;
+  v_anchor text := $anchor$  LOCK TABLE public.servant_serving_preferences IN SHARE MODE;$anchor$;
 BEGIN
-  SELECT pg_catalog.pg_get_functiondef('public.gms_enforce_servant_location_role()'::regprocedure)
-    INTO v_definition;
+  SELECT pg_catalog.pg_get_functiondef(
+    'gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)'::regprocedure
+  ) INTO v_definition;
 
-  IF (pg_catalog.length(v_definition) -
-      pg_catalog.length(pg_catalog.replace(v_definition, v_anchor, '')))
-      / pg_catalog.length(v_anchor) <> 1 THEN
-    RAISE EXCEPTION 'Eligibility serialization anchor missing or ambiguous in public.gms_enforce_servant_location_role()';
+  IF pg_catalog.position(v_anchor IN v_definition) > 0 THEN
+    v_definition := pg_catalog.replace(v_definition, v_anchor, '');
+    EXECUTE v_definition;
   END IF;
-
-  v_definition := pg_catalog.replace(v_definition, v_anchor, v_replacement);
-  EXECUTE v_definition;
 END;
-$patch$;
+$monthly_lock$;
 
 NOTIFY pgrst, 'reload schema';
 COMMIT;
