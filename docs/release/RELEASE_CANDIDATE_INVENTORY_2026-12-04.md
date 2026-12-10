@@ -157,53 +157,26 @@ Remaining gates:
 4. Complete human review of the full release diff and ordered migration package. No merge to `main`, Production migration, or Production deployment without separate explicit approval.
 
 
-## Latest replacement-approval concurrency continuation — 2026-12-10
+## Transaction-wide scheduling writer serialization candidate — 2026-12-10 (branch only; Staging not applied)
 
-The earlier pre-lock validation finding has been partially addressed on the release branch and verified in the existing Staging project:
+The read-only Staging lock-graph review found incompatible row/advisory lock order among schedule publication, schedule save, generated weekend replacement, bulk assignment, replacement approval, swap approval, and servant/account lifecycle writers. The earlier per-servant lock proposal was not sufficient to prove a consistent hierarchy.
 
-- Added `supabase/migrations/20261210135219_gms_replacement_approval_serialized_revalidation.sql`.
-- Staging ledger version `20261210135219` is present, and the live private resolver definition matches the new migration's lock/revalidation sequence.
-- The resolver now reads only the seed assignment/schedule to determine lock scope, acquires all requester/candidate source-date and candidate adjacent-date conflict keys in one globally sorted pass, acquires the established availability locks, locks related schedules/assignments in stable ID order, and re-reads the seed and complete requester bundle before running the workload and adjacent-day validations.
-- Existing dated-availability and recurring-availability write triggers call the same availability lock helper. Those writes therefore serialize with replacement approval.
-- Added regression coverage to `tests/requests/replacementApprovalGuardrailsMigration_test.ts` to enforce the conflict-lock → availability-lock → schedule/assignment-row-lock → post-lock reread → bundle/workload/adjacent-day validation order, and to ensure the existing eligibility guards remain in the resolver.
-- No Production database changes or Preview deployment were made.
+The branch candidate now replaces that incomplete approach with a deliberately coarse transaction-wide mutex:
 
-**Residual concurrency gate — not closed:** the live Staging catalog has no DML triggers on `servant_serving_preferences` or `servant_location_roles` that acquire the same availability lock namespace. Their writes are therefore not demonstrated to serialize with the resolver's preference and role-qualification reads. The assignment update guards still re-check some eligibility constraints during assignment writes, but that is not proof that concurrent preference/qualification edits cannot race with approval. These two edit paths require a separate design review and regression strategy before the replacement-approval concurrency gate can be marked closed.
+- Migration: `supabase/migrations/20261210153100_gms_replacement_eligibility_edit_serialization.sql`.
+- Regression test: `tests/requests/replacementApprovalGuardrailsMigration_test.ts`.
+- New helper: `gms_internal.acquire_scheduling_write_mutex()`, taking transaction advisory lock `(6172028, 1)`.
+- BEFORE STATEMENT triggers acquire the mutex before row locks for direct writes to assignments, schedules, servants, dated and recurring availability, serving preferences, church-role qualifications, serving requests, grouped swap offers and items, availability-removal requests, service templates, locations, member profiles, and profiles.
+- Dynamic function-entry patches acquire the same mutex before preflight reads or explicit row locks in the known scheduling, replacement, swap, servant-management, availability-removal, D-1 confirmation, signup, profile-sync, and expired-availability-cleanup functions.
+- Environment-specific RPCs are marked optional only where read-only catalog checks confirmed they are absent from Production. All mandatory signatures exist in both Staging and Production.
+- The patch normalizes CRLF line endings before modifying `pg_get_functiondef` output. A read-only PostgreSQL expression simulation against the actual Staging and Production function definitions confirmed the entry call is inserted after the outer PL/pgSQL `BEGIN`, with no literal backreference. The guarded role-guard, account-link, and monthly-plan anchors each occurred exactly once in both projects.
+- The candidate retains the per-servant availability-lock triggers on preference and role edits and the inactive-servant assignment guard. It removes the monthly plan's table-wide preference SHARE lock.
+- All target tables exist in both environments, and the new trigger names were absent in both catalogs at the time of inspection.
+- **Performance trade-off:** this is intentionally conservative and serializes writes across unrelated servants/dates within the covered scheduling/eligibility domain. Measure write latency and throughput in Staging before considering promotion.
+- **Not applied to Staging or Production:** migration `20261210153100` remains branch-only and absent from the Staging ledger. Catalog simulations and static source tests do not equal live migration execution or transaction-level concurrency proof.
 
-All four required workflows passed on the source-and-test commit `46bcd80687be881db2054b6b6d8f0dae108b7c58`. This inventory-only documentation update creates a new PR head and triggers a fresh run; the final run IDs and exact head should be confirmed in PR #340. Keep the PR Draft and unmerged pending the remaining concurrency review, authenticated Preview QA, Production backup/recovery confirmation, and full human review.
+**Latest source/test candidate SHA:** `579522c8263ebe60bdb6d6cb62f273b2a8e486a2`. At the time this entry was prepared, all four required workflows were queued on that exact SHA: Phase 1 `48601237078`, Staging QA `48601237108`, Production branch validation `48601237357`, and Monthly Smart Scheduler `48601237237`. Refresh the exact PR head and its workflow runs after this inventory-only commit before reporting current CI status.
 
+**Remaining gates:** verify CI on the latest exact head; obtain separate authorization before applying the candidate to the existing Staging project; execute transaction-level overlapping-writer tests for bulk assignment vs schedule save/publish, replacement approval vs availability/preference/qualification edits, swaps vs servant merge/link/delete, and signup/profile synchronization; measure serialization latency; complete authenticated Preview QA only after separate deployment approval; confirm Production backup/recovery readiness; and complete human review. Keep PR #340 Draft and unmerged.
 
-## Eligibility-edit concurrency hardening candidate — 2026-12-10 (branch only; Staging not applied)
-
-A new migration and source regression test extend the lock protocol to preference and church-qualification edits:
-
-- Added `supabase/migrations/20261210153100_gms_replacement_eligibility_edit_serialization.sql` and expanded `tests/requests/replacementApprovalGuardrailsMigration_test.ts`.
-- BEFORE INSERT/UPDATE/DELETE triggers on `servant_serving_preferences` and `servant_location_roles` call the established per-servant availability-lock helper, using both OLD and NEW servant IDs for moves.
-- The assignment church-role guard takes the same availability lock, share-locks the servant row, and rejects assignments to inactive servants before reading the church-specific qualification matrix.
-- The servant role-matrix setter, account-link, merge, and inactive-servant delete paths now take the shared eligibility lock before their servant row locks. Account-link rechecks that the source servant row did not change while it was preparing the operation.
-- Servant merge captures all affected assignment dates, takes both servants’ conflict keys in one globally sorted pass, then availability locks, rechecks the date scope, and only then takes servant row locks. This avoids conflict/availability/servant-row lock inversion with schedule writers.
-- The monthly schedule-plan RPC now acquires the complete conflict-key set in hash order followed by the complete availability-key set in hash order, matching the shared helpers. The previous table-wide SHARE lock on preferences is removed to avoid a table-lock/advisory-lock cycle after row triggers are introduced.
-- The migration uses guarded `pg_get_functiondef` anchor patches rather than copying Staging-only code into Production; the account-link function is different between Production and Staging, so its body is preserved and only the required lock/revalidation fragments are inserted.
-- **Not applied to Staging:** migration `20261210153100` is not in the Staging migration ledger. The user has not authorized another Staging write in this continuation. Do not claim live database verification from CI source checks.
-- Static source preflight confirmed each patch anchor is unique in the inspected Production/Staging definitions. The Phase 1 Deno suite includes assertions for lock order, post-lock revalidation, the monthly global lock order, and inactive-servant assignment rejection.
-
-**Source/test CI evidence on candidate SHA `d5724110b90112e2ff80cfd6e5ab20f172523bf1`:** all four required workflows passed — Phase 1 `48586821666`, Staging QA `48586821758`, Production branch validation `48586822973`, and Monthly Smart Scheduler `48586821619`.
-
-**Latest full CI evidence on current PR head `0632d8dbe25c99207bb60a0213206fb9d46e9877`:** all four required workflows passed — Phase 1 `48589689990`, Staging QA `48589690019`, Production branch validation `48589690003`, and Monthly Smart Scheduler `48589690013`. This head includes the global-lock-order audit documentation; the unresolved deadlock review is not cleared by CI.
-
-**Remaining gate:** apply this migration to the existing Staging project only after explicit authorization, then inspect the installed triggers and updated function definitions and run rollback-only behavior/concurrency checks. Keep PR #340 Draft and unmerged until that live Staging verification, authenticated Preview QA, Production backup/recovery confirmation, and full human review are complete.
-
-
-## Additional global lock-order audit — migration 2026-12-10 (unresolved)
-
-A read-only Staging function-definition audit after the branch candidate was drafted found that the existing multi-servant writer paths do not all use one transaction-wide advisory lock order:
-
-- `gms_internal.admin_publish_schedules_grouped` locks affected schedule rows, then calls conflict and availability helpers in loops ordered by servant UUID and service date.
-- `gms_internal.admin_replace_generated_weekend_schedules` and the Staging-only `gms_internal.admin_replace_weekend_schedules_atomic` lock schedule rows, then acquire conflict and availability helper locks in UUID order.
-- `gms_internal.admin_save_schedule_with_assignments` locks the schedule and existing assignment rows first, then acquires conflict/availability locks through loops ordered by servant UUID; its new-schedule branch does the same for the staged rows.
-- `gms_internal.admin_bulk_assignments_grouped` locks the affected schedules, then performs multi-row deletes/inserts and relies on per-row assignment triggers; it does not pre-acquire the complete assignment conflict/availability lock set.
-- The pair helpers sort their own one- or two-servant keys internally, but repeated helper calls in UUID order do not guarantee one global hash-key order for a multi-servant transaction.
-- The current branch candidate replaces the monthly planner's loops with global hash ordering and adds global lock acquisition to servant merge. It does not yet normalize every existing writer listed above.
-- There is also a lock-order inversion to resolve in the candidate itself: some servant-management paths acquire advisory locks before their servant/configuration row locks, while existing write triggers and schedule RPCs can hold row locks before requesting advisory locks. The new assignment role guard also takes a servant row share lock after acquiring the availability lock; this needs to be reconciled with servant merge/deactivation row locks.
-
-**Assessment:** passing CI here demonstrates source and build regressions only; it does not prove the database transaction lock graph is deadlock-free. Migration `20261210153100` must remain unapplied. A single documented lock hierarchy is needed across all writer RPCs and triggers, with an explicit concurrency test plan for overlapping bulk assignment, schedule edit/publish, replacement approval, servant merge/link/delete, role edits, and preference edits. The candidate should be revised and revalidated before any Staging application. No database write was made for this audit.
+No Staging migration was applied for this audit. No Production database change, Preview deployment, merge to main, or new hosted resource was made.
