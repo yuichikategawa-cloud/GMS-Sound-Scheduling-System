@@ -166,3 +166,36 @@ Deno.test("replacement candidate evaluation enforces the four-services-per-day l
   assert(!result.some(item => item.servant.id === "candidate"),
     "A candidate with three existing services must not be suggested for a two-service bundle.");
 });
+Deno.test("unrelated exact-date preferences do not hide an otherwise eligible replacement candidate", () => {
+  const unrelatedExactDateRule: ServingPreferenceRecord = {
+    id: "unrelated-exact-date",
+    servant_id: "candidate",
+    rule_type: "allowed_specific_service_date",
+    active: true,
+    specific_service_date: targetDate,
+    location_id: "alam",
+    service_names: ["Service 1"],
+  };
+  const result = findCoverCandidates(
+    request, schedules[3], schedules, servants, availability, [unrelatedExactDateRule],
+  );
+  assert(result.some(item => item.servant.id === "candidate"),
+    "An exact-date allow-list for another church/service must not affect GMS BSD Service 3 or Service 4.");
+});
+
+Deno.test("exact-date preferences for this church/service block other dates", () => {
+  const exactDateRuleForAnotherDate: ServingPreferenceRecord = {
+    id: "bsd-service-3-other-date",
+    servant_id: "candidate",
+    rule_type: "allowed_specific_service_date",
+    active: true,
+    specific_service_date: "2026-12-27",
+    location_id: "bsd",
+    service_names: ["Service 3"],
+  };
+  const result = findCoverCandidates(
+    request, schedules[3], schedules, servants, availability, [exactDateRuleForAnotherDate],
+  );
+  assert(!result.some(item => item.servant.id === "candidate"),
+    "A matching church/service exact-date allow-list must reject a different date.");
+});
