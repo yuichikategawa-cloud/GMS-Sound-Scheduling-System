@@ -190,3 +190,18 @@ A new migration and source regression test extend the lock protocol to preferenc
 **CI evidence on current branch head `d5724110b90112e2ff80cfd6e5ab20f172523bf1`:** all four required workflows passed — Phase 1 `48586821666`, Staging QA `48586821758`, Production branch validation `48586822973`, and Monthly Smart Scheduler `48586821619`.
 
 **Remaining gate:** apply this migration to the existing Staging project only after explicit authorization, then inspect the installed triggers and updated function definitions and run rollback-only behavior/concurrency checks. Keep PR #340 Draft and unmerged until that live Staging verification, authenticated Preview QA, Production backup/recovery confirmation, and full human review are complete.
+
+
+## Additional global lock-order audit — migration 2026-12-10 (unresolved)
+
+A read-only Staging function-definition audit after the branch candidate was drafted found that the existing multi-servant writer paths do not all use one transaction-wide advisory lock order:
+
+- `gms_internal.admin_publish_schedules_grouped` locks affected schedule rows, then calls conflict and availability helpers in loops ordered by servant UUID and service date.
+- `gms_internal.admin_replace_generated_weekend_schedules` and the Staging-only `gms_internal.admin_replace_weekend_schedules_atomic` lock schedule rows, then acquire conflict and availability helper locks in UUID order.
+- `gms_internal.admin_save_schedule_with_assignments` locks the schedule and existing assignment rows first, then acquires conflict/availability locks through loops ordered by servant UUID; its new-schedule branch does the same for the staged rows.
+- `gms_internal.admin_bulk_assignments_grouped` locks the affected schedules, then performs multi-row deletes/inserts and relies on per-row assignment triggers; it does not pre-acquire the complete assignment conflict/availability lock set.
+- The pair helpers sort their own one- or two-servant keys internally, but repeated helper calls in UUID order do not guarantee one global hash-key order for a multi-servant transaction.
+- The current branch candidate replaces the monthly planner's loops with global hash ordering and adds global lock acquisition to servant merge. It does not yet normalize every existing writer listed above.
+- There is also a lock-order inversion to resolve in the candidate itself: some servant-management paths acquire advisory locks before their servant/configuration row locks, while existing write triggers and schedule RPCs can hold row locks before requesting advisory locks. The new assignment role guard also takes a servant row share lock after acquiring the availability lock; this needs to be reconciled with servant merge/deactivation row locks.
+
+**Assessment:** passing CI here demonstrates source and build regressions only; it does not prove the database transaction lock graph is deadlock-free. Migration `20261210153100` must remain unapplied. A single documented lock hierarchy is needed across all writer RPCs and triggers, with an explicit concurrency test plan for overlapping bulk assignment, schedule edit/publish, replacement approval, servant merge/link/delete, role edits, and preference edits. The candidate should be revised and revalidated before any Staging application. No database write was made for this audit.
