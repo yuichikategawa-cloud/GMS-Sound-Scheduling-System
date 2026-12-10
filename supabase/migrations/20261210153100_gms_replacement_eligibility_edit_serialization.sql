@@ -24,7 +24,9 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION gms_internal.acquire_scheduling_write_mutex()
-  FROM PUBLIC, anon, authenticated, service_role;
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION gms_internal.acquire_scheduling_write_mutex()
+  TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION gms_internal.serialize_scheduling_table_write()
 RETURNS trigger
@@ -59,9 +61,7 @@ DECLARE
     'grouped_swap_offer_items',
     'availability_removal_requests',
     'service_templates',
-    'locations',
-    'member_profiles',
-    'profiles'
+    'locations'
   ];
 BEGIN
   FOREACH v_table IN ARRAY v_tables LOOP
@@ -159,6 +159,36 @@ BEGIN
   END LOOP;
 END;
 $rpc_locks$;
+
+-- Account linking verifies the profile role while holding the global mutex.
+-- Share-lock that profile row as well, without serializing unrelated profile writes.
+DO $profile_role_lock$
+DECLARE
+  v_definition text;
+  v_anchor text := $anchor$  SELECT role
+    INTO v_role
+  FROM public.profiles
+  WHERE id = p_user_id;$anchor$;
+  v_replacement text := $replacement$  SELECT role
+    INTO v_role
+  FROM public.profiles
+  WHERE id = p_user_id
+  FOR SHARE;$replacement$;
+BEGIN
+  SELECT pg_catalog.pg_get_functiondef(
+    'gms_internal.admin_link_servant_account(uuid,uuid,text)'::regprocedure
+  ) INTO v_definition;
+
+  IF (pg_catalog.length(v_definition) -
+      pg_catalog.length(pg_catalog.replace(v_definition, v_anchor, '')))
+      / pg_catalog.length(v_anchor) <> 1 THEN
+    RAISE EXCEPTION 'Account-link profile-role lock anchor is missing or ambiguous';
+  END IF;
+
+  v_definition := pg_catalog.replace(v_definition, v_anchor, v_replacement);
+  EXECUTE v_definition;
+END;
+$profile_role_lock$;
 
 -- Eligibility table edits also retain the existing per-servant advisory lock.
 -- The statement mutex above is the cross-table serialization boundary; these
