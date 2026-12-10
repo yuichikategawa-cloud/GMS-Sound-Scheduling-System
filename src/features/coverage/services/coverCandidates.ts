@@ -85,16 +85,23 @@ export function getReplacementRequestEntries(
   schedules: readonly ScheduleView[],
 ): Array<{ schedule: ScheduleView; assignment: ScheduleView["assignments"][number] }> {
   const assignmentIds = request.assignment_ids?.length
-    ? [...new Set(request.assignment_ids)]
+    ? [...request.assignment_ids]
     : request.assignment_id ? [request.assignment_id] : [];
-  if (!assignmentIds.length) return [];
-  return assignmentIds.flatMap(id => {
+  if (!assignmentIds.length || new Set(assignmentIds).size !== assignmentIds.length) return [];
+
+  const entries = assignmentIds.map(id => {
     for (const schedule of schedules) {
       const assignment = schedule.assignments.find(item => item.id === id);
-      if (assignment) return [{ schedule, assignment }];
+      if (assignment) return { schedule, assignment };
     }
-    return [];
+    return null;
   });
+
+  // Never show candidates for a partial bundle when one requested assignment
+  // is absent from the loaded schedule data. The database treats the bundle as
+  // atomic, so the admin UI must do the same.
+  if (entries.some(entry => entry === null)) return [];
+  return entries as Array<{ schedule: ScheduleView; assignment: ScheduleView["assignments"][number] }>;
 }
 
 /** Finds servants who can cover every service in a replacement bundle. */
