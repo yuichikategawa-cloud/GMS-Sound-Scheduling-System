@@ -199,7 +199,17 @@ Deno.test("all scheduling writes acquire a transaction mutex before row-level wo
     }
   }
 
-  if (eligibilityEditMigration.includes("LOCK TABLE public.servant_serving_preferences IN SHARE MODE")) {
-    throw new Error("The obsolete preference table lock must be removed.");
+  const monthlyLockPatchStart = eligibilityEditMigration.indexOf(
+    "v_anchor text := $anchor$  LOCK TABLE public.servant_serving_preferences IN SHARE MODE;",
+  );
+  const monthlyLockPatchEnd = eligibilityEditMigration.indexOf("$monthly_lock$;", monthlyLockPatchStart);
+  const monthlyLockPatch = eligibilityEditMigration.slice(monthlyLockPatchStart, monthlyLockPatchEnd);
+  if (
+    monthlyLockPatchStart < 0 ||
+    monthlyLockPatchEnd < 0 ||
+    !monthlyLockPatch.includes("pg_catalog.replace(v_definition, v_anchor, '')") ||
+    monthlyLockPatch.includes("v_replacement text")
+  ) {
+    throw new Error("The monthly preference table-lock patch must remove the original SHARE lock.");
   }
 });
