@@ -5,7 +5,7 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 const migration = await Deno.readTextFile(
-  new URL("../../supabase/migrations/20261210010000_gms_same_day_swap_private_same_church_fix.sql", import.meta.url),
+  new URL("../../supabase/migrations/20261210025600_gms_same_day_swap_private_same_church_fix.sql", import.meta.url),
 );
 
 Deno.test("final private same-day swap function permits same-church blocks without weakening single-church invariants", () => {
