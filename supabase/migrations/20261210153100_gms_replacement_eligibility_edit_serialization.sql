@@ -146,8 +146,8 @@ BEGIN
     -- any SELECT ... FOR UPDATE, row-changing statement, or nested block.
     v_patched_definition := pg_catalog.regexp_replace(
       v_definition,
-      E'(\\n[ \\t]*BEGIN[ \\t]*\\n)',
-      E'\\1  PERFORM gms_internal.acquire_scheduling_write_mutex();\\n',
+      pg_catalog.chr(10) || '([[:blank:]]*BEGIN[[:blank:]]*)' || pg_catalog.chr(10),
+      E'\\\\1  PERFORM gms_internal.acquire_scheduling_write_mutex();' || pg_catalog.chr(10),
       'i'
     );
 
