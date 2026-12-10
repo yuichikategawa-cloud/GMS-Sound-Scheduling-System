@@ -9,8 +9,8 @@ const migration = await Deno.readTextFile(
 );
 
 Deno.test("same-church swap correction is a single transactional migration", () => {
-  assert(/^\\s*BEGIN;/m.test(migration), "The migration must start a transaction.");
-  assert(/COMMIT;\\s*$/.test(migration), "The migration must commit as one unit.");
+  assert(/^\s*BEGIN;/m.test(migration), "The migration must start a transaction.");
+  assert(/COMMIT;\s*$/.test(migration), "The migration must commit as one unit.");
 });
 
 Deno.test("final private same-day swap function permits same-church blocks without weakening single-church invariants", () => {
