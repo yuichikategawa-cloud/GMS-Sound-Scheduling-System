@@ -136,9 +136,14 @@ The replacement guardrail migration reapplies the comprehensive bundle-aware res
 - The eight selected PR #339 migration files remain in the candidate tree and are already represented in the Staging ledger; do not replay them on Staging. The final replacement guardrail and same-church swap correction were also applied to Staging only, with filenames matching ledger versions (`20261210025545` and `20261210025600`). No candidate migration has been applied to Production.
 - Main-only migrations and historical release documents have not been deleted or rewritten.
 
+Current validation evidence:
+
+- The immediately preceding code candidate SHA `d6b822132b13eddb855bc147275288c2f9610c6b` passed all four required workflows: Phase 1 full validation, Staging QA validation, Production branch validation, and Monthly Smart Scheduler validation.
+- This inventory update is documentation-only. Its resulting new head SHA must receive fresh CI before it is treated as the final validated candidate.
+- Any subsequent code, migration, test, workflow, or release-document commit must be checked against its own exact head SHA.
+
 Remaining gates:
 
-1. Confirm all four required CI workflows pass on the exact final candidate SHA after the migration filename and test-reference reconciliation.
-2. Authenticated Preview QA remains a separate release gate and is outside the current scope; do not create a Preview deployment without separate approval.
-3. Confirm Production backup availability and document an operator-reviewed recovery/rollback plan before requesting promotion approval.
-4. Complete human review of the full release diff and ordered migration package, then present the exact candidate SHA, checks, Preview evidence when separately authorized, backup status, and recovery plan. No merge to `main`, Production migration, or Production deployment without separate explicit approval.
+1. Authenticated Preview QA remains a separate release gate and is outside the current scope; do not create a Preview deployment without separate approval.
+2. Confirm Production backup availability and document an operator-reviewed recovery/rollback plan before requesting promotion approval.
+3. Complete human review of the full release diff and ordered migration package, then present the exact candidate SHA, checks, Preview evidence when separately authorized, backup status, and recovery plan. No merge to `main`, Production migration, or Production deployment without separate explicit approval.
