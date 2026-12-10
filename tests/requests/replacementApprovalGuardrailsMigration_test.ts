@@ -142,6 +142,9 @@ Deno.test("all scheduling writes acquire a transaction mutex before row-level wo
     "public.request_availability_removal(uuid)",
     "public.admin_review_availability_removal(uuid,boolean)",
     "public.auto_confirm_d1_assignments()",
+    "public.cleanup_expired_servant_availability()",
+    "public.handle_new_user()",
+    "public.sync_member_profile_name()",
     "v_anchor text := $anchor$  SELECT role",
     "WHERE id = p_user_id",
     "FOR SHARE;$replacement$",
@@ -165,6 +168,8 @@ Deno.test("all scheduling writes acquire a transaction mutex before row-level wo
     "availability_removal_requests",
     "service_templates",
     "locations",
+    "member_profiles",
+    "profiles",
   ]) {
     if (!eligibilityEditMigration.includes("'" + table + "'")) {
       throw new Error("The transaction mutex must cover public." + table);
