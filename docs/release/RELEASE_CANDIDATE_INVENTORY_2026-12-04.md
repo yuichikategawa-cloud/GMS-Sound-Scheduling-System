@@ -187,7 +187,9 @@ A new migration and source regression test extend the lock protocol to preferenc
 - **Not applied to Staging:** migration `20261210153100` is not in the Staging migration ledger. The user has not authorized another Staging write in this continuation. Do not claim live database verification from CI source checks.
 - Static source preflight confirmed each patch anchor is unique in the inspected Production/Staging definitions. The Phase 1 Deno suite includes assertions for lock order, post-lock revalidation, the monthly global lock order, and inactive-servant assignment rejection.
 
-**CI evidence on current branch head `d5724110b90112e2ff80cfd6e5ab20f172523bf1`:** all four required workflows passed — Phase 1 `48586821666`, Staging QA `48586821758`, Production branch validation `48586822973`, and Monthly Smart Scheduler `48586821619`.
+**Source/test CI evidence on candidate SHA `d5724110b90112e2ff80cfd6e5ab20f172523bf1`:** all four required workflows passed — Phase 1 `48586821666`, Staging QA `48586821758`, Production branch validation `48586822973`, and Monthly Smart Scheduler `48586821619`.
+
+**Latest full CI evidence on current PR head `0e830798ca8b78a465776a09b76424078bd6d5f0`:** all four required workflows passed — Phase 1 `48589288673`, Staging QA `48589288730`, Production branch validation `48589288373`, and Monthly Smart Scheduler `48589288310`. This head includes the global-lock-order audit documentation; the unresolved deadlock review is not cleared by CI.
 
 **Remaining gate:** apply this migration to the existing Staging project only after explicit authorization, then inspect the installed triggers and updated function definitions and run rollback-only behavior/concurrency checks. Keep PR #340 Draft and unmerged until that live Staging verification, authenticated Preview QA, Production backup/recovery confirmation, and full human review are complete.
 
