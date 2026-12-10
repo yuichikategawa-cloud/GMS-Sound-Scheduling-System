@@ -135,8 +135,9 @@ BEGIN
 
     v_definition := pg_catalog.pg_get_functiondef(v_function);
 
-    IF pg_catalog.position(
-      'gms_internal.acquire_scheduling_write_mutex()' IN v_definition
+    IF pg_catalog.strpos(
+      v_definition,
+      'gms_internal.acquire_scheduling_write_mutex()'
     ) > 0 THEN
       CONTINUE;
     END IF;
@@ -234,14 +235,13 @@ BEGIN
   SELECT pg_catalog.pg_get_functiondef('public.gms_enforce_servant_location_role()'::regprocedure)
     INTO v_definition;
 
-  IF pg_catalog.position(v_decl_anchor IN v_definition) = 0
-     OR pg_catalog.position(v_body_anchor IN v_definition) = 0 THEN
-    RAISE EXCEPTION 'Inactive-servant guard anchors were not found in public.gms_enforce_servant_location_role()';
-  END IF;
-
-  IF pg_catalog.position(v_decl_anchor IN v_definition) <>
-     pg_catalog.position(v_decl_anchor IN pg_catalog.reverse(pg_catalog.reverse(v_definition))) THEN
-    RAISE EXCEPTION 'Inactive-servant declaration anchor is ambiguous';
+  IF (pg_catalog.length(v_definition) -
+      pg_catalog.length(pg_catalog.replace(v_definition, v_decl_anchor, '')))
+      / pg_catalog.length(v_decl_anchor) <> 1
+     OR (pg_catalog.length(v_definition) -
+      pg_catalog.length(pg_catalog.replace(v_definition, v_body_anchor, '')))
+      / pg_catalog.length(v_body_anchor) <> 1 THEN
+    RAISE EXCEPTION 'Inactive-servant guard anchors are missing or ambiguous in public.gms_enforce_servant_location_role()';
   END IF;
 
   v_definition := pg_catalog.replace(v_definition, v_decl_anchor, v_decl_replacement);
@@ -261,7 +261,7 @@ BEGIN
     'gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)'::regprocedure
   ) INTO v_definition;
 
-  IF pg_catalog.position(v_anchor IN v_definition) > 0 THEN
+  IF pg_catalog.strpos(v_definition, v_anchor) > 0 THEN
     v_definition := pg_catalog.replace(v_definition, v_anchor, '');
     EXECUTE v_definition;
   END IF;
