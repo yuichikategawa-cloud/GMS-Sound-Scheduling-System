@@ -199,3 +199,23 @@ Deno.test("exact-date preferences for this church/service block other dates", ()
   assert(!result.some(item => item.servant.id === "candidate"),
     "A matching church/service exact-date allow-list must reject a different date.");
 });
+Deno.test("replacement candidate evaluation rejects a bundle with a missing assignment", () => {
+  const partialScheduleData = schedules.filter(item => item.id !== "service-4");
+  const result = findCoverCandidates(
+    request, partialScheduleData[2], partialScheduleData, servants, availability, preferences,
+  );
+  assert(result.length === 0,
+    "The admin must not be offered candidates for a partial bundle when one requested assignment is missing.");
+});
+
+Deno.test("replacement candidate evaluation rejects duplicate assignment IDs in a request bundle", () => {
+  const duplicateRequest = {
+    ...request,
+    assignment_ids: ["assignment-3", "assignment-3", "assignment-4"],
+  };
+  const result = findCoverCandidates(
+    duplicateRequest, schedules[3], schedules, servants, availability, preferences,
+  );
+  assert(result.length === 0,
+    "A malformed bundle with duplicate assignment IDs must not be normalized into a different request.");
+});
