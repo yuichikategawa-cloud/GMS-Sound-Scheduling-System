@@ -133,7 +133,7 @@ The replacement guardrail migration reapplies the comprehensive bundle-aware res
 - All 31 application/source paths from PR #339 are selectively ported from the Production `main` baseline using their PR patches, not by replacing full files from `develop`.
 - All 13 PR #339 test paths are ported. Existing Production-specific tests and migration files remain in the candidate tree.
 - Both PR #339 workflow files retain the Production workflow content; only relevant test commands have been inserted.
-- The eight selected PR #339 migrations remain source-only. The final replacement guardrail and same-church swap correction were applied to Staging only; their filenames now match the exact ledger versions (`20261210025545` and `20261210025600`). No candidate migration has been applied to Production.
+- The eight selected PR #339 migration files remain in the candidate tree and are already represented in the Staging ledger; do not replay them on Staging. The final replacement guardrail and same-church swap correction were also applied to Staging only, with filenames matching ledger versions (`20261210025545` and `20261210025600`). No candidate migration has been applied to Production.
 - Main-only migrations and historical release documents have not been deleted or rewritten.
 
 Remaining gates:
