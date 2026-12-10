@@ -121,7 +121,7 @@ Deno.test("preference and church-role edits share replacement eligibility locks"
     "CREATE TRIGGER gms_lock_servant_location_roles_before_write",
     "BEFORE INSERT OR UPDATE OR DELETE ON public.servant_serving_preferences",
     "BEFORE INSERT OR UPDATE OR DELETE ON public.servant_location_roles",
-    "PERFORM public.gms_lock_availability_servants(v_source.id, p_servant_id)",
+    "v_source_servant_id, p_servant_id",
     "PERFORM public.gms_lock_availability_servants(NULL, p_servant_id)",
     "PERFORM public.gms_lock_availability_servants(NULL, NEW.servant_id)",
     "pg_catalog.pg_advisory_xact_lock(v_lock_key)",
@@ -136,18 +136,66 @@ Deno.test("preference and church-role edits share replacement eligibility locks"
     }
   }
 
-  const mergeStart = eligibilityEditMigration.indexOf(
-    "v_body_replacement text := $body_replacement$",
+  // Account linking and inactive-servant deletion must acquire the shared
+  // eligibility lock before taking servant row locks.
+  const deleteStart = eligibilityEditMigration.indexOf(
+    "v_replacement text := $replacement$  IF p_execute THEN",
   );
-  const mergeEnd = eligibilityEditMigration.indexOf("$body_replacement$;", mergeStart);
+  const deleteEnd = eligibilityEditMigration.indexOf("$replacement$;", deleteStart);
+  const deleteBody = eligibilityEditMigration.slice(deleteStart, deleteEnd);
+  if (
+    deleteStart < 0 || deleteEnd < 0 ||
+    deleteBody.indexOf("gms_lock_availability_servants") < 0 ||
+    deleteBody.indexOf("gms_lock_availability_servants") >
+      deleteBody.indexOf("FOR UPDATE")
+  ) {
+    throw new Error("Inactive servant deletion must take the eligibility lock before the servant row lock.");
+  }
+
+  const linkPatchStart = eligibilityEditMigration.indexOf(
+    "v_decl_anchor text := $decl_anchor$  v_lock record;",
+  );
+  const linkStart = eligibilityEditMigration.indexOf(
+    "v_row_replacement text := $row_replacement$",
+    linkPatchStart,
+  );
+  const linkEnd = eligibilityEditMigration.indexOf("$row_replacement$;", linkStart);
+  const linkBody = eligibilityEditMigration.slice(linkStart, linkEnd);
+  if (
+    linkPatchStart < 0 || linkStart < 0 || linkEnd < 0 ||
+    linkBody.indexOf("gms_lock_availability_servants") < 0 ||
+    linkBody.indexOf("gms_lock_availability_servants") >
+      linkBody.indexOf("FOR UPDATE")
+  ) {
+    throw new Error("Account linking must take eligibility locks before servant row locks.");
+  }
+
+  // Servant merge takes the complete set of assignment conflict keys in one
+  // global order, then availability locks, rechecks the scope, and only then
+  // locks servant rows. This prevents lock-order inversion with schedule writes.
+  const mergePatchStart = eligibilityEditMigration.indexOf(
+    "v_decl_anchor text := $decl_anchor$  v_future_preferences",
+  );
+  const mergeStart = eligibilityEditMigration.indexOf(
+    "v_row_replacement text := $row_replacement$  IF p_execute THEN",
+    mergePatchStart,
+  );
+  const mergeEnd = eligibilityEditMigration.indexOf("$row_replacement$;", mergeStart);
   const mergeBody = eligibilityEditMigration.slice(mergeStart, mergeEnd);
   const conflictLock = mergeBody.indexOf("FOR v_lock_key IN");
   const availabilityLock = mergeBody.indexOf("gms_lock_availability_servants");
-  if (mergeStart < 0 || mergeEnd < 0 || conflictLock < 0 ||
-      availabilityLock <= conflictLock) {
-    throw new Error("Servant merge must acquire all conflict keys before availability locks.");
+  const servantRowLock = mergeBody.lastIndexOf("FOR UPDATE");
+  if (
+    mergePatchStart < 0 || mergeStart < 0 || mergeEnd < 0 ||
+    conflictLock < 0 || availabilityLock <= conflictLock ||
+    servantRowLock <= availabilityLock ||
+    !mergeBody.includes("v_rechecked_dates IS DISTINCT FROM v_assignment_dates")
+  ) {
+    throw new Error("Servant merge must globally order and revalidate locks before servant row locks.");
   }
 
+  // Monthly plan also acquires each complete lock set globally: conflict first,
+  // then availability, and never waits on a table-wide preference SHARE lock.
   const monthlyStart = eligibilityEditMigration.indexOf(
     "v_lock_replacement text := $lock_replacement$",
   );
@@ -186,13 +234,22 @@ Deno.test("preference and church-role edits share replacement eligibility locks"
     throw new Error("Monthly plan must remove the table-wide preference lock.");
   }
 
+  // The assignment role guard obtains the same lock, then share-locks and
+  // confirms servant activity before reading the church-specific role matrix.
   const roleStart = eligibilityEditMigration.indexOf(
     "v_replacement text := $replacement$BEGIN\n  -- The cross-location and overlap guards",
   );
   const roleEnd = eligibilityEditMigration.indexOf("$replacement$;", roleStart);
   const roleBody = eligibilityEditMigration.slice(roleStart, roleEnd);
-  if (roleStart < 0 || roleEnd < 0 ||
-      roleBody.indexOf("gms_lock_availability_servants") > roleBody.indexOf("SELECT s.location_id")) {
-    throw new Error("The assignment role guard must lock before reading qualifications.");
+  if (
+    roleStart < 0 || roleEnd < 0 ||
+    roleBody.indexOf("gms_lock_availability_servants") > roleBody.indexOf("SELECT sv.active") ||
+    !roleBody.includes("FOR SHARE") ||
+    !roleBody.includes("Inactive servants cannot receive assignments") ||
+    roleBody.indexOf("SELECT sv.active") < 0 ||
+    roleBody.indexOf("SELECT sv.active") > roleBody.indexOf("SELECT s.location_id")
+  ) {
+    throw new Error("The role guard must serialize role reads and reject inactive servants.");
   }
 });
+
