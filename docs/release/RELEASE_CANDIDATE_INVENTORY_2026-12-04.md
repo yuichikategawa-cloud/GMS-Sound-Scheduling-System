@@ -152,3 +152,19 @@ Remaining gates:
 2. Authenticated Preview QA remains a separate release gate and is outside the current scope; do not create a Preview deployment without separate approval.
 3. Confirm Production backup availability and document an operator-reviewed recovery/rollback plan before requesting promotion approval.
 4. Complete human review of the full release diff and ordered migration package. No merge to `main`, Production migration, or Production deployment without separate explicit approval.
+
+
+## Latest replacement-approval concurrency continuation — 2026-12-10
+
+The earlier pre-lock validation finding has been partially addressed on the release branch and verified in the existing Staging project:
+
+- Added `supabase/migrations/20261210135219_gms_replacement_approval_serialized_revalidation.sql`.
+- Staging ledger version `20261210135219` is present, and the live private resolver definition matches the new migration's lock/revalidation sequence.
+- The resolver now reads only the seed assignment/schedule to determine lock scope, acquires all requester/candidate source-date and candidate adjacent-date conflict keys in one globally sorted pass, acquires the established availability locks, locks related schedules/assignments in stable ID order, and re-reads the seed and complete requester bundle before running the workload and adjacent-day validations.
+- Existing dated-availability and recurring-availability write triggers call the same availability lock helper. Those writes therefore serialize with replacement approval.
+- Added regression coverage to `tests/requests/replacementApprovalGuardrailsMigration_test.ts` to enforce the conflict-lock → availability-lock → schedule/assignment-row-lock → post-lock reread → bundle/workload/adjacent-day validation order, and to ensure the existing eligibility guards remain in the resolver.
+- No Production database changes or Preview deployment were made.
+
+**Residual concurrency gate — not closed:** the live Staging catalog has no DML triggers on `servant_serving_preferences` or `servant_location_roles` that acquire the same availability lock namespace. Their writes are therefore not demonstrated to serialize with the resolver's preference and role-qualification reads. The assignment update guards still re-check some eligibility constraints during assignment writes, but that is not proof that concurrent preference/qualification edits cannot race with approval. These two edit paths require a separate design review and regression strategy before the replacement-approval concurrency gate can be marked closed.
+
+The prior CI evidence on SHA `09363334711b4b409405c085c8ba10a03d785621` does not cover this new migration/test addition. Fresh CI is required on the final updated PR head. PR #340 must remain Draft and unmerged pending the remaining concurrency review, authenticated Preview QA, Production backup/recovery confirmation, and full human review.
