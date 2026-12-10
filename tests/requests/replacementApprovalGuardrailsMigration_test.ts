@@ -122,7 +122,7 @@ Deno.test("all scheduling writes acquire a transaction mutex before row-level wo
     "FOR EACH STATEMENT",
     "PERFORM gms_internal.acquire_scheduling_write_mutex()",
     "pg_catalog.regexp_replace",
-    "E'(\\n[ \\t]*BEGIN[ \\t]*\\n)'",
+    "pg_catalog.chr(10) || '([[:blank:]]*BEGIN[[:blank:]]*)' || pg_catalog.chr(10)",
     "gms_internal.admin_bulk_assignments_grouped(jsonb,text)",
     "gms_internal.admin_publish_schedules_grouped(uuid,uuid[],text)",
     "gms_internal.admin_replace_generated_weekend_schedules(jsonb)",
