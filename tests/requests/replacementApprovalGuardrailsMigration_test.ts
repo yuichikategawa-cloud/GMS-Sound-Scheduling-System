@@ -110,7 +110,7 @@ Deno.test("replacement approval takes conflict and availability locks before pro
 
 
 const eligibilityEditMigration = await Deno.readTextFile(
-  "supabase/migrations/20261210153100_gms_replacement_eligibility_edit_serialization.sql",
+  "supabase/migrations/20261210175558_gms_replacement_eligibility_edit_serialization.sql",
 );
 
 Deno.test("all scheduling writes acquire a transaction mutex before row-level work", () => {
