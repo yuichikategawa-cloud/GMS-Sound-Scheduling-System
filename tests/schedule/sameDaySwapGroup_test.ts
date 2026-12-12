@@ -34,6 +34,23 @@ Deno.test("suggests a complete three-service block exchange across two churches"
   if (result.sourceLocationName !== "GMS Karawaci" || result.targetLocationName !== "GMS Alam Sutera") throw new Error("Swap church labels must match the assignment blocks.");
 });
 
+Deno.test("suggests a complete block exchange at the same local church", () => {
+  const sameChurchSchedules: ScheduleView[] = [
+    ...schedules.filter(item => !item.id.startsWith("a")),
+    schedule("k4", "karawaci", "GMS Karawaci", "Service 4", "13:00", "15:00", "alvino", "Alvino"),
+    schedule("k5", "karawaci", "GMS Karawaci", "Service 5", "15:00", "17:00", "alvino", "Alvino"),
+    schedule("k6", "karawaci", "GMS Karawaci", "Service 6", "17:00", "19:00", "alvino", "Alvino"),
+  ];
+  const result = findSameDaySwapGroup({ ...base, schedules: sameChurchSchedules });
+  if (!result) throw new Error("A non-overlapping same-church block exchange should be offered.");
+  if (result.sourceLocationName !== "GMS Karawaci" || result.targetLocationName !== "GMS Karawaci") {
+    throw new Error("Both exchanged blocks should retain the same church label.");
+  }
+  if (result.sourceEntries.length !== 3 || result.targetEntries.length !== 3) {
+    throw new Error("Every service in both same-church blocks must be represented.");
+  }
+});
+
 Deno.test("does not suggest a swap when the incoming servant is explicitly unavailable", () => {
   const result = findSameDaySwapGroup({
     ...base,

@@ -82,7 +82,7 @@ Deno.test("Availability overview presents date records, recurring restrictions, 
     workspace.includes('dateFilter?"Recurring restrictions on "+fmtDate(dateFilter):"Recurring restrictions"') &&
     workspace.includes("<h3>Serving preferences & eligibility</h3>"),
     "The overview must show all three availability data categories separately.");
-  assert(workspace.includes("{rows.length}") && workspace.includes("{visibleRules.length}") &&
+  assert(workspace.includes("{overviewGroups.length}") && workspace.includes("{visibleRules.length}") &&
     workspace.includes("{visiblePreferences.length}"),
     "The overview must show independent counts for all three categories.");
   assert(workspace.includes('dateFilter?"No date-specific submissions for "+fmtDate(dateFilter)+".":"No upcoming date-specific submissions yet."') &&
@@ -104,8 +104,9 @@ Deno.test("Availability date filter scopes date submissions and recurring rules 
   assert(workspace.includes('a.is_recurring&&a.service_date===dateFilter') &&
     workspace.includes('const visibleRules=ownRules.filter(rule=>!dateFilter'),
     "A selected date must filter recurring restrictions to rules that apply on that date.");
-  assert(workspace.includes('dateFilter?a.service_date===dateFilter:a.service_date>=today()'),
-    "A selected date must show exact-date submissions, including past dates.");
+  assert(workspace.includes("(dateFilter||a.service_date>=today())") &&
+    workspace.includes("groupAvailabilityOverviewRows(eligibleRows,dateFilter)"),
+    "A selected date must include its exact-date submission groups, including past dates, while retaining all other dates within a matching bulk submission.");
   assert(workspace.includes("Serving preferences remain visible as general eligibility rules."),
     "The date filter must explain why general serving preferences remain visible.");
   assert(workspace.includes("availability-deadline-error") &&

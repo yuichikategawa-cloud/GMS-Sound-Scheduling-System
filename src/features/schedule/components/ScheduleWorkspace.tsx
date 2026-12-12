@@ -77,7 +77,7 @@ export default function ScheduleWorkspace({
     serviceFilter, setServiceFilter,
     fromDate, setFromDate,
     toDate, setToDate,
-    upcomingUniqueServingDays, nextMonthLabel, nextMySchedule, myUpcomingSchedules,
+    currentMonthUniqueServingDays, currentMonthLabel, nextMySchedule, myUpcomingSchedules,
     dailyGroups, calendarSections
   } = workspace;
   const clearFilters = () => {
@@ -91,7 +91,7 @@ export default function ScheduleWorkspace({
   return (
     <Suspense fallback={<div className="workspace-loading"><span className="spinner" aria-hidden="true"/>Loading schedule tools…</div>}>
     <>
-      {!isAdmin && <MyScheduleSummary upcomingUniqueServingDays={upcomingUniqueServingDays} nextMonthLabel={nextMonthLabel} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
+      {!isAdmin && <MyScheduleSummary currentMonthUniqueServingDays={currentMonthUniqueServingDays} currentMonthLabel={currentMonthLabel} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
       {!isAdmin && <MyUpcomingAssignments items={myUpcomingSchedules} servantId={myServant?.id ?? ""} onRequest={onSubmitServingRequest}/>}
       {isAdmin ? (
         <>

@@ -36,6 +36,7 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  margin-top: 8px;
   line-height: 1.4;
 }
 .action-dialog-input input{
@@ -77,7 +78,7 @@
   min-width: 0 !important;
   max-width: 100% !important;
   padding: 0 !important;
-  margin: 0 !important;
+  margin: 8px 0 0 !important;
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -107,4 +108,58 @@
 }
 :root[data-theme="dark"] .action-dialog-message{
   color: #c5d1e2 !important;
+}
+/* Replacement confirmation dialog: visually group the exact schedule summary. */
+.action-dialog{width:min(560px,calc(100vw - 32px));border-radius:18px;box-shadow:0 24px 70px rgba(10,18,38,.28)}
+.action-dialog .modal-head{gap:14px}
+.action-dialog .modal-head h2{font-size:clamp(19px,2.2vw,23px);letter-spacing:-.025em}
+.action-dialog-message{display:block;margin:10px 0 0;padding:15px 16px;border:1px solid var(--border,#dfe5ef);border-radius:13px;background:var(--panel-muted,#f7f9fc);font-size:13px;line-height:1.75;color:var(--text,#273449);white-space:pre-line}
+.action-dialog .modal-actions{padding-top:14px;border-top:1px solid var(--border,#e3e7f0)}
+:root[data-theme="dark"] .action-dialog-message{background:#202d44!important;border-color:#40516d!important;color:#e0e8f5!important}
+:root[data-theme="dark"] .action-dialog .modal-actions{border-color:#40516d}
+@media(max-width:600px){.action-dialog{width:calc(100vw - 24px);padding:16px}.action-dialog-message{padding:12px;font-size:12px}}
+
+
+/* Keep the replacement summary panel aligned to the full dialog content width. */
+.action-dialog .modal-head > div{
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.action-dialog .action-dialog-message{
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+
+/* The close control must not reduce the width of the replacement summary. */
+.action-dialog .modal-head{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  width:100%;
+  min-width:0;
+  gap:12px;
+}
+.action-dialog .modal-head>div{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:none;
+}
+.action-dialog .modal-head .action-dialog-message{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  box-sizing:border-box;
+}
+.action-dialog .modal-head>.icon-btn{
+  grid-column:2;
+  grid-row:1;
+  flex:none;
 }

@@ -99,6 +99,10 @@ jobs:
         run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
       - name: Test complete same-day assignment block swap eligibility
         run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
+      - name: Test current-month upcoming serving-day summary
+        run: deno test --no-lock tests/schedule/currentMonthServingDays_test.ts
+      - name: Test same-church same-day swap and grouped replacement migrations
+        run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/sameDaySwapSameChurchMigration_test.ts
       - name: Test Production compatibility of exact-date availability migration
         run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
       - name: Test weekend schedule generation
@@ -131,6 +135,8 @@ jobs:
         run: deno test --no-lock tests/availability/availabilityInputValidation_test.ts
       - name: Test availability persistence operations
         run: deno test --no-lock tests/availability/availabilityPersistence_test.ts
+      - name: Test compact grouped availability overview
+        run: deno test --no-lock tests/availability/availabilityOverviewGroups_test.ts
       - name: Test availability removal migration security and workflow
         run: deno test --no-lock --allow-read=supabase/migrations tests/availability/availabilityRemovalMigration_test.ts
       - name: Test Availability data loading
@@ -155,6 +161,10 @@ jobs:
         run: deno test --no-lock tests/requests/requestData_test.ts
       - name: Test serving request persistence operations
         run: deno test --no-lock tests/requests/requestPersistence_test.ts
+      - name: Test full-bundle replacement candidate eligibility and monthly workload
+        run: deno test --no-lock tests/coverage/coverCandidates_test.ts
+      - name: Test final full-bundle replacement approval guardrails
+        run: deno test --no-lock --allow-read=supabase/migrations tests/requests/replacementApprovalGuardrailsMigration_test.ts
       - name: Test grouped swap migration security and ordering
         run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
       - name: Test swap and replacement D-3 cutoff migration safeguards

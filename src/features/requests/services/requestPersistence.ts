@@ -53,6 +53,18 @@ export function createServingRequest(
   return client.from("serving_requests").insert(payload);
 }
 
+/** Creates one pending replacement request covering every selected same-day assignment. */
+export function createReplacementRequestBundle(
+  client: ServingRequestPersistenceClient,
+  payload: { scheduleId: string; assignmentIds: string[]; details: string },
+): PromiseLike<RequestPersistenceResponse> {
+  return client.rpc("create_replacement_request_bundle", {
+    p_schedule_id: payload.scheduleId,
+    p_assignment_ids: payload.assignmentIds,
+    p_details: payload.details,
+  });
+}
+
 /** Upserts the per-user read marker using the existing composite conflict key. */
 export function markServingRequestRead(
   client: ServingRequestPersistenceClient,
