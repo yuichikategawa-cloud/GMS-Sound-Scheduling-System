@@ -295,3 +295,26 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - The SQL connector returned an empty result, but no matching PostgreSQL result log or completion marker was observable afterward. Post-run counts remained unchanged and no temporary QA schedules were present. Staging health returned no findings.
 - **Conclusion:** this direct attempt is also inconclusive. Do not mark grouped-swap acceptance as passed; there is no observable assertion result proving that the workflow reached or completed its end-to-end checks. No persistent fixture, assignment, offer, notification, or audit record was observed.
 - **Next required path:** use an authenticated application-level Staging session for the requester, recipient, and admin (or a verified direct PostgreSQL connection with transaction control and visible output). This connector's management SQL execution path has not provided reliable transaction-result evidence for this multi-identity integration test.
+
+
+## 2026-12-13 — Correction: grouped-swap acceptance QA completed and Staging cleanup GREEN
+
+- **Status:** verified from timestamped PostgreSQL logs, `cron.job_run_details`, active cron inventory, Staging row counts, fixture-specific residue queries, and the Staging health check.
+- The earlier entries above saying the grouped-swap test was not executed/inconclusive are **superseded by this correction**. The earlier review queried the run evidence before the complete timestamped log window was examined.
+- Two rollback-only end-to-end executions completed all assertions successfully on Staging using the two existing linked servant accounts (Mike Satoshi as requester and Michael Jamestong as recipient), with both already-qualified for FOH at GMS Karawaci. The test used future ephemeral schedules (2027-02-02 and 2027-02-09), assigned one FOH service to each linked servant, and switched transaction-local `request.jwt.claim.sub` between their actual linked auth user IDs and the existing Staging admin ID.
+- Both PostgreSQL completion markers explicitly report: `created=t accepted=t executed=t verified=t rolled_back=t error=`. They verify offer creation, recipient acceptance recorded against the selected assignment, administrative execution, assignment ownership exchange, request approval, and both requester/recipient completion notification rows before deliberately rolling back the encompassing subtransaction.
+- Execution evidence:
+  - Staging `pg_cron` job 20 ran successfully from `2026-12-13 12:34:24.117674+00` to `12:34:24.519517+00`; run history status is `succeeded`, return message `DO`. PostgreSQL log event at `12:34:24.517 UTC`, backend PID 779760, recorded the full success marker, with offer `4c9e2158-3847-4b12-94a9-b05dc3d977ac` and request `d856d0b1-3bcd-4ce0-ba72-8a841af08f46`.
+  - A second direct Staging management SQL execution at `2026-12-13 12:36:48.935 UTC`, backend PID 780492, recorded the same full success marker, with offer `3741cbac-7106-4e3a-8179-e538b3121a9b` and request `82224bc4-920e-49c5-b020-8cfb14593253`.
+- **Staging cleanup verification: GREEN.**
+  - Temporary cron job 20 is absent from `cron.job`; its successful run-history row remains.
+  - No temporary grouped-swap QA cron jobs, mixed-write jobs, or mutex probe jobs remain. The only active cron jobs are the pre-existing IDs 1 (web push), 2 (cron history cleanup), and 6 (D-1 auto-confirmation), all still active.
+  - No test schedules or linked assignments remain for the QA service names/date window.
+  - No request remains with the test details; no associated offer or offer items remain.
+  - No notification remains for either temporary offer ID.
+  - No audit rows were added after the test window.
+  - All 10 Staging table counts match the exact pre-test baseline: schedules 43; assignments 87; serving_requests 8; grouped_swap_offers 3; grouped_swap_offer_items 8; servant_availability 291; servant_location_roles 152; audit_logs 369; serving_notifications 129; serving_push_queue 129.
+  - Staging Supabase project remains `ACTIVE_HEALTHY`; latest health check returned no issues.
+- **Test scope qualification:** This verifies the database RPC flow and application authorization logic using transaction-local JWT subject claims for the actual linked account IDs and admin profile. It is not a UI/browser test through three separately authenticated client sessions. The full rollback also means no test schedule, assignment, request, offer, offer item, completion notification, or audit record was retained.
+- **Environment boundary:** Staging only. No Production data/schema/configuration, Preview deployment, application deployment, branch merge, or release action was performed.
+- **Source:** Staging PostgreSQL marker logs, cron run history and job inventory, exact fixture residue queries, ten baseline count comparisons, and Supabase project health result, 2026-12-13.
