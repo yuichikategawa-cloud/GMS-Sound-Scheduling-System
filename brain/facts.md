@@ -254,3 +254,12 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - Staging integrity counts after the test remain unchanged: schedules 43; assignments 87; serving_requests 8; grouped_swap_offers 3; grouped_swap_offer_items 8; servant_availability 291. The test did not alter application rows.
 - PR #341 remains open, Draft, mergeable, and unmerged; it targets `develop` and includes only 30 documentation/agent-context paths. The PR head is `8b786a6c188bca73163f38418e40ac9b347308d7`. Two PR-triggered workflows observed on that head at this check—Production branch validation run `49105203251` and Monthly Smart Scheduler validation run `49105203370`—completed successfully. Do not infer that all required release workflows apply to this documentation-only PR.
 - **Source:** Staging `cron.job`, `cron.job_run_details`, PostgreSQL log events, table count checks, and live GitHub PR/workflow reads, 2026-12-13.
+
+
+## 2026-12-13 — Post-probe Staging security and health recheck
+
+- **Status:** verified through Supabase `get_issues` and read-only SQL after the mutex contention probe.
+- Staging health checks completed with no reported health issues. Performance checks at warning severity completed with no findings.
+- Security checks remain complete and report: one leaked-password-protection warning; two authenticated-callable SECURITY DEFINER availability-removal RPC warnings; and two RLS-enabled/no-policy INFO findings for `gms_internal.assignment_operation_context` and `public.serving_push_queue`. These are unchanged from the previous assessment. The two no-policy tables remain intentionally inaccessible to anon/authenticated direct table privileges; do not add policies merely to silence the lint.
+- Current Staging application row counts still match the pre-probe baseline: schedules 43, assignments 87, serving_requests 8, grouped_swap_offers 3, grouped_swap_offer_items 8, servant_availability 291.
+- **Source:** Supabase `get_issues` security/health/performance checks and Staging read-only count query, 2026-12-13.
