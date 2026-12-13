@@ -336,3 +336,16 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - The database SQL view did not reveal the Supabase project's PostgREST exposed-schema configuration. Whether `gms_internal` is excluded from the Data API exposed schemas remains **unverified** and must be checked in project API settings before any migration that relies on it being non-exposed.
 - **Source/basis:** current Staging `get_project` and `get_issues` results; read-only PostgreSQL function definitions, ownership, search-path and effective privilege checks; Staging table RLS/grant checks; current `develop` source at `3802e24ddce1bdecf11b5bea69997ab6cef0c356`; application caller source; Supabase's current database-function and RLS security guidance, 2026-12-13.
 - **Boundary:** no Production access or changes; no Preview deployment; no merge; no Auth or PostgREST configuration change.
+
+
+## 2026-12-13 — Additional read-only preparation for availability-removal RPC hardening
+
+- **Status:** verified preparation; implementation remains gated on the Data API exposed-schema check.
+- The Supabase Management API documents `GET /v1/projects/{ref}/postgrest` as a read endpoint returning the current PostgREST config, including `db_schema`. It requires the `rest:read` OAuth scope / `data_api_config_read` permission. The API settings Dashboard is the equivalent human-readable source.
+- The available Supabase connector does not expose this endpoint, and the local runtime has no Supabase CLI or Supabase Management API token. No credential values were inspected or displayed. The authoritative Staging exposed-schema list remains **unverified**.
+- Read-only source inspection confirms the existing test `tests/availability/removalApprovalAndInboxFilters_test.ts` checks migration/source markers but does not run the availability-removal RPC authorization matrix.
+- Read-only Staging catalog inspection confirms the two flagged public functions explicitly grant EXECUTE to `authenticated` and `service_role` and deny `anon`. The implementation proposal therefore preserves both authenticated and service-role execution on the new internal functions and public wrappers.
+- The live Staging function bodies include `gms_internal.acquire_scheduling_write_mutex()` from the installed serialization migration. Any extracted internal implementation must retain that call at function entry.
+- The prior advisor-plan branch `chore/supabase-advisor-remediation-plan-updated` is 408 commits behind current `develop` and contains only its original plan document. It is not an appropriate current implementation base without a merge or history rewrite. After the exposure gate passes, use one new focused branch from the then-current `develop` head, after rechecking active branch counts. Keep PR #341 documentation-only and PR #340 release-only.
+- **Source/basis:** Supabase Management API reference for GET PostgREST service config; current Staging function ACLs and function definitions; current develop source/test files at `3802e24ddce1bdecf11b5bea69997ab6cef0c356`; GitHub compare of the advisor branch against develop; local runtime tool/credential-name availability check, 2026-12-13.
+- **Boundary:** No migration, schema/grant/function/Auth/Data API setting change, new branch, merge, Preview deployment, or Production action was performed.
