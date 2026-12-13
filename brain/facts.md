@@ -318,3 +318,21 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **Test scope qualification:** This verifies the database RPC flow and application authorization logic using transaction-local JWT subject claims for the actual linked account IDs and admin profile. It is not a UI/browser test through three separately authenticated client sessions. The full rollback also means no test schedule, assignment, request, offer, offer item, completion notification, or audit record was retained.
 - **Environment boundary:** Staging only. No Production data/schema/configuration, Preview deployment, application deployment, branch merge, or release action was performed.
 - **Source:** Staging PostgreSQL marker logs, cron run history and job inventory, exact fixture residue queries, ten baseline count comparisons, and Supabase project health result, 2026-12-13.
+
+
+## 2026-12-13 — Staging availability-removal RPC security review
+
+- **Status:** verified read-only review; no schema, application, Auth setting, or data changes were made.
+- Current Staging project `uurgomjrsvzfmcpsnitu` is `ACTIVE_HEALTHY`. The latest completed advisor checks report:
+  - Two warning findings for authenticated execution of public SECURITY DEFINER functions: `public.request_availability_removal(uuid)` and `public.admin_review_availability_removal(uuid, boolean)`.
+  - Two informational RLS-enabled/no-policy findings: `gms_internal.assignment_operation_context` and `public.serving_push_queue`.
+  - One leaked-password-protection warning, already known as a plan-tier limitation.
+  - No performance findings and no health findings.
+- Catalog review confirms both flagged functions are owned by `postgres`, have the fixed `search_path=pg_catalog, public`, deny execution to `anon`, and allow execution to `authenticated` and `service_role`. Their bodies explicitly verify caller identity: the request function checks that `auth.uid()` is linked to the servant and prevents requesting removal of a self-created or legacy-null-creator row; the review function requires an admin profile and locks/reviews only a pending request before optionally deleting the matching availability row.
+- No direct authorization bypass was identified in the inspected definitions. The advisor result is a hardening finding, not evidence that exploitation occurred.
+- Existing application callers in `src/features/availability/services/availabilityPersistence.ts` call these same public RPC names.
+- Staging already uses the same architectural pattern for grouped swaps: public SQL SECURITY INVOKER wrappers delegate to `gms_internal` SECURITY DEFINER implementations. The authenticated role currently has USAGE on `gms_internal`; anon does not.
+- The two RLS-enabled/no-policy tables remain restrictive: RLS is enabled, authenticated and anon have no table DML privileges, and `service_role` has SELECT access to `public.serving_push_queue`. Do not add policies just to silence the informational lint.
+- The database SQL view did not reveal the Supabase project's PostgREST exposed-schema configuration. Whether `gms_internal` is excluded from the Data API exposed schemas remains **unverified** and must be checked in project API settings before any migration that relies on it being non-exposed.
+- **Source/basis:** current Staging `get_project` and `get_issues` results; read-only PostgreSQL function definitions, ownership, search-path and effective privilege checks; Staging table RLS/grant checks; current `develop` source at `3802e24ddce1bdecf11b5bea69997ab6cef0c356`; application caller source; Supabase's current database-function and RLS security guidance, 2026-12-13.
+- **Boundary:** no Production access or changes; no Preview deployment; no merge; no Auth or PostgREST configuration change.
