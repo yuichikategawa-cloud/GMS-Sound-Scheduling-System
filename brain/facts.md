@@ -221,3 +221,24 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - A case folder with 10 pass/fail grader questions was created at `evals/case-03-git-branch-governance/README.md`.
 - No specific bad merge, commit, PR, or agent failure transcript has yet been supplied. No branch cleanup or history rewrite is authorized by this example.
 - **Source:** user's statement and current repository governance documents, 2026-12-07.
+
+
+## 2026-12-13 — Canonical brain location and repository entry point
+
+- **Status:** verified from the connected GitHub repository.
+- The GMS brain currently exists at the repository-root `brain/` directory on branch `agents/brain-bootstrap-2026-12-07`. It was not yet present on `develop` at the time of this check.
+- The brain branch has no existing pull request. Its comparison against `develop` reported 151 commits ahead and 0 behind, with documentation-only added paths (brain, briefs, evals, people, projects, and skills). Keep this branch as the existing brain work identity; do not create a parallel brain branch.
+- Added a repository-root `AGENTS.md` entry point on the existing brain branch. It directs agents to read `brain/me.md`, `brain/voice.md`, `brain/facts.md`, and `brain/AGENTS.md` before tasks, then consult relevant decisions and briefs. This is committed on the brain branch and is not yet on `develop` until its PR is merged.
+- A pull request to `develop` is the delivery route. This does not authorize merging; the merge remains subject to the user's explicit approval.
+- **Source:** live GitHub branch listing, branch comparison, file tree, and successful commit of root `AGENTS.md`, 2026-12-13.
+
+## 2026-12-13 — Current PR #340 and Staging release evidence
+
+- **Status:** verified from live GitHub and Supabase reads on 2026-12-13.
+- PR #340 is open, Draft, unmerged, and targets `main` at base SHA `15edd1d9fb5c799247616a0521258e34c9d67101`. Its current candidate head is `f0e43bbe6276714e6fac2cfb94b53219bf440181` on `release/2026-12-04`.
+- All four required candidate workflows are recorded as successful on that exact head: Phase 1 `48938813529`, Staging QA `48938813604`, Production branch validation `48938813528`, and Monthly Smart Scheduler `48938813595`. The Monthly workflow's isolated Staging AI Worker deployment step was skipped and is not a pass.
+- Production remains ACTIVE_HEALTHY at PostgreSQL 17.11 and has 56 migrations (latest `20261203152737`). Staging remains ACTIVE_HEALTHY at PostgreSQL 17.11 and has 111 migrations (latest `20261210175558`). All 12 candidate migrations are recorded in Staging; none of those 12 is recorded in Production. No Production changes were made.
+- The exact current candidate head is 59 commits beyond the earlier Preview-tested SHA `c461dfbb67858c2efc073f5815f18c1c4223601a`. The earlier READY Preview is not authenticated QA evidence for the current head. Current-head Preview deployment still requires separate approval.
+- Staging has only two active linked servant accounts in the relevant roster. The inspected candidate grouped-swap combinations fail existing cross-church assignment rules; a successful real-recipient grouped-swap acceptance remains blocked. No fabricated link or constraint bypass is permitted.
+- Security advisor still reports two public authenticated-callable SECURITY DEFINER availability-removal RPCs with explicit authorization checks, two RLS-enabled/no-policy tables that remain inaccessible to anon/authenticated table privileges, and the leaked-password-protection warning. The historical advisor plan remains the basis for any remediation; no unapproved changes were made.
+- **Source:** live PR #340, exact-head workflow runs, Supabase project metadata/migration ledgers/catalog reads, and read-only Staging roster/eligibility analysis, 2026-12-13.
