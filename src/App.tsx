@@ -18,7 +18,7 @@ import {
 } from "./app/services/dashboardRefresh";
 import { createProfileLoadGuard } from "./app/services/profileLoadGuard";
 import type { Profile, ScheduleView } from "./types";
-import { errorText, fmtDate, today } from "./shared/formatters";
+import { errorText, today } from "./shared/formatters";
 import GmsLoader from "./shared/components/GmsLoader";
 import ActionDialog, { type ActionDialogState } from "./shared/components/ActionDialog";
 import Sidebar from "./app/components/Sidebar";
