@@ -57,13 +57,13 @@ BEGIN
     RAISE EXCEPTION 'Availability-removal functions must pin search_path to pg_catalog only.';
   END IF;
 
-  IF pg_catalog.position(
-       'gms_internal.request_availability_removal' IN
-       (SELECT p.prosrc FROM pg_catalog.pg_proc AS p WHERE p.oid = v_public_request_oid)
+  IF pg_catalog.strpos(
+       (SELECT p.prosrc FROM pg_catalog.pg_proc AS p WHERE p.oid = v_public_request_oid),
+       'gms_internal.request_availability_removal'
      ) = 0
-     OR pg_catalog.position(
-       'gms_internal.admin_review_availability_removal' IN
-       (SELECT p.prosrc FROM pg_catalog.pg_proc AS p WHERE p.oid = v_public_review_oid)
+     OR pg_catalog.strpos(
+       (SELECT p.prosrc FROM pg_catalog.pg_proc AS p WHERE p.oid = v_public_review_oid),
+       'gms_internal.admin_review_availability_removal'
      ) = 0 THEN
     RAISE EXCEPTION 'Public wrappers do not delegate to the matching private implementation.';
   END IF;
