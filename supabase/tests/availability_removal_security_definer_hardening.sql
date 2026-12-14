@@ -344,3 +344,5 @@ END;
 $gms_availability_removal_security_tests$;
 
 ROLLBACK;
+
+SELECT 'availability_removal_security_tests_passed' AS result;
