@@ -9,7 +9,7 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 Deno.test("replacement requests bind the clicked schedule to the requester's assignment block", async () => {
-  const [actions, coverage, persistence, migration, adminWrapper, bundleWrapper] = await Promise.all([
+  const [actions, coverage, persistence, migration, adminWrapper, bundleWrapper, dialog, dialogStyles, app] = await Promise.all([
     readRepoFile("src/features/requests/hooks/useRequestActions.ts"),
     readRepoFile("src/features/coverage/components/CoverageWorkspace.tsx"),
     readRepoFile("src/features/requests/services/requestPersistence.ts"),
@@ -48,4 +48,16 @@ Deno.test("replacement requests bind the clicked schedule to the requester's ass
     "The public admin replacement RPC must be an invoker wrapper around the private implementation.");
   assert(bundleWrapper.includes("ALTER FUNCTION public.create_replacement_request_bundle(uuid, uuid[], text) SECURITY INVOKER"),
     "The schedule-bound public replacement RPC must remain SECURITY INVOKER.");
+  assert(actions.includes("Please review the exact services included in this request.") &&
+    actions.includes("explanation: \"Tell the administrator why you need a replacement.\"") &&
+    actions.includes("startTime: item.start_time.slice(0, 5)") && actions.includes("endTime: item.end_time.slice(0, 5)"),
+    "The replacement dialog must pass structured service details without changing the submitted assignment bundle.");
+  assert(dialog.includes("action-dialog-summary") && dialog.includes("dialog.summary.services.map") &&
+    dialog.includes("dialog.summary.church") && dialog.includes("dialog.summary.date"),
+    "The dialog must render date, church and each service as structured summary content.");
+  assert(dialogStyles.includes(".action-dialog .action-dialog-input{margin-top:22px") &&
+    dialogStyles.includes(":root[data-theme=\"dark\"] .action-dialog-summary"),
+    "The reason field must have clear separation and the summary must support dark mode.");
+  assert(app.includes("summary?:ActionDialogState[\"summary\"]") && app.includes("summary});"),
+    "The shared dialog state must carry optional structured summary data.");
 });
