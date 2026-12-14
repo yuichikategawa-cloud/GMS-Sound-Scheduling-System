@@ -18,7 +18,7 @@ import {
 } from "./app/services/dashboardRefresh";
 import { createProfileLoadGuard } from "./app/services/profileLoadGuard";
 import type { Profile, ScheduleView } from "./types";
-import { errorText, today } from "./shared/formatters";
+import { errorText, fmtDate, today } from "./shared/formatters";
 import GmsLoader from "./shared/components/GmsLoader";
 import ActionDialog, { type ActionDialogState } from "./shared/components/ActionDialog";
 import Sidebar from "./app/components/Sidebar";
@@ -301,8 +301,8 @@ export default function App() {
   function askAction(title:string,message:string,confirmLabel="Continue",danger=false):Promise<boolean>{
     return new Promise(resolve=>{actionDialogResolver.current=resolve;setActionDialog({title,message,confirmLabel,danger});});
   }
-  function askText(title:string,message:string,inputLabel:string,requiredText?:string,defaultValue=""):Promise<string|null>{
-    return new Promise(resolve=>{actionTextResolver.current=resolve;setActionDialogInput(defaultValue);setActionDialog({title,message,inputLabel,requiredText,confirmLabel:"Continue",danger:false});});
+  function askText(title:string,message:string,inputLabel:string,requiredText?:string,defaultValue="",summary?:ActionDialogState["summary"]):Promise<string|null>{
+    return new Promise(resolve=>{actionTextResolver.current=resolve;setActionDialogInput(defaultValue);setActionDialog({title,message,inputLabel,requiredText,confirmLabel:"Continue",danger:false,summary});});
   }
   function closeActionDialog(accepted:boolean){
     setActionDialog(null);
