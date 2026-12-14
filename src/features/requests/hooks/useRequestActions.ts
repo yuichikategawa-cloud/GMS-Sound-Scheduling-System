@@ -19,6 +19,12 @@ type AskText = (
   inputLabel: string,
   requiredText?: string,
   defaultValue?: string,
+  summary?: {
+    date: string;
+    church: string;
+    services: Array<{ name: string; role: string; startTime: string; endTime: string }>;
+    explanation: string;
+  },
 ) => Promise<string | null>;
 
 type RequestActionsInput = {
