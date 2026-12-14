@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ScheduleView, Servant } from "../../../types";
-import { isScheduleUpcoming, isServingRequestWithinCutoff } from "../../../shared/formatters";
+import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff } from "../../../shared/formatters";
 import type { ServingRequestRecord, ServingRequestReadMarker } from "../services/requestData";
 import {
   createReplacementRequestBundle,
@@ -117,7 +117,7 @@ export function useRequestActions({
       undefined,
       "",
       {
-        date: schedule.service_date,
+        date: fmtDate(schedule.service_date),
         church: schedule.location_name,
         services: sourceEntries.map(({ schedule: item, assignment }) => ({
           name: item.service_name,
