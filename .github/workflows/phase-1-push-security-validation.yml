@@ -261,6 +261,8 @@ jobs:
           \$schema_check\$;";
       - name: Run rollback-only public SECURITY DEFINER wrapper regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/public_security_definer_wrappers.sql
+      - name: Run rollback-only availability-removal RPC hardening regression
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/availability_removal_security_definer_hardening.sql
       - name: Run rollback-only assignment-confirmation notification idempotency regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/assignment_confirmation_notification_idempotency.sql
       - name: Run rollback-only bulk-assignment pending-request guard regression
