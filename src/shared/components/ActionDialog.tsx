@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { CalendarDays, MapPin, X } from "lucide-react";
 import "./ActionDialog.css";
 
 export type ActionDialogState = {
@@ -8,6 +8,12 @@ export type ActionDialogState = {
   danger?: boolean;
   inputLabel?: string;
   requiredText?: string;
+  summary?: {
+    date: string;
+    church: string;
+    services: Array<{ name: string; role: string; startTime: string; endTime: string }>;
+    explanation: string;
+  };
 };
 
 type ActionDialogProps = {
@@ -43,6 +49,39 @@ export default function ActionDialog({
           </button>
         </div>
         <p className="subtle action-dialog-message">{dialog.message}</p>
+        {dialog.summary && (
+          <section className="action-dialog-summary" aria-label="Replacement request summary">
+            <div className="action-dialog-summary-head">
+              <span>Request summary</span>
+              <span className="action-dialog-summary-count">{dialog.summary.services.length} services</span>
+            </div>
+            <div className="action-dialog-summary-meta">
+              <div className="action-dialog-summary-meta-item">
+                <span className="action-dialog-summary-icon" aria-hidden="true"><CalendarDays size={18} strokeWidth={1.8} /></span>
+                <div><small>Date</small><strong>{dialog.summary.date}</strong></div>
+              </div>
+              <div className="action-dialog-summary-meta-item">
+                <span className="action-dialog-summary-icon" aria-hidden="true"><MapPin size={18} strokeWidth={1.8} /></span>
+                <div><small>Church</small><strong>{dialog.summary.church}</strong></div>
+              </div>
+            </div>
+            <div className="action-dialog-summary-divider" />
+            <h3>Services included</h3>
+            <div className="action-dialog-service-list">
+              {dialog.summary.services.map((service, index) => (
+                <div className="action-dialog-service-row" key={`${service.name}-${service.startTime}-${index}`}>
+                  <div className="action-dialog-service-main">
+                    <strong>{service.name}</strong>
+                    <span className="action-dialog-role">{service.role}</span>
+                  </div>
+                  <span className="action-dialog-service-time">{service.startTime}–{service.endTime}</span>
+                </div>
+              ))}
+            </div>
+            <p className="action-dialog-summary-footnote">All {dialog.summary.services.length} services will be included in this request.</p>
+          </section>
+        )}
+        {dialog.summary && <p className="action-dialog-input-hint">{dialog.summary.explanation}</p>}
         {dialog.inputLabel && (
           <label className="action-dialog-input">
             {dialog.inputLabel}

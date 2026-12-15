@@ -301,8 +301,8 @@ export default function App() {
   function askAction(title:string,message:string,confirmLabel="Continue",danger=false):Promise<boolean>{
     return new Promise(resolve=>{actionDialogResolver.current=resolve;setActionDialog({title,message,confirmLabel,danger});});
   }
-  function askText(title:string,message:string,inputLabel:string,requiredText?:string,defaultValue=""):Promise<string|null>{
-    return new Promise(resolve=>{actionTextResolver.current=resolve;setActionDialogInput(defaultValue);setActionDialog({title,message,inputLabel,requiredText,confirmLabel:"Continue",danger:false});});
+  function askText(title:string,message:string,inputLabel:string,requiredText?:string,defaultValue="",summary?:ActionDialogState["summary"]):Promise<string|null>{
+    return new Promise(resolve=>{actionTextResolver.current=resolve;setActionDialogInput(defaultValue);setActionDialog({title,message,inputLabel,requiredText,confirmLabel:"Continue",danger:false,summary});});
   }
   function closeActionDialog(accepted:boolean){
     setActionDialog(null);
