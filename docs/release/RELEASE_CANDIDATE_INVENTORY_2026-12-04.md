@@ -180,3 +180,14 @@ The branch candidate now replaces that incomplete approach with a deliberately c
 **Remaining gates:** obtain separate authorization before applying the candidate to the existing Staging project; execute transaction-level overlapping-writer tests for bulk assignment vs schedule save/publish, replacement approval vs availability/preference/qualification edits, swaps vs servant merge/link/delete, and signup/profile synchronization; measure serialization latency; complete authenticated Preview QA only after separate deployment approval; confirm Production backup/recovery readiness; and complete human review. Keep PR #340 Draft and unmerged.
 
 No Staging migration was applied for this audit. No Production database change, Preview deployment, merge to main, or new hosted resource was made.
+
+
+## 2026-12-15 — Approved PR #343 and availability-removal security hardening added
+
+- Selected develop integration SHA updated to `a135640ad7a59b5f4ca3c8346540b6fe4897f888` after PR #343 was merged.
+- PR #343 UI changes were ported selectively onto this main-based candidate: structured date/church/service summary, Lucide CalendarDays/MapPin icons, reason-field spacing, and focused UI regression assertions. The original Production source baseline and unrelated files were preserved.
+- Added the Staging-verified availability-removal hardening migration `20261214043447_availability_removal_security_definer_hardening.sql` after the candidate's `20261210175558_gms_replacement_eligibility_edit_serialization.sql`. This order is required because the hardening RPC implementations acquire `gms_internal.acquire_scheduling_write_mutex()`.
+- Added `supabase/tests/availability_removal_security_definer_hardening.sql`, wired the rollback-only SQL regression into the Phase 1 Staging SQL job, added source guards to Staging QA, and added a Deno migration-contract assertion.
+- Production's current public availability-removal endpoints remain SECURITY DEFINER; no Production migration has been applied. The new migration is candidate-only until separate Production approval.
+- Candidate remains Draft and unmerged. Fresh exact-head CI, full live Production Data API exposed-schema verification for `gms_internal`, backup/PITR confirmation, recovery plan, and authenticated release-candidate Preview QA remain release gates.
+- No Production database, Production deployment, `main` branch, Vercel Production alias, or Production environment variable was changed.
