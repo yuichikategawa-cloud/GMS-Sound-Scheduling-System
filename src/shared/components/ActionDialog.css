@@ -223,8 +223,15 @@
   border-radius:10px;
   background:color-mix(in srgb,var(--focus-border,#7775df) 13%,var(--surface-control,#fff));
   color:var(--focus-border,#7775df);
-  font-size:20px;
-  font-weight:700;
+  font-size:0;
+  font-weight:400;
+}
+.action-dialog-summary-icon svg{
+  display:block;
+  width:18px;
+  height:18px;
+  flex:0 0 auto;
+  stroke-width:1.8;
 }
 .action-dialog-summary-meta-item>div{display:grid;gap:2px;min-width:0}
 .action-dialog-summary-meta-item small{color:var(--text-secondary,#68758a);font-size:10px;font-weight:650}
