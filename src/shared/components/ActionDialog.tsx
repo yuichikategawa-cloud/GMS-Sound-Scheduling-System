@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { CalendarDays, MapPin, X } from "lucide-react";
 import "./ActionDialog.css";
 
 export type ActionDialogState = {
@@ -57,11 +57,11 @@ export default function ActionDialog({
             </div>
             <div className="action-dialog-summary-meta">
               <div className="action-dialog-summary-meta-item">
-                <span className="action-dialog-summary-icon" aria-hidden="true">▦</span>
+                <span className="action-dialog-summary-icon" aria-hidden="true"><CalendarDays size={18} strokeWidth={1.8} /></span>
                 <div><small>Date</small><strong>{dialog.summary.date}</strong></div>
               </div>
               <div className="action-dialog-summary-meta-item">
-                <span className="action-dialog-summary-icon" aria-hidden="true">⌖</span>
+                <span className="action-dialog-summary-icon" aria-hidden="true"><MapPin size={18} strokeWidth={1.8} /></span>
                 <div><small>Church</small><strong>{dialog.summary.church}</strong></div>
               </div>
             </div>
