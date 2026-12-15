@@ -87,13 +87,13 @@ export function getMonthlyServingDayCarouselMonths(
   }[],
   currentJakartaDate: string,
 ): string[] {
-  if (!/^\\d{4}-(0[1-9]|1[0-2])-\\d{2}$/.test(currentJakartaDate)) return [];
+  if (!/^\d{4}-(0[1-9]|1[0-2])-\\d{2}$/.test(currentJakartaDate)) return [];
 
   const firstMonth = currentJakartaDate.slice(0, 7);
   const lastMonth = schedules.reduce((latestMonth, schedule) => {
     if (
       schedule.status !== "published" ||
-      !/^\\d{4}-(0[1-9]|1[0-2])-\\d{2}$/.test(schedule.service_date) ||
+      !/^\d{4}-(0[1-9]|1[0-2])-\\d{2}$/.test(schedule.service_date) ||
       schedule.service_date < currentJakartaDate
     ) {
       return latestMonth;
