@@ -389,13 +389,7 @@ Deno.test("My Next panel church rail and mobile title hierarchy remain explicit"
 
 
 Deno.test("personal serving-day carousel preserves summary layout and uses viewport-appropriate navigation", async () => {
-  const [
-    display,
-    hook,
-    workspace,
-    carouselStyles,
-    summaryStyles,
-  ] = await Promise.all([
+  const [display, hook, workspace, carouselStyles, summaryStyles] = await Promise.all([
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/hooks/useScheduleWorkspace.ts", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
@@ -408,8 +402,8 @@ Deno.test("personal serving-day carousel preserves summary layout and uses viewp
     display.includes("onTouchStart=") && display.includes("onTouchEnd="),
     "The personal summary must count the selected month and support horizontal touch swipes.");
 
-  assert(display.includes("aria-label=\\"Previous month\\"") &&
-    display.includes("aria-label=\\"Next month\\"") &&
+  assert(display.includes('aria-label="Previous month"') &&
+    display.includes('aria-label="Next month"') &&
     display.includes("disabled={activeMonthIndex === 0}") &&
     display.includes("disabled={activeMonthIndex >= availableMonths.length - 1}"),
     "Desktop month navigation must stop at the current and last available months.");
@@ -420,13 +414,13 @@ Deno.test("personal serving-day carousel preserves summary layout and uses viewp
     workspace.includes("currentJakartaDate={currentJakartaDate}"),
     "The carousel must use only the signed-in servant's published assignments and the Jakarta current date.");
 
-  const cardRule = carouselStyles.match(/\\.my-days-card\\{([^}]*)\\}/)?.[1] ?? "";
+  const cardRule = carouselStyles.match(/\.my-days-card\{([^}]*)\}/)?.[1] ?? "";
   assert(cardRule.includes("position:relative") && cardRule.includes("touch-action:pan-y") &&
     !/padding|margin|grid-template|align-content|gap/.test(cardRule),
     "The carousel must not alter the existing card dimensions, padding, or content alignment.");
 
-  assert(carouselStyles.includes(".my-days-carousel-controls{\\n  position:absolute;") &&
-    carouselStyles.includes("@media(max-width:760px){\\n  .my-days-carousel-controls{display:none}"),
+  assert(carouselStyles.includes(".my-days-carousel-controls{\n  position:absolute;") &&
+    carouselStyles.includes("@media(max-width:760px){\n  .my-days-carousel-controls{display:none}"),
     "Desktop arrows must be positioned out of normal layout flow and hidden on mobile, where swipe navigation is used.");
 
   assert(summaryStyles.includes("grid-template-columns:minmax(150px,.7fr) minmax(0,2fr)") &&
