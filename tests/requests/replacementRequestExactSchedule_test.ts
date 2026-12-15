@@ -55,8 +55,9 @@ Deno.test("replacement requests bind the clicked schedule to the requester's ass
     dialog.includes('import { CalendarDays, MapPin, X } from "lucide-react"'),
     "The replacement summary must use consistent calendar and map-pin icons instead of text glyphs.");
   assert(dialogStyles.includes(".action-dialog-summary-icon svg") &&
-    dialogStyles.includes("stroke-width:18") === false,
-    "The summary icon SVGs must have explicit, consistent sizing.");
+    dialogStyles.includes("width:18px") && dialogStyles.includes("height:18px") &&
+    dialogStyles.includes("stroke-width:1.8"),
+    "The summary icon SVGs must have explicit, consistent sizing and stroke weight.");
   assert(dialogStyles.includes(".action-dialog .action-dialog-input{margin-top:22px") &&
     dialogStyles.includes(":root[data-theme=\"dark\"] .action-dialog-summary"),
     "The reason field must have clear separation and the summary must support dark mode.");
