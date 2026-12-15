@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ScheduleView, Servant } from "../../../types";
-import { isScheduleUpcoming, isServingRequestWithinCutoff } from "../../../shared/formatters";
+import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff } from "../../../shared/formatters";
 import type { ServingRequestRecord, ServingRequestReadMarker } from "../services/requestData";
 import {
   createReplacementRequestBundle,
@@ -19,6 +19,12 @@ type AskText = (
   inputLabel: string,
   requiredText?: string,
   defaultValue?: string,
+  summary?: {
+    date: string;
+    church: string;
+    services: Array<{ name: string; role: string; startTime: string; endTime: string }>;
+    explanation: string;
+  },
 ) => Promise<string | null>;
 
 type RequestActionsInput = {
@@ -104,20 +110,23 @@ export function useRequestActions({
       setMessage("Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.");
       return;
     }
-    const includedServices = sourceEntries.map(({ schedule: item, assignment }) =>
-      `• ${item.service_name} — ${assignment.role} — ${item.start_time.slice(0, 5)}–${item.end_time.slice(0, 5)}`
-    ).join("\n");
     const note = await askText(
       "Request a replacement",
-      `Please review the exact services included in this request.
-
-Date: ${schedule.service_date}
-Church: ${schedule.location_name}
-Services (${assignmentIds.length}) — all of these will be included:
-${includedServices}
-
-Tell the administrator why you need a replacement.`,
+      "Please review the exact services included in this request.",
       "Reason (optional)",
+      undefined,
+      "",
+      {
+        date: fmtDate(schedule.service_date),
+        church: schedule.location_name,
+        services: sourceEntries.map(({ schedule: item, assignment }) => ({
+          name: item.service_name,
+          role: assignment.role,
+          startTime: item.start_time.slice(0, 5),
+          endTime: item.end_time.slice(0, 5),
+        })),
+        explanation: "Tell the administrator why you need a replacement.",
+      },
     );
     if (note === null) return;
     // The reason dialog may remain open across midnight or a schedule edit.
