@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AlertTriangle, Bell, LifeBuoy, ArrowLeftRight } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import "./RequestsInbox.css";
-import { fmtDate, fmtDateTime } from "../../../shared/formatters";
+import { fmtDate, fmtDateTime, isScheduleUpcoming } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestRecord } from "../services/requestData";
 import { loadAdminGroupedSwapOffers, type GroupedSwapOffer, type GroupedSwapClient } from "../services/groupedSwapOffers";
@@ -136,8 +136,14 @@ export default function RequestsPanel({
                 const requester = servants.find(servant => servant.id === request.requester_servant_id);
                 const targetSchedule = request.target_schedule_id ? schedules.find(schedule => schedule.id === request.target_schedule_id) : undefined;
                 const targetAssignment = targetSchedule?.assignments.find(assignment => assignment.id === request.target_assignment_id);
+                const legacySwapServicesUpcoming = Boolean(
+                  sourceSchedule && targetSchedule &&
+                  isScheduleUpcoming(sourceSchedule.service_date, sourceSchedule.start_time) &&
+                  isScheduleUpcoming(targetSchedule.service_date, targetSchedule.start_time)
+                );
                 const legacyTargetIsReviewable = Boolean(
-                  sourceSchedule?.status === "published" && targetSchedule?.status === "published" && targetAssignment &&
+                  sourceSchedule?.status === "published" && targetSchedule?.status === "published" &&
+                  legacySwapServicesUpcoming && targetAssignment &&
                   targetAssignment.servant_id === request.target_servant_id && targetAssignment.servant_id !== request.requester_servant_id,
                 );
                 const groupedItems = groupedOffer?.grouped_swap_offer_items.map(item => {
@@ -146,13 +152,26 @@ export default function RequestsPanel({
                   return { schedule, assignment, id: item.target_assignment_id };
                 }) ?? [];
                 const groupedItemsValid = groupedItems.length > 0 && groupedItems.every(item =>
-                  item.schedule?.status === "published" && item.assignment?.servant_id === request.target_servant_id
+                  item.schedule?.status === "published" &&
+                  !!item.schedule &&
+                  isScheduleUpcoming(item.schedule.service_date, item.schedule.start_time) &&
+                  item.assignment?.servant_id === request.target_servant_id
                 );
+                const groupedSourceServicesUpcoming = sourceRows.length === sourceIds.length &&
+                  sourceRows.length > 0 &&
+                  sourceRows.every(row =>
+                    row.schedule?.status === "published" &&
+                    !!row.schedule &&
+                    isScheduleUpcoming(row.schedule.service_date, row.schedule.start_time) &&
+                    row.assignment?.servant_id === request.requester_servant_id
+                  );
                 const sourceCrossChurchConflict = sourceSchedule ? findCrossLocationAssignmentConflict(schedules, request.requester_servant_id, sourceSchedule.service_date, sourceSchedule.location_id, [sourceSchedule.id]) : null;
                 const targetCrossChurchConflict = targetSchedule ? findCrossLocationAssignmentConflict(schedules, request.target_servant_id ?? "", targetSchedule.service_date, targetSchedule.location_id, [targetSchedule.id]) : null;
                 const groupedCrossChurchConflict = groupedOffer ? (sourceCrossChurchConflict || targetCrossChurchConflict) : null;
+                const groupedSwapServicesUpcoming = groupedSourceServicesUpcoming && groupedItemsValid;
+                const swapServicesUpcoming = groupedOffer ? groupedSwapServicesUpcoming : legacySwapServicesUpcoming;
                 const targetIsReviewable = groupedOffer
-                  ? sourceSchedule?.status === "published" && groupedOffer.response_status === "accepted" && groupedItemsValid && !groupedCrossChurchConflict
+                  ? sourceSchedule?.status === "published" && groupedOffer.response_status === "accepted" && groupedItemsValid && groupedSourceServicesUpcoming && !groupedCrossChurchConflict
                   : legacyTargetIsReviewable;
 
                 return (
@@ -165,6 +184,7 @@ export default function RequestsPanel({
                         <div className="admin-swap-side"><span className="admin-swap-side-label">Recipient gives · {servants.find(person => person.id === request.target_servant_id)?.full_name ?? "Unknown servant"}</span>{groupedOffer ? groupedItems.map(item=><div className={`admin-swap-service ${groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? "selected" : ""}`} key={item.id}><strong>{item.schedule?.service_name ?? "Service unavailable"}{groupedOffer.response_status === "accepted" ? groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : " · Not selected" : ""}</strong><small>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name}` : "Unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}</small></div>) : targetSchedule && targetAssignment ? <div className="admin-swap-service"><strong>{targetSchedule.service_name}</strong><small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetAssignment.servant_name} · {targetAssignment.role}</small></div> : <small role="status">Target assignment unavailable</small>}</div>
                       </div>
                       {groupedCrossChurchConflict&&<div className="admin-swap-validation" role="alert"><AlertTriangle size={15}/><span>Invalid swap: a servant already has a same-day assignment at {groupedCrossChurchConflict.location_name}. This offer cannot be approved.</span></div>}
+                      {request.status === "pending" && !swapServicesUpcoming && <div className="admin-swap-validation admin-swap-expired-note" role="status"><AlertTriangle size={15}/><span>Approval is unavailable because one or more source or recipient services have already started or are unavailable. You can still decline this request.</span></div>}
                       <div className="admin-swap-footer"><span className={`status-chip ${request.status}`}>{request.status}</span>{groupedOffer&&<small>Recipient: {groupedOffer.response_status}</small>}{request.details&&<small>Note: {request.details}</small>}{request.status === "pending" && <div className="request-actions"><button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button><button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button></div>}</div>
                     </div>
                     
