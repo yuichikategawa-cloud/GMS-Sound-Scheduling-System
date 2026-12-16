@@ -579,3 +579,50 @@ All four required GitHub Actions workflows passed on exact PR #340 head `0403430
 - New explicit backend follow-up: add and separately authorize a Staging-tested DB expiry guard to `gms_internal.respond_grouped_swap_offer` before claiming grouped-offer accept expiry is enforced server-side. The current UI disables the action but direct RPC invocations can still record late acceptance; final admin execution blocks actual assignment transfer after service start.
 
 **Next exact handoff:** PR #340 `f82deb926e985f4fbbc1ab1cdb8663f584107c79`; READY SSO-protected Staging-backed Preview above; all four required workflows green; grouped-swap recipient-response server-side expiry guard, authenticated user QA, Production exposed-schema proof, and representative mutex performance measurement remain open.
+
+
+## 2026-12-16 — Corrected Upcoming Serving Days swipe indicator to match user's iPhone Smart Stack recording
+
+### Clarification from user and source-video observation
+- User corrected the prior interpretation: the request concerned the swipe indicator dots inside the GMS **Upcoming Serving Days** card, not the iOS Speech Controller / accessibility overlay. The earlier persistent horizontal row of clickable month dots was the wrong interpretation and has been removed.
+- Inspected the exact uploaded recording `ScreenRecording_12-16-2026 09-35-04_1(1).mp4` frame by frame. The reference shows a pair of tiny dots arranged vertically at the right edge of the active widget/card stack; they appear during the vertical swipe and fade away once the swipe action finishes.
+- Required behavior: transient right-edge position dots only while dragging/swiping, then hide automatically after the transition. They are not persistent controls and are not a horizontal row under the card text.
+
+### Implemented interaction
+- Updated `src/features/schedule/components/ScheduleDisplayComponents.tsx`:
+  - Removed the persistent, clickable `my-days-month-pagination` row and month-selection buttons.
+  - Added non-interactive vertical dot indicator at the right edge, mapped to the available month positions with the active month highlighted.
+  - Dots become visible once a predominantly vertical gesture is detected (14px movement threshold), remain visible while dragging, and remain briefly through the month slide.
+  - After a valid month change, indicator auto-hides after 900ms; CSS then fades opacity and hides visibility. Invalid/no-op gestures and touch cancellation hide it immediately. A pending hide timer is cleared during a new gesture and on component unmount.
+  - Kept the month caption's wrapping and reserved 20px at the right of the slide stage so the dots cannot cover the label.
+  - Kept vertical swipe-up/down month movement. Added keyboard ArrowUp/ArrowDown month navigation with `tabIndex=0` on the summary group for non-touch access.
+- Replaced CSS in `src/features/schedule/components/ScheduleWorkspace-MyDaysCarousel.css`:
+  - `.my-days-swipe-indicator` is positioned at `right:12px`, `top:50%`, vertically stacked, pointer-events:none, initially `opacity:0` and `visibility:hidden`.
+  - `.visible` state fades in; state removal fades out then hides. Dots are small 5px circular marks; active month uses the accent. Dark-mode contrast is included.
+  - No permanent page-position row remains.
+- Updated `tests/schedule/scheduleArchitecture_test.ts` to assert transient visibility on vertical move, auto-hide timer, cleanup/cancel, passive right-edge vertical dots hidden while idle, right-side text spacing, keyboard arrows, retained unique-day count and unchanged lower assignment detail panel.
+- An initial Phase 1 test failed due to a quoting typo in the new literal assertion (`aria-hidden`). The log was inspected, the test string corrected to single quotes, and the entire CI suite rerun on the subsequent commit. The final rerun passed all checks.
+
+### Exact current code and test revision
+- Final PR #340 exact head: `38d6bcf962c9eef666586539b4de3f25d210c744`.
+- Relevant commit sequence:
+  - `c08c74875e73c1a6a7897d97141844152f229da3` — transient indicator state and gesture timer.
+  - `5d935cd164842bc5fac3d011858e9493925192f7` — right-edge vertical dot styling and reserved caption space.
+  - `281e4d292c337786542d75e58aedfb756a185648` — initial architecture-test update (contained the test-only quote typo).
+  - `1313570e68b2dfa1925afb0a4f952f75fdce6956` — active-drag timer handling and keyboard navigation.
+  - `89616cae7109fb81b5129e729f1158c58308a90f` — coverage for active swipe/keyboard behavior.
+  - `38d6bcf962c9eef666586539b4de3f25d210c744` — test quote correction; final validated head.
+- The lower `My Next Serving Schedule` content and monthly unique-day calculation remain unchanged. No DB/business-logic migration for this visual interaction.
+
+### Exact-head validation and Preview
+- All four required workflows passed on exact final head `38d6bcf962c9eef666586539b4de3f25d210c744`:
+  - Monthly Smart Scheduler: run `49749289303` — success (19/19 Deno tests, frontend build; conditional isolated Staging Worker deploy skipped).
+  - Production branch validation: run `49749289294` — success (9/9 jobs/steps including unused TypeScript audit and build).
+  - Staging QA: run `49749289268` — success (28/28 Deno tests, frontend build, SQL regression source checks).
+  - Phase 1 full validation: run `49749289346` — success (74/74 Deno steps, 8/8 frontend steps, 23/23 rollback-only Staging SQL steps).
+- Current READY Preview deployment: `dpl_SVyAEsFqvSgyaRLRwAP1C4Z5Be9a`, URL `https://gms-sound-scheduling-system-hyh8bxz9e-mike-s6.vercel.app`, branch `release/2026-12-04`, exact SHA `38d6bcf962c9eef666586539b4de3f25d210c744`.
+- Existing GMS Vercel project's SSO protection was verified enabled (`all_except_custom_domains`). No project/domain/Production alias changes. Existing release Preview remains Staging-backed; no hosted resource or AI Worker deployment.
+- PR #340 remains OPEN, Draft, unmerged and mergeable. No Production migration, database/config/secret/Auth/RLS/PostgREST change, Production deployment or merge to main occurred.
+- Authenticated iPhone visual verification remains pending from user. User should now see the transient right-edge vertical dot pair while swiping, then its disappearance after the motion finishes; no dots should remain visible while idle.
+
+**Next handoff:** PR #340 SHA `38d6bcf962c9eef666586539b4de3f25d210c744`; READY Preview above; all four required workflows green; seek user's iPhone verification of the transient dots, then continue the separate outstanding release gates from previous audit.
