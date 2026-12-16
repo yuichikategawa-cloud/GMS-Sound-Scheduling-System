@@ -428,3 +428,29 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     summaryStyles.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}"),
     "The existing desktop two-column and mobile one-column summary layout must remain unchanged.");
 });
+
+
+Deno.test("servant schedule cards disable swap and replacement after the D-3 deadline", async () => {
+  const [display, requestActions] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/requests/hooks/useRequestActions.ts", import.meta.url)),
+  ]);
+
+  const cardStart = display.indexOf("export function ScheduleCard(");
+  const cardEnd = display.indexOf("\n}", cardStart);
+  assert(cardStart >= 0 && cardEnd > cardStart, "The shared ScheduleCard component must remain present.");
+  const card = display.slice(cardStart, cardEnd);
+
+  assert(card.includes("const serviceUpcoming=isScheduleUpcoming(item.service_date,item.start_time)") &&
+    card.includes("const requestWindowOpen=isServingRequestWithinCutoff(item.service_date)"),
+    "ScheduleCard must evaluate both the actual Jakarta service start and the D-3 request cutoff.");
+  assert(card.includes("serviceUpcoming&&") &&
+    (card.match(/disabled={!requestWindowOpen}/g) ?? []).length === 2 &&
+    card.includes("Request window closed · Deadline:") &&
+    card.includes("servingRequestDeadlineDate(item.service_date)"),
+    "Future schedule cards must disable both request actions after D-3 and show the exact deadline instead of leaving misleading active controls.");
+
+  assert(requestActions.includes("if (!isScheduleUpcoming(schedule.service_date, schedule.start_time))") &&
+    requestActions.includes("if (!isServingRequestWithinCutoff(schedule.service_date))"),
+    "The action handler must continue to reject stale requests independently of the disabled UI controls.");
+});
