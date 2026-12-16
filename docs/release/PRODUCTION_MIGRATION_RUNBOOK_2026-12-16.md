@@ -9,12 +9,13 @@
 | GitHub repository | `yuichikategawa-cloud/GMS-Sound-Scheduling-System` |
 | Release PR | #340 — open, Draft, unmerged |
 | Release branch | `release/2026-12-04` |
-| Current candidate head | `caea76b892419b469bef5591780494a84f03ead6` |
+| Last fully validated application-code SHA | `30c51f1c914b881d8fef1bfe3bac83675e7bf508` |
+| Release PR status | #340 remains open, Draft, unmerged; fetch live head again before execution |
 | Production main baseline | `15edd1d9fb5c799247616a0521258e34c9d67101` |
 | Production Supabase project | `zqpmzvhudxprzdfijrtu` |
 | Staging Supabase project | `uurgomjrsvzfmcpsnitu` |
-| Exact release Preview | https://gms-sound-scheduling-system-mowrst2oh-mike-s6.vercel.app |
-| Preview deployment | `dpl_9tbC9quCjbifWhDTCaSBcXtv3vY7` — READY, SSO protected, Staging-backed |
+| Exact application-code Preview | https://gms-sound-scheduling-system-pakyca0zc-mike-s6.vercel.app |
+| Preview deployment | `dpl_ECCUQzvvZ7AEzNAkYyZDUB7t4K6t` — READY, SSO protected, Staging-backed; built from the application-code SHA above |
 
 The current candidate's four exact-head GitHub Actions workflows passed. That establishes repository/CI validation, not Production migration authorization.
 
@@ -25,12 +26,12 @@ The current candidate's four exact-head GitHub Actions workflows passed. That es
 Read-only project and migration-ledger checks on 2026-12-16 reported:
 
 - Production: `ACTIVE_HEALTHY`, 56 recorded migrations through `20261203152737`.
-- Staging: `ACTIVE_HEALTHY`, 112 recorded migrations through `20261214043447`.
-- The 13 candidate migrations below are already represented in Staging and are ahead of the Production ledger. Do not replay them on Staging. Re-read both live ledgers immediately before any eventual Production execution; never rely on this snapshot as a substitute for the final preflight.
+- Staging: `ACTIVE_HEALTHY`, 113 recorded migrations through `20261216092829`. The newest entry is `gms_grouped_swap_recipient_expiry_guard`.
+- All 14 candidate migrations below are represented in the Staging ledger and are ahead of the Production ledger. The fourteenth migration was applied to Staging on 2026-12-16 and verified with a rollback-only runtime probe. Do not replay any of them on Staging. Re-read both live ledgers immediately before any eventual Production execution; never rely on this snapshot as a substitute for the final preflight.
 
 ## 3. Ordered candidate migration manifest
 
-Run strictly in timestamp order. Each file contains its own top-level `BEGIN;` and `COMMIT;`; the 13-file package is **not** one atomic transaction. A later failure does not roll back earlier migrations that have committed.
+Run strictly in timestamp order. Each file contains its own top-level `BEGIN;` and `COMMIT;`; the 14-file package is **not** one atomic transaction. A later failure does not roll back earlier migrations that have committed.
 
 | Order | Migration file | Purpose / watchpoint |
 |---:|---|---|
@@ -47,6 +48,7 @@ Run strictly in timestamp order. Each file contains its own top-level `BEGIN;` a
 | 11 | `20261210135219_gms_replacement_approval_serialized_revalidation.sql` | Serializes replacement approval and revalidates the full transfer bundle after locks. |
 | 12 | `20261210175558_gms_replacement_eligibility_edit_serialization.sql` | Introduces a transaction-wide scheduling write mutex, statement triggers across 15 scheduling/eligibility tables, and mutex acquisition at relevant RPC entry points. **Highest operational watchpoint:** this intentionally serializes the covered write paths and trades concurrency for deterministic lock ordering. |
 | 13 | `20261214043447_availability_removal_security_definer_hardening.sql` | Moves privileged availability-removal bodies to `gms_internal` and retains public SECURITY INVOKER wrappers. **Must not proceed until the Data API exposed-schema configuration is directly verified.** |
+| 14 | `20261216092829_gms_grouped_swap_recipient_expiry_guard.sql` | Revalidates the grouped-swap parent request and every source/recipient service before accepting an offer. Requires a pending parent request and published, still-upcoming source/target services in Asia/Jakarta after ordered row locks; retains decline access and the private definer/public invoker boundary. This migration is applied and runtime-verified in Staging only; Production application remains pending. |
 
 ## 4. Mandatory preflight — before the first Production statement
 
@@ -54,7 +56,7 @@ The operator must capture and review a fresh, timestamped record of all the foll
 
 1. **Identity and branch:** confirm PR #340 still points to the reviewed exact head, all required workflows pass, the Preview is READY, and its environment remains Staging-only.
 2. **Project identity:** independently confirm the target Supabase project ref is `zqpmzvhudxprzdfijrtu` (Production), not `uurgomjrsvzfmcpsnitu` (Staging).
-3. **Migration ledger:** fetch the live Production and Staging ledgers again. Confirm each of the 13 versions is absent from Production and represented in Staging. Investigate any partial, renamed, or unexpected version before proceeding.
+3. **Migration ledger:** fetch the live Production and Staging ledgers again. Confirm each of the 14 versions is absent from Production and represented in Staging. Investigate any partial, renamed, or unexpected version before proceeding.
 4. **Data API exposed schemas:** directly inspect the hosted Production PostgREST/Data API exposed-schema configuration. Confirm `gms_internal` is not in the exposed schema list. A missing `pgrst.db_schemas` entry in `pg_roles`/database settings or a schema-cache relation count is not sufficient proof. Save the actual configuration evidence and compare the complete list with the approved API design.
 5. **Internal schema ACLs:** capture `gms_internal` schema ACL, function ownership, SECURITY DEFINER/INVOKER flags, `search_path`, and function EXECUTE grants. Validate the public wrapper → private implementation paths used by the application. Do not revoke the existing authenticated `USAGE`/EXECUTE contract ad hoc; any ACL redesign requires a separate reviewed migration.
 6. **Catalog snapshot:** capture before-state definitions and ACLs for affected tables, columns, indexes, policies, triggers and RPC signatures, plus current row counts for the affected business tables. Keep the snapshot with the release record.
@@ -100,6 +102,29 @@ For each migration, one at a time:
 - Reconfirm the hosted Data API exposed-schema configuration excludes `gms_internal` and run the authorized negative/positive API checks.
 - Confirm availability-removal ownership, creator, deadline and admin-review behaviors with rollback-only tests before resuming normal release verification.
 
+### Additional checkpoint after migration 14
+
+- Verify `gms_internal.respond_grouped_swap_offer(uuid,boolean,uuid[])` remains SECURITY DEFINER with `search_path=pg_catalog, public, pg_temp`, authenticated EXECUTE true and anon EXECUTE false.
+- Verify `public.respond_grouped_swap_offer(uuid,boolean,uuid[])` remains a SECURITY INVOKER wrapper to the private function.
+- Verify the global scheduling write mutex is acquired before row locks; the parent serving request is locked and must still be pending for acceptance.
+- Verify every source and offered target assignment still exists, belongs to the expected servant, and maps to a published service with a future Asia/Jakarta start time. Check that `clock_timestamp()` is captured after lock waits.
+- Verify recipient decline remains available after service start or parent-request resolution.
+- Re-run the rollback-only Staging runtime probe: reject late source and resolved-parent acceptance, permit decline, and confirm all fixture/auth-link changes roll back.
+
+### Mutex performance — updated Staging evidence (2026-12-16)
+
+- `pg_stat_statements_info.stats_reset` on Staging is `2026-11-04 14:34:58 UTC`; values below are cumulative since that reset, not a clean benchmark window or p95/p99 sample.
+- Authenticated PostgREST RPC statements found in the cumulative stats:
+  - `admin_swap_same_day_assignments`: 5 calls, min 72.35 ms, mean 126.58 ms, max 213.62 ms.
+  - `respond_grouped_swap_offer`: 5 calls, min 14.15 ms, mean 18.89 ms, max 28.88 ms.
+  - `admin_execute_grouped_swap_offer`: 2 calls, min 101.37 ms, mean 133.81 ms, max 166.24 ms.
+  - `create_replacement_request_bundle`: 2 calls, min 51.16 ms, mean 53.50 ms, max 55.83 ms.
+  - `admin_resolve_replacement`: one normalized statement had 3 calls, min 167.52 ms, mean 189.86 ms, max 234.19 ms; another normalized form had 2 calls, min 24.00 ms, mean 26.73 ms, max 29.46 ms. Keep the query shapes distinct; do not pool them.
+- These are small call counts with min/mean/max/stddev only; they do not support p50/p95/p99 or a throughput guarantee. Some database history also includes rollback-only architecture tests and deliberate mutex sleep probes, which must not be misrepresented as application latency.
+- A fresh activity snapshot at `2026-12-16 10:37 UTC` showed zero active sessions, zero active queries over 500 ms and zero lock-waiting sessions. This is one instantaneous snapshot only.
+- The last-24-hour PostgREST stream contained 14 system/cache/pool events, no request/duration event records; the last-24-hour Postgres log query found no deadlock, lock-timeout, statement-timeout or cancellation entries. These log results are bounded to the retention/query window and are not proof of zero errors elsewhere.
+- **Gate remains pending.** The current connected telemetry cannot provide a representative request-level concurrent write distribution. Obtain a bounded, app-shaped Staging test with multiple simultaneous RPC/write requests and capture per-request elapsed time, success/failure, lock-wait time and throughput. Calculate p50/p95/p99 from the actual per-request observations. Keep it Staging-only and clean up all fixtures/jobs. Do not run the test in Production or add rate limiting to mask lock contention.
+
 ## 6. Stop and recovery rules
 
 - Each migration's own transaction should roll back if that migration fails before commit. Confirm the ledger and catalog state before any retry.
@@ -115,12 +140,13 @@ For each migration, one at a time:
 |---|---|
 | PR #340 exact-head CI | 4/4 passed |
 | Exact-head protected Preview | READY |
-| Staging migration package represented | Yes; do not replay |
-| Production migration package | 13 versions still ahead |
+| Staging migration package represented | Yes; all 14 candidate migrations are represented; newest version `20261216092829`; do not replay |
+| Production migration package | 14 versions still ahead |
+| Staging migration ledger | 113 entries through `20261216092829`; newest grouped-swap expiry guard applied and runtime-verified |
 | User-confirmed regular backup readiness | Confirmed; restore point not independently inspected |
 | Direct hosted PostgREST exposed-schema proof | **Unverified — blocker** |
-| Authenticated end-to-end Preview acceptance | Pending |
-| Representative mutex write-throughput/latency assessment | Pending |
+| Authenticated end-to-end Preview acceptance (issues #8/#9) | Pending; both issues remain open |
+| Representative mutex write-throughput/latency assessment | **Pending**; cumulative authenticated RPC samples too sparse for percentile claims |
 | Production migration approval | Not granted |
 | Merge to `main` / Production deployment approval | Not granted |
 
