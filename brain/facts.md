@@ -850,3 +850,18 @@ This section supersedes the earlier statement above that representative write-mu
 - Final Production migration crosswalk and operator-reviewed backup/recovery preflight remain mandatory; no merge, Production migration, Production deployment or settings change is authorized by this work.
 
 **Next handoff:** latest PR head 5541dbde7a1b6fb0c4e783cbb26d56fbade3332f; runbook includes 14 Staging-recorded candidate migrations and three bounded mutex workload groups; all temporary benchmark workflows removed; performance is now partially evidenced at the database layer, while end-to-end HTTP latency, direct PostgREST exposed-schema proof, authenticated Preview acceptance and Production preflight remain open.
+## 2026-12-16 — Exact-head CI and release boundary refreshed after benchmark runbook update
+
+- PR #340 exact current head: 5541dbde7a1b6fb0c4e783cbb26d56fbade3332f, base main, OPEN, Draft, mergeable and unmerged.
+- All four required workflows passed on exact head 5541dbde7a1b6fb0c4e783cbb26d56fbade3332f:
+  - Staging QA run 49782114951: 28/28 Deno, 8/8 frontend and 5/5 SQL regression-source checks.
+  - Phase 1 full validation run 49782114972: 74/74 Deno, 8/8 frontend and 23/23 rollback-only Staging SQL steps.
+  - Production branch validation run 49782115040: 9/9 steps passed.
+  - Monthly Smart Scheduler run 49782114975: 19/19 Deno and 8/8 frontend; isolated Staging AI Worker deploy skipped by workflow condition.
+- Updated Production migration runbook file SHA: e573cbec1f0e5b03521b68b26b05ed94331aceab. It now contains the 14-migration Staging manifest, Staging-only grouped-swap expiry guard, all three bounded mutex benchmark groups, exact p50/p95/p99 and throughput metrics, anonymous-read security boundary, and remaining end-to-end HTTP limitation.
+- The final PR diff contains no temporary benchmark workflow files. Verified absent: _staging_mutex_rpc_benchmark.yml, _staging_mutex_mixed_workload.yml, _staging_mutex_schedule_assignment_workload.yml, and _bootstrap_grouped_swap_expiry_migration.yml.
+- Existing protected QA Preview remains READY at https://gms-sound-scheduling-system-pakyca0zc-mike-s6.vercel.app (deployment dpl_ECCUQzvvZ7AEzNAkYyZDUB7t4K6t), SSO enabled, exact application code SHA 30c51f1c914b881d8fef1bfe3bac83675e7bf508. No new deployment was needed for the later documentation-only changes.
+- Production remains ACTIVE_HEALTHY with 56 migration entries through 20261203152737. Staging remains ACTIVE_HEALTHY with 113 entries through 20261216092829. No Production DDL, data, Auth/RLS, PostgREST configuration, secrets, Vercel Production settings, aliases, or deployments were changed.
+- Issues #8 and #9 remain OPEN pending authenticated servant/admin browser acceptance. Production Management API/PostgREST exposed-schema proof remains unavailable from connected tools and remains a release blocker. End-to-end HTTP/PostgREST/browser latency and an agreed SLO remain unmeasured. Final live Production migration crosswalk plus operator-reviewed backup/recovery preflight remains required.
+
+**Current handoff:** PR #340 head 5541dbde7a1b6fb0c4e783cbb26d56fbade3332f; all four required CI workflows green; current SSO-protected Preview READY and Staging-backed; Staging expiry migration and bounded database performance tests verified; Production remains untouched; issues #8/#9, PostgREST exposed-schema proof, end-to-end latency/SLO and Production preflight remain open.
