@@ -899,3 +899,19 @@ This section supersedes the earlier statement above that representative write-mu
 - Production and Staging remain `ACTIVE_HEALTHY`. No Production DDL/migration/data/Auth/RLS/PostgREST configuration/secret/alias/deployment change was made.
 
 **Next handoff:** PR #340 head `c155a728f76ee5bf909473194b2332a4aa3c9dba`; all 14 candidate migrations cross-checked absent in Production/present in Staging; fresh advisor scan confirms migration 13 resolves the two public availability-removal SECURITY DEFINER findings in Staging; direct Production Data API `db_schema` proof is still the hard security blocker; issues #8/#9 authenticated QA and Production recovery/migration preflight remain outstanding.
+## 2026-12-16 — Data API exposure gate extended to include pg_net `net` schema
+
+- Additional read-only catalog review found that the installed `pg_net` extension member functions are actually located in schema `net` in both Production and Staging. In both projects `anon`, `authenticated`, and `service_role` have schema USAGE on `net`; extension member functions including `net.http_get`, `net.http_post`, `net.http_delete`, `net.http_collect_response`, and related helpers have EXECUTE for `anon` and `authenticated` as well as service_role.
+- The `pg_extension.extnamespace` value differs (`public` in Production and `extensions` in Staging), but the actual pg_net member-function namespace is `net` in both. Production's pg_net version is 0.20.4 and non-relocatable. Existing parity runbook explicitly defers moving/reinstalling it because it would require replacement/reinstallation.
+- Because PostgREST exposes RPC functions in configured exposed schemas, the authoritative Production `db_schema` must exclude **both `gms_internal` and `net`**. No schema ACL change or API configuration change was made. This adds `net` to the direct proof requirement; schema usage/execute grants are intentionally not revoked during this release.
+- Updated `docs/release/PRODUCTION_MIGRATION_RUNBOOK_2026-12-16.md` Data API gate and Supabase security advisor section; file SHA `846e926ac54f5e103a1f1a34d6902f3093d034f0`.
+- Plugin search found no separate Management API connector; installed Supabase app has no `get_project_config` / PostgREST config action. Official direct-read option remains Supabase Management API GET `/v1/projects/{ref}/postgrest` with `rest:read` scope or `data_api_config_read` fine-grained token permission. The connected session cannot call it.
+
+### Current handoff after `net` schema finding
+- PR #340 head `d406539a10d1aa71b80a5e900d91d519cfe382a8`; OPEN, Draft, unmerged, mergeable.
+- Latest PR commit changes only the migration runbook relative to the previous head. Four workflow runs triggered: Staging QA, Production branch validation, Monthly Smart Scheduler and Phase 1. Monthly Smart Scheduler, Staging QA and Production branch validation passed; Phase 1 was still in progress at the last read.
+- All 14 candidate migration versions remain present in Staging and absent from Production; Staging 113 entries through `20261216092829`, Production 56 through `20261203152737`.
+- Production and Staging remain ACTIVE_HEALTHY. No Production DDL, migration, data, Auth/RLS, PostgREST config, secret, Vercel Production setting, alias or deployment changed.
+- Issues #8 and #9 were re-fetched: both OPEN, zero comments. Authenticated manual acceptance remains outstanding per ticket acceptance criteria.
+
+**Next handoff:** PR #340 head `d406539a10d1aa71b80a5e900d91d519cfe382a8`; latest runbook requires authoritative proof that both `gms_internal` and `net` are not exposed; three of four exact-head CI workflows already green, Phase 1 in progress; issues #8/#9 still require authenticated browser acceptance; Production untouched.
