@@ -209,7 +209,7 @@ Deno.test("grouped swap migrations are ordered after their prerequisite schema a
     "20261127113000_gms_grouped_swap_multi_service_invoker_wrapper.sql",
     "20261127114000_gms_grouped_swap_offer_creation_guard_and_notification.sql",
     "20261203174346_gms_same_day_grouped_servant_swap.sql",
-    "20261216092300_gms_grouped_swap_recipient_expiry_guard.sql",
+    "20261216092829_gms_grouped_swap_recipient_expiry_guard.sql",
   ];
   const versions = orderedVersions.map((name) => Number(name.slice(0, 14)));
   for (let i = 1; i < versions.length; i++) {
@@ -267,7 +267,7 @@ Deno.test("final grouped swap offer creation retains every cross-church guard an
 
 
 const groupedSwapRecipientExpiryGuard = await Deno.readTextFile(
-  "supabase/migrations/20261216092300_gms_grouped_swap_recipient_expiry_guard.sql",
+  "supabase/migrations/20261216092829_gms_grouped_swap_recipient_expiry_guard.sql",
 );
 
 Deno.test("grouped swap recipient response rejects resolved requests and any expired or unavailable source or target service", () => {
