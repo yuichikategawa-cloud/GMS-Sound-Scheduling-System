@@ -40,6 +40,8 @@ export function MyScheduleSummary({
   const availableMonths = monthKeys.length > 0 ? monthKeys : [currentMonthKey];
   const [activeMonthKey, setActiveMonthKey] = useState(currentMonthKey);
   const [slideDirection, setSlideDirection] = useState<"forward" | "backward">("forward");
+  const [showMonthSwipeIndicator, setShowMonthSwipeIndicator] = useState(false);
+  const indicatorHideTimer = useRef<number | null>(null);
   const activeMonthIndex = Math.max(0, availableMonths.indexOf(activeMonthKey));
   const displayedMonthKey = availableMonths[activeMonthIndex] ?? currentMonthKey;
   const displayedMonthLabel = useMemo(
@@ -67,11 +69,30 @@ export function MyScheduleSummary({
     }
   }, [availableMonths, activeMonthKey, currentMonthKey]);
 
+  useEffect(() => () => {
+    if (indicatorHideTimer.current !== null) window.clearTimeout(indicatorHideTimer.current);
+  }, []);
+
+  const hideMonthSwipeIndicator = () => {
+    if (indicatorHideTimer.current !== null) {
+      window.clearTimeout(indicatorHideTimer.current);
+      indicatorHideTimer.current = null;
+    }
+    setShowMonthSwipeIndicator(false);
+  };
+
   const moveMonth = (direction: -1 | 1) => {
     const nextMonth = availableMonths[activeMonthIndex + direction];
-    if (!nextMonth) return;
+    if (!nextMonth) return false;
     setSlideDirection(direction > 0 ? "forward" : "backward");
     setActiveMonthKey(nextMonth);
+    setShowMonthSwipeIndicator(true);
+    if (indicatorHideTimer.current !== null) window.clearTimeout(indicatorHideTimer.current);
+    indicatorHideTimer.current = window.setTimeout(() => {
+      setShowMonthSwipeIndicator(false);
+      indicatorHideTimer.current = null;
+    }, 900);
+    return true;
   };
 
   return <section className="my-schedule-summary">
@@ -81,48 +102,53 @@ export function MyScheduleSummary({
       const touch = event.changedTouches[0];
       swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
     }}
+    onTouchMove={event => {
+      const start = swipeStart.current;
+      const touch = event.touches[0];
+      if (!start || !touch) return;
+      const deltaY = Math.abs(start.y - touch.clientY);
+      const deltaX = Math.abs(start.x - touch.clientX);
+      if (deltaY > 14 && deltaY > deltaX * 1.2 && availableMonths.length > 1) {
+        setShowMonthSwipeIndicator(true);
+      }
+    }}
     onTouchEnd={event => {
       const touch = event.changedTouches[0];
       const start = swipeStart.current;
       swipeStart.current = null;
-      if (!start || !touch) return;
+      if (!start || !touch) {
+        hideMonthSwipeIndicator();
+        return;
+      }
       const deltaY = start.y - touch.clientY;
       const deltaX = start.x - touch.clientX;
-      if (Math.abs(deltaY) < 45 || Math.abs(deltaY) < Math.abs(deltaX) * 1.2) return;
-      moveMonth(deltaY > 0 ? 1 : -1);
+      if (Math.abs(deltaY) < 45 || Math.abs(deltaY) < Math.abs(deltaX) * 1.2) {
+        hideMonthSwipeIndicator();
+        return;
+      }
+      if (!moveMonth(deltaY > 0 ? 1 : -1)) hideMonthSwipeIndicator();
     }}
-    onTouchCancel={() => { swipeStart.current = null; }}
+    onTouchCancel={() => {
+      swipeStart.current = null;
+      hideMonthSwipeIndicator();
+    }}
     role="group"
     aria-roledescription="carousel"
     aria-label={`Upcoming serving days for ${displayedMonthLabel}. Swipe up for the next month or down for the previous month.`}
   >
     <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
     {availableMonths.length > 1 && (
-      <nav className="my-days-month-pagination" aria-label="Select upcoming serving month">
-        {availableMonths.map((monthKey, index) => {
-          const monthLabel = new Date(`${monthKey}-01T12:00:00Z`).toLocaleDateString("en-US", {
-            month: "long",
-            year: "numeric",
-            timeZone: "UTC",
-          });
-          const isActive = index === activeMonthIndex;
-          return (
-            <button
-              key={monthKey}
-              type="button"
-              className={`my-days-month-dot${isActive ? " active" : ""}`}
-              aria-label={`Show ${monthLabel}`}
-              aria-current={isActive ? "true" : undefined}
-              aria-pressed={isActive}
-              onClick={() => {
-                if (isActive) return;
-                setSlideDirection(index > activeMonthIndex ? "forward" : "backward");
-                setActiveMonthKey(monthKey);
-              }}
-            />
-          );
-        })}
-      </nav>
+      <div
+        className={`my-days-swipe-indicator${showMonthSwipeIndicator ? " visible" : ""}`}
+        aria-hidden="true"
+      >
+        {availableMonths.map((monthKey, index) => (
+          <span
+            key={monthKey}
+            className={`my-days-swipe-dot${index === activeMonthIndex ? " active" : ""}`}
+          />
+        ))}
+      </div>
     )}
     <div className="my-days-slide-stage">
       <div key={displayedMonthKey} className={`my-days-slide my-days-slide-${slideDirection}`}>
