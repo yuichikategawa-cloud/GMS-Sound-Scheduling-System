@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
-import { CalendarDays, ChevronDown, ChevronUp, Pencil, Trash2, AlertTriangle } from "lucide-react";
+import { CalendarDays, ChevronDown, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff, servingRequestDeadlineDate, shortTime } from "../../../shared/formatters";
 import { ROLES } from "../constants";
@@ -97,26 +97,33 @@ export function MyScheduleSummary({
     aria-label={`Upcoming serving days for ${displayedMonthLabel}. Swipe up for the next month or down for the previous month.`}
   >
     <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
-    <div className="my-days-carousel-controls" role="group" aria-label="Serving month navigation">
-      <button
-        type="button"
-        className="my-days-carousel-control"
-        aria-label="Next month"
-        onClick={() => moveMonth(1)}
-        disabled={activeMonthIndex >= availableMonths.length - 1}
-      >
-        <ChevronUp size={16} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className="my-days-carousel-control"
-        aria-label="Previous month"
-        onClick={() => moveMonth(-1)}
-        disabled={activeMonthIndex === 0}
-      >
-        <ChevronDown size={16} aria-hidden="true" />
-      </button>
-    </div>
+    {availableMonths.length > 1 && (
+      <nav className="my-days-month-pagination" aria-label="Select upcoming serving month">
+        {availableMonths.map((monthKey, index) => {
+          const monthLabel = new Date(`${monthKey}-01T12:00:00Z`).toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          });
+          const isActive = index === activeMonthIndex;
+          return (
+            <button
+              key={monthKey}
+              type="button"
+              className={`my-days-month-dot${isActive ? " active" : ""}`}
+              aria-label={`Show ${monthLabel}`}
+              aria-current={isActive ? "true" : undefined}
+              aria-pressed={isActive}
+              onClick={() => {
+                if (isActive) return;
+                setSlideDirection(index > activeMonthIndex ? "forward" : "backward");
+                setActiveMonthKey(monthKey);
+              }}
+            />
+          );
+        })}
+      </nav>
+    )}
     <div className="my-days-slide-stage">
       <div key={displayedMonthKey} className={`my-days-slide my-days-slide-${slideDirection}`}>
         <strong aria-live="polite">{servingDaysCount}</strong>
