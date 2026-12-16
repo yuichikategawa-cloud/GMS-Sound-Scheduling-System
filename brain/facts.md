@@ -795,3 +795,58 @@ All four required GitHub Actions workflows passed on exact PR #340 head `0403430
 - Final live Production migration crosswalk and operator-reviewed backup/recovery preflight remain required before any Production application.
 
 **Next handoff:** PR #340 `30c51f1c914b881d8fef1bfe3bac83675e7bf508`; READY Preview `https://gms-sound-scheduling-system-pakyca0zc-mike-s6.vercel.app`; all four required workflows green; issues #8/#9 still open for authenticated acceptance; grouped-swap guard applied only on Staging; Production remains untouched; PostgREST exposed-schema proof and representative mutex performance remain open.
+
+## 2026-12-16 — Staging mutex workload measurements expanded to schedule and assignment RPCs
+
+This section supersedes the earlier statement above that representative write-mutex measurements remain wholly pending. The database-level assessment is now partially complete across the main application write categories. It remains incomplete for end-to-end HTTP/PostgREST/edge/browser latency and there is no agreed numeric SLO threshold.
+
+### Benchmark method and boundary
+- All benchmarks used existing GitHub Actions hosted runners and the existing Staging-only STAGING_DATABASE_URL secret. Each temporary workflow guarded that the database URL contained Staging project ref uurgomjrsvzfmcpsnitu; no Production credentials were used.
+- PostgreSQL Staging version: 17.11. Client: pgbench 18.7. Workloads were bounded (approximately 15 seconds per concurrent run) and measured individual pgbench transaction latencies to calculate p50/p95/p99 and throughput.
+- All write workloads ran as the relevant authenticated member/admin identity and deliberately forced a sentinel exception inside a subtransaction after the application write and triggers ran. The subtransaction rollback undid the write and any audit/notification side effects before the pgbench transaction completed.
+- These are database-level measurements from direct Postgres sessions, not browser-to-API measurements. They must not be presented as HTTP/PostgREST edge/network latency or as a general capacity guarantee.
+
+### Benchmark 1 — replacement-request application RPC
+- Successful final workflow run 49778630182 (One-time Staging mutex RPC benchmark); the earlier incorrect session-setup attempt failed before issuing RPC work and was corrected.
+- Workload: public invoker wrapper create_replacement_request_bundle(uuid,uuid[],text) calling its private implementation; complete three-assignment Staging servant block on 2026-12-20; eight concurrent clients.
+- Single-client baseline: 27 transactions over 5.93 s; 4.55 tx/s; p50 145.15 ms, p95 254.74 ms, p99 298.66 ms, mean 155.73 ms, min 144.56 ms, max 298.66 ms. Small baseline sample.
+- Eight clients: 753 transactions over 15.98 s; 47.12 tx/s including connection startup (pgbench 53.07 tx/s excluding initial connection time); 0 failed transactions; p50 141.41 ms, p95 150.72 ms, p99 609.05 ms, mean 150.53 ms, min 136.06 ms, max 689.14 ms.
+- Postflight verified zero benchmark request rows persisted, zero waiting mutex contenders, zero active benchmark sessions.
+
+### Benchmark 2 — availability write plus authenticated member reads
+- Successful workflow run 49779926904 (One-time Staging mixed write-read workload).
+- Four writers inserted a future dated servant_availability row using the normal authenticated self-service path (RLS, mutex, ownership/deadline/creator and notification triggers); each transaction read published schedules/assignments while holding the mutex and then rolled the write/notification side effects back. Four other authenticated clients concurrently read published schedules joined to assignments.
+- Availability-write-plus-in-transaction-read stream: 391 transactions over 15.88 s; 24.63 tx/s wall (pgbench 27.35 tx/s excluding initial connection); 0 failed transactions; p50 124.09 ms, p95 262.46 ms, p99 895.56 ms, mean 146.14 ms, max 1006.13 ms.
+- Authenticated member schedule-read stream: 473 transactions over 15.87 s; 29.80 tx/s wall (pgbench 32.87 tx/s excluding initial connection); 0 failed transactions; p50 121.09 ms, p95 123.25 ms, p99 124.88 ms, mean 121.39 ms, max 135.52 ms.
+- Postflight verified zero benchmark availability rows persisted, zero waiting mutex contenders, zero active benchmark sessions; Staging remained ACTIVE_HEALTHY.
+- Anonymous table reads are intentionally revoked by migration 20261118000000_gms_anonymous_public_privilege_hardening.sql; current Staging anon has no SELECT privilege on schedules, assignments or servant_availability. That hardening migration states GMS workspace data requires authentication. These metrics are authenticated member reads, not anonymous guest reads. Do not grant anon access merely for benchmarking.
+
+### Benchmark 3 — admin assignment mutation and schedule save plus member reads
+- Successful corrected workflow run 49781696423 (One-time Staging schedule and assignment mixed workload). The first run 49781446690 completed all SQL workload processes with zero failed transactions but its metrics parser also read the .sql source file and postflight was skipped; it was corrected and rerun. The successful corrected run included postflight.
+- Workload: two authenticated admin clients called public invoker wrapper admin_bulk_assignments_grouped(jsonb,text) to temporarily remove a FOH assignment and two admin clients called admin_save_schedule_with_assignments(uuid,jsonb,jsonb) with the current service/two-assignment snapshot; four authenticated member clients concurrently read published schedules joined to assignments. Each write RPC and its audit/notification side effects rolled back in a subtransaction.
+- Admin assignment mutation: 201 transactions over 15.88 s; 12.65 tx/s; 0 failed; p50 132.59 ms, p95 199.94 ms, p99 398.04 ms, mean 143.07 ms, max 480.99 ms.
+- Admin schedule save: 202 transactions over 15.88 s; 12.72 tx/s; 0 failed; p50 132.40 ms, p95 202.12 ms, p99 392.99 ms, mean 142.35 ms, max 480.69 ms.
+- Authenticated member read under admin writes: 471 transactions over 15.88 s; 29.65 tx/s; 0 failed; p50 121.27 ms, p95 124.05 ms, p99 128.79 ms, mean 121.71 ms, max 139.18 ms.
+- Postflight verified schedule remained published with original updated_at, its two original assignments and FOH owner/role mapping were restored, audit-log and member-notification counts matched pre-run baselines, and zero waiting mutex contenders/active benchmark sessions remained.
+
+### Interpretation and remaining performance scope
+- These samples cover four important database write surfaces: replacement-request RPC, self-service availability, admin assignment mutation and admin schedule save. Authenticated member schedule reads were sampled alongside availability writes and admin writes.
+- Member-read p95/p99 remained about 124/129 ms during the admin assignment/schedule write mix; availability writes showed a longer tail (p99 895.56 ms) under four concurrent writers. The sample sizes and run lengths are bounded and short; there is no agreed SLO to declare passed.
+- The database-level benchmark does not measure the browser/PostgREST/edge/network path. Staging PostgREST logs still did not provide request-duration records, so end-to-end latency remains unmeasured. Do not infer public guest access is slow or fast from these numbers; the GMS database intentionally requires authentication for workspace access.
+- No rate limiting was added and no Production workload was run. Do not add rate limiting as a substitute for understanding a measured write tail.
+
+### Temporary workflow/resource cleanup
+- Temporary benchmark workflows removed from release/2026-12-04 and verified absent: .github/workflows/_staging_mutex_rpc_benchmark.yml, .github/workflows/_staging_mutex_mixed_workload.yml and .github/workflows/_staging_mutex_schedule_assignment_workload.yml.
+- No hosted project, Vercel Sandbox, new database, Edge Worker, persistent CI resource or paid service was created. All benchmark use was through an ephemeral existing GitHub Actions runner.
+- Latest benchmark run Staging project remained ACTIVE_HEALTHY; Staging ledger remained 113 entries through 20261216092829; Production ledger remained 56 entries through 20261203152737.
+
+### Runbook and current release gate status
+- Updated docs/release/PRODUCTION_MIGRATION_RUNBOOK_2026-12-16.md to include all three benchmark groups, exact percentiles, anonymous-access boundary and remaining end-to-end limitation.
+- PR #340 latest head following this runbook update is 5541dbde7a1b6fb0c4e783cbb26d56fbade3332f; PR remains open, Draft, unmerged, mergeable. Four required PR workflows were in progress/queued at the moment of this brain update; refresh exact-head CI before handoff.
+- Staging migration 20261216092829_gms_grouped_swap_recipient_expiry_guard.sql remains applied and verified only in Staging.
+- Production remains ACTIVE_HEALTHY, 56 migration entries through 20261203152737, and unchanged.
+- Production PostgREST exposed-schema configuration remains an explicit blocker; connected Supabase tools still cannot call authoritative Management API GET /v1/projects/{ref}/postgrest.
+- Issues #8/#9 remain open for authenticated servant/admin browser acceptance on the protected Staging Preview.
+- Final Production migration crosswalk and operator-reviewed backup/recovery preflight remain mandatory; no merge, Production migration, Production deployment or settings change is authorized by this work.
+
+**Next handoff:** latest PR head 5541dbde7a1b6fb0c4e783cbb26d56fbade3332f; runbook includes 14 Staging-recorded candidate migrations and three bounded mutex workload groups; all temporary benchmark workflows removed; performance is now partially evidenced at the database layer, while end-to-end HTTP latency, direct PostgREST exposed-schema proof, authenticated Preview acceptance and Production preflight remain open.
