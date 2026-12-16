@@ -403,18 +403,40 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     workspace.includes('import "./ScheduleWorkspace-MyDaysCarousel.css";'),
     "The summary must use only the signed-in servant's published schedules and the current Jakarta date.");
 
+  assert(summary.includes('className="my-days-desktop-controls"') &&
+    summary.includes('aria-label="Browse months"') &&
+    summary.includes('aria-label="Next month"') &&
+    summary.includes('aria-label="Previous month"') &&
+    summary.includes("disabled={activeMonthIndex >= availableMonths.length - 1}") &&
+    summary.includes("disabled={activeMonthIndex === 0}"),
+    "Desktop users must have visible, accessible month controls with correct first/last-month disabled states.");
+
   assert(summary.includes('<div className="my-next-card"') &&
+    summary.includes('className="my-next-card-header"') &&
     summary.includes('className="my-next-heading"') &&
+    summary.includes('className="my-next-date"') &&
+    summary.includes('className="my-next-services-grid"') &&
+    summary.includes('className="my-next-location-label church-identity-label"') &&
     summary.includes("upcoming.filter(item=>item.location_id===location.id)") &&
     summary.includes("Your role:") &&
     summary.includes("shortTime(item.start_time)") &&
     summary.includes("shortTime(item.end_time)"),
-    "The lower next-assignment panel must retain its existing date, church, service, time, and role details.");
+    "The redesigned next-assignment panel must retain its date, church, service, time, and role details in a responsive service grid.");
+
 
   const cardRule = carouselStyles.match(/\.my-days-card\{([^}]*)\}/)?.[1] ?? "";
   assert(cardRule.includes("position:relative") && cardRule.includes("touch-action:pan-x") &&
     !/padding|margin|grid-template|align-content|gap/.test(cardRule),
     "The swipe surface must capture vertical gestures without changing the summary card's spacing or dimensions.");
+
+  assert(carouselStyles.includes(".my-days-desktop-controls{") &&
+    carouselStyles.includes("BROWSE MONTHS") === false &&
+    carouselStyles.includes("button:focus-visible") &&
+    carouselStyles.includes("button:disabled") &&
+    carouselStyles.includes("@media(max-width:600px)") &&
+    carouselStyles.includes("display:none"),
+    "Visible desktop month controls must be keyboard accessible, show disabled boundaries, and stay out of the mobile swipe design.");
+
 
   assert(carouselStyles.includes(".my-days-swipe-indicator{") &&
     carouselStyles.includes("position:absolute") &&
@@ -434,9 +456,14 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     carouselStyles.includes("padding-right:20px"),
     "The month label must wrap naturally with right-side space reserved so transient dots never cover the text.");
 
-  assert(summaryStyles.includes(".my-schedule-summary{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,2fr)") &&
-    summaryStyles.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}"),
-    "The existing desktop two-column and mobile one-column summary layout must remain unchanged.");
+  assert(summaryStyles.includes("@media(min-width:601px)") &&
+    summaryStyles.includes("grid-template-columns:minmax(260px,.9fr) minmax(0,2.1fr)") &&
+    summaryStyles.includes(".my-next-card-header{") &&
+    summaryStyles.includes(".my-next-services-grid{") &&
+    summaryStyles.includes("grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))") &&
+    summaryStyles.includes("@media(max-width:600px)") &&
+    summaryStyles.includes("grid-template-columns:minmax(0,1fr)"),
+    "Desktop summary cards must use balanced proportions, compact multi-column services and a stacked mobile fallback.");
 });
 
 
