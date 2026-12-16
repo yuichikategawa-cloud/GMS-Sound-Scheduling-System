@@ -145,14 +145,17 @@ jobs:
         shell: bash
         run: |
           cat > /tmp/gms-staging-mutex-rpc.sql <<'SQL'
-          SET ROLE authenticated;
-          SELECT set_config('request.jwt.claim.sub', 'b7f97da8-6a74-404c-8ad4-c0410d3965bd', false);
-          SELECT set_config('request.jwt.claims', '{"sub":"b7f97da8-6a74-404c-8ad4-c0410d3965bd","role":"authenticated"}', false);
           DO $benchmark$
           DECLARE
             v_request_id uuid;
             v_error text;
           BEGIN
+            PERFORM set_config('role', 'authenticated', true);
+            PERFORM set_config('request.jwt.claim.sub', 'b7f97da8-6a74-404c-8ad4-c0410d3965bd', true);
+            PERFORM set_config('request.jwt.claims', '{"sub":"b7f97da8-6a74-404c-8ad4-c0410d3965bd","role":"authenticated"}', true);
+            IF auth.uid() IS DISTINCT FROM 'b7f97da8-6a74-404c-8ad4-c0410d3965bd'::uuid THEN
+              RAISE EXCEPTION 'Benchmark JWT context did not resolve to the dedicated Staging servant';
+            END IF;
             BEGIN
               v_request_id := public.create_replacement_request_bundle(
                 '5d26c9d5-2628-4f51-ae28-396d7f1247c8'::uuid,
