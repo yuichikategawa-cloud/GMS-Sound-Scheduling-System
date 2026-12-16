@@ -149,3 +149,33 @@ Deno.test("recipient grouped swap offers cannot be accepted after any source or 
     styles.includes(':root[data-theme="dark"] .grouped-swap-expired-note'),
     "The expired-offer explanation must remain readable in light and dark themes.");
 });
+
+
+Deno.test("administrator swap approval is disabled after any source or recipient service starts", async () => {
+  const panel = await readRepoFile("src/features/requests/components/RequestsPanel.tsx");
+
+  assert(panel.includes('import { fmtDate, fmtDateTime, isScheduleUpcoming } from "../../../shared/formatters";'),
+    "The administrator Requests panel must use the shared Jakarta-aware service-start helper.");
+
+  assert(panel.includes("const legacySwapServicesUpcoming = Boolean(") &&
+    panel.includes("isScheduleUpcoming(sourceSchedule.service_date, sourceSchedule.start_time)") &&
+    panel.includes("isScheduleUpcoming(targetSchedule.service_date, targetSchedule.start_time)") &&
+    panel.includes("legacySwapServicesUpcoming && targetAssignment"),
+    "Legacy swap approval must require both original and recipient services to remain upcoming.");
+
+  assert(panel.includes("const groupedSourceServicesUpcoming = sourceRows.length === sourceIds.length") &&
+    panel.includes("row.assignment?.servant_id === request.requester_servant_id") &&
+    panel.includes("isScheduleUpcoming(row.schedule.service_date, row.schedule.start_time)") &&
+    panel.includes("isScheduleUpcoming(item.schedule.service_date, item.schedule.start_time)") &&
+    panel.includes("const swapServicesUpcoming = groupedOffer ? groupedSwapServicesUpcoming : legacySwapServicesUpcoming"),
+    "Grouped swap approval must resolve every source and recipient assignment and verify every service start time.");
+
+  assert(panel.includes("? sourceSchedule?.status === \"published\" && groupedOffer.response_status === \"accepted\" && groupedItemsValid && groupedSourceServicesUpcoming && !groupedCrossChurchConflict") &&
+    panel.includes("disabled={!targetIsReviewable}"),
+    "The administrator approval control must remain disabled unless the complete exchange is reviewable.");
+
+  assert(panel.includes("!swapServicesUpcoming") &&
+    panel.includes("one or more source or recipient services have already started or are unavailable") &&
+    panel.includes('onClick={() => onReview(request, false)}'),
+    "Expired swap approval must display an explanation while retaining the independent Decline request action.");
+});
