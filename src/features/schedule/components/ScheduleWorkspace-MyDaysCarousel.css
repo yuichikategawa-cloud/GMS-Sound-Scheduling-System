@@ -41,6 +41,22 @@
   border-color:#8b82ec;
   background:#35456a;
 }
+.my-days-swipe-hint{
+  position:absolute;
+  top:15px;
+  right:14px;
+  display:none;
+  align-items:center;
+  gap:3px;
+  color:var(--muted,#7a8497);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.1em;
+  line-height:1;
+  pointer-events:none;
+  user-select:none;
+}
 @media(max-width:760px){
   .my-days-carousel-controls{display:none}
+  .my-days-swipe-hint{display:flex}
 }
