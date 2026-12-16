@@ -127,3 +127,64 @@
     animation:none;
   }
 }
+
+
+/* Desktop uses explicit, low-profile controls; touch layouts keep the transient dots. */
+.my-days-desktop-controls{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex:0 0 auto;
+}
+.my-days-desktop-controls>span{
+  margin-right:3px;
+  color:var(--muted,#7b8497);
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.my-days-desktop-controls button{
+  display:grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  padding:0;
+  border:1px solid var(--line,#e1e5ef);
+  border-radius:8px;
+  background:#fff;
+  color:#5c5a8e;
+  cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+.my-days-desktop-controls button:hover:not(:disabled){
+  border-color:#b9b3e4;
+  background:#f1efff;
+  color:#40367c;
+}
+.my-days-desktop-controls button:focus-visible{
+  outline:2px solid var(--focus-border,#7772df);
+  outline-offset:2px;
+}
+.my-days-desktop-controls button:disabled{
+  opacity:.3;
+  cursor:not-allowed;
+}
+:root[data-theme="dark"] .my-days-desktop-controls>span{
+  color:#aab6ca;
+}
+:root[data-theme="dark"] .my-days-desktop-controls button{
+  border-color:#465875;
+  background:#26364f;
+  color:#d9d7ff;
+}
+:root[data-theme="dark"] .my-days-desktop-controls button:hover:not(:disabled){
+  border-color:#817ad5;
+  background:#354365;
+  color:#fff;
+}
+@media(max-width:600px){
+  .my-days-desktop-controls{
+    display:none;
+  }
+}
