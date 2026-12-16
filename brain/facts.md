@@ -496,3 +496,33 @@ All four required GitHub Actions workflows passed on exact PR #340 head `0403430
 - Separate explicit approval remains required for any Production migrations, PR merge, and Production deployment.
 
 **Next exact handoff:** PR #340 exact head `0403430164e6130cd81ef029eba8b58d4c9f7e2a`; READY SSO-protected Staging-backed Preview `https://gms-sound-scheduling-system-5b5juwplt-mike-s6.vercel.app`; all four required workflows green; user authenticated mobile QA, Data API exposed-schema proof, and representative Staging mutex performance assessment remain outstanding.
+
+
+## 2026-12-16 — Screenshot-driven pagination and month-label correction
+
+### User feedback and final UI change
+- User reviewed the vertical swipe Preview on iPhone and marked the two stacked up/down arrow controls as visually undesirable. In the screenshot, those controls also overlapped/clipped the month caption ("January 2027").
+- Replaced the arrow controls with small **pagination dots**. Dots are real accessible month selectors; the current month is highlighted, and tapping a dot navigates to that month with the same direction-aware vertical slide.
+- Removed the overlay control block entirely. The slide stage and pagination now occupy their own full-width grid rows. The month text has `min-width:0`, `width:100%`, normal whitespace and word wrapping so it cannot render behind a control. The dots flow below the month caption and may wrap if there are many months.
+- Retained the vertical swipe-up / swipe-down behavior, monthly unique-day calculation, Jakarta-aware published schedule filtering, and lower `My Next Serving Schedule` content. No database, schedule business rule, or assignment-detail changes.
+- Updated the schedule architecture regression test to assert tappable/selected dots, the direction-matched animation, no overlay positioning, and the text wrapping rules.
+- Exact final commit: `af951bb5902a6c38349da13df52dae7245167a77`.
+- Files updated in this iteration:
+  - `src/features/schedule/components/ScheduleDisplayComponents.tsx` commit `f0d8eee2d4f83f98e4c3e8690b4c0224aafa167b`.
+  - `src/features/schedule/components/ScheduleWorkspace-MyDaysCarousel.css` commit `2931a93da24283c7016b2e95ff85ff59a8c00c0d`.
+  - `tests/schedule/scheduleArchitecture_test.ts` commit `af951bb5902a6c38349da13df52dae7245167a77`.
+
+### Exact-head CI and Preview
+- All four required GitHub Actions workflows passed on exact final PR #340 head `af951bb5902a6c38349da13df52dae7245167a77`:
+  - Phase 1 validation: `49727431365` — success (Deno suite, frontend build, rollback-only Staging SQL job).
+  - Staging QA validation: `49727431474` — success.
+  - Production branch validation: `49727431351` — success.
+  - Monthly Smart Scheduler validation: `49727431522` — success; conditional Staging AI Worker deployment skipped.
+- Fresh Preview deployment from the exact branch/SHA: `dpl_HS6SfDGH1gizB1jgn1D6Q2bbP26z`, READY, URL `https://gms-sound-scheduling-system-1fabfx87f-mike-s6.vercel.app`.
+- Existing project's SSO protection remains enabled (`all_except_custom_domains`). The same release-branch Preview environment is Staging-backed, not Production.
+- This is a successful build/deployment check, not authenticated visual verification on the user's phone. Await user's confirmation of dot appearance and full month caption on the actual iPhone viewport.
+
+### Release boundary
+- PR #340 remains OPEN, Draft, unmerged; base `main`; exact head `af951bb5902a6c38349da13df52dae7245167a77`.
+- No Production database/migration/configuration/secret/Auth/RLS/PostgREST/Vercel Production setting, deployment or alias was changed. No merge to `main`; no new hosted resource; no Staging Worker deploy.
+- Remaining release gates from the preceding audit (authenticated Preview issue #8/#9 acceptance, direct Production Data API exposed-schema proof, representative Staging write-mutex performance measurement, and final migration/recovery preflight) remain open and unchanged.
