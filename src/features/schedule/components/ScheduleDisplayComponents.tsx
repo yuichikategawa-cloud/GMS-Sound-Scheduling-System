@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Pencil, Trash2, AlertTriangle } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronUp, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff, servingRequestDeadlineDate, shortTime } from "../../../shared/formatters";
 import { ROLES } from "../constants";
@@ -39,6 +39,7 @@ export function MyScheduleSummary({
   );
   const availableMonths = monthKeys.length > 0 ? monthKeys : [currentMonthKey];
   const [activeMonthKey, setActiveMonthKey] = useState(currentMonthKey);
+  const [slideDirection, setSlideDirection] = useState<"forward" | "backward">("forward");
   const activeMonthIndex = Math.max(0, availableMonths.indexOf(activeMonthKey));
   const displayedMonthKey = availableMonths[activeMonthIndex] ?? currentMonthKey;
   const displayedMonthLabel = useMemo(
@@ -53,7 +54,7 @@ export function MyScheduleSummary({
     publishedSchedules,
     `${displayedMonthKey}-01`,
   );
-  const swipeStartX = useRef<number | null>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const first = upcoming[0];
 
   useEffect(() => {
@@ -68,38 +69,35 @@ export function MyScheduleSummary({
 
   const moveMonth = (direction: -1 | 1) => {
     const nextMonth = availableMonths[activeMonthIndex + direction];
-    if (nextMonth) setActiveMonthKey(nextMonth);
+    if (!nextMonth) return;
+    setSlideDirection(direction > 0 ? "forward" : "backward");
+    setActiveMonthKey(nextMonth);
   };
 
   return <section className="my-schedule-summary">
   <div
     className="my-days-card"
-    onTouchStart={event => { swipeStartX.current = event.changedTouches[0]?.clientX ?? null; }}
-    onTouchEnd={event => {
-      const endX = event.changedTouches[0]?.clientX;
-      const startX = swipeStartX.current;
-      swipeStartX.current = null;
-      if (startX === null || endX === undefined) return;
-      const deltaX = startX - endX;
-      if (Math.abs(deltaX) < 45) return;
-      moveMonth(deltaX > 0 ? 1 : -1);
+    onTouchStart={event => {
+      const touch = event.changedTouches[0];
+      swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
     }}
-    onTouchCancel={() => { swipeStartX.current = null; }}
+    onTouchEnd={event => {
+      const touch = event.changedTouches[0];
+      const start = swipeStart.current;
+      swipeStart.current = null;
+      if (!start || !touch) return;
+      const deltaY = start.y - touch.clientY;
+      const deltaX = start.x - touch.clientX;
+      if (Math.abs(deltaY) < 45 || Math.abs(deltaY) < Math.abs(deltaX) * 1.2) return;
+      moveMonth(deltaY > 0 ? 1 : -1);
+    }}
+    onTouchCancel={() => { swipeStart.current = null; }}
     role="group"
     aria-roledescription="carousel"
-    aria-label={`Upcoming serving days for ${displayedMonthLabel}. Swipe left or right to change month.`}
+    aria-label={`Upcoming serving days for ${displayedMonthLabel}. Swipe up for the next month or down for the previous month.`}
   >
     <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
-    <div className="my-days-carousel-controls" aria-label="Serving month navigation">
-      <button
-        type="button"
-        className="my-days-carousel-control"
-        aria-label="Previous month"
-        onClick={() => moveMonth(-1)}
-        disabled={activeMonthIndex === 0}
-      >
-        <ChevronLeft size={17} aria-hidden="true" />
-      </button>
+    <div className="my-days-carousel-controls" role="group" aria-label="Serving month navigation">
       <button
         type="button"
         className="my-days-carousel-control"
@@ -107,18 +105,24 @@ export function MyScheduleSummary({
         onClick={() => moveMonth(1)}
         disabled={activeMonthIndex >= availableMonths.length - 1}
       >
-        <ChevronRight size={17} aria-hidden="true" />
+        <ChevronUp size={16} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="my-days-carousel-control"
+        aria-label="Previous month"
+        onClick={() => moveMonth(-1)}
+        disabled={activeMonthIndex === 0}
+      >
+        <ChevronDown size={16} aria-hidden="true" />
       </button>
     </div>
-    {availableMonths.length > 1 && (
-      <div className="my-days-swipe-hint" aria-hidden="true">
-        <ChevronLeft size={13} aria-hidden="true" />
-        <span>SWIPE</span>
-        <ChevronRight size={13} aria-hidden="true" />
+    <div className="my-days-slide-stage">
+      <div key={displayedMonthKey} className={`my-days-slide my-days-slide-${slideDirection}`}>
+        <strong aria-live="polite">{servingDaysCount}</strong>
+        <small>Unique upcoming serving days in {displayedMonthLabel}</small>
       </div>
-    )}
-    <strong aria-live="polite">{servingDaysCount}</strong>
-    <small>Unique upcoming serving days in {displayedMonthLabel}</small>
+    </div>
   </div>
   <div className="my-next-card" style={first?{"--church-band":dailyChurchColor(first.location_name)} as React.CSSProperties:undefined}><div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
    {first?<><div className="my-next-date">{fmtDate(first.service_date)}</div>{[...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=><div className="my-next-day-group" key={location.id}><b className="church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>{location.name}</b>{upcoming.filter(item=>item.location_id===location.id).map(item=>{const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)} · Your role: <strong>{role??"Assigned"}</strong></span></div>;})}</div>)}</>:<p className="my-next-empty">No upcoming published assignment.</p>}
