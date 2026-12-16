@@ -399,8 +399,11 @@ Deno.test("personal serving-day carousel preserves summary layout and uses viewp
 
   assert(display.includes("getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate)") &&
     display.includes("countUpcomingUniqueServingDaysForMonth(") &&
-    display.includes("onTouchStart=") && display.includes("onTouchEnd="),
-    "The personal summary must count the selected month and support horizontal touch swipes.");
+    display.includes("onTouchStart=") && display.includes("onTouchEnd=") &&
+    display.includes('className="my-days-swipe-hint"') &&
+    display.includes("Swipe left or right to change month.") &&
+    display.includes("{availableMonths.length > 1 && ("),
+    "The personal summary must count the selected month, support horizontal touch swipes, and visibly explain the gesture when more months are available.");
 
   assert(display.includes('aria-label="Previous month"') &&
     display.includes('aria-label="Next month"') &&
@@ -420,8 +423,9 @@ Deno.test("personal serving-day carousel preserves summary layout and uses viewp
     "The carousel must not alter the existing card dimensions, padding, or content alignment.");
 
   assert(carouselStyles.includes(".my-days-carousel-controls{\n  position:absolute;") &&
-    carouselStyles.includes("@media(max-width:760px){\n  .my-days-carousel-controls{display:none}"),
-    "Desktop arrows must be positioned out of normal layout flow and hidden on mobile, where swipe navigation is used.");
+    carouselStyles.includes(".my-days-swipe-hint{\n  position:absolute;") &&
+    carouselStyles.includes("@media(max-width:760px){\n  .my-days-carousel-controls{display:none}\n  .my-days-swipe-hint{display:flex}\n}"),
+    "Desktop arrows and the mobile swipe hint must be absolutely positioned so navigation does not change the summary card layout.");
 
   assert(summaryStyles.includes("grid-template-columns:minmax(150px,.7fr) minmax(0,2fr)") &&
     summaryStyles.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}"),
