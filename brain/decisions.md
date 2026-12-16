@@ -1,0 +1,77 @@
+# Decisions Log
+
+Append new decisions with a date. Do not erase or silently rewrite earlier decisions. When a decision changes, preserve the prior entry and mark it as superseded.
+
+## 2026-12-07 — AI agent coverage
+
+- **Decision:** Build coordinated AI agents for all three areas: scheduling operations, monitoring/administration, and servant support.
+- **Source:** User confirmed "All three" in this conversation.
+
+## 2026-12-07 — Initial agent authority (superseded)
+
+- **Previous decision:** Read-only. Agents may inspect, analyse, answer, and recommend; they may not change operational GMS data or configuration.
+- **Source:** User initially selected option 1.
+- **Status:** Superseded on 2026-12-07 by the more detailed development-authority decision below. Preserve this entry as history; do not apply it as the current permission model.
+
+## 2026-12-07 — Supervised development authority and branch lifecycle
+
+- **Decision:** AI agents may write and modify application code and the existing database in isolated feature branches and develop, within an approved feature/task scope.
+- **Branch model:** main is Production-ready; develop is development-ready and used for Preview testing/deployment.
+- **Feature branches:** At most one active AI feature branch at a time, tied to an approved feature or task.
+- **Branch cap:** Maximum five active work branches. Count only branches with work currently in progress. Exclude the permanent main and develop branches and old inactive branches.
+- **Urgent exception:** If an additional branch is urgently needed, stop and report the reason, proposed branch name, current active-work-branch count, and alternatives; wait for user approval before creating it.
+- **Merge gate:** User approval is required before every merge, including merge into develop or main.
+- **Deployment gates:** Explicit user approval is required before Preview deployment and before any Production release. Production changes remain protected.
+- **Branch lifecycle:** Once the feature is approved for integration and the merge into develop has been approved and completed, remove that completed feature branch. This is the only narrow exception to the general never-delete rule.
+- **Database boundary:** Use the existing GMS database/backend. No additional database or project. Never modify Production database without explicit approval.
+- **Source:** User instruction in the interview, 2026-12-07.
+- **Implementation:** brain/AGENTS.md and brain/me.md.
+
+## 2026-12-07 — Planning-first feature approval and implementation quality
+
+- **Decision:** Use option B. Before coding a requested feature or material UI/CSS change, agents must clarify the requirement, justify the need, inspect the application and check for existing or partial functionality, then present an implementation plan.
+- **Approval gate:** Wait for the user's explicit approval of the plan before creating the feature branch or writing implementation code.
+- **Clarification limit:** Ask no more than 10 clarification questions per feature request, one at a time; avoid questions that can be answered from the repository or existing records.
+- **CSS and technical debt:** Fix root causes rather than relying on override stacking, specificity escalation, unnecessary !important, or other band-aid styling that leaves the underlying issue and creates technical debt.
+- **Design consistency:** New pages and features should follow existing application standards, including typography/font family, card design, pagination, spacing, forms, and responsive behavior. Clarify before choosing when existing patterns are ambiguous or inconsistent.
+- **Source:** User instruction in the interview, 2026-12-07.
+- **Implementation:** brain/AGENTS.md, brain/me.md, and brain/facts.md.
+
+## 2026-12-07 — Isolated documentation setup
+
+- **Decision:** Create the brain workspace on agents/brain-bootstrap-2026-12-07, branched from develop.
+- **Boundary:** No Production change, deployment, migration, merge, or database write is part of this setup.
+
+## 2026-12-07 — Deployment efficiency and code review traceability
+
+- **Decision:** Treat repetitive deployment preparation as a process-improvement priority. Build a repeatable, evidence-based readiness workflow that reuses checks while their evidence remains valid for the exact commit and environment, and reruns checks when relevant code, configuration, environment, or risk changes.
+- **Decision:** Make code reviews easier to follow by attaching review comments to the relevant changed code lines (such as inline PR comments) and linking those exact locations/comments from the code-review or deployment-readiness report.
+- **Clarification:** Do not add source-code comments solely as review markers; use inline review annotations or line-linked report references. Add permanent source comments only when they explain code behavior or intent.
+- **Source:** User instruction in the interview, 2026-12-07.
+
+## 2026-12-07 — Continuous execution without unnecessary prompts
+
+- **Decision:** Once a task or feature plan has been authorized, agents should complete the consecutive steps already covered by that authorization without repeatedly asking the user to say "continue" or confirming every routine substep.
+- **Progress updates:** Provide concise milestone updates during longer work. These updates are informational, not requests for permission.
+- **Pause conditions:** Stop only at genuine approval gates, irreversible/destructive actions, material scope changes, critical ambiguity/blockers, access/authentication requirements, or tasks requiring human action.
+- **Reason:** The user finds repeated "continue" prompts frustrating when the workflow is still in progress and no new decision is needed.
+- **Source:** User instruction in the interview, 2026-12-07.
+- **Implementation:** brain/AGENTS.md section "Continuous task execution and user interruptions".
+
+## 2026-12-07 — Consolidated deployment-readiness reporting
+
+- **Decision:** Default to one consolidated deployment-readiness report, not repeated small updates or reports.
+- **Required contents:** Exact commit and target environment; checks passed; evidence reused and why it remains valid; new checks and results; code-review findings linked to relevant file/line/inline comments; outstanding issues and risks; required human actions and approvals; final READY or NOT READY recommendation.
+- **Maximum split:** If one report would be too long or complex, use no more than three reports: (1) readiness and evidence; (2) review, risks, and blockers; (3) final human actions/approvals and readiness recommendation.
+- **Progress communication:** Keep execution moving between milestones. Reports do not create additional approval gates.
+- **Source:** User instruction in the interview, 2026-12-07.
+- **Implementation:** brain/AGENTS.md Work discipline section and brain/me.md.
+
+## 2026-12-07 — Combined develop-to-Production walkthrough
+
+- **Decision:** Use the user's preferred complete path: approved feature work → develop → Preview deployment → authenticated testing → Production release candidate → approved promotion to main → Production deployment → post-release verification.
+- **Release-history safeguard:** GMS main/develop intentionally diverge and Production has environment-specific files and migration history. Follow docs/release/RELEASE_PROCESS.md: identify the exact tested develop SHA, create the candidate from the current main baseline, and selectively port approved/tested changes using a release manifest. Do not wholesale merge develop into main or replace the main tree.
+- **Approval gates:** Keep feature plan approval, develop merge approval, Preview deployment approval, main promotion approval, Production migration approval, and Production deployment approval distinct.
+- **Walkthrough evidence:** Existing Draft PR #340 is being used as a validation-only walkthrough example. It remains Draft and must not be merged as part of this exercise. Human authenticated QA, Production backup/recovery confirmation, and final migration/recovery review remain outstanding.
+- **Source:** User's workflow selection and read-only GitHub/Vercel/repository-document review, 2026-12-07.
+- **Implementation:** brain/AGENTS.md release workflow and brain/facts.md.
