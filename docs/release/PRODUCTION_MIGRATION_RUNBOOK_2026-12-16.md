@@ -130,9 +130,20 @@ For each migration, one at a time:
 - Single-client baseline: 27 transactions over 5.93 s wall time; 4.55 transactions/s; p50 145.15 ms, p95 254.74 ms, p99 298.66 ms, mean 155.73 ms, min 144.56 ms, max 298.66 ms. The sample is small; treat its p95/p99 as indicative only.
 - Eight concurrent clients: 753 transactions over 15.98 s wall time; 47.12 transactions/s including connection startup (pgbench reported 53.07 transactions/s excluding initial connection time); zero failed transactions; p50 141.41 ms, p95 150.72 ms, p99 609.05 ms, mean 150.53 ms, min 136.06 ms, max 689.14 ms.
 - Postflight: zero benchmark marker rows persisted, zero waiting scheduling-mutex contenders, and zero active benchmark sessions. Staging remained `ACTIVE_HEALTHY`.
-- Interpretation: this is a useful, repeatable DB-level, eight-connection contention sample for one real replacement-request RPC. It does **not** measure the HTTP/PostgREST/edge/network path; it does not test a mixed workload across all 15 mutex-protected tables, nor does it include guest/member read traffic. p99 is higher than p95 due to a small tail under concurrency. Do not generalize this result to every write path or declare an SLO passed without an agreed threshold.
+- Interpretation: this is a useful, repeatable DB-level, eight-connection contention sample for one real replacement-request RPC. It does **not** measure the HTTP/PostgREST/edge/network path or generalize to every write path.
 
-**Remaining gate:** Run a second bounded mixed Staging workload covering at least one availability write and one schedule/assignment mutation while separately measuring representative guest/member reads. Capture per-request latency, errors, lock waits, throughput and p50/p95/p99. Keep it Staging-only; clean up every test fixture/job. Do not run in Production or introduce rate limiting as a substitute for resolving contention. The current PostgREST log stream contains no request-duration records, so it cannot substitute for those measurements.
+**Bounded mixed availability-write and authenticated member-read benchmark (new evidence):**
+- Ran from the existing GitHub Actions runner using the existing Staging-only `STAGING_DATABASE_URL` secret; URL guard verified project ref `uurgomjrsvzfmcpsnitu`. No new resource or service was created.
+- Client: `pgbench 18.7` against Staging PostgreSQL `17.11`; four availability writers and four authenticated member readers ran concurrently for approximately 15 seconds.
+- Availability writer used the existing self-service `servant_availability` insert path as `authenticated` with the dedicated Staging servant's `auth.uid()`. It exercised the statement-level scheduling write mutex, availability ownership/deadline/creator triggers, and the normal notification trigger. Inside the same write transaction it queried published schedules and assignments while the mutex was held, then raised a sentinel exception in a subtransaction so the availability row and notifications were rolled back.
+- Separate member readers repeatedly queried published schedules joined to assignments as `authenticated`, under the simultaneous availability-write load.
+- Availability-write-plus-in-transaction-read stream: 391 transactions over 15.88 s wall time; 24.63 transactions/s including connection startup (pgbench reported 27.35 transactions/s excluding initial connection time); zero failed transactions; p50 124.09 ms, p95 262.46 ms, p99 895.56 ms, mean 146.14 ms, max 1006.13 ms.
+- Separate authenticated member schedule-read stream: 473 transactions over 15.87 s wall time; 29.80 transactions/s including connection startup (pgbench reported 32.87 transactions/s excluding initial connection time); zero failed transactions; p50 121.09 ms, p95 123.25 ms, p99 124.88 ms, mean 121.39 ms, max 135.52 ms.
+- Postflight: zero benchmark availability rows persisted, zero waiting scheduling-mutex contenders, and zero active benchmark sessions. Staging remained `ACTIVE_HEALTHY`.
+- Read boundary: `20261118000000_gms_anonymous_public_privilege_hardening.sql` explicitly establishes that GMS workspace data requires authentication; current Staging also has no `anon` SELECT privilege on `schedules`, `assignments` or `servant_availability`. Therefore this result is an authenticated member-read benchmark, **not** an anonymous guest-read benchmark. Do not grant anonymous access just to run a performance test.
+- Interpretation: under this bounded database-level workload, the authenticated member schedule read stream stayed around 121–125 ms p50–p99 while four availability writers ran. The availability-write stream had a longer tail (p99 895.56 ms; max 1006.13 ms), consistent with serialized writes. These are short single-run samples, not an agreed SLO or proof of whole-app HTTP latency.
+
+**Remaining gate:** A representative schedule/assignment mutation path is still not covered under concurrent member reads. Run a bounded, rollback-only Staging workload for that write class and keep the existing thresholds/interpretation separate from HTTP/PostgREST performance. Keep it Staging-only and clean up every fixture/job. Do not run in Production or introduce rate limiting as a substitute for resolving contention. The current PostgREST log stream contains no request-duration records, so browser-to-API latency remains unmeasured.
 
 ## 6. Stop and recovery rules
 
@@ -155,7 +166,7 @@ For each migration, one at a time:
 | User-confirmed regular backup readiness | Confirmed; restore point not independently inspected |
 | Direct hosted PostgREST exposed-schema proof | **Unverified — blocker** |
 | Authenticated end-to-end Preview acceptance (issues #8/#9) | Pending; both issues remain open |
-| Representative mutex write-throughput/latency assessment | **Partial**; Staging replacement RPC benchmark complete (8 clients: p95 150.72 ms, p99 609.05 ms); mixed availability/schedule writes and guest-read traffic still pending |
+| Representative mutex write-throughput/latency assessment | **Partial**; Staging replacement RPC and availability-write/member-read benchmarks complete; schedule/assignment mutation mix and end-to-end HTTP latency remain unmeasured |
 | Production migration approval | Not granted |
 | Merge to `main` / Production deployment approval | Not granted |
 
