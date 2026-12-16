@@ -66,14 +66,27 @@ The operator must capture and review a fresh, timestamped record of all the foll
 
 ### Data API gate — current evidence and unresolved requirement
 
-The 2026-12-16 read-only checks show:
+Fresh read-only checks on 2026-12-16 confirm:
 
-- `gms_internal` currently grants schema USAGE to `authenticated` and `service_role`, but not `anon`; authenticated and anon do not have CREATE.
-- Production has 24 internal functions, 19 SECURITY DEFINER routines executable by `authenticated`; anon execution was false for the inspected routines.
-- Production PostgREST logs on 2026-12-15 reported a schema cache of 22 Relations, 30 Relationships and 35 RPCs. Production has 22 public relations and one relation in `gms_internal`.
-- No hosted exposed-schema configuration value was available through the connected project metadata action, and the database role/database settings did not reveal a `pgrst.db_schemas` setting.
+- Production `gms_internal`: schema USAGE is true for `authenticated` and `service_role`, false for `anon`; no CREATE was observed for authenticated or anon. Staging has the same schema-usage boundary.
+- Production `authenticator.rolconfig` contains only `session_preload_libraries=supautils, safeupdate`, `statement_timeout=8s` and `lock_timeout=8s`. `current_setting('pgrst.db_schemas',true)` and `current_setting('pgrst.db_extra_search_path',true)` both return NULL. This does not reveal a PostgREST environment/config-file value.
+- A fresh Production PostgREST log search for schema/config events in the last 24 hours returned no matching events. Staging's most recent cache reload logged 22 Relations, 30 Relationships and 37 RPCs, but the event does not expose the exact schema-name list. Counts are not proof of the exposed-schema setting.
+- The connected Supabase project metadata and SQL tools do not expose the hosted Data API configuration field. The authoritative read is the Supabase Management API `GET /v1/projects/{ref}/postgrest`; it returns `db_schema`. The current official API reference specifies OAuth scope `rest:read` or fine-grained token permission `data_api_config_read`. The newer `GET /v2/projects/{ref}/config` response also includes `api.db_schema` and requires `data_api_config_read` among its fine-grained permissions.
 
-These findings are consistent with, but do not conclusively prove, `gms_internal` is excluded from the hosted Data API. **Treat this gate as unresolved until the actual hosted setting or a conclusive authorized API probe is recorded.**
+**Why this matters:** Production still has the two legacy availability-removal functions in `public` as SECURITY DEFINER functions. In Staging, migration 13 moved their implementations into `gms_internal`; the public signatures are now SECURITY INVOKER wrappers. The private implementations remain SECURITY DEFINER and executable by `authenticated`, while authenticated still has schema USAGE on `gms_internal`. Therefore the schema must be excluded from the Data API; the migration intentionally does not revoke authenticated schema USAGE or the private function EXECUTE grant because the public invoker wrappers need them.
+
+**Gate remains unresolved:** Do not apply migration 13 to Production until the authoritative hosted setting proves that `gms_internal` is absent from the exposed-schema list, or an authorized negative/positive API probe conclusively demonstrates it is not reachable. Capture the exact returned `db_schema` value, project ref and check time in the release record. Do not modify the setting simply to make the check pass; verification must remain read-only.
+
+### Current Supabase security-advisor comparison (2026-12-16)
+
+Read-only `get_issues(type='security', severity='warning')` comparisons and catalog checks show:
+
+- **Production:** Auth leaked-password protection disabled (one warning); two authenticated-callable public SECURITY DEFINER availability-removal RPCs (one warning group, two affected functions); `pg_net` installed in `public` (one extension warning). No critical security issue was returned by this warning-threshold scan.
+- **Staging:** the two availability-removal SECURITY DEFINER findings are absent. Catalog state matches the intended migration-13 boundary: private `gms_internal` implementations are SECURITY DEFINER; public functions with the same signatures are SECURITY INVOKER; both expose authenticated EXECUTE and deny anon EXECUTE. This is direct evidence that migration 13 removes the specific public-function lint finding on Staging.
+- **The remaining `pg_net` warning is a known, separately deferred parity difference.** Both projects have `pg_net` version `0.20.4`; Production's extension namespace is `public`, Staging's is `extensions`. The existing `docs/release/PRODUCTION_PARITY_RELEASE_RUNBOOK_2026-11-23.md` records version 0.20.4 as non-relocatable and says moving it requires extension replacement/reinstallation. Do not relocate or reinstall it as part of this release.
+- **Leaked-password protection is a known plan limitation, not a release action.** The prior parity runbook records the user's confirmation that this Supabase Pro-only Auth feature is unavailable on the current plan. It is disabled in both environments; do not change Auth settings or block this release on it absent a subscription change.
+- Informational RLS-enabled/no-policy findings relate to `gms_internal.assignment_operation_context` and `public.serving_push_queue`; the prior parity runbook records these as deliberate service-only/private tables without anon/authenticated table privileges. Do not add permissive policies.
+- The Production security scan therefore has one migration-13-specific warning group that is absent in Staging, plus the two known non-release items (`pg_net` namespace and leaked-password protection). Keep the Data API schema-exclusion gate separate: the Staging lint improvement does not prove the Production hosted `db_schema` value.
 
 ## 5. Execution and per-migration checkpoints — only after approval
 
