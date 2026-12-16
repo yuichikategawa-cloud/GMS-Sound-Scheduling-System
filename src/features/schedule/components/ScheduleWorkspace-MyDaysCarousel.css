@@ -7,6 +7,7 @@
   grid-column:1 / -1;
   width:100%;
   min-width:0;
+  padding-right:20px;
   overflow:hidden;
 }
 .my-days-slide{
@@ -35,51 +36,53 @@
   word-break:normal;
   line-height:1.45;
 }
-.my-days-month-pagination{
-  grid-column:1 / -1;
+
+/* The iPhone-style stack position dots are visible only during a swipe. */
+.my-days-swipe-indicator{
+  position:absolute;
+  top:50%;
+  right:12px;
+  z-index:2;
   display:flex;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
-  flex-wrap:wrap;
-  gap:9px;
-  width:100%;
-  min-width:0;
-  margin-top:8px;
-  padding:2px 0;
+  gap:5px;
+  pointer-events:none;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(-50%);
+  transition:opacity .18s ease,visibility 0s linear .18s;
 }
-.my-days-month-dot{
+.my-days-swipe-indicator.visible{
+  opacity:1;
+  visibility:visible;
+  transition:opacity .12s ease,visibility 0s;
+}
+.my-days-swipe-dot{
   display:block;
-  flex:0 0 7px;
-  width:7px;
-  height:7px;
-  min-width:7px;
-  padding:0;
-  border:0;
-  border-radius:999px;
+  flex:0 0 5px;
+  width:5px;
+  height:5px;
+  border-radius:50%;
   background:var(--muted,#98a2b3);
-  opacity:.45;
-  cursor:pointer;
-  transition:width .18s ease,flex-basis .18s ease,opacity .18s ease,background-color .18s ease;
+  opacity:.62;
+  box-shadow:0 0 0 1px rgba(255,255,255,.65);
 }
-.my-days-month-dot.active{
-  flex-basis:18px;
-  width:18px;
+.my-days-swipe-dot.active{
   background:var(--focus-border,#7772df);
   opacity:1;
+  box-shadow:0 0 0 1px rgba(255,255,255,.8),0 0 5px rgba(119,114,223,.35);
 }
-.my-days-month-dot:hover{
-  opacity:.85;
+:root[data-theme="dark"] .my-days-swipe-dot{
+  background:#d4dbea;
+  box-shadow:0 0 0 1px rgba(16,23,39,.75);
 }
-.my-days-month-dot:focus-visible{
-  outline:2px solid var(--focus-border,#7772df);
-  outline-offset:4px;
+:root[data-theme="dark"] .my-days-swipe-dot.active{
+  background:#a49bff;
+  box-shadow:0 0 0 1px rgba(16,23,39,.85),0 0 5px rgba(164,155,255,.4);
 }
-:root[data-theme="dark"] .my-days-month-dot{
-  background:#aab5c8;
-}
-:root[data-theme="dark"] .my-days-month-dot.active{
-  background:#9a91ff;
-}
+
 .my-days-slide-forward{
   animation:my-days-slide-up-in .24s cubic-bezier(.2,.75,.25,1) both;
 }
@@ -95,9 +98,9 @@
   to{opacity:1;transform:translate3d(0,0,0)}
 }
 @media(max-width:600px){
-  .my-days-slide-stage,
-  .my-days-month-pagination{
+  .my-days-slide-stage{
     grid-column:1 / -1;
+    padding-right:20px;
   }
   .my-days-slide{
     grid-template-columns:auto minmax(0,1fr);
@@ -116,10 +119,11 @@
   }
 }
 @media(prefers-reduced-motion:reduce){
-  .my-days-month-dot,
+  .my-days-swipe-indicator{
+    transition:none;
+  }
   .my-days-slide-forward,
   .my-days-slide-backward{
-    transition:none;
     animation:none;
   }
 }
