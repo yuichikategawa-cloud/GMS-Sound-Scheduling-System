@@ -384,6 +384,10 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     summary.includes("showMonthSwipeIndicator") &&
     summary.includes("onTouchMove=") &&
     summary.includes("setShowMonthSwipeIndicator(true)") &&
+    summary.includes("window.clearTimeout(indicatorHideTimer.current)") &&
+    summary.includes('event.key === "ArrowUp"') &&
+    summary.includes('event.key === "ArrowDown"') &&
+    summary.includes("tabIndex={0}") &&
     summary.includes("window.setTimeout(() =>") &&
     summary.includes("}, 900);") &&
     summary.includes("hideMonthSwipeIndicator()") &&
