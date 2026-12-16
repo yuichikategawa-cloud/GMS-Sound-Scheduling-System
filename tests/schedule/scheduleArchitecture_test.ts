@@ -391,7 +391,7 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     summary.includes("window.setTimeout(() =>") &&
     summary.includes("}, 900);") &&
     summary.includes("hideMonthSwipeIndicator()") &&
-    summary.includes("aria-hidden=\\"true\\"") &&
+    summary.includes('aria-hidden="true"') &&
     !summary.includes("my-days-month-pagination") &&
     !summary.includes("<nav"),
     "The month position dots must be decorative, appear during a vertical swipe, and hide automatically after the gesture finishes.");
