@@ -741,3 +741,57 @@ All four required GitHub Actions workflows passed on exact PR #340 head `0403430
 - The new grouped-swap recipient expiry guard is now **implemented and Staging-verified**, but not Production-applied until the PR's separately approved release.
 
 **Next handoff:** PR #340 `80badabaf8531408f13ce7373c8ddaa405cc1592`; Staging ledger version `20261216092829` contains the new guard; all four required CI workflows green; Production remains unchanged; PostgREST exposed-schema proof, representative mutex performance, authenticated issue #8/#9 acceptance, and Production migration/recovery preflight remain open.
+
+
+## 2026-12-16 — Administrator swap approval time eligibility hardened; QA Preview refreshed
+
+### Audit finding and UI fix
+- Follow-up read of issues #8 and #9 showed the recipient grouped-swap Accept path had been protected, but the separate administrator **Approve accepted swap** path still computed reviewability from publication state, recipient ownership, acceptance response and cross-church conflicts only. It did not check whether every source and recipient service had already started.
+- The server-side administrator execution RPC already revalidated the source and target bundle and refused the actual assignment exchange after service start; therefore the remaining gap was an enabled/misleading admin button, not a backend exchange bypass.
+- Updated `src/features/requests/components/RequestsPanel.tsx`:
+  - Imports shared `isScheduleUpcoming` (Asia/Jakarta start-time comparison).
+  - Legacy swaps now require both source and target schedules to remain upcoming, in addition to published status and recipient-assignment ownership.
+  - Grouped swaps now require every source assignment in the original bundle to resolve, remain published/upcoming, and belong to the requester; every offered target item must resolve, remain published/upcoming, and belong to the recipient.
+  - The Approve button remains disabled unless all prior review checks and all start-time checks pass.
+  - A clear status message explains that approval is unavailable because a source/recipient service has started or is unavailable. The independent **Decline request** action remains available.
+- Added Deno architecture regression to `tests/requests/requestArchitecture_test.ts`, asserting legacy and grouped bundle time checks, all-source resolution, button disablement, status explanation, and preserved decline control.
+- Exact code/test commits:
+  - RequestsPanel implementation commit `83f15f4e6f252ebbb80285d18c8ce52a6130786f`.
+  - Regression test / exact PR head `30c51f1c914b881d8fef1bfe3bac83675e7bf508`.
+
+### Exact-head CI and QA Preview
+- All four required workflows passed on exact PR #340 head `30c51f1c914b881d8fef1bfe3bac83675e7bf508`:
+  - Phase 1 full validation: run `49766018053` — 74/74 Deno, 8/8 frontend, 23/23 rollback-only Staging SQL steps.
+  - Staging QA: run `49766018079` — 28/28 Deno, 8/8 frontend, 5/5 SQL source checks.
+  - Production branch validation: run `49766018058` — success, including unused TypeScript audit and build.
+  - Monthly Smart Scheduler: run `49766018011` — 19/19 Deno and frontend build; conditional isolated Staging AI Worker deploy skipped.
+- Fresh existing-project Preview from exact code SHA:
+  - Deployment `dpl_ECCUQzvvZ7AEzNAkYyZDUB7t4K6t`, state READY.
+  - URL `https://gms-sound-scheduling-system-pakyca0zc-mike-s6.vercel.app`.
+  - Branch `release/2026-12-04`, exact SHA `30c51f1c914b881d8fef1bfe3bac83675e7bf508`.
+- Existing project's SSO protection was verified enabled (`all_except_custom_domains`). All four release branch environment variables are scoped to Preview only, branch `release/2026-12-04`, and documented as Staging Supabase URL/key, Staging VAPID public key and Staging AI Worker endpoint. No Production environment values were surfaced or changed; hidden Production env count reported zero.
+- No database or migration changes were made for this UI follow-up. Staging retains the grouped-swap expiry migration `20261216092829` from the previous audit step. No AI Worker deploy or new hosted resource.
+
+### Issues #8 and #9 — code checks versus manual acceptance
+- Re-fetched issues #8 and #9; both remain OPEN and have no new user-authored comments.
+- Read-only source audit confirms:
+  - `isScheduleUpcoming` compares service start in Asia/Jakarta and fails closed for malformed/impossible date/time strings.
+  - `useScheduleWorkspace` selects the next schedule and upcoming lists using that actual service-start helper, sorted by service date/time; its clock refreshes every 30 seconds.
+  - `MyUpcomingAssignments` refreshes eligibility every 30 seconds and on page visibility change; swap/replacement buttons are rendered only before service start and disabled after D-3.
+  - Main `ScheduleCard` request buttons are rendered only while upcoming, disabled after D-3 and show exact D-3 23:59 WIB deadline.
+  - `useRequestActions.submitServingRequest` independently checks service start and D-3 before entering swap/replacement flow, and rechecks after the replacement reason dialog to cover midnight/service edits. Corresponding DB triggers/RPCs provide the server-side enforcement already audited.
+  - Service-template save still has input validation, async loading/error/success handling; action hook requires active admin session and validates weekend/time payload; both Production and Staging RLS protect service-template mutations with `gms_internal.is_admin()` as verified in the earlier audit.
+  - Mobile availability checkboxes have fixed 20×20 dimensions and fixed non-shrinking layout, with regression coverage.
+  - Grouped recipient Accept is guarded by both the frontend and the newly Staging-applied private response RPC expiry migration. Admin approval of grouped/legacy swaps now also disables after any involved service start.
+- Nevertheless, the tickets' final acceptance explicitly depends on authenticated end-user/browser checks. I did not close either issue and have not claimed actual authenticated mobile/servant/admin visual QA. User-side Preview acceptance remains the remaining ticket gate.
+
+### Current branch / environment boundary
+- PR #340 remains open, Draft, unmerged; exact head `30c51f1c914b881d8fef1bfe3bac83675e7bf508`, base `main`.
+- Production remains ACTIVE_HEALTHY, migration ledger 56 entries through `20261203152737`.
+- Staging remains ACTIVE_HEALTHY, migration ledger 113 entries through `20261216092829`.
+- New grouped-swap recipient response guard is implemented and applied only to Staging. No Production migration, database, configuration, secret, Auth, RLS, PostgREST, Vercel Production setting, alias or deployment change occurred.
+- The Production PostgREST exposed-schema proof remains open: the connected Supabase tools do not expose Management API `GET /v1/projects/{ref}/postgrest`; SQL role configs/cache counts are insufficient evidence. Supabase docs identify the Management API endpoint as authoritative, but no connected action currently reads it.
+- Representative real Staging write-mutex p50/p95/p99 throughput/latency measurement remains open; rollback-only SQL regressions and earlier synthetic contention probes do not establish API-level workload performance.
+- Final live Production migration crosswalk and operator-reviewed backup/recovery preflight remain required before any Production application.
+
+**Next handoff:** PR #340 `30c51f1c914b881d8fef1bfe3bac83675e7bf508`; READY Preview `https://gms-sound-scheduling-system-pakyca0zc-mike-s6.vercel.app`; all four required workflows green; issues #8/#9 still open for authenticated acceptance; grouped-swap guard applied only on Staging; Production remains untouched; PostgREST exposed-schema proof and representative mutex performance remain open.
