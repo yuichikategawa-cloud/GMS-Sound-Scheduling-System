@@ -122,3 +122,30 @@ Deno.test("Assignment confirmation is owned by the server-side H-7 workflow", as
     !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_h7_assignments()"),
     "The H-7 job function must remain owner-only for the scheduled Cron invocation.");
 });
+
+
+Deno.test("recipient grouped swap offers cannot be accepted after any source or target service has started", async () => {
+  const [offers, styles] = await Promise.all([
+    readRepoFile("src/features/requests/components/GroupedSwapOffers.tsx"),
+    readRepoFile("src/features/requests/components/RequestsInbox.css"),
+  ]);
+
+  assert(offers.includes('import { fmtDate, isScheduleUpcoming } from "../../../shared/formatters";') &&
+    offers.includes("function isOfferStillUpcoming(offer: GroupedSwapOffer): boolean") &&
+    offers.includes("sourceRows.some(schedule => !schedule)") &&
+    offers.includes("targetRows.some(schedule => !schedule)") &&
+    offers.includes("isScheduleUpcoming(schedule.service_date, schedule.start_time)"),
+    "The recipient must have every original and offered assignment resolved and still upcoming before accepting the grouped swap.");
+
+  assert(offers.includes("if (accept && !isOfferStillUpcoming(offer))") &&
+    offers.includes('disabled={busy === offer.id || !isOfferStillUpcoming(offer)}') &&
+    offers.includes('role="status"') &&
+    offers.includes("one or more services have already started or are unavailable"),
+    "Expired or incomplete offers must show an explanation and block acceptance before the response RPC is called.");
+
+  assert(offers.includes('className="btn danger grouped-swap-decline" disabled={busy === offer.id}'),
+    "Recipients must still be able to decline an expired offer.");
+  assert(styles.includes(".grouped-swap-expired-note{") &&
+    styles.includes(':root[data-theme="dark"] .grouped-swap-expired-note'),
+    "The expired-offer explanation must remain readable in light and dark themes.");
+});
