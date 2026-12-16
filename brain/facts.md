@@ -626,3 +626,46 @@ All four required GitHub Actions workflows passed on exact PR #340 head `0403430
 - Authenticated iPhone visual verification remains pending from user. User should now see the transient right-edge vertical dot pair while swiping, then its disappearance after the motion finishes; no dots should remain visible while idle.
 
 **Next handoff:** PR #340 SHA `38d6bcf962c9eef666586539b4de3f25d210c744`; READY Preview above; all four required workflows green; seek user's iPhone verification of the transient dots, then continue the separate outstanding release gates from previous audit.
+
+
+## 2026-12-16 — Desktop redesign of personal serving summary and discoverable month controls
+
+### User feedback and intent
+- User shared a desktop screenshot of the personal schedule summary and said the highlighted row looked unattractive. They also pointed out that on desktop the Upcoming Serving Days month switcher was not discoverable unless the user happened to know to click/arrow through it.
+- Preserve the approved mobile appearance and transient vertical swipe dots. Add a visible desktop affordance so month navigation is discoverable without relying on touch gestures.
+
+### Implemented desktop redesign
+- Updated `src/features/schedule/components/ScheduleDisplayComponents.tsx`:
+  - Added a dedicated summary card heading and visible desktop-only **BROWSE MONTHS** control group.
+  - Added small up/down icon buttons with explicit Next month / Previous month labels, focus behavior and disabled first/last month boundaries. Buttons call the same monthly navigation and slide logic; they do not change the unique-day count calculation.
+  - Kept transient right-edge swipe dots, swipe-up/down gesture and 900ms auto-hide specifically for touch swipes. Desktop button clicks and keyboard navigation do not flash swipe dots.
+  - Reorganized My Next Serving Schedule markup into a compact title/date header, church/location label, and responsive service-card grid. Date, service names, times and servant role remain unchanged.
+- Updated `src/features/schedule/components/ScheduleWorkspace.css`:
+  - Desktop summary ratio is now `minmax(260px,.9fr) minmax(0,2.1fr)`, with improved spacing and min-height for the Upcoming Serving Days card.
+  - Larger monthly count and clearer description.
+  - My Next Serving Schedule title and date share a compact header; service cards flow into responsive columns (`auto-fit`, minimum 210px) rather than stretching every service across the full panel.
+  - On <=600px, the existing single-column summary is retained; service cards stack full-width, and the desktop navigation controls are hidden.
+  - Dark theme variants for the new date badge and location labels are included.
+- Updated `src/features/schedule/components/ScheduleWorkspace-MyDaysCarousel.css`:
+  - Added low-profile desktop up/down controls labelled BROWSE MONTHS, with clear hover, keyboard focus, disabled and dark-theme states.
+  - Controls are hidden at the mobile breakpoint, leaving the mobile swipe / transient-dot experience as previously approved.
+- Updated `tests/schedule/scheduleArchitecture_test.ts` to protect desktop navigation boundaries/ARIA semantics, the compact date header, service-grid markup, mobile control hiding, desktop proportions, and stacked mobile service layout while preserving the mobile gesture and transient dots.
+- Changed files:
+  - `src/features/schedule/components/ScheduleDisplayComponents.tsx` final blob `6cb8f5e611c42beef3f5d0d35e18999647c38a1c`
+  - `src/features/schedule/components/ScheduleWorkspace.css` final blob `4edaa704cfd7d8b1e66735e5d42a2c09509850ed`
+  - `src/features/schedule/components/ScheduleWorkspace-MyDaysCarousel.css` final blob `597485f57dbef5b3dd1dd3f49bcec57b79ab8fa8`
+  - `tests/schedule/scheduleArchitecture_test.ts` final blob `4c4f674168615858c7d52c52add516a444644329`
+- Exact final PR #340 head: `0fe489a0aa1bae928b792569cf71fdcf9d6fbf48`.
+
+### Exact-head validation and Preview
+- All four required workflows passed on exact head `0fe489a0aa1bae928b792569cf71fdcf9d6fbf48`:
+  - Phase 1 full validation: run `49752869034` — success (74/74 Deno steps, 8/8 frontend steps, 23/23 rollback-only Staging SQL steps).
+  - Staging QA: run `49752869185` — success (28/28 Deno checks, frontend build and SQL source checks).
+  - Production branch validation: run `49752869342` — success (unused TypeScript audit and build).
+  - Monthly Smart Scheduler: run `49752869181` — success (19/19 Deno checks and frontend build); conditional isolated Staging AI Worker deploy skipped.
+- Exact-head Preview deployment: `dpl_CAgApamTxgTua4Y7qFqVqEk7JfkG`, READY at `https://gms-sound-scheduling-system-ezv6owg1h-mike-s6.vercel.app`, source branch `release/2026-12-04`, exact SHA `0fe489a0aa1bae928b792569cf71fdcf9d6fbf48`.
+- Existing GMS Vercel project SSO protection verified still enabled (`all_except_custom_domains`); preview remains in existing project and uses branch-scoped Staging-only environment variables. No Worker deploy or new hosted resource.
+- PR #340 remains OPEN, Draft, unmerged and mergeable. Production remains untouched; no migrations, Production config, aliases or deployment changes.
+- Visual verification at the user's actual desktop resolution is still pending; automated source/build/CI checks are green.
+
+**Next handoff:** PR #340 `0fe489a0aa1bae928b792569cf71fdcf9d6fbf48`; READY Preview above; ask the user to review desktop proportions, service-grid density and discoverable month controls, while checking mobile swipe dots remain transient.
