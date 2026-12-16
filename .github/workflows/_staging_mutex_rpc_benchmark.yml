@@ -120,6 +120,16 @@ jobs:
           END
           \$preflight\$;"
 
+      - name: Verify authenticated benchmark session context
+        shell: bash
+        run: |
+          set -euo pipefail
+          result="$(psql "$STAGING_DATABASE_URL" --no-psqlrc --tuples-only --no-align --set ON_ERROR_STOP=1 --command "SET ROLE authenticated; SELECT set_config('request.jwt.claim.sub','b7f97da8-6a74-404c-8ad4-c0410d3965bd',false); SELECT set_config('request.jwt.claims','{\"sub\":\"b7f97da8-6a74-404c-8ad4-c0410d3965bd\",\"role\":\"authenticated\"}',false); SELECT auth.uid();")"
+          printf '%s\n' "$result" | grep -q "b7f97da8-6a74-404c-8ad4-c0410d3965bd" || {
+            echo "::error::Staging authenticated session context did not resolve to the dedicated test servant."
+            exit 1
+          }
+
       - name: Capture benchmark marker baseline
         shell: bash
         run: |
@@ -135,9 +145,9 @@ jobs:
         shell: bash
         run: |
           cat > /tmp/gms-staging-mutex-rpc.sql <<'SQL'
-          SET LOCAL ROLE authenticated;
-          SELECT set_config('request.jwt.claim.sub', 'b7f97da8-6a74-404c-8ad4-c0410d3965bd', true);
-          SELECT set_config('request.jwt.claims', '{"sub":"b7f97da8-6a74-404c-8ad4-c0410d3965bd","role":"authenticated"}', true);
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub', 'b7f97da8-6a74-404c-8ad4-c0410d3965bd', false);
+          SELECT set_config('request.jwt.claims', '{"sub":"b7f97da8-6a74-404c-8ad4-c0410d3965bd","role":"authenticated"}', false);
           DO $benchmark$
           DECLARE
             v_request_id uuid;
