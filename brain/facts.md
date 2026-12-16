@@ -865,3 +865,37 @@ This section supersedes the earlier statement above that representative write-mu
 - Issues #8 and #9 remain OPEN pending authenticated servant/admin browser acceptance. Production Management API/PostgREST exposed-schema proof remains unavailable from connected tools and remains a release blocker. End-to-end HTTP/PostgREST/browser latency and an agreed SLO remain unmeasured. Final live Production migration crosswalk plus operator-reviewed backup/recovery preflight remains required.
 
 **Current handoff:** PR #340 head 5541dbde7a1b6fb0c4e783cbb26d56fbade3332f; all four required CI workflows green; current SSO-protected Preview READY and Staging-backed; Staging expiry migration and bounded database performance tests verified; Production remains untouched; issues #8/#9, PostgREST exposed-schema proof, end-to-end latency/SLO and Production preflight remain open.
+## 2026-12-16 — Fresh Production/Staging security-advisor and PostgREST gate comparison
+
+### Authoritative schema-config gate remains unresolved
+- Read-only Production checks show `gms_internal` schema USAGE true for `authenticated` and `service_role`, false for `anon`. `authenticated` has EXECUTE on the two private availability-removal implementations in `gms_internal` after migration 13; anon does not. Production's hosted API exposed-schema list must therefore exclude `gms_internal`.
+- Production `authenticator.rolconfig` contains only `session_preload_libraries=supautils, safeupdate`, `statement_timeout=8s`, and `lock_timeout=8s`; `current_setting('pgrst.db_schemas',true)` and `current_setting('pgrst.db_extra_search_path',true)` are NULL. The database SQL settings are not the hosted PostgREST config.
+- Fresh Production PostgREST log search for schema/config events in the last 24 hours returned no matching entries. Staging's current cache reload logged 22 Relations, 30 Relationships, 37 RPCs, but does not state which schemas are exposed. Counts are not conclusive.
+- The connected Supabase app tool list was re-enumerated: it provides project metadata, SQL, migrations, logs, issues, branches, etc., but no hosted PostgREST/project-config read action. No connected credentialed Management API caller was available.
+- Official Supabase Management API reference documents GET `/v1/projects/{ref}/postgrest`, returning `db_schema`; OAuth scope is `rest:read` and fine-grained token permission is `data_api_config_read`. The newer GET `/v2/projects/{ref}/config` response includes `api.db_schema`; its fine-grained token permissions also include `data_api_config_read`. See https://supabase.com/docs/reference/api/v1-get-postgrest-service-config and https://supabase.com/docs/reference/api/v2-get-project-config.
+- Do not close the gate until the exact Production `db_schema` value is captured from the authoritative API/dashboard, or a conclusive authorized API negative/positive probe is captured. Do not change config to perform the test.
+
+### Production/Staging security advisor comparison (warning threshold, 2026-12-16)
+- Production warning scan (complete; no critical findings returned at warning threshold): Auth leaked-password protection disabled (one warning); `authenticated_security_definer_function_executable` (two affected functions); `extension_in_public` for pg_net (one warning).
+- Production catalog: `public.admin_review_availability_removal(uuid,boolean)` and `public.request_availability_removal(uuid)` are SECURITY DEFINER; authenticated EXECUTE true, anon EXECUTE false.
+- Staging warning scan (complete; no critical findings returned at warning threshold): leaked-password protection disabled is the sole warning; the two public SECURITY DEFINER availability-removal findings and extension-in-public finding are absent.
+- Staging catalog confirms migration 13 worked: both privileged implementations live in `gms_internal` as SECURITY DEFINER; corresponding public signatures are SECURITY INVOKER wrappers; authenticated EXECUTE true and anon EXECUTE false. `authenticated` still has `gms_internal` USAGE and the private functions' authenticated EXECUTE grant, so actual Data API exclusion of `gms_internal` remains mandatory.
+- Production pg_net is version 0.20.4 in `public`; Staging pg_net is version 0.20.4 in `extensions`. Existing `docs/release/PRODUCTION_PARITY_RELEASE_RUNBOOK_2026-11-23.md` records pg_net 0.20.4 as non-relocatable and warns that moving it requires replacement/reinstallation; do not move it during this release.
+- The prior parity runbook records the user's confirmation that leaked-password protection is a Supabase Pro-only Auth feature unavailable on the current plan. It remains disabled in both environments and is not a release action absent a subscription change.
+- Informational RLS-enabled/no-policy findings for `gms_internal.assignment_operation_context` and `public.serving_push_queue` are deliberate; prior parity record states no anon/authenticated table privileges. Do not add permissive policies.
+- Updated `docs/release/PRODUCTION_MIGRATION_RUNBOOK_2026-12-16.md` with these findings and exact config API requirement. Runbook file SHA `94dc6d056c596f6e3a1f087457c899ae8c5fc14e`.
+
+### Latest exact migration crosswalk (read-only, 2026-12-16)
+- Production ledger remains 56 entries through `20261203152737 gms_serving_request_d3_calendar_cutoff`.
+- Staging ledger remains 113 entries through `20261216092829 gms_grouped_swap_recipient_expiry_guard`.
+- Parsed the runbook's full 14-row manifest against both fresh live ledgers: **all 14 are absent from Production and present in Staging**. No missing/partial migration version was observed.
+
+### Current PR/CI handoff after runbook security update
+- PR #340 current head `c155a728f76ee5bf909473194b2332a4aa3c9dba`; OPEN, Draft, unmerged, mergeable, base `main`.
+- Commit comparison from previous PR head `5541dbde7a1b6fb0c4e783cbb26d56fbade3332f` confirms exactly one changed file: `docs/release/PRODUCTION_MIGRATION_RUNBOOK_2026-12-16.md` (19 additions, 6 deletions). No application or SQL file changed.
+- Four exact-head required PR workflows were running at the point of this note: Phase 1, Staging QA, Production branch validation, Monthly Smart Scheduler. Refresh them before handoff.
+- Issues #8 and #9 remain open with no new issue comments; authenticated user/browser acceptance is still outstanding.
+- Existing Preview remains the same SSO-protected READY deployment for application-code SHA `30c51f1c914b881d8fef1bfe3bac83675e7bf508`, URL https://gms-sound-scheduling-system-pakyca0zc-mike-s6.vercel.app. A new Preview is unnecessary for documentation-only changes.
+- Production and Staging remain `ACTIVE_HEALTHY`. No Production DDL/migration/data/Auth/RLS/PostgREST configuration/secret/alias/deployment change was made.
+
+**Next handoff:** PR #340 head `c155a728f76ee5bf909473194b2332a4aa3c9dba`; all 14 candidate migrations cross-checked absent in Production/present in Staging; fresh advisor scan confirms migration 13 resolves the two public availability-removal SECURITY DEFINER findings in Staging; direct Production Data API `db_schema` proof is still the hard security blocker; issues #8/#9 authenticated QA and Production recovery/migration preflight remain outstanding.
