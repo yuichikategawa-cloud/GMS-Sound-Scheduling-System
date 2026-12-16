@@ -74,6 +74,28 @@ Fresh read-only checks on 2026-12-16 confirm:
 - A fresh Production PostgREST log search for schema/config events in the last 24 hours returned no matching events. Staging's most recent cache reload logged 22 Relations, 30 Relationships and 37 RPCs, but the event does not expose the exact schema-name list. Counts are not proof of the exposed-schema setting.
 - The connected Supabase project metadata and SQL tools do not expose the hosted Data API configuration field. The authoritative read is the Supabase Management API `GET /v1/projects/{ref}/postgrest`; it returns `db_schema`. The current official API reference specifies OAuth scope `rest:read` or fine-grained token permission `data_api_config_read`. The newer `GET /v2/projects/{ref}/config` response also includes `api.db_schema` and requires `data_api_config_read` among its fine-grained permissions.
 
+**Read-only operator verification (no configuration change):**
+
+1. In the Supabase Dashboard, open [Production → Integrations → Data API](https://supabase.com/dashboard/project/zqpmzvhudxprzdfijrtu/integrations/data_api/settings). Read the **Exposed schemas** field only. Do not press Save or change the selection during this verification.
+2. Alternatively, use a Supabase Management API personal access token with only `data_api_config_read` permission (or an OAuth token with `rest:read`). On macOS/Linux with `curl` and Python 3, run the following. It stores the token briefly in a mode-0600 temporary curl config file, never places it in the command line, prints only `db_schema`, and removes the file on exit:
+
+```bash
+set -euo pipefail
+umask 077
+token_config="$(mktemp)"
+trap 'rm -f "$token_config"' EXIT
+read -r -s -p 'Supabase Management API token: ' SUPABASE_ACCESS_TOKEN
+printf '\n'
+printf 'header = "Authorization: Bearer %s"\n' "$SUPABASE_ACCESS_TOKEN" > "$token_config"
+unset SUPABASE_ACCESS_TOKEN
+curl --silent --show-error --fail --config "$token_config" \
+  'https://api.supabase.com/v1/projects/zqpmzvhudxprzdfijrtu/postgrest' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["db_schema"])'
+```
+
+3. Share only the resulting comma-separated schema list, project ref `zqpmzvhudxprzdfijrtu`, and the time checked. Never paste the Management API token or full API response into chat.
+4. Pass only if neither `gms_internal` nor `net` is present as a complete comma-separated schema entry. If either appears, stop and retain the blocker; do not patch the setting without a separately reviewed/approved change.
+
 **Why this matters:** Production still has the two legacy availability-removal functions in `public` as SECURITY DEFINER functions. In Staging, migration 13 moved their implementations into `gms_internal`; the public signatures are now SECURITY INVOKER wrappers. The private implementations remain SECURITY DEFINER and executable by `authenticated`, while authenticated still has schema USAGE on `gms_internal`. The separate `net` schema also has anon/authenticated USAGE and EXECUTE on its pg_net functions. Therefore the hosted Data API must exclude **both `gms_internal` and `net`**. The migration intentionally does not revoke authenticated schema USAGE or the private function EXECUTE grant because the public invoker wrappers need them.
 
 **Gate remains unresolved:** Do not apply migration 13 to Production until the authoritative hosted setting proves that **neither `gms_internal` nor `net` appears in the exposed-schema list**, or authorized negative/positive API probes conclusively demonstrate those schemas are not reachable. Capture the exact returned `db_schema` value, project ref and check time in the release record. Do not modify the setting simply to make the check pass; verification must remain read-only.
