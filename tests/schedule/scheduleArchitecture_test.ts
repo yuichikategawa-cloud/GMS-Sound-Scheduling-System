@@ -380,13 +380,17 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     display.includes("my-days-slide-stage"),
     "The personal summary must preserve monthly unique-day counting and use a vertical, direction-aware touch gesture.");
 
-  assert(summary.includes('className="my-days-month-pagination"') &&
-    summary.includes('className={`my-days-month-dot${isActive ? " active" : ""}`}') &&
-    summary.includes('aria-label={`Show ${monthLabel}`}') &&
-    summary.includes('aria-current={isActive ? "true" : undefined}') &&
-    summary.includes("aria-pressed={isActive}") &&
-    summary.includes("setSlideDirection(index > activeMonthIndex ? \"forward\" : \"backward\")"),
-    "The selected month must be represented by an accessible, tappable pagination dot with a direction-matched transition.");
+  assert(summary.includes("my-days-swipe-indicator") &&
+    summary.includes("showMonthSwipeIndicator") &&
+    summary.includes("onTouchMove=") &&
+    summary.includes("setShowMonthSwipeIndicator(true)") &&
+    summary.includes("window.setTimeout(() =>") &&
+    summary.includes("}, 900);") &&
+    summary.includes("hideMonthSwipeIndicator()") &&
+    summary.includes("aria-hidden=\\"true\\"") &&
+    !summary.includes("my-days-month-pagination") &&
+    !summary.includes("<nav"),
+    "The month position dots must be decorative, appear during a vertical swipe, and hide automatically after the gesture finishes.");
 
   assert(hook.includes("getMyPublishedSchedules(schedules, myServantId)") &&
     hook.includes("currentJakartaDate, nextMySchedule") &&
@@ -408,21 +412,23 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     !/padding|margin|grid-template|align-content|gap/.test(cardRule),
     "The swipe surface must capture vertical gestures without changing the summary card's spacing or dimensions.");
 
-  assert(carouselStyles.includes(".my-days-month-pagination{") &&
-    carouselStyles.includes("justify-content:center") &&
-    carouselStyles.includes("flex-wrap:wrap") &&
-    carouselStyles.includes(".my-days-month-dot.active{") &&
-    carouselStyles.includes(".my-days-slide-forward") &&
-    carouselStyles.includes(".my-days-slide-backward") &&
-    carouselStyles.includes("@media(prefers-reduced-motion:reduce)") &&
-    carouselStyles.includes("animation:none"),
-    "The vertical stack must use a separate dotted month selector, animate in the matching direction, and respect reduced-motion preferences.");
+  assert(carouselStyles.includes(".my-days-swipe-indicator{") &&
+    carouselStyles.includes("position:absolute") &&
+    carouselStyles.includes("right:12px") &&
+    carouselStyles.includes("flex-direction:column") &&
+    carouselStyles.includes("pointer-events:none") &&
+    carouselStyles.includes("opacity:0") &&
+    carouselStyles.includes("visibility:hidden") &&
+    carouselStyles.includes(".my-days-swipe-indicator.visible{") &&
+    carouselStyles.includes("opacity:1") &&
+    carouselStyles.includes(".my-days-swipe-dot.active{"),
+    "The two-dot stack indicator must sit vertically at the card right edge, remain non-interactive, and be hidden when idle.");
 
   assert(carouselStyles.includes("grid-column:1 / -1") &&
     carouselStyles.includes("overflow-wrap:break-word") &&
     carouselStyles.includes("white-space:normal") &&
-    !carouselStyles.includes("position:absolute"),
-    "The month label must wrap within its own full-width row, without any overlay control clipping its text.");
+    carouselStyles.includes("padding-right:20px"),
+    "The month label must wrap naturally with right-side space reserved so transient dots never cover the text.");
 
   assert(summaryStyles.includes(".my-schedule-summary{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,2fr)") &&
     summaryStyles.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}"),
