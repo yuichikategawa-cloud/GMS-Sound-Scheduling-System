@@ -1,21 +1,23 @@
-/* Monthly serving-day navigation controls. Absolute positioning keeps the existing card content aligned. */
+/* Vertical month stack for the personal Upcoming Serving Days card. */
 .my-days-card{
   position:relative;
-  touch-action:pan-y;
+  touch-action:pan-x;
 }
 .my-days-carousel-controls{
   position:absolute;
   top:12px;
   right:14px;
   display:flex;
+  flex-direction:column;
   align-items:center;
-  gap:6px;
+  gap:4px;
+  z-index:1;
 }
 .my-days-carousel-control{
   display:grid;
   place-items:center;
-  width:28px;
-  height:28px;
+  width:27px;
+  height:25px;
   padding:0;
   border:1px solid var(--line,#dfe3eb);
   border-radius:8px;
@@ -41,22 +43,54 @@
   border-color:#8b82ec;
   background:#35456a;
 }
-.my-days-swipe-hint{
-  position:absolute;
-  top:15px;
-  right:14px;
-  display:none;
-  align-items:center;
-  gap:3px;
-  color:var(--muted,#7a8497);
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.1em;
-  line-height:1;
-  pointer-events:none;
-  user-select:none;
+.my-days-slide-stage{
+  min-width:0;
+  overflow:hidden;
 }
-@media(max-width:760px){
-  .my-days-carousel-controls{display:none}
-  .my-days-swipe-hint{display:flex}
+.my-days-slide{
+  min-width:0;
+}
+.my-days-slide-forward{
+  animation:my-days-slide-up-in .24s cubic-bezier(.2,.75,.25,1) both;
+}
+.my-days-slide-backward{
+  animation:my-days-slide-down-in .24s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes my-days-slide-up-in{
+  from{opacity:0;transform:translate3d(0,16px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes my-days-slide-down-in{
+  from{opacity:0;transform:translate3d(0,-16px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@media(max-width:600px){
+  .my-days-slide-stage{
+    grid-column:1 / -1;
+    width:100%;
+  }
+  .my-days-slide{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-items:center;
+    column-gap:12px;
+  }
+  .my-days-slide strong{
+    grid-column:1;
+    grid-row:1 / 3;
+    margin:0;
+    font-size:30px;
+  }
+  .my-days-slide small{
+    grid-column:2;
+    grid-row:1;
+    min-width:0;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .my-days-slide-forward,
+  .my-days-slide-backward{
+    animation:none;
+  }
 }
