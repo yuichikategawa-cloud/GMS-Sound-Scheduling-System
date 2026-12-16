@@ -1,0 +1,254 @@
+name: One-time Staging mutex RPC benchmark
+
+on:
+  push:
+    branches:
+      - release/2026-12-04
+    paths:
+      - .github/workflows/_staging_mutex_rpc_benchmark.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gms-staging-mutex-rpc-benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      PGAPPNAME: gms-staging-mutex-rpc-benchmark
+      PGCONNECT_TIMEOUT: "10"
+    steps:
+      - name: Check out release branch
+        uses: actions/checkout@v4
+
+      - name: Require and validate Staging-only connection
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$STAGING_DATABASE_URL" || {
+            echo "::error::STAGING_DATABASE_URL is required."
+            exit 1
+          }
+          case "$STAGING_DATABASE_URL" in
+            *uurgomjrsvzfmcpsnitu*) ;;
+            *)
+              echo "::error::Refusing benchmark: database URL is not the approved Staging project."
+              exit 1
+              ;;
+          esac
+
+      - name: Install PostgreSQL benchmark client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client postgresql-contrib
+          command -v psql
+          command -v pgbench
+          pgbench --version
+
+      - name: Verify rollback fixture and application RPC contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --command "
+          DO \$preflight\$
+          DECLARE
+            v_ids uuid[] := ARRAY[
+              '031d0bee-6952-4351-a2db-f0a0201ee2bc'::uuid,
+              '6f378720-e967-439d-a688-6e19396cea89'::uuid,
+              'cb52dfb6-13e1-423f-9cfd-503c25ee0675'::uuid
+            ];
+            v_user uuid := 'b7f97da8-6a74-404c-8ad4-c0410d3965bd';
+            v_schedule uuid := '5d26c9d5-2628-4f51-ae28-396d7f1247c8';
+          BEGIN
+            IF current_database() IS NULL THEN
+              RAISE EXCEPTION 'Staging database identity is unavailable';
+            END IF;
+            IF to_regprocedure('public.create_replacement_request_bundle(uuid,uuid[],text)') IS NULL
+               OR to_regprocedure('gms_internal.create_replacement_request_bundle(uuid[],text)') IS NULL THEN
+              RAISE EXCEPTION 'The expected replacement request RPC implementation is missing';
+            END IF;
+            IF (SELECT prosecdef FROM pg_proc
+                WHERE oid = 'public.create_replacement_request_bundle(uuid,uuid[],text)'::regprocedure) THEN
+              RAISE EXCEPTION 'The public replacement RPC must remain SECURITY INVOKER';
+            END IF;
+            IF NOT has_function_privilege('authenticated',
+                 'public.create_replacement_request_bundle(uuid,uuid[],text)','EXECUTE')
+               OR NOT has_function_privilege('authenticated',
+                 'gms_internal.create_replacement_request_bundle(uuid[],text)','EXECUTE') THEN
+              RAISE EXCEPTION 'The authenticated RPC execute contract is missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM public.servants
+              WHERE id='15eef066-1d8b-4d30-ad9f-89e0f5db76f8'
+                AND auth_user_id=v_user AND coalesce(active,false)
+            ) THEN
+              RAISE EXCEPTION 'The dedicated Staging benchmark servant is not active and linked';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM public.assignments a
+              JOIN public.schedules s ON s.id=a.schedule_id
+              WHERE a.id=v_ids[1] AND a.servant_id='15eef066-1d8b-4d30-ad9f-89e0f5db76f8'
+                AND a.schedule_id=v_schedule AND s.status='published'
+                AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta' > clock_timestamp()
+            ) THEN
+              RAISE EXCEPTION 'The Staging benchmark source service is no longer valid/upcoming';
+            END IF;
+            IF (SELECT count(*) FROM public.assignments a
+                JOIN public.schedules s ON s.id=a.schedule_id
+                WHERE a.id=ANY(v_ids)
+                  AND a.servant_id='15eef066-1d8b-4d30-ad9f-89e0f5db76f8'
+                  AND s.service_date=DATE '2026-12-20'
+                  AND s.location_id='2c1b1e94-ea77-4d14-9fbf-160c513b4138'
+                  AND s.status='published'
+                  AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta' > clock_timestamp()
+               ) <> 3 THEN
+              RAISE EXCEPTION 'The complete three-service Staging benchmark bundle changed';
+            END IF;
+            IF EXISTS (
+              SELECT 1 FROM public.serving_requests r
+              WHERE r.requester_servant_id='15eef066-1d8b-4d30-ad9f-89e0f5db76f8'
+                AND r.status='pending'
+                AND (r.assignment_id=ANY(v_ids) OR r.assignment_ids && v_ids)
+            ) THEN
+              RAISE EXCEPTION 'A pending serving request now overlaps the benchmark bundle';
+            END IF;
+          END
+          \$preflight\$;"
+
+      - name: Capture benchmark marker baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker="GMS_MUTEX_BENCHMARK_20261216_STAGING_ROLLBACK_ONLY"
+          count="$(psql "$STAGING_DATABASE_URL" --no-psqlrc --tuples-only --no-align --set ON_ERROR_STOP=1 --command "SELECT count(*) FROM public.serving_requests WHERE details='$marker';")"
+          test "$count" = "0" || {
+            echo "::error::Benchmark marker rows already exist; refusing to reuse the fixture."
+            exit 1
+          }
+
+      - name: Write rollback-only application RPC workload
+        shell: bash
+        run: |
+          cat > /tmp/gms-staging-mutex-rpc.sql <<'SQL'
+          SET LOCAL ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub', 'b7f97da8-6a74-404c-8ad4-c0410d3965bd', true);
+          SELECT set_config('request.jwt.claims', '{"sub":"b7f97da8-6a74-404c-8ad4-c0410d3965bd","role":"authenticated"}', true);
+          DO $benchmark$
+          DECLARE
+            v_request_id uuid;
+            v_error text;
+          BEGIN
+            BEGIN
+              v_request_id := public.create_replacement_request_bundle(
+                '5d26c9d5-2628-4f51-ae28-396d7f1247c8'::uuid,
+                ARRAY[
+                  '031d0bee-6952-4351-a2db-f0a0201ee2bc'::uuid,
+                  '6f378720-e967-439d-a688-6e19396cea89'::uuid,
+                  'cb52dfb6-13e1-423f-9cfd-503c25ee0675'::uuid
+                ],
+                'GMS_MUTEX_BENCHMARK_20261216_STAGING_ROLLBACK_ONLY'
+              );
+              IF v_request_id IS NULL THEN
+                RAISE EXCEPTION 'Benchmark RPC returned no request id';
+              END IF;
+              RAISE EXCEPTION 'GMS_BENCH_FORCE_ROLLBACK';
+            EXCEPTION WHEN OTHERS THEN
+              GET STACKED DIAGNOSTICS v_error = MESSAGE_TEXT;
+              IF v_error = 'GMS_BENCH_FORCE_ROLLBACK' THEN
+                RETURN;
+              END IF;
+              RAISE;
+            END;
+          END
+          $benchmark$;
+          SQL
+
+      - name: Run single-client baseline and collect per-transaction latency
+        shell: bash
+        run: |
+          set -euo pipefail
+          start_ms="$(date +%s%3N)"
+          pgbench --no-vacuum --client=1 --jobs=1 --time=5 --progress=5 --log             --log-prefix=/tmp/gms-mutex-single --protocol=simple             --exit-on-abort --file=/tmp/gms-staging-mutex-rpc.sql "$STAGING_DATABASE_URL"
+          end_ms="$(date +%s%3N)"
+          echo "$((end_ms-start_ms))" > /tmp/gms-mutex-single-duration-ms
+
+      - name: Run eight-client concurrent RPC workload and collect per-transaction latency
+        shell: bash
+        run: |
+          set -euo pipefail
+          start_ms="$(date +%s%3N)"
+          pgbench --no-vacuum --client=8 --jobs=8 --time=15 --progress=5 --log             --log-prefix=/tmp/gms-mutex-concurrent --protocol=simple             --exit-on-abort --file=/tmp/gms-staging-mutex-rpc.sql "$STAGING_DATABASE_URL"
+          end_ms="$(date +%s%3N)"
+          echo "$((end_ms-start_ms))" > /tmp/gms-mutex-concurrent-duration-ms
+
+      - name: Calculate per-request p50 p95 p99 and throughput
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob
+          import math
+          import os
+          import statistics
+
+          def report(label, prefix, duration_file):
+              files = glob.glob(prefix + ".*")
+              samples_ms = []
+              for path in files:
+                  with open(path, "r", encoding="utf-8") as handle:
+                      for line in handle:
+                          fields = line.split()
+                          if len(fields) >= 3:
+                              samples_ms.append(float(fields[2]) / 1000.0)
+              if not samples_ms:
+                  raise SystemExit(f"{label}: no successful transaction samples were logged")
+              samples_ms.sort()
+              def percentile(p):
+                  return samples_ms[max(0, math.ceil(p * len(samples_ms)) - 1)]
+              duration_seconds = int(open(duration_file, encoding="utf-8").read().strip()) / 1000.0
+              print(
+                  f"{label}: transactions={len(samples_ms)} duration_s={duration_seconds:.2f} "
+                  f"throughput_tps={len(samples_ms)/duration_seconds:.2f} "
+                  f"p50_ms={percentile(0.50):.2f} p95_ms={percentile(0.95):.2f} "
+                  f"p99_ms={percentile(0.99):.2f} mean_ms={statistics.mean(samples_ms):.2f} "
+                  f"min_ms={samples_ms[0]:.2f} max_ms={samples_ms[-1]:.2f}"
+              )
+          report("single_client", "/tmp/gms-mutex-single", "/tmp/gms-mutex-single-duration-ms")
+          report("eight_client", "/tmp/gms-mutex-concurrent", "/tmp/gms-mutex-concurrent-duration-ms")
+          PY
+
+      - name: Verify benchmark writes were rolled back and Staging lock state is clear
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker_count="$(psql "$STAGING_DATABASE_URL" --no-psqlrc --tuples-only --no-align --set ON_ERROR_STOP=1 --command "SELECT count(*) FROM public.serving_requests WHERE details='GMS_MUTEX_BENCHMARK_20261216_STAGING_ROLLBACK_ONLY';")"
+          test "$marker_count" = "0" || {
+            echo "::error::Rollback verification failed: benchmark marker request rows persisted."
+            exit 1
+          }
+          psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --command "
+          DO \$postflight\$
+          BEGIN
+            IF EXISTS (
+              SELECT 1 FROM pg_locks
+              WHERE locktype='advisory' AND classid=6172028::oid AND objid=1::oid
+                AND objsubid=2 AND NOT granted
+            ) THEN
+              RAISE EXCEPTION 'A scheduling write mutex waiter remains after the benchmark';
+            END IF;
+            IF EXISTS (
+              SELECT 1 FROM pg_stat_activity
+              WHERE application_name='gms-staging-mutex-rpc-benchmark'
+                AND state='active'
+                AND now()-query_start > interval '500 milliseconds'
+            ) THEN
+              RAISE EXCEPTION 'A benchmark database query remains active beyond 500 ms';
+            END IF;
+          END
+          \$postflight\$;"
+          echo "Rollback check passed: no benchmark request rows persisted."
