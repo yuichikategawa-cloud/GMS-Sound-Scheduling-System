@@ -526,3 +526,56 @@ All four required GitHub Actions workflows passed on exact PR #340 head `0403430
 - PR #340 remains OPEN, Draft, unmerged; base `main`; exact head `af951bb5902a6c38349da13df52dae7245167a77`.
 - No Production database/migration/configuration/secret/Auth/RLS/PostgREST/Vercel Production setting, deployment or alias was changed. No merge to `main`; no new hosted resource; no Staging Worker deploy.
 - Remaining release gates from the preceding audit (authenticated Preview issue #8/#9 acceptance, direct Production Data API exposed-schema proof, representative Staging write-mutex performance measurement, and final migration/recovery preflight) remain open and unchanged.
+
+
+## 2026-12-16 — Continued release audit: request expiry, grouped-swap acceptance, mobile and template regressions
+
+### Main schedule card — D-3 request-window feedback
+- Static audit compared `ScheduleCard` with `MyUpcomingAssignments` and `useRequestActions.submitServingRequest`.
+- The My Upcoming panel already hid actions after service start and disabled them after the D-3/11:59 PM WIB submission cutoff. The main Schedule card hid actions after service start but left them enabled after D-3, even though the action hook rejected the request.
+- Updated `src/features/schedule/components/ScheduleDisplayComponents.tsx` to calculate both Jakarta service-start and request-cutoff state, disable both swap/replacement buttons after D-3, and show the actual D-3 deadline in a note. The action hook's existing independent service-start and cutoff rejection remains unchanged.
+- Added regression test to `tests/schedule/scheduleArchitecture_test.ts` verifying both disabled controls, the date-specific cutoff note, and independent handler rejection.
+- Schedule-card implementation commit: `1e02f16d1b564241e1a0eb193db4c702c7298881`; final test commit at the current head: `f4724d6758f09eb430d35b8eb66d541eedece37e`.
+
+### Recipient grouped-swap acceptance expiry — frontend protection and remaining database gate
+- Read-only inspection of existing Staging function `gms_internal.respond_grouped_swap_offer(uuid,boolean,uuid[])` found it verified the recipient and pending response, validated selected offered assignments, and recorded `response_status='accepted'`, but did not recheck whether source or recipient services had started.
+- The separate administrator execution RPC `gms_internal.admin_execute_grouped_swap_offer(uuid)` does revalidate that all source and selected target services are still published/upcoming in Asia/Jakarta after lock acquisition, so it rejects the eventual assignment exchange once an involved service has started. The missing recipient-response check could nevertheless leave an expired offer in an accepted/waiting state.
+- Updated `src/features/requests/components/GroupedSwapOffers.tsx`: every source and target assignment must resolve to a schedule and pass `isScheduleUpcoming` before recipient acceptance is enabled; the click handler repeats the check; expired/unresolved offers display an explanation; Decline remains available. Added light/dark warning styles in `src/features/requests/components/RequestsInbox.css`.
+- Added a Requests architecture regression verifying both-side start-time checks, complete resolution, disabled Accept, retained Decline, and expiry explanation.
+- **Scope qualification:** this is a frontend interim guard only. It does not make the live response RPC secure against direct RPC invocation or a client that bypasses the UI. The Staging SQL function still requires a future database migration that rejects accept=true after any source or target service starts. No migration was created/applied for this finding in this continuation and no database function was modified. Keep this backend issue explicitly open until a separate reviewed migration is added to the release candidate, applied to existing Staging with authorization, and rollback-tested; Production migration/merge/deploy remains separately gated.
+- Grouped swap UI commit: `f1a576a435ba179198da2f8bca6ca982fd8cec6f`; warning styles commit: `3ebf8a0f307d9ecc896522d5e9904c6fe7d95032`; grouped-swap regression commit: `5508c9e31432e3dc01e625bfda059184ad053af2`.
+
+### Mobile availability and service-template audit
+- Re-read Availability mobile servant picker styles. Checkboxes are explicitly native, fixed at 20 × 20 px (width/height/min/max), have zero margin/padding and `flex:none`; labels use a fixed 20px checkbox column plus shrinkable text, with responsive grid changes at 760px and 430px.
+- Added `bulk availability servant checkboxes keep a fixed non-shrinking mobile hit area` to `tests/availability/availabilityArchitecture_test.ts`, asserting the fixed dimensions and text-wrapping layout (commit `6f009c8bf14ea02a8f56eaa17bf125957bc08228`).
+- Re-read mobile service-template selection styles. At 760px and below, the selection header is a two-column grid; the Select all/Clear selection buttons remain side-by-side with 48px minimum height, centered text, outlined boundaries, and dark-theme styles. Add Service is placed on its own full-width row.
+- Added `service-template save validates input, preserves admin authorization, and reports persistence outcomes` to `tests/schedule/scheduleArchitecture_test.ts` (final commit below). This checks the template form's name/location/time validation, saving state, surfaced errors, success refresh path, existing `service_templates` upsert conflict key, and mobile layout.
+- Re-read save implementation: UI form blocks blank name/location and end time <= start time, displays errors, disables repeat save; `useScheduleActions.addServiceTemplate` requires active admin session and validates weekend day 0/6 and HH:MM times, throws on persistence error, refreshes data, and reports success.
+
+### Live read-only RLS and admin predicate verification
+- Production and Staging both show `public.service_templates` with RLS enabled.
+- Both have authenticated `SELECT USING (true)`; INSERT `WITH CHECK (gms_internal.is_admin())`; UPDATE `USING` and `WITH CHECK` the same admin predicate; DELETE `USING` the same predicate.
+- SQL privilege probe: anon has no INSERT privilege; authenticated has INSERT/UPDATE/DELETE SQL privileges, but actual row writes are restricted by the RLS admin predicate.
+- In both environments, `gms_internal.is_admin()` is SECURITY DEFINER with pinned `search_path=pg_catalog, public, pg_temp` and returns true only for a `public.profiles` row where `id=auth.uid()` and `role='admin'`. No user-editable JWT metadata is used in this predicate.
+- Re-read live temporal controls: direct `serving_requests` insert trigger in Production and Staging rejects a source service that has started and a swap target that has started, using Asia/Jakarta. Staging's newer bundled replacement request RPC also checks the service remains published and upcoming. Staging assignment-confirmation trigger rejects direct servant confirmation outside the private automatic D-1 transaction context. The administrator replacement-approval and grouped-swap execution RPCs revalidate the complete source/target bundle as future after lock acquisition.
+- All of these queries were SELECT/catalog/function-definition inspections. No schema, RLS, ACL, Auth or data changes were made.
+
+### Exact-head CI and Preview
+- Current PR #340 exact head: `f82deb926e985f4fbbc1ab1cdb8663f584107c79`.
+- All four required workflows passed on that exact head:
+  - Phase 1 full validation: run `49734102319` — success (74/74 Deno steps, frontend build, 23/23 rollback-only Staging SQL steps).
+  - Staging QA: run `49734102268` — success (28/28 Deno checks, frontend build, SQL source checks).
+  - Production branch validation: run `49734102249` — success (unused TypeScript audit and build).
+  - Monthly Smart Scheduler: run `49734102257` — success (Deno and frontend build); conditional Staging AI Worker deploy skipped.
+- Exact-head existing-project Preview: deployment `dpl_2e19AFmknJuXjaQd6LmC6bkgxi2M`, READY at `https://gms-sound-scheduling-system-fn7q2djif-mike-s6.vercel.app`, source branch `release/2026-12-04`, exact SHA `f82deb926e985f4fbbc1ab1cdb8663f584107c79`.
+- Existing project SSO protection remains enabled. Release Preview variables remain branch-scoped Preview-only and Staging-backed. No new hosted resource or AI Worker deploy.
+- The Preview is built/deployed successfully but has not been authenticated or visually exercised by the user on their device. Issues #8/#9 remain open pending authenticated mobile/servant/admin acceptance.
+
+### Exact current release boundary and unresolved gates
+- PR #340 remains OPEN, Draft, unmerged and mergeable on `release/2026-12-04`, exact head `f82deb926e985f4fbbc1ab1cdb8663f584107c79`, base `main`.
+- Production remains ACTIVE_HEALTHY, PostgreSQL 17.11, migration ledger 56 entries through `20261203152737`; Staging remains ACTIVE_HEALTHY, PostgreSQL 17.11, ledger 112 entries through `20261214043447`.
+- No Production migration, database/data/secret/Auth/RLS/PostgREST configuration, Vercel Production setting/alias/deployment, merge to `main), or new hosted resource was changed.
+- Existing release blockers remain: direct proof that Production Data API exposed schemas exclude `gms_internal`; representative Staging mutex write throughput and p50/p95/p99 latency measurements; authenticated Preview acceptance of #8/#9; final live migration crosswalk and operator-reviewed backup/recovery preflight.
+- New explicit backend follow-up: add and separately authorize a Staging-tested DB expiry guard to `gms_internal.respond_grouped_swap_offer` before claiming grouped-offer accept expiry is enforced server-side. The current UI disables the action but direct RPC invocations can still record late acceptance; final admin execution blocks actual assignment transfer after service start.
+
+**Next exact handoff:** PR #340 `f82deb926e985f4fbbc1ab1cdb8663f584107c79`; READY SSO-protected Staging-backed Preview above; all four required workflows green; grouped-swap recipient-response server-side expiry guard, authenticated user QA, Production exposed-schema proof, and representative mutex performance measurement remain open.
