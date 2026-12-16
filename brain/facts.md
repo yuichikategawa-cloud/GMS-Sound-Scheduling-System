@@ -442,3 +442,57 @@ Only add facts with a date and a source or basis. Keep reported, inferred, and u
 - **No Production database migration, data/config/secret/Auth/PostgREST change, Vercel Production deployment/setting/alias change, merge to `main`, or new hosted resource** was performed while creating the runbook and refreshing Preview.
 
 **Next exact handoff:** PR #340 `855ea313085c8a6002ed408ae838e35bbaa3ce57`; READY Preview above; all 4 workflows green; Production remains untouched; authenticated Preview QA, direct PostgREST schema-config proof, and representative mutex throughput/latency measurement remain open gates.
+
+
+## 2026-12-16 — Upcoming Serving Days vertical swipe enhancement and QA audit
+
+### Scope and UI behavior
+- User requested an iPhone Smart Stack-style vertical swipe interaction, limited to the existing **Upcoming Serving Days** unique-day monthly summary card. The lower **My Next Serving Schedule** detail section must remain in its existing position and unchanged.
+- Implemented on the existing release branch `release/2026-12-04`, in PR #340, without touching database code or schedule/business rules.
+- The summary card continues to use `getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate)` and `countUpcomingUniqueServingDaysForMonth(...)`; it continues to display the distinct count of future published service dates for the selected month, including zero-count intermediate months already defined by the helper.
+- Vertical swipe up advances to the next available month; swipe down returns to the previous month. Gestures are thresholded and predominantly horizontal movement is ignored. Accessible up/down arrow buttons provide direct navigation and are disabled at the first/last month.
+- Added a short direction-matched vertical slide animation and honors `prefers-reduced-motion: reduce`. The control positioning preserves the existing summary card footprint/layout.
+- Verified by source comparison that the lower `My Next Serving Schedule` block remains present with the original date, church/location, services, times and servant-role content; no assignment data was moved into the top card.
+- Updated the existing architecture regression test that previously asserted horizontal gestures. It now asserts vertical gesture mapping, accessibility, month bounds, personal published-schedule source, Jakarta date, unchanged lower assignment details, reduced-motion behavior, and preserved desktop/mobile layout.
+- Changed files and commits:
+  - `src/features/schedule/components/ScheduleDisplayComponents.tsx` — `26b59ac7e35bf17f0a09dfc74f143cd06cda01b5`
+  - `src/features/schedule/components/ScheduleWorkspace-MyDaysCarousel.css` — `51f4f07d719fd77bb8a37a79bce3670d54098726`
+  - `tests/schedule/scheduleArchitecture_test.ts` — `0403430164e6130cd81ef029eba8b58d4c9f7e2a`
+- Final exact PR head: `0403430164e6130cd81ef029eba8b58d4c9f7e2a`.
+
+### Exact-head validation
+All four required GitHub Actions workflows passed on exact PR #340 head `0403430164e6130cd81ef029eba8b58d4c9f7e2a`:
+- Phase 1 validation with full test set: run `49726161057` — success, including SQL-Staging regression, Deno suite (including the updated schedule architecture test), and frontend build.
+- Staging QA validation: run `49726161048` — success (SQL regression source, Deno, frontend).
+- Production branch validation: run `49726161038` — success (typecheck/build/unused TypeScript check).
+- Monthly Smart Scheduler validation: run `49726161070` — success (Deno and frontend build). Its conditional Staging AI Worker deploy job was skipped; no Worker deployment occurred.
+
+### Exact-head Preview
+- Created a fresh deployment in the existing GMS Vercel project from GitHub branch `release/2026-12-04`, exact SHA `0403430164e6130cd81ef029eba8b58d4c9f7e2a`.
+- Deployment: `dpl_DwUAevoNMqUYkFBepNbw3PwLATT2`, URL `https://gms-sound-scheduling-system-5b5juwplt-mike-s6.vercel.app`, state **READY**.
+- Existing project SSO protection remains enabled (`all_except_custom_domains`). The release branch Preview environment variables are scoped only to Preview and use the existing Staging Supabase project `uurgomjrsvzfmcpsnitu`, Staging VAPID key and Staging AI Worker endpoint. No Production target was selected.
+- Build log confirms exact SHA checkout and successful `npm run build` (`tsc -b && vite build`; Vite transformed 1,734 modules and built successfully). Existing npm configuration/install-script warnings were non-fatal.
+- This is an automated build/deployment verification, not authenticated visual or iPhone interaction QA. User still needs to test swipe up/down and the arrow controls in an authenticated mobile browser.
+
+### Fresh read-only Supabase audit
+- Production `zqpmzvhudxprzdfijrtu`: `ACTIVE_HEALTHY`, PostgreSQL 17.11; migration ledger 56 entries through `20261203152737`.
+- Staging `uurgomjrsvzfmcpsnitu`: `ACTIVE_HEALTHY`, PostgreSQL 17.11; migration ledger 112 entries through `20261214043447`.
+- Refreshed project issue checks completed for security, performance and health in both environments. No health findings were returned.
+- Production still reports:
+  - leaked-password protection disabled (Auth warning);
+  - two authenticated-callable public SECURITY DEFINER availability-removal RPC warnings (`request_availability_removal`, `admin_review_availability_removal`), which candidate migration `20261214043447` is intended to harden once its required preflight is proven;
+  - `pg_net` installed in `public`;
+  - informational RLS-enabled/no-policy findings for `gms_internal.assignment_operation_context` and `public.serving_push_queue`;
+  - 12 unused-index information findings. No index was dropped; counters alone are insufficient evidence.
+- Staging still reports leaked-password protection disabled, the same two informational RLS/no-policy findings, and 17 unused-index information findings. The Production public SECURITY DEFINER warnings were not returned for Staging, consistent with the hardening migration already applied there.
+- Both projects' checks show security/performance/health assessments completed. The findings above were read-only observations; no settings, grants, policies, indexes or schemas were modified.
+- Production Data API/PostgREST exposed-schema configuration is still not directly readable through currently connected project tools. Absence of `pgrst.db_schemas` in SQL role/database settings and cache relation counts do not prove that `gms_internal` is excluded. This remains a blocker: use a direct Dashboard/Management API config read or a conclusive authorized read-only probe before the last migration.
+- Representative write-mutex throughput and p50/p95/p99 latency measurement remains open. Prior synthetic Staging lock probes do not establish real application performance. Use existing Staging only; no new paid/hosted resources.
+- Authenticated Preview end-to-end acceptance of legacy issues #8/#9 remains open, as does final live Production migration crosswalk/preflight and recovery review.
+
+### Release boundary
+- PR #340 remains open, Draft, mergeable and unmerged; exact head `0403430164e6130cd81ef029eba8b58d4c9f7e2a`; base `main`.
+- No Production database/migration/data/secret/Auth/RLS/PostgREST/Vercel Production setting, alias or deployment change was made. No merge to `main`; no new hosted resource; no Staging AI Worker deploy occurred.
+- Separate explicit approval remains required for any Production migrations, PR merge, and Production deployment.
+
+**Next exact handoff:** PR #340 exact head `0403430164e6130cd81ef029eba8b58d4c9f7e2a`; READY SSO-protected Staging-backed Preview `https://gms-sound-scheduling-system-5b5juwplt-mike-s6.vercel.app`; all four required workflows green; user authenticated mobile QA, Data API exposed-schema proof, and representative Staging mutex performance assessment remain outstanding.
