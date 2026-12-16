@@ -77,7 +77,9 @@ export function MyScheduleSummary({
       moveMonth(deltaX > 0 ? 1 : -1);
     }}
     onTouchCancel={() => { swipeStartX.current = null; }}
-    aria-label={`Upcoming serving days for ${displayedMonthLabel}`}
+    role="group"
+    aria-roledescription="carousel"
+    aria-label={`Upcoming serving days for ${displayedMonthLabel}. Swipe left or right to change month.`}
   >
     <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
     <div className="my-days-carousel-controls" aria-label="Serving month navigation">
@@ -100,6 +102,13 @@ export function MyScheduleSummary({
         <ChevronRight size={17} aria-hidden="true" />
       </button>
     </div>
+    {availableMonths.length > 1 && (
+      <div className="my-days-swipe-hint" aria-hidden="true">
+        <ChevronLeft size={13} aria-hidden="true" />
+        <span>SWIPE</span>
+        <ChevronRight size={13} aria-hidden="true" />
+      </div>
+    )}
     <strong aria-live="polite">{servingDaysCount}</strong>
     <small>Unique upcoming serving days in {displayedMonthLabel}</small>
   </div>
