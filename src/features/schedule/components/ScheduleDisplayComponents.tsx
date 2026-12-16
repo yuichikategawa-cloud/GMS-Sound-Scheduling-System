@@ -157,7 +157,7 @@ export function MyScheduleSummary({
     <div className="my-days-card-heading">
       <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
       {availableMonths.length > 1 && (
-        <div className="my-days-desktop-controls" aria-label="Browse months">
+        <div className="my-days-desktop-controls" role="group" aria-label="Browse months">
           <span>BROWSE MONTHS</span>
           <button
             type="button"
