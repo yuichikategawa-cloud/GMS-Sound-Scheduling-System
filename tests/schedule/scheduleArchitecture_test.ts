@@ -380,11 +380,13 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     display.includes("my-days-slide-stage"),
     "The personal summary must preserve monthly unique-day counting and use a vertical, direction-aware touch gesture.");
 
-  assert(summary.includes('aria-label="Previous month"') &&
-    summary.includes('aria-label="Next month"') &&
-    summary.includes("disabled={activeMonthIndex === 0}") &&
-    summary.includes("disabled={activeMonthIndex >= availableMonths.length - 1}"),
-    "Accessible month controls must stop at the first and last available months.");
+  assert(summary.includes('className="my-days-month-pagination"') &&
+    summary.includes('className={`my-days-month-dot${isActive ? " active" : ""}`}') &&
+    summary.includes('aria-label={`Show ${monthLabel}`}') &&
+    summary.includes('aria-current={isActive ? "true" : undefined}') &&
+    summary.includes("aria-pressed={isActive}") &&
+    summary.includes("setSlideDirection(index > activeMonthIndex ? \"forward\" : \"backward\")"),
+    "The selected month must be represented by an accessible, tappable pagination dot with a direction-matched transition.");
 
   assert(hook.includes("getMyPublishedSchedules(schedules, myServantId)") &&
     hook.includes("currentJakartaDate, nextMySchedule") &&
@@ -406,13 +408,21 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     !/padding|margin|grid-template|align-content|gap/.test(cardRule),
     "The swipe surface must capture vertical gestures without changing the summary card's spacing or dimensions.");
 
-  assert(carouselStyles.includes(".my-days-carousel-controls{\n  position:absolute;") &&
-    carouselStyles.includes("flex-direction:column") &&
+  assert(carouselStyles.includes(".my-days-month-pagination{") &&
+    carouselStyles.includes("justify-content:center") &&
+    carouselStyles.includes("flex-wrap:wrap") &&
+    carouselStyles.includes(".my-days-month-dot.active{") &&
     carouselStyles.includes(".my-days-slide-forward") &&
     carouselStyles.includes(".my-days-slide-backward") &&
     carouselStyles.includes("@media(prefers-reduced-motion:reduce)") &&
     carouselStyles.includes("animation:none"),
-    "The vertical stack must animate in the matching direction, keep controls out of the layout flow, and respect reduced-motion preferences.");
+    "The vertical stack must use a separate dotted month selector, animate in the matching direction, and respect reduced-motion preferences.");
+
+  assert(carouselStyles.includes("grid-column:1 / -1") &&
+    carouselStyles.includes("overflow-wrap:break-word") &&
+    carouselStyles.includes("white-space:normal") &&
+    !carouselStyles.includes("position:absolute"),
+    "The month label must wrap within its own full-width row, without any overlay control clipping its text.");
 
   assert(summaryStyles.includes(".my-schedule-summary{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,2fr)") &&
     summaryStyles.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}"),
