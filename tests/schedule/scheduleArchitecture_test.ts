@@ -454,3 +454,53 @@ Deno.test("servant schedule cards disable swap and replacement after the D-3 dea
     requestActions.includes("if (!isServingRequestWithinCutoff(schedule.service_date))"),
     "The action handler must continue to reject stale requests independently of the disabled UI controls.");
 });
+
+
+Deno.test("service-template save validates input, preserves admin authorization, and reports persistence outcomes", async () => {
+  const [panels, actions, persistence, styles] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useScheduleActions.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/services/schedulePersistence.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+  ]);
+
+  const formStart = panels.indexOf('<form className="new-template-form"');
+  const formEnd = panels.indexOf("</form>", formStart);
+  assert(formStart >= 0 && formEnd > formStart, "The schedule setup must retain its dedicated service-template form.");
+  const form = panels.slice(formStart, formEnd);
+
+  for (const fragment of [
+    "if(!newName.trim())",
+    "if(!newLocation)",
+    "if(newStart>=newEnd)",
+    "setSavingTemplate(true)",
+    "await onAddTemplate(newLocation,newDay,newName.trim(),newStart,newEnd)",
+    "catch(error)",
+    "setFormError(error instanceof Error?",
+    "finally{",
+    "setSavingTemplate(false)",
+    'role="alert"',
+  ]) {
+    assert(form.includes(fragment), "The service-template form must retain its validation and feedback contract: " + fragment);
+  }
+
+  assert(actions.includes('if (!client || !isAdmin) throw new Error("Only an administrator with an active session can save service templates.")') &&
+    actions.includes("!Number.isInteger(day) || ![0, 6].includes(day)") &&
+    actions.includes("if (error) throw error;") &&
+    actions.includes("await loadData();") &&
+    actions.includes("template saved. Select it above to generate future weekends."),
+    "The Schedule action hook must enforce admin-only writes, validate weekend/time payloads, surface errors, and refresh after success.");
+
+  assert(persistence.includes('client.from("service_templates").upsert(payload, {') &&
+    persistence.includes('onConflict: "location_id,day_of_week,service_name"'),
+    "Service-template persistence must preserve the existing table and conflict-key contract.");
+
+  const mobile = styles.slice(styles.indexOf("/* Final mobile layout: keep the two selection actions side by side"));
+  assert(mobile.includes("@media (max-width: 760px)") &&
+    mobile.includes("grid-template-columns: repeat(2, minmax(0, 1fr))") &&
+    mobile.includes(".template-picker-head > .clear-btn") &&
+    mobile.includes("min-height: 48px") &&
+    mobile.includes("text-align: center") &&
+    mobile.includes(':root[data-theme="dark"] .template-picker-head > .clear-btn'),
+    "The mobile template selection actions must remain side by side, touch-sized, outlined, centered, and readable in dark mode.");
+});
