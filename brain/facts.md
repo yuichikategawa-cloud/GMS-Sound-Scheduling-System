@@ -915,3 +915,15 @@ This section supersedes the earlier statement above that representative write-mu
 - Issues #8 and #9 were re-fetched: both OPEN, zero comments. Authenticated manual acceptance remains outstanding per ticket acceptance criteria.
 
 **Next handoff:** PR #340 head `d406539a10d1aa71b80a5e900d91d519cfe382a8`; latest runbook requires authoritative proof that both `gms_internal` and `net` are not exposed; three of four exact-head CI workflows already green, Phase 1 in progress; issues #8/#9 still require authenticated browser acceptance; Production untouched.
+## 2026-12-16 — Final exact-head check after adding both Data API schema exclusions
+
+- PR #340 exact current head `d406539a10d1aa71b80a5e900d91d519cfe382a8`; base `main`; OPEN, Draft, unmerged, mergeable.
+- All four required workflows passed on exact head `d406539a10d1aa71b80a5e900d91d519cfe382a8`: Staging QA run `49785479584`, Phase 1 full validation `49785479609`, Production branch validation `49785479541`, Monthly Smart Scheduler `49785479604`. All runs concluded success.
+- Latest runbook file SHA `846e926ac54f5e103a1f1a34d6902f3093d034f0`; its Data API blocker explicitly requires authoritative proof that both `gms_internal` and `net` are absent from Production's hosted `db_schema`.
+- Existing protected Preview remains READY, SSO enabled, Staging-backed, application code SHA `30c51f1c914b881d8fef1bfe3bac83675e7bf508`; documentation-only commits do not require a new Preview.
+- Latest Supabase project health: Production ACTIVE_HEALTHY, 56 migrations through `20261203152737`; Staging ACTIVE_HEALTHY, 113 through `20261216092829`. The complete 14-entry candidate crosswalk was re-read: each candidate version absent Production and present Staging.
+- Issues #8/#9 remain OPEN, no new comments; user-authenticated browser QA not yet recorded.
+- Verified no temporary `_staging_mutex_*` or grouped-expiry bootstrap workflow remains in the PR branch.
+- No Production deployment, migration, data, Auth/RLS, PostgREST, API secret, Vercel setting, alias or branch merge was performed.
+
+**Current handoff:** PR #340 head `d406539a10d1aa71b80a5e900d91d519cfe382a8`, all 4 required workflows green, Staging database performance assessment documented, security migration 13 verified Staging-only; the remaining hard external gate is a read-only authoritative Production Data API config read proving `gms_internal` and `net` are not exposed. Issues #8/#9 still await authenticated acceptance; Production remains untouched.
