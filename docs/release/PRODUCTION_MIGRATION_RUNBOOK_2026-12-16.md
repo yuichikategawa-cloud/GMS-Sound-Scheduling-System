@@ -111,19 +111,28 @@ For each migration, one at a time:
 - Verify recipient decline remains available after service start or parent-request resolution.
 - Re-run the rollback-only Staging runtime probe: reject late source and resolved-parent acceptance, permit decline, and confirm all fixture/auth-link changes roll back.
 
-### Mutex performance — updated Staging evidence (2026-12-16)
+### Mutex performance — Staging evidence (2026-12-16)
 
-- `pg_stat_statements_info.stats_reset` on Staging is `2026-11-04 14:34:58 UTC`; values below are cumulative since that reset, not a clean benchmark window or p95/p99 sample.
+**Cumulative production-like API statement statistics (context only):**
+- `pg_stat_statements_info.stats_reset` on Staging is `2026-11-04 14:34:58 UTC`; values below are cumulative since that reset, not a clean benchmark window or percentile sample.
 - Authenticated PostgREST RPC statements found in the cumulative stats:
   - `admin_swap_same_day_assignments`: 5 calls, min 72.35 ms, mean 126.58 ms, max 213.62 ms.
   - `respond_grouped_swap_offer`: 5 calls, min 14.15 ms, mean 18.89 ms, max 28.88 ms.
   - `admin_execute_grouped_swap_offer`: 2 calls, min 101.37 ms, mean 133.81 ms, max 166.24 ms.
   - `create_replacement_request_bundle`: 2 calls, min 51.16 ms, mean 53.50 ms, max 55.83 ms.
   - `admin_resolve_replacement`: one normalized statement had 3 calls, min 167.52 ms, mean 189.86 ms, max 234.19 ms; another normalized form had 2 calls, min 24.00 ms, mean 26.73 ms, max 29.46 ms. Keep the query shapes distinct; do not pool them.
-- These are small call counts with min/mean/max/stddev only; they do not support p50/p95/p99 or a throughput guarantee. Some database history also includes rollback-only architecture tests and deliberate mutex sleep probes, which must not be misrepresented as application latency.
-- A fresh activity snapshot at `2026-12-16 10:37 UTC` showed zero active sessions, zero active queries over 500 ms and zero lock-waiting sessions. This is one instantaneous snapshot only.
-- The last-24-hour PostgREST stream contained 14 system/cache/pool events, no request/duration event records; the last-24-hour Postgres log query found no deadlock, lock-timeout, statement-timeout or cancellation entries. These log results are bounded to the retention/query window and are not proof of zero errors elsewhere.
-- **Gate remains pending.** The current connected telemetry cannot provide a representative request-level concurrent write distribution. Obtain a bounded, app-shaped Staging test with multiple simultaneous RPC/write requests and capture per-request elapsed time, success/failure, lock-wait time and throughput. Calculate p50/p95/p99 from the actual per-request observations. Keep it Staging-only and clean up all fixtures/jobs. Do not run the test in Production or add rate limiting to mask lock contention.
+- These small cumulative counts are useful context only; they do not support p50/p95/p99. Some history also includes rollback-only architecture tests and deliberate mutex sleep probes, which must not be misrepresented as application latency.
+
+**Bounded concurrent application-RPC benchmark (new evidence):**
+- Ran from the existing GitHub Actions runner using the existing `STAGING_DATABASE_URL` secret; the workflow verified the connection target contains the Staging project ref `uurgomjrsvzfmcpsnitu`. No new resource or service was created.
+- Client: `pgbench 18.7` against Staging PostgreSQL `17.11`; public `create_replacement_request_bundle(uuid,uuid[],text)` SECURITY INVOKER wrapper, calling the private implementation as the `authenticated` role with the dedicated Staging servant's `auth.uid()` context.
+- Fixture: the servant's complete three-assignment published block on `2026-12-20` at one location. Each request executed the real wrapper and full validation/insert path, then deliberately raised a sentinel exception inside a subtransaction so the serving-request insert and any trigger side effects were rolled back. The benchmark marker count was zero after both runs.
+- Single-client baseline: 27 transactions over 5.93 s wall time; 4.55 transactions/s; p50 145.15 ms, p95 254.74 ms, p99 298.66 ms, mean 155.73 ms, min 144.56 ms, max 298.66 ms. The sample is small; treat its p95/p99 as indicative only.
+- Eight concurrent clients: 753 transactions over 15.98 s wall time; 47.12 transactions/s including connection startup (pgbench reported 53.07 transactions/s excluding initial connection time); zero failed transactions; p50 141.41 ms, p95 150.72 ms, p99 609.05 ms, mean 150.53 ms, min 136.06 ms, max 689.14 ms.
+- Postflight: zero benchmark marker rows persisted, zero waiting scheduling-mutex contenders, and zero active benchmark sessions. Staging remained `ACTIVE_HEALTHY`.
+- Interpretation: this is a useful, repeatable DB-level, eight-connection contention sample for one real replacement-request RPC. It does **not** measure the HTTP/PostgREST/edge/network path; it does not test a mixed workload across all 15 mutex-protected tables, nor does it include guest/member read traffic. p99 is higher than p95 due to a small tail under concurrency. Do not generalize this result to every write path or declare an SLO passed without an agreed threshold.
+
+**Remaining gate:** Run a second bounded mixed Staging workload covering at least one availability write and one schedule/assignment mutation while separately measuring representative guest/member reads. Capture per-request latency, errors, lock waits, throughput and p50/p95/p99. Keep it Staging-only; clean up every test fixture/job. Do not run in Production or introduce rate limiting as a substitute for resolving contention. The current PostgREST log stream contains no request-duration records, so it cannot substitute for those measurements.
 
 ## 6. Stop and recovery rules
 
@@ -146,7 +155,7 @@ For each migration, one at a time:
 | User-confirmed regular backup readiness | Confirmed; restore point not independently inspected |
 | Direct hosted PostgREST exposed-schema proof | **Unverified — blocker** |
 | Authenticated end-to-end Preview acceptance (issues #8/#9) | Pending; both issues remain open |
-| Representative mutex write-throughput/latency assessment | **Pending**; cumulative authenticated RPC samples too sparse for percentile claims |
+| Representative mutex write-throughput/latency assessment | **Partial**; Staging replacement RPC benchmark complete (8 clients: p95 150.72 ms, p99 609.05 ms); mixed availability/schedule writes and guest-read traffic still pending |
 | Production migration approval | Not granted |
 | Merge to `main` / Production deployment approval | Not granted |
 
