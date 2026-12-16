@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
-import { CalendarDays, ChevronDown, Pencil, Trash2, AlertTriangle } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronUp, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff, servingRequestDeadlineDate, shortTime } from "../../../shared/formatters";
 import { ROLES } from "../constants";
@@ -81,17 +81,21 @@ export function MyScheduleSummary({
     setShowMonthSwipeIndicator(false);
   };
 
-  const moveMonth = (direction: -1 | 1) => {
+  const moveMonth = (direction: -1 | 1, showSwipeDots = false) => {
     const nextMonth = availableMonths[activeMonthIndex + direction];
     if (!nextMonth) return false;
     setSlideDirection(direction > 0 ? "forward" : "backward");
     setActiveMonthKey(nextMonth);
-    setShowMonthSwipeIndicator(true);
-    if (indicatorHideTimer.current !== null) window.clearTimeout(indicatorHideTimer.current);
-    indicatorHideTimer.current = window.setTimeout(() => {
-      setShowMonthSwipeIndicator(false);
-      indicatorHideTimer.current = null;
-    }, 900);
+    if (showSwipeDots) {
+      setShowMonthSwipeIndicator(true);
+      if (indicatorHideTimer.current !== null) window.clearTimeout(indicatorHideTimer.current);
+      indicatorHideTimer.current = window.setTimeout(() => {
+        setShowMonthSwipeIndicator(false);
+        indicatorHideTimer.current = null;
+      }, 900);
+    } else {
+      hideMonthSwipeIndicator();
+    }
     return true;
   };
 
@@ -140,7 +144,7 @@ export function MyScheduleSummary({
         hideMonthSwipeIndicator();
         return;
       }
-      if (!moveMonth(deltaY > 0 ? 1 : -1)) hideMonthSwipeIndicator();
+      if (!moveMonth(deltaY > 0 ? 1 : -1, true)) hideMonthSwipeIndicator();
     }}
     onTouchCancel={() => {
       swipeStart.current = null;
@@ -150,7 +154,32 @@ export function MyScheduleSummary({
     aria-roledescription="carousel"
     aria-label={`Upcoming serving days for ${displayedMonthLabel}. Swipe up for the next month or down for the previous month.`}
   >
-    <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
+    <div className="my-days-card-heading">
+      <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
+      {availableMonths.length > 1 && (
+        <div className="my-days-desktop-controls" aria-label="Browse months">
+          <span>BROWSE MONTHS</span>
+          <button
+            type="button"
+            aria-label="Next month"
+            title="Next month"
+            disabled={activeMonthIndex >= availableMonths.length - 1}
+            onClick={() => moveMonth(1)}
+          >
+            <ChevronUp size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Previous month"
+            title="Previous month"
+            disabled={activeMonthIndex === 0}
+            onClick={() => moveMonth(-1)}
+          >
+            <ChevronDown size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
     {availableMonths.length > 1 && (
       <div
         className={`my-days-swipe-indicator${showMonthSwipeIndicator ? " visible" : ""}`}
@@ -171,8 +200,27 @@ export function MyScheduleSummary({
       </div>
     </div>
   </div>
-  <div className="my-next-card" style={first?{"--church-band":dailyChurchColor(first.location_name)} as React.CSSProperties:undefined}><div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
-   {first?<><div className="my-next-date">{fmtDate(first.service_date)}</div>{[...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=><div className="my-next-day-group" key={location.id}><b className="church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>{location.name}</b>{upcoming.filter(item=>item.location_id===location.id).map(item=>{const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)} · Your role: <strong>{role??"Assigned"}</strong></span></div>;})}</div>)}</>:<p className="my-next-empty">No upcoming published assignment.</p>}
+  <div className="my-next-card" style={first?{"--church-band":dailyChurchColor(first.location_name)} as React.CSSProperties:undefined}>
+    <div className="my-next-card-header">
+      <div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
+      {first && <div className="my-next-date">{fmtDate(first.service_date)}</div>}
+    </div>
+    {first
+      ? [...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=>(
+        <div className="my-next-day-group" key={location.id}>
+          <b className="my-next-location-label church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>{location.name}</b>
+          <div className="my-next-services-grid">
+            {upcoming.filter(item=>item.location_id===location.id).map(item=>{
+              const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;
+              return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}>
+                <b>{item.service_name}</b>
+                <span>{shortTime(item.start_time)}–{shortTime(item.end_time)} · Your role: <strong>{role??"Assigned"}</strong></span>
+              </div>;
+            })}
+          </div>
+        </div>
+      ))
+      : <p className="my-next-empty">No upcoming published assignment.</p>}
   </div>
  </section>;
 }
