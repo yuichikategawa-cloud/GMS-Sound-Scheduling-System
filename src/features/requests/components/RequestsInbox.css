@@ -684,3 +684,22 @@ gap:13px
 .notification-history-list>.inbox-item,.servant-inbox>.inbox-item{width:100%;min-width:0;box-sizing:border-box}
 .notification-history-list .inbox-item-body,.servant-inbox .inbox-item-body{min-width:0;flex:1 1 auto}
 .notification-history-list .inbox-item-body p,.servant-inbox .inbox-item-body p{overflow-wrap:anywhere;line-height:1.55}
+
+
+/* Expired recipient offers stay visible for context, but cannot be accepted. */
+.grouped-swap-expired-note{
+  margin:0;
+  padding:8px 10px;
+  border:1px solid #e7c98b;
+  border-radius:9px;
+  background:#fff8e8;
+  color:#79551b;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.45;
+}
+:root[data-theme="dark"] .grouped-swap-expired-note{
+  border-color:#80643b;
+  background:#3b3022;
+  color:#f2d8a6;
+}
