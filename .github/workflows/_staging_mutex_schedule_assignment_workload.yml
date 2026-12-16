@@ -253,6 +253,10 @@ jobs:
           def summarize(label,prefix,duration_file):
               values=[]
               for path in glob.glob(prefix+".*"):
+                  # pgbench creates numeric-suffix latency logs; never parse
+                  # the similarly-prefixed .sql workload source files.
+                  if not path.rsplit(".",1)[-1].isdigit():
+                      continue
                   with open(path,encoding="utf-8") as handle:
                       for line in handle:
                           fields=line.split()
