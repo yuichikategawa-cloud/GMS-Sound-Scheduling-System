@@ -196,3 +196,31 @@ Deno.test("Availability entry mode switch stays content-sized on mobile", async 
     styles.includes("white-space:nowrap;"),
     "Mobile mode labels must remain on one line with touch-sized controls.");
 });
+
+
+Deno.test("bulk availability servant checkboxes keep a fixed non-shrinking mobile hit area", async () => {
+  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  const pickerStart = styles.indexOf(".bulk-servant-picker .bulk-servant-list label{");
+  const inputStart = styles.indexOf('.bulk-servant-picker .bulk-servant-list input[type="checkbox"]{');
+  const inputEnd = styles.indexOf("\n}", inputStart);
+  assert(pickerStart >= 0 && inputStart > pickerStart && inputEnd > inputStart,
+    "The servant picker must have dedicated label and checkbox layout rules.");
+
+  const labelRule = styles.slice(pickerStart, styles.indexOf("\n}", pickerStart));
+  const inputRule = styles.slice(inputStart, inputEnd);
+  assert(labelRule.includes("grid-template-columns:20px minmax(0,1fr)") &&
+    labelRule.includes("align-items:center") &&
+    labelRule.includes("overflow-wrap:anywhere"),
+    "Servant names must use a fixed checkbox column and wrap in the remaining space.");
+  for (const dimension of [
+    "width:20px!important",
+    "height:20px!important",
+    "min-width:20px!important",
+    "min-height:20px!important",
+    "max-width:20px!important",
+    "max-height:20px!important",
+    "flex:none!important",
+  ]) {
+    assert(inputRule.includes(dimension), "Mobile servant checkboxes must retain " + dimension + ".");
+  }
+});
