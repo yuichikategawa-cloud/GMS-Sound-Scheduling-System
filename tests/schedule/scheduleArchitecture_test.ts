@@ -375,7 +375,7 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     display.includes("onTouchStart=") && display.includes("onTouchEnd=") &&
     display.includes("const deltaY = start.y - touch.clientY") &&
     display.includes("Math.abs(deltaY) < Math.abs(deltaX) * 1.2") &&
-    display.includes("moveMonth(deltaY > 0 ? 1 : -1)") &&
+    display.includes("moveMonth(deltaY > 0 ? 1 : -1, true)") &&
     display.includes("Swipe up for the next month or down for the previous month.") &&
     display.includes("my-days-slide-stage"),
     "The personal summary must preserve monthly unique-day counting and use a vertical, direction-aware touch gesture.");
@@ -404,7 +404,7 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     "The summary must use only the signed-in servant's published schedules and the current Jakarta date.");
 
   assert(summary.includes('className="my-days-desktop-controls"') &&
-    summary.includes('aria-label="Browse months"') &&
+    summary.includes('role="group" aria-label="Browse months"') &&
     summary.includes('aria-label="Next month"') &&
     summary.includes('aria-label="Previous month"') &&
     summary.includes("disabled={activeMonthIndex >= availableMonths.length - 1}") &&
@@ -430,7 +430,9 @@ Deno.test("personal serving-day summary uses an accessible vertical month stack 
     "The swipe surface must capture vertical gestures without changing the summary card's spacing or dimensions.");
 
   assert(carouselStyles.includes(".my-days-desktop-controls{") &&
-    carouselStyles.includes("BROWSE MONTHS") === false &&
+    carouselStyles.includes(".my-days-desktop-controls>span{") &&
+    carouselStyles.includes(".my-days-desktop-controls button{") &&
+    carouselStyles.includes("display:flex") &&
     carouselStyles.includes("button:focus-visible") &&
     carouselStyles.includes("button:disabled") &&
     carouselStyles.includes("@media(max-width:600px)") &&
