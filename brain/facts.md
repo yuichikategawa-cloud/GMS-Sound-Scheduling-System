@@ -669,3 +669,75 @@ All four required GitHub Actions workflows passed on exact PR #340 head `0403430
 - Visual verification at the user's actual desktop resolution is still pending; automated source/build/CI checks are green.
 
 **Next handoff:** PR #340 `0fe489a0aa1bae928b792569cf71fdcf9d6fbf48`; READY Preview above; ask the user to review desktop proportions, service-grid density and discoverable month controls, while checking mobile swipe dots remain transient.
+
+
+## 2026-12-16 — Grouped-swap recipient response expiry guard committed and applied to Staging
+
+### Audit findings confirmed
+- Read-only review of both Production and Staging confirmed that `gms_internal.respond_grouped_swap_offer(uuid,boolean,uuid[])` could record `response_status='accepted'` without re-checking that the parent `serving_requests.status` was still `pending`, and without revalidating all source/target schedules as published and upcoming in Asia/Jakarta.
+- The administrator execution RPC already revalidated the accepted bundle before changing assignments, so this issue was an incorrect recipient response state / stale accepted offer, not a path to bypass the final atomic assignment exchange.
+- `grouped_swap_offers` and `grouped_swap_offer_items` have RLS-enabled read policies for authenticated participants/admins, but authenticated users have no direct UPDATE/INSERT/DELETE privilege or policies. The private response RPC behind the public invoker wrapper is the relevant client acceptance write path.
+- The existing `grouped_swap_require_full_acceptance` trigger still enforces that all offered target assignments are selected; the new function preserves that full-bundle constraint.
+- The existing UI in `GroupedSwapOffers.tsx` already places offers whose parent request is not pending into Past Offers. The backend guard is still required to defend direct RPC invocation.
+- A Staging historical row was found where the offer response remained `pending` while the parent request was `declined`; it remained in Past Offers in the UI. Another accepted/declined historical combination also exists. No cleanup/data correction was performed; the new migration only blocks future late acceptance.
+
+### Tracked migration and implementation
+- The migration SQL file was generated using the official Supabase CLI v3.6.0 via a one-time GitHub Actions runner command `supabase migration new gms_grouped_swap_recipient_expiry_guard`; generated initial path `20261216092300_...`.
+- The Supabase Staging `apply_migration` action assigned migration version `20261216092829`; the tracked file and Deno test path were reconciled to the exact applied version:
+  - `supabase/migrations/20261216092829_gms_grouped_swap_recipient_expiry_guard.sql`
+- The one-time helper workflow `.github/workflows/_bootstrap_grouped_swap_expiry_migration.yml` was removed after the CLI-generated migration file was committed; no helper workflow remains.
+- Migration replaces only the private `gms_internal.respond_grouped_swap_offer(uuid,boolean,uuid[])` implementation. It preserves:
+  - `SECURITY DEFINER` and pinned `search_path = pg_catalog, public, pg_temp`;
+  - the existing public SQL invoker wrapper and execution ACL;
+  - the global scheduling write mutex before row locks (Staging already had it; Production receives it from candidate migration `20261210175558` before this migration is ordered/applied);
+  - recipient identity and offer-pending checks;
+  - decline behavior even if the parent request has been resolved or a service has started;
+  - source assignment fallback for legacy single-source offers;
+  - the full-offer selection trigger and no direct assignment mutation by the recipient response RPC.
+- New accept path rejects null accept/decline flag, a parent request that is missing or not pending, invalid/missing/duplicate source IDs, missing/unavailable source service rows, and any target offer item that is missing, assigned to a different recipient, mismatched to offer date/location, unpublished, or already started.
+- It locks the parent request, offer, schedule and assignment rows after acquiring the global mutex. It captures `clock_timestamp()` after lock acquisition and uses that value for Asia/Jakarta service-start checks and `responded_at`; this avoids using transaction-start `now()` after a lock wait.
+- Decline remains allowed and sets the offer declined; the linked request is set declined only if it was still pending.
+- Static regression was added to `tests/requests/groupedSwapOfferMigration_test.ts`, asserting the parent-state guard, source and target start/publish validation, clock_timestamp usage, global mutex, function security/search_path, decline path order, and that recipient response never mutates assignments.
+- Final tracked migration path and test are in PR #340 exact head `80badabaf8531408f13ce7373c8ddaa405cc1592`.
+
+### Staging application and runtime verification
+- Applied only to Staging project `uurgomjrsvzfmcpsnitu` using the migration tool. Staging migration ledger now has **113** entries and ends at:
+  - `20261216092829 gms_grouped_swap_recipient_expiry_guard`.
+- Read-only verification after application confirms:
+  - private response function exists in `gms_internal`;
+  - `SECURITY DEFINER=true`;
+  - `search_path=pg_catalog, public, pg_temp`;
+  - authenticated EXECUTE true, anon EXECUTE false;
+  - global mutex present;
+  - parent request pending guard present;
+  - `clock_timestamp()` and Asia/Jakarta service-start guard present;
+  - decline path remains present;
+  - public `respond_grouped_swap_offer` wrapper remains a SQL SECURITY INVOKER wrapper to the private implementation.
+- Runtime probe was executed in a single outer transaction and rolled back:
+  1. Temporarily linked an otherwise unlinked auth user to the recipient servant of an existing stale offer and temporarily set its declined parent request to pending.
+  2. Called the public invoker response RPC as that recipient; the already-started source service was rejected with the expected source-expiry error.
+  3. Restored the request to declined inside the transaction and called accept again; it was rejected with the expected parent-request-not-pending error.
+  4. Called decline; the offer changed to declined inside the transaction, confirming decline remains available.
+  5. Rolled back the outer transaction.
+- Post-rollback verification confirmed the fixture is unchanged: offer is still `pending`, parent request still `declined`, and the temporary recipient auth-user link is absent. No Staging offer, request, assignment, or servant data change persisted.
+- Staging project remains `ACTIVE_HEALTHY`, PostgreSQL 17.11. Post-migration issues are unchanged from the preceding baseline: leaked-password protection warning; two informational RLS-enabled/no-policy findings (`gms_internal.assignment_operation_context`, `public.serving_push_queue`); 17 informational unused-index findings. No new advisory was introduced by the function replacement.
+
+### Exact-head CI and Production boundary
+- PR #340 remains OPEN, Draft, unmerged and mergeable; exact current head `80badabaf8531408f13ce7373c8ddaa405cc1592`, base `main`.
+- All four required workflows passed on exact head:
+  - Phase 1 full validation: run `49764373895` — success (74/74 Deno, 8/8 frontend, 23/23 rollback-only Staging SQL steps).
+  - Staging QA: run `49764373874` — success (28/28 Deno, frontend and SQL source checks).
+  - Production branch validation: run `49764373908` — success.
+  - Monthly Smart Scheduler: run `49764373887` — success (19/19 Deno and frontend build; conditional Staging AI Worker deployment skipped).
+- Production project `zqpmzvhudxprzdfijrtu` remains `ACTIVE_HEALTHY`, PostgreSQL 17.11, migration ledger **56** entries, latest `20261203152737 gms_serving_request_d3_calendar_cutoff`. No Production DDL/migration/function/config/data/Auth/RLS/PostgREST/secret/alias/deployment change was made.
+- Staging only has the new response expiry guard. Production will receive it only when the reviewed PR migration bundle is separately approved and applied; do not claim Production protection is active yet.
+- No new hosted resource, Vercel sandbox, desktop, or AI Worker deployment was created. The temporary Supabase CLI bootstrap workflow was removed. Existing Vercel Preview remains SSO-protected and Staging-backed; the front-end code did not change in this migration-only/test-file revision, so no new Preview deployment was needed.
+
+### Remaining release gates
+- Production Data API/PostgREST exposed schema must still be directly proven to exclude `gms_internal`.
+- Representative concurrent Staging mutex write latency/throughput (p50/p95/p99) remains open; previous synthetic contention runs and current rollback-only SQL suite are not application-level performance evidence.
+- Authenticated Preview acceptance for existing issues #8/#9 remains outstanding.
+- Final live Production migration crosswalk plus operator-reviewed backup/recovery preflight remains required before any Production application.
+- The new grouped-swap recipient expiry guard is now **implemented and Staging-verified**, but not Production-applied until the PR's separately approved release.
+
+**Next handoff:** PR #340 `80badabaf8531408f13ce7373c8ddaa405cc1592`; Staging ledger version `20261216092829` contains the new guard; all four required CI workflows green; Production remains unchanged; PostgREST exposed-schema proof, representative mutex performance, authenticated issue #8/#9 acceptance, and Production migration/recovery preflight remain open.
