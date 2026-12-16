@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
-import { CalendarDays, Pencil, Trash2, ChevronDown, AlertTriangle } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff, servingRequestDeadlineDate, shortTime } from "../../../shared/formatters";
 import { ROLES } from "../constants";
+import { countUpcomingUniqueServingDaysForMonth, getMonthlyServingDayCarouselMonths } from "../../../shared/scheduling/servingDayWorkload";
 
 export function MyUpcomingAssignments({items,servantId,onRequest}:{items:ScheduleView[];servantId:string;onRequest:(s:ScheduleView,kind:"replacement"|"swap")=>void}){
  const actionable=(s:ScheduleView)=>isScheduleUpcoming(s.service_date,s.start_time);
@@ -12,10 +13,105 @@ export function MyUpcomingAssignments({items,servantId,onRequest}:{items:Schedul
  return <section className="my-upcoming-panel"><div className="my-upcoming-panel-head"><div><h3>My upcoming serving assignments</h3><p className="subtle">Assignments are automatically confirmed 7 calendar days before service. Request a swap or replacement if needed.</p></div><span>{items.length} upcoming</span></div>{!items.length?<p className="my-upcoming-empty">You have no upcoming published assignments.</p>:grouped.map(location=><div className="my-upcoming-location" key={location.id} style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}><h4>{location.name}</h4><div className="my-upcoming-list">{items.filter(s=>s.location_id===location.id).map(s=>{const own=s.assignments.find(a=>a.servant_id===servantId);const category=dailyServiceCategory(s.service_name,s.is_special);return <article className={`my-upcoming-item category-${category}`} key={s.id}><div className="my-upcoming-info"><b>{fmtDate(s.service_date)} · {s.service_name}{category==="special"&&<em className="service-category-label">SPECIAL</em>}</b><span>{shortTime(s.start_time)}–{shortTime(s.end_time)} · Your role: {own?.role??"Assigned"}</span></div>{actionable(s)&&<div className="my-upcoming-actions"><button type="button" className="btn tiny secondary request-swap-action" disabled={!requestWindowOpen(s)} onClick={()=>onRequest(s,"swap")}>Request swap</button><button type="button" className="btn tiny secondary request-replacement-action" disabled={!requestWindowOpen(s)} onClick={()=>onRequest(s,"replacement")}>Request replacement</button>{!requestWindowOpen(s)&&<small className="request-cutoff-note">Request window closed · Deadline: {fmtDate(servingRequestDeadlineDate(s.service_date))} at 11:59 PM WIB.</small>}</div>}</article>;})}</div></div>)}</section>;
 }
 
-export function MyScheduleSummary({currentMonthUniqueServingDays,currentMonthLabel,upcoming,servantId}:{currentMonthUniqueServingDays:number;currentMonthLabel:string;upcoming:ScheduleView[];servantId:string}){
- const first=upcoming[0];
- return <section className="my-schedule-summary">
-  <div className="my-days-card"><span className="my-schedule-label">UPCOMING SERVING DAYS</span><strong>{currentMonthUniqueServingDays}</strong><small>Unique upcoming serving days in {currentMonthLabel}</small></div>
+export function MyScheduleSummary({
+  publishedSchedules,
+  currentJakartaDate,
+  upcoming,
+  servantId,
+}: {
+  publishedSchedules: ScheduleView[];
+  currentJakartaDate: string;
+  upcoming: ScheduleView[];
+  servantId: string;
+}) {
+  const currentMonthKey = currentJakartaDate.slice(0, 7);
+  const monthKeys = useMemo(
+    () => getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate),
+    [publishedSchedules, currentJakartaDate],
+  );
+  const availableMonths = monthKeys.length > 0 ? monthKeys : [currentMonthKey];
+  const [activeMonthKey, setActiveMonthKey] = useState(currentMonthKey);
+  const activeMonthIndex = Math.max(0, availableMonths.indexOf(activeMonthKey));
+  const displayedMonthKey = availableMonths[activeMonthIndex] ?? currentMonthKey;
+  const displayedMonthLabel = useMemo(
+    () => new Date(`${displayedMonthKey}-01T12:00:00Z`).toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+    [displayedMonthKey],
+  );
+  const servingDaysCount = countUpcomingUniqueServingDaysForMonth(
+    publishedSchedules,
+    `${displayedMonthKey}-01`,
+  );
+  const swipeStartX = useRef<number | null>(null);
+  const first = upcoming[0];
+
+  useEffect(() => {
+    setActiveMonthKey(currentMonthKey);
+  }, [currentMonthKey, servantId]);
+
+  useEffect(() => {
+    if (!availableMonths.includes(activeMonthKey)) {
+      setActiveMonthKey(availableMonths[0] ?? currentMonthKey);
+    }
+  }, [availableMonths, activeMonthKey, currentMonthKey]);
+
+  const moveMonth = (direction: -1 | 1) => {
+    const nextMonth = availableMonths[activeMonthIndex + direction];
+    if (nextMonth) setActiveMonthKey(nextMonth);
+  };
+
+  return <section className="my-schedule-summary">
+  <div
+    className="my-days-card"
+    onTouchStart={event => { swipeStartX.current = event.changedTouches[0]?.clientX ?? null; }}
+    onTouchEnd={event => {
+      const endX = event.changedTouches[0]?.clientX;
+      const startX = swipeStartX.current;
+      swipeStartX.current = null;
+      if (startX === null || endX === undefined) return;
+      const deltaX = startX - endX;
+      if (Math.abs(deltaX) < 45) return;
+      moveMonth(deltaX > 0 ? 1 : -1);
+    }}
+    onTouchCancel={() => { swipeStartX.current = null; }}
+    role="group"
+    aria-roledescription="carousel"
+    aria-label={`Upcoming serving days for ${displayedMonthLabel}. Swipe left or right to change month.`}
+  >
+    <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
+    <div className="my-days-carousel-controls" aria-label="Serving month navigation">
+      <button
+        type="button"
+        className="my-days-carousel-control"
+        aria-label="Previous month"
+        onClick={() => moveMonth(-1)}
+        disabled={activeMonthIndex === 0}
+      >
+        <ChevronLeft size={17} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="my-days-carousel-control"
+        aria-label="Next month"
+        onClick={() => moveMonth(1)}
+        disabled={activeMonthIndex >= availableMonths.length - 1}
+      >
+        <ChevronRight size={17} aria-hidden="true" />
+      </button>
+    </div>
+    {availableMonths.length > 1 && (
+      <div className="my-days-swipe-hint" aria-hidden="true">
+        <ChevronLeft size={13} aria-hidden="true" />
+        <span>SWIPE</span>
+        <ChevronRight size={13} aria-hidden="true" />
+      </div>
+    )}
+    <strong aria-live="polite">{servingDaysCount}</strong>
+    <small>Unique upcoming serving days in {displayedMonthLabel}</small>
+  </div>
   <div className="my-next-card" style={first?{"--church-band":dailyChurchColor(first.location_name)} as React.CSSProperties:undefined}><div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
    {first?<><div className="my-next-date">{fmtDate(first.service_date)}</div>{[...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=><div className="my-next-day-group" key={location.id}><b className="church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>{location.name}</b>{upcoming.filter(item=>item.location_id===location.id).map(item=>{const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)} · Your role: <strong>{role??"Assigned"}</strong></span></div>;})}</div>)}</>:<p className="my-next-empty">No upcoming published assignment.</p>}
   </div>
