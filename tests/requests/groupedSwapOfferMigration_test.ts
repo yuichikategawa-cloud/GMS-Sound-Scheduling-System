@@ -209,6 +209,7 @@ Deno.test("grouped swap migrations are ordered after their prerequisite schema a
     "20261127113000_gms_grouped_swap_multi_service_invoker_wrapper.sql",
     "20261127114000_gms_grouped_swap_offer_creation_guard_and_notification.sql",
     "20261203174346_gms_same_day_grouped_servant_swap.sql",
+    "20261216092300_gms_grouped_swap_recipient_expiry_guard.sql",
   ];
   const versions = orderedVersions.map((name) => Number(name.slice(0, 14)));
   for (let i = 1; i < versions.length; i++) {
@@ -263,3 +264,55 @@ Deno.test("final grouped swap offer creation retains every cross-church guard an
     throw new Error("The final grouped swap creation function must notify the recipient before returning.");
   }
 });
+
+
+const groupedSwapRecipientExpiryGuard = await Deno.readTextFile(
+  "supabase/migrations/20261216092300_gms_grouped_swap_recipient_expiry_guard.sql",
+);
+
+Deno.test("grouped swap recipient response rejects resolved requests and any expired or unavailable source or target service", () => {
+  const functionStart = groupedSwapRecipientExpiryGuard.indexOf(
+    "CREATE OR REPLACE FUNCTION gms_internal.respond_grouped_swap_offer(",
+  );
+  const functionEnd = groupedSwapRecipientExpiryGuard.indexOf("$function$;", functionStart);
+  if (functionStart < 0 || functionEnd <= functionStart) {
+    throw new Error("The grouped swap recipient expiry migration must replace the private response RPC.");
+  }
+  const response = groupedSwapRecipientExpiryGuard.slice(functionStart, functionEnd);
+
+  for (const fragment of [
+    "SECURITY DEFINER",
+    "SET search_path TO 'pg_catalog', 'public', 'pg_temp'",
+    "PERFORM gms_internal.acquire_scheduling_write_mutex()",
+    "FROM public.grouped_swap_offers",
+    "FOR UPDATE",
+    "FROM public.serving_requests",
+    "v_request.status IS DISTINCT FROM 'pending'",
+    "source_assignment_ids",
+    "ARRAY[v_request.assignment_id]::uuid[]",
+    "grouped_swap_offer_items",
+    "v_valid_source_count <> v_source_count",
+    "v_valid_target_count <> v_target_count",
+    "a.servant_id = v_offer.target_servant_id",
+    "s.service_date = v_offer.target_service_date",
+    "s.location_id = v_offer.target_location_id",
+    "s.status = 'published'",
+    "AT TIME ZONE 'Asia/Jakarta' > v_checked_at",
+    "v_checked_at := clock_timestamp()",
+    "responded_at = v_checked_at",
+  ]) {
+    if (!response.includes(fragment)) {
+      throw new Error("Grouped swap recipient expiry guard is missing " + fragment);
+    }
+  }
+
+  const declineIndex = response.indexOf("IF NOT p_accept THEN");
+  const parentRequestGuardIndex = response.indexOf("v_request.status IS DISTINCT FROM 'pending'");
+  if (declineIndex < 0 || parentRequestGuardIndex <= declineIndex) {
+    throw new Error("Declining must remain available before the parent-request acceptance guard.");
+  }
+  if (response.includes("UPDATE public.assignments")) {
+    throw new Error("Recipient response must not directly mutate assignment rows.");
+  }
+});
+
