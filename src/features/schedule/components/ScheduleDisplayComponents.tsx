@@ -109,9 +109,23 @@ export function MyScheduleSummary({
       const deltaY = Math.abs(start.y - touch.clientY);
       const deltaX = Math.abs(start.x - touch.clientX);
       if (deltaY > 14 && deltaY > deltaX * 1.2 && availableMonths.length > 1) {
+        if (indicatorHideTimer.current !== null) {
+          window.clearTimeout(indicatorHideTimer.current);
+          indicatorHideTimer.current = null;
+        }
         setShowMonthSwipeIndicator(true);
       }
     }}
+    onKeyDown={event => {
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (!moveMonth(1)) hideMonthSwipeIndicator();
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (!moveMonth(-1)) hideMonthSwipeIndicator();
+      }
+    }}
+    tabIndex={0}
     onTouchEnd={event => {
       const touch = event.changedTouches[0];
       const start = swipeStart.current;
