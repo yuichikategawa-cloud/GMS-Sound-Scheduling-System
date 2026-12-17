@@ -69,5 +69,12 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Clean replay did not apply the push-dispatch migration';
   END IF;
+
+  -- A clean replay has no users, assignments, or notification seed data.
+  -- Keep the queue empty while the historical dispatcher migration checks
+  -- require an active cron job; the runner disables every cron job next.
+  IF EXISTS (SELECT 1 FROM public.serving_push_queue) THEN
+    RAISE EXCEPTION 'Clean replay unexpectedly created push queue rows';
+  END IF;
 END
 $clean_replay$;
