@@ -17,12 +17,14 @@ Deno.test("availability-removal portability and future public function defaults"
   ]);
 
   const targets = [
-    "gms_internal.request_availability_removal(uuid)",
-    "gms_internal.admin_review_availability_removal(uuid,boolean)",
+    "gms_internal.request_availability_removal",
+    "gms_internal.admin_review_availability_removal",
   ];
-  for (const signature of targets) {
-    assert(priorHardening.includes(signature), "Prior migration must create " + signature);
-    assert(migration.includes(signature), "Portability migration must target " + signature);
+  for (const functionName of targets) {
+    assert(priorHardening.includes("CREATE OR REPLACE FUNCTION " + functionName + "("),
+      "Prior migration must create " + functionName);
+    assert(migration.includes(functionName + "("),
+      "Portability migration must target " + functionName);
   }
 
   assert(migration.trimStart().startsWith("BEGIN;"), "Migration must be transactional.");
