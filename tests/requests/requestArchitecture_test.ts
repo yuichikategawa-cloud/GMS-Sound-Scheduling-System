@@ -134,7 +134,7 @@ Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", as
 
 
 Deno.test("Scheduling eligibility is checked with a post-lock wall-clock timestamp", async () => {
-  const migration = await readRepoFile("supabase/migrations/20261217010000_gms_post_lock_scheduling_eligibility_clock.sql");
+  const migration = await readRepoFile("supabase/migrations/20261217010822_gms_post_lock_scheduling_eligibility_clock.sql");
 
   function definition(name: string): string {
     const start = migration.indexOf("CREATE OR REPLACE FUNCTION " + name + "(");
