@@ -145,8 +145,12 @@ BEGIN
     v_definition := pg_catalog.pg_get_functiondef(v_oid);
 
     IF pg_catalog.strpos(v_definition, 'v_checked_at := pg_catalog.clock_timestamp();') > 0 THEN
-      IF pg_catalog.strpos(v_definition, v_patch.stop_anchor) = 0 THEN
-        RAISE EXCEPTION 'Previously patched function is missing its expected end anchor: %',
+      v_actual_count :=
+        (pg_catalog.length(v_definition) -
+         pg_catalog.length(pg_catalog.replace(v_definition, 'v_checked_at', '')))
+        / pg_catalog.length('v_checked_at');
+      IF v_actual_count < v_patch.expected_temporal_checks + 2 THEN
+        RAISE EXCEPTION 'Previously patched function is missing expected wall-clock references: %',
           v_patch.function_signature;
       END IF;
       CONTINUE;
