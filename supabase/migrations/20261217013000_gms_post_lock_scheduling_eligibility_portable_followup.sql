@@ -90,7 +90,7 @@ VALUES
   $anchor$WHERE s.id = OLD.schedule_id;$anchor$,
   'after',
   $stop$  RETURN NEW;$stop$,
-  1,
+  2,
   NULL
 ),
 (
