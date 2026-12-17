@@ -131,3 +131,61 @@ Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", as
     historicalH7Migration.includes("interval '30 days'"),
     "The historical workflow transition must retain unrelated profile, availability and notification-retention behavior.");
 });
+
+
+Deno.test("Scheduling eligibility is checked with a post-lock wall-clock timestamp", async () => {
+  const migration = await readRepoFile("supabase/migrations/20261217010000_gms_post_lock_scheduling_eligibility_clock.sql");
+
+  function definition(name: string): string {
+    const start = migration.indexOf("CREATE OR REPLACE FUNCTION " + name + "(");
+    assert(start >= 0, "Post-lock timing migration must define " + name + ".");
+    const end = migration.indexOf("$function$;", start);
+    assert(end > start, "Post-lock timing function must have a complete function body: " + name + ".");
+    return migration.slice(start, end + "$function$;".length);
+  }
+
+  const checks: Array<[string, string, string]> = [
+    ["gms_internal.create_grouped_swap_offer", "WHERE id=v_source.schedule_id FOR UPDATE;", "v_checked_at := pg_catalog.clock_timestamp();"],
+    ["gms_internal.admin_execute_grouped_swap_offer", "FOR UPDATE OF a;", "v_checked_at := pg_catalog.clock_timestamp();"],
+    ["gms_internal.create_replacement_request_bundle", "FOR UPDATE OF a;", "v_checked_at := pg_catalog.clock_timestamp();"],
+    ["gms_internal.admin_resolve_replacement", "PERFORM pg_catalog.pg_advisory_xact_lock(v_lock_key);", "v_checked_at := pg_catalog.clock_timestamp();"],
+    ["gms_internal.admin_execute_servant_swap", "FOR UPDATE OF a;", "v_checked_at := pg_catalog.clock_timestamp();"],
+    ["gms_internal.admin_swap_same_day_assignments", "FOR UPDATE OF a;", "v_checked_at := pg_catalog.clock_timestamp();"],
+    ["public.gms_validate_serving_request_insert", "FOR UPDATE OF a;", "v_checked_at := pg_catalog.clock_timestamp();"],
+    ["public.gms_guard_dated_availability_write", "PERFORM public.gms_lock_availability_servants(v_old_servant_id, NEW.servant_id);", "v_checked_at := pg_catalog.clock_timestamp();"],
+    ["public.gms_guard_recurring_availability_write", "PERFORM public.gms_lock_availability_servants(v_old_servant_id, NEW.servant_id);", "v_checked_at := pg_catalog.clock_timestamp();"],
+  ];
+
+  for (const [name, lockAnchor, clockAnchor] of checks) {
+    const body = definition(name);
+    const lockPosition = body.indexOf(lockAnchor);
+    const clockPosition = body.indexOf(clockAnchor);
+    assert(lockPosition >= 0 && clockPosition > lockPosition,
+      name + " must capture wall-clock time after its relevant lock.");
+  }
+
+  const confirmationGuard = definition("public.guard_servant_assignment_update");
+  assert(confirmationGuard.includes("v_checked_at := pg_catalog.clock_timestamp();") &&
+    confirmationGuard.includes("(v_checked_at AT TIME ZONE 'Asia/Jakarta')::date + 1") &&
+    confirmationGuard.includes("<= v_checked_at"),
+    "D-1 assignment confirmation must use one wall-clock value for the Jakarta date and service-start gate.");
+
+  const d1Worker = definition("public.auto_confirm_d1_assignments");
+  const mutexPosition = d1Worker.indexOf("gms_internal.acquire_scheduling_write_mutex()");
+  const firstClockPosition = d1Worker.indexOf("v_checked_at := pg_catalog.clock_timestamp();");
+  const rowLockPosition = d1Worker.indexOf("FOR UPDATE OF a");
+  const secondClockPosition = d1Worker.indexOf("v_checked_at := pg_catalog.clock_timestamp();", firstClockPosition + 1);
+  assert(mutexPosition >= 0 && firstClockPosition > mutexPosition &&
+    rowLockPosition > firstClockPosition && secondClockPosition > rowLockPosition &&
+    d1Worker.includes("EXIT WHEN v_next_due_date = v_due_date") &&
+    d1Worker.includes("> v_checked_at"),
+    "The D-1 worker must lock the due assignments, refresh the Jakarta date after any wait, and use the refreshed wall clock.");
+
+  const groupedExecution = definition("gms_internal.admin_execute_grouped_swap_offer");
+  const replacementApproval = definition("gms_internal.admin_resolve_replacement");
+  const crossDateSwap = definition("gms_internal.admin_execute_servant_swap");
+  assert(groupedExecution.includes("reviewed_at=now()") &&
+    replacementApproval.includes("reviewed_at = pg_catalog.now()") &&
+    crossDateSwap.includes("reviewed_at = pg_catalog.now()"),
+    "Audit timestamps must retain transaction-time semantics; do not globally replace now().");
+});
