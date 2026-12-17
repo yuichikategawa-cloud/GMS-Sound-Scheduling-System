@@ -1,4 +1,4 @@
-# GMS Production Migration Runbook — 2026-12-16
+# GMS Production Migration Runbook — 2026-12-17
 
 > **Status: preparation only. NOT AUTHORIZED FOR EXECUTION.** This document records the proposed order and the required preflight, verification, stop, and recovery controls. It does not authorize applying SQL, merging PR #340, or deploying Production.
 
@@ -23,15 +23,17 @@ The current candidate's four exact-head GitHub Actions workflows passed. That es
 
 ## 2. Current migration crosswalk
 
-Read-only project and migration-ledger checks on 2026-12-16 reported:
+Read-only project and migration-ledger checks on 2026-12-17 reported:
 
 - Production: `ACTIVE_HEALTHY`, 56 recorded migrations through `20261203152737`.
-- Staging: `ACTIVE_HEALTHY`, 113 recorded migrations through `20261216092829`. The newest entry is `gms_grouped_swap_recipient_expiry_guard`.
-- All 14 candidate migrations below are represented in the Staging ledger and are ahead of the Production ledger. The fourteenth migration was applied to Staging on 2026-12-16 and verified with a rollback-only runtime probe. Do not replay any of them on Staging. Re-read both live ledgers immediately before any eventual Production execution; never rely on this snapshot as a substitute for the final preflight.
+- Staging: `ACTIVE_HEALTHY`, 115 recorded migrations through `20261217013303`.
+- Release-candidate migrations 1–14 below are already represented in the Staging ledger. Do not replay them on Staging.
+- Migration 15 (`20261217020000`) was exercised against Staging only inside an explicit transaction that was rolled back. It is not recorded in either hosted migration ledger.
+- Re-read both live ledgers immediately before any eventual Production execution; never rely on this snapshot as a substitute for final preflight.
 
 ## 3. Ordered candidate migration manifest
 
-Run strictly in timestamp order. Each file contains its own top-level `BEGIN;` and `COMMIT;`; the 14-file package is **not** one atomic transaction. A later failure does not roll back earlier migrations that have committed.
+Run strictly in timestamp order. Each file contains its own top-level `BEGIN;` and `COMMIT;`; the 15-file package is **not** one atomic transaction. A later failure does not roll back earlier migrations that have committed.
 
 | Order | Migration file | Purpose / watchpoint |
 |---:|---|---|
@@ -49,6 +51,7 @@ Run strictly in timestamp order. Each file contains its own top-level `BEGIN;` a
 | 12 | `20261210175558_gms_replacement_eligibility_edit_serialization.sql` | Introduces a transaction-wide scheduling write mutex, statement triggers across 15 scheduling/eligibility tables, and mutex acquisition at relevant RPC entry points. **Highest operational watchpoint:** this intentionally serializes the covered write paths and trades concurrency for deterministic lock ordering. |
 | 13 | `20261214043447_availability_removal_security_definer_hardening.sql` | Moves privileged availability-removal bodies to `gms_internal` and retains public SECURITY INVOKER wrappers. **Must not proceed until the Data API exposed-schema configuration is directly verified.** |
 | 14 | `20261216092829_gms_grouped_swap_recipient_expiry_guard.sql` | Revalidates the grouped-swap parent request and every source/recipient service before accepting an offer. Requires a pending parent request and published, still-upcoming source/target services in Asia/Jakarta after ordered row locks; retains decline access and the private definer/public invoker boundary. This migration is applied and runtime-verified in Staging only; Production application remains pending. |
+| 15 | `20261217020000_gms_availability_removal_portability_and_function_acl_defaults.sql` | Makes the availability-removal mutex optional only when the helper is absent, while failing closed if either private function or its single expected source anchor is missing. Preserves mutex serialization where it exists, and tightens default EXECUTE for future postgres-owned public functions without changing existing ACLs. Tested in a rollback-only Staging transaction; not recorded in either hosted ledger. |
 
 ## 4. Mandatory preflight — before the first Production statement
 
@@ -56,60 +59,37 @@ The operator must capture and review a fresh, timestamped record of all the foll
 
 1. **Identity and branch:** confirm PR #340 still points to the reviewed exact head, all required workflows pass, the Preview is READY, and its environment remains Staging-only.
 2. **Project identity:** independently confirm the target Supabase project ref is `zqpmzvhudxprzdfijrtu` (Production), not `uurgomjrsvzfmcpsnitu` (Staging).
-3. **Migration ledger:** fetch the live Production and Staging ledgers again. Confirm each of the 14 versions is absent from Production and represented in Staging. Investigate any partial, renamed, or unexpected version before proceeding.
-4. **Data API exposed schemas:** directly inspect the hosted Production PostgREST/Data API exposed-schema configuration. Confirm `gms_internal` is not in the exposed schema list. A missing `pgrst.db_schemas` entry in `pg_roles`/database settings or a schema-cache relation count is not sufficient proof. Save the actual configuration evidence and compare the complete list with the approved API design.
+3. **Migration ledger:** fetch the live Production and Staging ledgers again. Confirm migrations 1–14 are absent from Production and represented in Staging. Confirm migration 15 is absent from both ledgers (its Staging validation was rollback-only). Investigate any partial, renamed, or unexpected version before proceeding.
+4. **Data API exposed schemas — verified 2026-12-17:** owner-confirmed screenshots from Production project `zqpmzvhudxprzdfijrtu` show `public` and `graphql_public` selected, `gms_internal` unchecked, and `net` absent. Keep both internal schemas excluded. Reconfirm the setting read-only immediately before execution and stop if it differs.
 5. **Internal schema ACLs:** capture `gms_internal` schema ACL, function ownership, SECURITY DEFINER/INVOKER flags, `search_path`, and function EXECUTE grants. Validate the public wrapper → private implementation paths used by the application. Do not revoke the existing authenticated `USAGE`/EXECUTE contract ad hoc; any ACL redesign requires a separate reviewed migration.
 6. **Catalog snapshot:** capture before-state definitions and ACLs for affected tables, columns, indexes, policies, triggers and RPC signatures, plus current row counts for the affected business tables. Keep the snapshot with the release record.
-7. **Backup and restore point:** the user confirmed on 2026-12-16 that regular Production backups are maintained and ready. Before execution, the operator must record the actual backup/PITR restore point identifier or timestamp, retention/availability, and the tested or documented restore path. The connected tools did not independently verify a backup artifact; do not describe this user confirmation as an inspected restore point.
+7. **Manual database backup and recovery:** owner confirmed on 2026-12-17 that Production database backups are performed manually; Supabase paid automated daily backups/PITR are not enabled and are not a release prerequisite under the current plan. Immediately before the Production migration window, create a fresh manual database export, record its UTC timestamp and protected artifact location, verify that the export completed, and ensure the restore procedure and operator are identified. Do not claim a per-release backup exists until its artifact is recorded. Back up Storage object contents separately; a database export alone does not contain the file contents.
 8. **Application/operational window:** agree an execution window and acceptable lock-wait, latency and error thresholds. Migration 12 creates a global write serialization boundary across its listed tables. Use the existing Staging environment for any remaining representative concurrent read/write assessment; do not create a new paid project or hosted resource.
 9. **Approval:** obtain separate explicit approval for (a) Production database migrations, (b) PR #340 merge to `main`, and (c) Production deployment. Approval of this runbook or a Preview review is not approval for those later actions.
 
-### Data API gate — current evidence and unresolved requirement
+### Data API gate — verified 2026-12-17
 
-Fresh read-only checks on 2026-12-16 confirm:
+The owner confirmed both screenshots are from Production project `zqpmzvhudxprzdfijrtu`. The Exposed schemas control shows:
 
-- Production `gms_internal`: schema USAGE is true for `authenticated` and `service_role`, false for `anon`; no CREATE was observed for authenticated or anon. Staging has the same schema-usage boundary.
-- **`net` is also a Data API exclusion requirement.** In both Production and Staging, schema USAGE on `net` is true for `anon`, `authenticated` and `service_role`. Catalog membership checks show the `pg_net` extension functions live in `net` in both projects; `net.http_get`, `net.http_post`, `net.http_delete`, `net.http_collect_response` and the other extension member functions are executable by both `anon` and `authenticated`. If `net` were included in PostgREST's exposed schemas, those RPCs could be reachable through the Data API. The `pg_extension.extnamespace` difference (`public` in Production, `extensions` in Staging) does not change the actual member-function schema (`net`).
-- Production `authenticator.rolconfig` contains only `session_preload_libraries=supautils, safeupdate`, `statement_timeout=8s` and `lock_timeout=8s`. `current_setting('pgrst.db_schemas',true)` and `current_setting('pgrst.db_extra_search_path',true)` both return NULL. This does not reveal a PostgREST environment/config-file value.
-- A fresh Production PostgREST log search for schema/config events in the last 24 hours returned no matching events. Staging's most recent cache reload logged 22 Relations, 30 Relationships and 37 RPCs, but the event does not expose the exact schema-name list. Counts are not proof of the exposed-schema setting.
-- The connected Supabase project metadata and SQL tools do not expose the hosted Data API configuration field. The authoritative read is the Supabase Management API `GET /v1/projects/{ref}/postgrest`; it returns `db_schema`. The current official API reference specifies OAuth scope `rest:read` or fine-grained token permission `data_api_config_read`. The newer `GET /v2/projects/{ref}/config` response also includes `api.db_schema` and requires `data_api_config_read` among its fine-grained permissions.
+- `public`: selected.
+- `graphql_public`: selected.
+- `gms_internal`: unchecked.
+- `net`: absent from the available/selected schema list.
 
-**Read-only operator verification (no configuration change):**
+This satisfies the required exclusion gate for both internal schemas. Keep `gms_internal` and `net` excluded. Do not change this setting as part of the migration package. Reconfirm it read-only immediately before the Production execution window.
 
-1. In the Supabase Dashboard, open [Production → Integrations → Data API](https://supabase.com/dashboard/project/zqpmzvhudxprzdfijrtu/integrations/data_api/settings). Read the **Exposed schemas** field only. Do not press Save or change the selection during this verification.
-2. Alternatively, use a Supabase Management API personal access token with only `data_api_config_read` permission (or an OAuth token with `rest:read`). On macOS/Linux with `curl` and Python 3, run the following. It stores the token briefly in a mode-0600 temporary curl config file, never places it in the command line, prints only `db_schema`, and removes the file on exit:
+Database schema USAGE/EXECUTE privileges are a separate PostgreSQL layer. Authenticated/service roles may still need `gms_internal` for SECURITY INVOKER wrappers, and Supabase's platform-managed `pg_net` event trigger grants access to `net`; neither fact overrides the verified Data API exclusion. Do not revoke those privileges ad hoc or relocate/reinstall `pg_net` as part of this release.
 
-```bash
-set -euo pipefail
-umask 077
-token_config="$(mktemp)"
-trap 'rm -f "$token_config"' EXIT
-read -r -s -p 'Supabase Management API token: ' SUPABASE_ACCESS_TOKEN
-printf '\n'
-printf 'header = "Authorization: Bearer %s"\n' "$SUPABASE_ACCESS_TOKEN" > "$token_config"
-unset SUPABASE_ACCESS_TOKEN
-curl --silent --show-error --fail --config "$token_config" \
-  'https://api.supabase.com/v1/projects/zqpmzvhudxprzdfijrtu/postgrest' \
-  | python3 -c 'import json,sys; print(json.load(sys.stdin)["db_schema"])'
-```
-
-3. Share only the resulting comma-separated schema list, project ref `zqpmzvhudxprzdfijrtu`, and the time checked. Never paste the Management API token or full API response into chat.
-4. Pass only if neither `gms_internal` nor `net` is present as a complete comma-separated schema entry. If either appears, stop and retain the blocker; do not patch the setting without a separately reviewed/approved change.
-
-**Why this matters:** Production still has the two legacy availability-removal functions in `public` as SECURITY DEFINER functions. In Staging, migration 13 moved their implementations into `gms_internal`; the public signatures are now SECURITY INVOKER wrappers. The private implementations remain SECURITY DEFINER and executable by `authenticated`, while authenticated still has schema USAGE on `gms_internal`. The separate `net` schema also has anon/authenticated USAGE and EXECUTE on its pg_net functions. Therefore the hosted Data API must exclude **both `gms_internal` and `net`**. The migration intentionally does not revoke authenticated schema USAGE or the private function EXECUTE grant because the public invoker wrappers need them.
-
-**Gate remains unresolved:** Do not apply migration 13 to Production until the authoritative hosted setting proves that **neither `gms_internal` nor `net` appears in the exposed-schema list**, or authorized negative/positive API probes conclusively demonstrate those schemas are not reachable. Capture the exact returned `db_schema` value, project ref and check time in the release record. Do not modify the setting simply to make the check pass; verification must remain read-only.
-
-### Current Supabase security-advisor comparison (2026-12-16)
+### Current Supabase security-advisor comparison (2026-12-17)
 
 Read-only `get_issues(type='security', severity='warning')` comparisons and catalog checks show:
 
 - **Production:** Auth leaked-password protection disabled (one warning); two authenticated-callable public SECURITY DEFINER availability-removal RPCs (one warning group, two affected functions); `pg_net` installed in `public` (one extension warning). No critical security issue was returned by this warning-threshold scan.
 - **Staging:** the two availability-removal SECURITY DEFINER findings are absent. Catalog state matches the intended migration-13 boundary: private `gms_internal` implementations are SECURITY DEFINER; public functions with the same signatures are SECURITY INVOKER; both expose authenticated EXECUTE and deny anon EXECUTE. This is direct evidence that migration 13 removes the specific public-function lint finding on Staging.
 - **The remaining `pg_net` warning is a known, separately deferred parity difference.** Both projects have `pg_net` version `0.20.4`; `pg_extension.extnamespace` is `public` in Production and `extensions` in Staging, while the extension member functions reside in `net` in both. The existing `docs/release/PRODUCTION_PARITY_RELEASE_RUNBOOK_2026-11-23.md` records version 0.20.4 as non-relocatable and says moving it requires extension replacement/reinstallation. Do not relocate or reinstall it as part of this release; instead, ensure `net` is excluded from the Data API.
-- **Leaked-password protection is a known plan limitation, not a release action.** The prior parity runbook records the user's confirmation that this Supabase Pro-only Auth feature is unavailable on the current plan. It is disabled in both environments; do not change Auth settings or block this release on it absent a subscription change.
+- **Leaked-password protection is an accepted plan limitation, not a release action.** The owner confirmed this feature requires a paid Supabase tier and is unavailable under the current plan. It is disabled in both environments; do not change Auth settings or block this release on it.
 - Informational RLS-enabled/no-policy findings relate to `gms_internal.assignment_operation_context` and `public.serving_push_queue`; the prior parity runbook records these as deliberate service-only/private tables without anon/authenticated table privileges. Do not add permissive policies.
-- The Production security scan therefore has one migration-13-specific warning group that is absent in Staging, plus the two known non-release items (`pg_net` namespace and leaked-password protection). Keep the Data API schema-exclusion gate separate: the Staging lint improvement does not prove the Production hosted `db_schema` value.
+- The Production security scan therefore has one migration-13-specific warning group that is absent in Staging, plus the known `pg_net` namespace warning and the accepted paid-feature limitation for leaked-password protection. The hosted Data API exclusion gate is now owner-verified for Production.
 
 ## 5. Execution and per-migration checkpoints — only after approval
 
@@ -117,7 +97,7 @@ For each migration, one at a time:
 
 1. Reconfirm target project ref and expected current migration version.
 2. Confirm the exact SQL file at the approved candidate SHA matches the reviewed manifest above.
-3. Apply only that migration through the approved migration runner. Do not concatenate the 13 files into one unreviewed command.
+3. Apply only that migration through the approved migration runner. Do not concatenate the 15 files into one unreviewed command.
 4. Confirm the migration tool reports success and the expected version is recorded once in the Production migration ledger.
 5. Run that migration's specific catalog assertions: expected columns/indexes/functions/triggers, wrapper security mode, ACLs and policy behavior. Capture the after-state definitions.
 6. Run the approved safe smoke checks before advancing. Keep a timestamped record of duration, lock waits, errors and row-count differences.
@@ -146,6 +126,15 @@ For each migration, one at a time:
 - Verify every source and offered target assignment still exists, belongs to the expected servant, and maps to a published service with a future Asia/Jakarta start time. Check that `clock_timestamp()` is captured after lock waits.
 - Verify recipient decline remains available after service start or parent-request resolution.
 - Re-run the rollback-only Staging runtime probe: reject late source and resolved-parent acceptance, permit decline, and confirm all fixture/auth-link changes roll back.
+
+
+### Additional checkpoint after migration 15
+
+- Confirm both `gms_internal` private availability-removal implementations remain SECURITY DEFINER and retain `search_path=pg_catalog`.
+- Confirm each function body contains exactly one conditional existence check for `gms_internal.acquire_scheduling_write_mutex()`; when the helper exists, invoking the function must still acquire the transaction mutex.
+- Confirm the public availability-removal wrappers remain SECURITY INVOKER and their existing authenticated/service-role grants are unchanged; anon/PUBLIC remain denied.
+- Inspect `pg_default_acl` for functions created by `postgres`: PUBLIC EXECUTE must be revoked globally, anon/authenticated EXECUTE revoked for future `public` functions, and service_role's established default retained.
+- Confirm no existing function ACLs, Data API settings, schema grants, cron jobs, or application rows changed unexpectedly.
 
 ### Mutex performance — Staging evidence (2026-12-16)
 
@@ -201,20 +190,30 @@ For each migration, one at a time:
 - After any recovery, re-read the complete migration ledger, catalog snapshots, ACLs, row counts and application health before restarting.
 - Keep PR #340 Draft and Production deployment untouched until the migration outcome and all functional/operational checks are accepted.
 
-## 7. Current gate status (2026-12-16)
+## 7. Current gate status (2026-12-17)
 
 | Gate | Current status |
 |---|---|
 | PR #340 exact-head CI | 4/4 passed |
 | Exact-head protected Preview | READY |
-| Staging migration package represented | Yes; all 14 candidate migrations are represented; newest version `20261216092829`; do not replay |
-| Production migration package | 14 versions still ahead |
-| Staging migration ledger | 113 entries through `20261216092829`; newest grouped-swap expiry guard applied and runtime-verified |
-| User-confirmed regular backup readiness | Confirmed; restore point not independently inspected |
-| Direct hosted PostgREST exposed-schema proof | **Unverified — blocker** |
+| Staging migration package represented | Migrations 1–14 recorded; migration 15 rollback-tested only; do not replay 1–14 |
+| Production migration package | 15 versions still ahead |
+| Staging migration ledger | 115 entries through `20261217013303`; migrations 1–14 present; migration 15 not recorded |
+| Manual backup policy | Owner-managed manual exports; create and record a fresh release backup immediately before execution |
+| Production Data API exposed schemas | Verified by owner screenshots: `gms_internal` unchecked; `net` absent |
 | Authenticated end-to-end Preview acceptance (issues #8/#9) | Pending; both issues remain open |
 | Representative mutex write-throughput/latency assessment | **Partial**; Staging DB-level replacement, availability, assignment and schedule writes plus authenticated member reads measured; end-to-end HTTP/PostgREST latency and SLO thresholds remain unmeasured |
 | Production migration approval | Not granted |
 | Merge to `main` / Production deployment approval | Not granted |
 
 No Production changes were made while preparing this runbook.
+
+
+### Release preflight clarification — manual backup and Data API confirmation (2026-12-17)
+
+- Automated Supabase daily backups and PITR are paid features and are not part of the current GMS plan. The owner maintains database backups manually.
+- A fresh manual Production database export is still required immediately before any approved migration window. Record timestamp, encrypted/off-site artifact path, checksums, and the documented restore operator/procedure in the release record. The standing manual-backup practice is not evidence that a backup has already been created for a particular release.
+- Storage object contents must be backed up separately from database schema/data.
+- Production Data API exposed schemas were confirmed from owner-identified screenshots: `public` and `graphql_public` selected; `gms_internal` unchecked; `net` absent. This closes the schema-exposure verification gate, subject to a final read-only recheck immediately before execution.
+- Leaked Password Protection is a paid feature unavailable under the current plan and is an accepted limitation, not a required remediation.
+- PR #340 remains Draft and unmerged. Production migration, merge to `main`, and Production deployment each require separate explicit approval.

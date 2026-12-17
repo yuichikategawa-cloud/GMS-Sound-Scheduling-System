@@ -139,6 +139,8 @@ jobs:
         run: deno test --no-lock tests/availability/availabilityOverviewGroups_test.ts
       - name: Test availability removal migration security and workflow
         run: deno test --no-lock --allow-read=supabase/migrations tests/availability/availabilityRemovalMigration_test.ts
+      - name: Test availability-removal portability and future function ACL defaults
+        run: deno test --no-lock --allow-read=supabase/migrations tests/security/availabilityRemovalPortability_test.ts
       - name: Test Availability data loading
         run: deno test --no-lock tests/availability/availabilityData_test.ts
       - name: Test Availability and Requests feature boundaries

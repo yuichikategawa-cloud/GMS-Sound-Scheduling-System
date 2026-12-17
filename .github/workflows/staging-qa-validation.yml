@@ -58,6 +58,7 @@ jobs:
       - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/sameDaySwapSameChurchMigration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/privateDefinerRpcMigration_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/security/availabilityRemovalPortability_test.ts
       - run: deno test --no-lock tests/requests/swapValidation_test.ts
       - run: deno test --no-lock tests/auth/registration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations tests/availability/recurringWeekPatternsMigration_test.ts
@@ -195,5 +196,14 @@ jobs:
           grep -Fq "Decline must retain the original availability row" "$availability_removal_sql"
           grep -Fq "Approval must remove only the matching availability row" "$availability_removal_sql"
 
+          availability_portability_migration=supabase/migrations/20261217020000_gms_availability_removal_portability_and_function_acl_defaults.sql
+          test -f "$availability_portability_migration"
+          grep -Fq "v_original_call text := 'PERFORM gms_internal.acquire_scheduling_write_mutex();'" "$availability_portability_migration"
+          grep -Fq "pg_catalog.to_regprocedure(''gms_internal.acquire_scheduling_write_mutex()'')" "$availability_portability_migration"
+          grep -Fq "EXECUTE ''SELECT gms_internal.acquire_scheduling_write_mutex()''" "$availability_portability_migration"
+          grep -Fq "Expected exactly one legacy optional-mutex call" "$availability_portability_migration"
+          grep -Fq "REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC" "$availability_portability_migration"
+          grep -Fq "REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated" "$availability_portability_migration"
+          ! grep -Fq "REVOKE EXECUTE ON FUNCTIONS FROM service_role" "$availability_portability_migration"
           echo "Rollback-only SQL regression source checks passed."
           echo "Live Staging execution remains a separate, explicitly authorized validation step."
