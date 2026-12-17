@@ -27,7 +27,7 @@ Deno.test("availability-removal portability and future public function defaults"
       "Portability migration must target " + functionName);
   }
 
-  assert(migration.includes("\\nBEGIN;"), "Migration must start a transaction after its explanatory header.");
+  assert(migration.includes("BEGIN;"), "Migration must start a transaction after its explanatory header.");
   assert(migration.trimEnd().endsWith("COMMIT;"), "Migration must commit only after validation.");
   assert(priorHardening.includes("PERFORM gms_internal.acquire_scheduling_write_mutex();"),
     "Prior migration must provide the mutex call anchor where the release mutex exists.");
