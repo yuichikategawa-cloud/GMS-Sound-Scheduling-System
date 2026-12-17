@@ -183,7 +183,7 @@ Deno.test("Scheduling eligibility migration patches the existing environment-spe
     "The migration must preserve transaction-time audit metadata and operate on the existing function bodies.");
 
   assert(stagingFollowup.includes("CONTINUE;") &&
-    stagingFollowup.includes("Previously patched function is missing its expected end anchor") &&
+    stagingFollowup.includes("Previously patched function is missing expected wall-clock references") &&
     stagingFollowup.includes("Previously patched D-1 worker is missing its post-lock validation markers"),
     "The Staging follow-up must verify and skip already patched functions safely.");
 });
