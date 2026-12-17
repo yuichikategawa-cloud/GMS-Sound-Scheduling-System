@@ -34,20 +34,17 @@ BEGIN
     RAISE EXCEPTION 'Test requires an admin profile, one active target servant, and a location';
   END IF;
 
-  -- Staging may be on the previous H-7 migration while this branch prepares
-  -- the D-1 replacement. Assert the deployed policy version without treating
-  -- an unapplied migration as a false regression failure.
+  -- D-1 is the active policy. H-7 remains only as historical migration
+  -- content and must never be accepted as the live database guard.
   SELECT pg_catalog.pg_get_functiondef(
     'public.guard_servant_assignment_update()'::regprocedure
   ) INTO v_confirmation_guard_definition;
 
-  IF position('D-1' IN v_confirmation_guard_definition) > 0 THEN
-    v_confirmation_guard_message := 'Assignments are automatically confirmed at D-1; manual servant confirmation is disabled';
-  ELSIF position('H-7' IN v_confirmation_guard_definition) > 0 THEN
-    v_confirmation_guard_message := 'Assignments are automatically confirmed at H-7; manual servant confirmation is disabled';
-  ELSE
-    RAISE EXCEPTION 'Unknown assignment confirmation guard policy; manual confirmation must remain blocked';
+  IF position('Assignments are automatically confirmed at D-1; manual servant confirmation is disabled.' IN v_confirmation_guard_definition) = 0
+     OR position('ctx.allow_d1_confirmation' IN v_confirmation_guard_definition) = 0 THEN
+    RAISE EXCEPTION 'The active assignment confirmation guard must enforce the private D-1 confirmation context';
   END IF;
+  v_confirmation_guard_message := 'Assignments are automatically confirmed at D-1; manual servant confirmation is disabled';
 
   -- Reuse the existing authenticated admin identity as a temporary servant.
   -- The profile-role change, fixture servant, and all test rows are inside this
@@ -102,7 +99,7 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_message=MESSAGE_TEXT;
     IF v_message NOT LIKE v_confirmation_guard_message || '%' THEN
-      RAISE EXCEPTION 'Unexpected H-7 confirmation policy result: %',v_message;
+      RAISE EXCEPTION 'Unexpected D-1 confirmation policy result: %',v_message;
     END IF;
   END;
 
