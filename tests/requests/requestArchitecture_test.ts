@@ -227,7 +227,7 @@ Deno.test("Portable migration anchors and temporal counts match the clean develo
     const contentStart = start + startAnchor.length;
     const end = body.indexOf(stopAnchor, contentStart);
     assert(end > contentStart, "Expected write boundary is missing: " + stopAnchor);
-    return (body.slice(contentStart, end).match(/(?:pg_catalog\\.)?now\\(\\)/g) || []).length;
+    return (body.slice(contentStart, end).match(/(?:pg_catalog\.)?now\(\)/g) || []).length;
   }
 
   const cases: Array<[string, string, string, string, number]> = [
@@ -241,21 +241,21 @@ Deno.test("Portable migration anchors and temporal counts match the clean develo
     [
       definition(groupedSwap, "gms_internal.admin_execute_grouped_swap_offer"),
       "administrator grouped-swap execution",
-      "  SELECT array_agg(a.id ORDER BY s.start_time,a.id)\\n    INTO v_expected_source_ids",
+      "  SELECT array_agg(a.id ORDER BY s.start_time,a.id)\n    INTO v_expected_source_ids",
       "  UPDATE public.serving_requests SET status='approved'",
       3,
     ],
     [
       definition(replacement, "gms_internal.create_replacement_request_bundle"),
       "replacement bundle creation",
-      "  ORDER BY a.id\\n  FOR UPDATE OF a;",
+      "  ORDER BY a.id\n  FOR UPDATE OF a;",
       "  INSERT INTO public.serving_requests",
       1,
     ],
     [
       definition(replacementApproval, "gms_internal.admin_resolve_replacement"),
       "replacement approval",
-      "  SELECT array_agg(a.id ORDER BY s.start_time, a.id)\\n    INTO v_expected_ids",
+      "  SELECT array_agg(a.id ORDER BY s.start_time, a.id)\n    INTO v_expected_ids",
       "  UPDATE public.assignments",
       1,
     ],
@@ -276,7 +276,7 @@ Deno.test("Portable migration anchors and temporal counts match the clean develo
     [
       definition(expiredActions, "public.gms_validate_serving_request_insert"),
       "serving-request insert validation",
-      "  IF NOT FOUND OR v_source_assignment.servant_id IS DISTINCT FROM NEW.requester_servant_id THEN\\n    RAISE EXCEPTION 'The original assignment must belong to the requester and the selected service.';\\n  END IF;",
+      "  IF NOT FOUND OR v_source_assignment.servant_id IS DISTINCT FROM NEW.requester_servant_id THEN\n    RAISE EXCEPTION 'The original assignment must belong to the requester and the selected service.';\n  END IF;",
       "  RETURN NEW;",
       1,
     ],
@@ -291,14 +291,14 @@ Deno.test("Portable migration anchors and temporal counts match the clean develo
       definition(datedAvailability, "public.gms_guard_dated_availability_write"),
       "dated availability deadline guard",
       "  IF NOT public.is_admin() THEN",
-      "  IF TG_OP = 'DELETE' THEN\\n    RETURN OLD;\\n  END IF;",
+      "  IF TG_OP = 'DELETE' THEN\n    RETURN OLD;\n  END IF;",
       1,
     ],
     [
       definition(recurringAvailability, "public.gms_guard_recurring_availability_write"),
       "recurring availability deadline guard",
       "  IF NOT public.is_admin() THEN",
-      "  IF TG_OP = 'DELETE' THEN\\n    RETURN OLD;\\n  END IF;",
+      "  IF TG_OP = 'DELETE' THEN\n    RETURN OLD;\n  END IF;",
       1,
     ],
   ];
