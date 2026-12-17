@@ -81,6 +81,17 @@ supabase db start
 LOCAL_DB_STARTED=true
 supabase db reset --no-seed
 
+for attempt in $(seq 1 30); do
+  if pg_isready --dbname "$LOCAL_DATABASE_URL" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+if ! pg_isready --dbname "$LOCAL_DATABASE_URL" >/dev/null 2>&1; then
+  echo "Local PostgreSQL did not become ready after reset" >&2
+  exit 1
+fi
+
 echo "Applying the historical pre-timestamp setup sequence..."
 LEGACY_SQL_FILES=(
   "supabase/schema.sql"
@@ -129,6 +140,7 @@ if [[ "$ACTUAL_MIGRATIONS" != "$EXPECTED_MIGRATIONS" ]]; then
 fi
 
 echo "Verifying the final schema and key scheduled functions..."
+supabase migration list
 psql "$LOCAL_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 \
   --file "supabase/bootstrap/verify_clean_replay.sql"
 
