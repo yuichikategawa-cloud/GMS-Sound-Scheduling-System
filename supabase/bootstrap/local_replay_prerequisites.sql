@@ -22,6 +22,16 @@ BEGIN
 END
 $local_dispatch_job$;
 
-UPDATE cron.job
-SET active = false
-WHERE jobname = 'gms-dispatch-web-push';
+DO $disable_dispatch$
+DECLARE
+  v_job_id bigint;
+BEGIN
+  SELECT jobid INTO v_job_id
+  FROM cron.job
+  WHERE jobname = 'gms-dispatch-web-push';
+
+  IF v_job_id IS NOT NULL THEN
+    PERFORM cron.alter_job(job_id := v_job_id, active := false);
+  END IF;
+END
+$disable_dispatch$;
