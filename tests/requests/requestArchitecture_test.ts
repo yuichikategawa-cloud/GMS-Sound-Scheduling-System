@@ -135,7 +135,7 @@ Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", as
 
 Deno.test("Scheduling eligibility migration patches the existing environment-specific function bodies", async () => {
   const migration = await readRepoFile("supabase/migrations/20261217010822_gms_post_lock_scheduling_eligibility_clock.sql");
-  const stagingFollowup = await readRepoFile("supabase/migrations/20261217013000_gms_post_lock_scheduling_eligibility_portable_followup.sql");
+  const stagingFollowup = await readRepoFile("supabase/migrations/20261217013303_gms_post_lock_scheduling_eligibility_portable_followup.sql");
 
   const requiredSignatures = [
     "gms_internal.create_grouped_swap_offer(uuid[],uuid,date,uuid,text)",
