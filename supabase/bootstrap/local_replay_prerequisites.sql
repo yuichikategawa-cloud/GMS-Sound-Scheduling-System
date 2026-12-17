@@ -6,6 +6,31 @@
 CREATE EXTENSION IF NOT EXISTS pg_cron;
 CREATE EXTENSION IF NOT EXISTS pg_net;
 
+-- Reproduce the restricted function ACL defaults expected by later RPC
+-- isolation migrations. Preserve explicit authenticated/service_role grants.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon;
+
+DO $local_rpc_acl$
+DECLARE
+  v_function regprocedure;
+BEGIN
+  FOR v_function IN
+    SELECT p.oid::regprocedure
+    FROM pg_catalog.pg_proc AS p
+    JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.prokind = 'f'
+      AND p.prosecdef
+  LOOP
+    EXECUTE pg_catalog.format(
+      'REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon',
+      v_function
+    );
+  END LOOP;
+END
+$local_rpc_acl$;
+
 DO $local_dispatch_job$
 BEGIN
   IF NOT EXISTS (
