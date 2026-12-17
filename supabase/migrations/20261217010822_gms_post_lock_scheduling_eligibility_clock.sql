@@ -144,12 +144,12 @@ BEGIN
 
     v_definition := pg_catalog.pg_get_functiondef(v_oid);
 
-    IF pg_catalog.position('v_checked_at := pg_catalog.clock_timestamp();' IN v_definition) > 0 THEN
+    IF pg_catalog.strpos(v_definition, 'v_checked_at := pg_catalog.clock_timestamp();') > 0 THEN
       RAISE EXCEPTION 'Function already contains the post-lock clock marker; review this migration target: %',
         v_patch.function_signature;
     END IF;
 
-    IF pg_catalog.position(E'\nDECLARE\n' IN v_definition) = 0 THEN
+    IF pg_catalog.strpos(v_definition, E'\nDECLARE\n') = 0 THEN
       RAISE EXCEPTION 'Could not locate PL/pgSQL declaration section in %', v_patch.function_signature;
     END IF;
     v_definition := pg_catalog.replace(
@@ -249,16 +249,16 @@ BEGIN
 
   v_definition := pg_catalog.pg_get_functiondef(v_oid);
 
-  IF pg_catalog.position('EXIT WHEN v_next_due_date = v_due_date' IN v_definition) > 0 THEN
+  IF pg_catalog.strpos(v_definition, 'EXIT WHEN v_next_due_date = v_due_date') > 0 THEN
     RAISE EXCEPTION 'D-1 worker already contains the post-lock date loop; review this migration target';
   END IF;
 
-  IF pg_catalog.position(v_old_declaration IN v_definition) = 0 THEN
+  IF pg_catalog.strpos(v_definition, v_old_declaration) = 0 THEN
     RAISE EXCEPTION 'Could not locate the D-1 worker transaction-time date initializer';
   END IF;
   v_definition := pg_catalog.replace(v_definition, v_old_declaration, v_new_declaration);
 
-  IF pg_catalog.position('  v_due_date date;' IN v_definition) = 0 THEN
+  IF pg_catalog.strpos(v_definition, '  v_due_date date;') = 0 THEN
     RAISE EXCEPTION 'Could not locate the D-1 due-date declaration';
   END IF;
   v_definition := pg_catalog.replace(
