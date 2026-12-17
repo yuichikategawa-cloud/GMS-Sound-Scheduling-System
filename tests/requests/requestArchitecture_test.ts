@@ -135,6 +135,7 @@ Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", as
 
 Deno.test("Scheduling eligibility migration patches the existing environment-specific function bodies", async () => {
   const migration = await readRepoFile("supabase/migrations/20261217010822_gms_post_lock_scheduling_eligibility_clock.sql");
+  const stagingFollowup = await readRepoFile("supabase/migrations/20261217013000_gms_post_lock_scheduling_eligibility_portable_followup.sql");
 
   const requiredSignatures = [
     "gms_internal.create_grouped_swap_offer(uuid[],uuid,date,uuid,text)",
@@ -180,4 +181,141 @@ Deno.test("Scheduling eligibility migration patches the existing environment-spe
   assert(migration.includes("Audit metadata such as reviewed_at") &&
     migration.includes("pg_catalog.pg_get_functiondef"),
     "The migration must preserve transaction-time audit metadata and operate on the existing function bodies.");
+
+  assert(stagingFollowup.includes("CONTINUE;") &&
+    stagingFollowup.includes("Previously patched function is missing its expected end anchor") &&
+    stagingFollowup.includes("Previously patched D-1 worker is missing its post-lock validation markers"),
+    "The Staging follow-up must verify and skip already patched functions safely.");
+});
+
+Deno.test("Portable migration anchors and temporal counts match the clean develop migration history", async () => {
+  const [
+    groupedSwap,
+    replacement,
+    replacementApproval,
+    sameDaySwap,
+    expiredActions,
+    d1Policy,
+    d1Hardening,
+    datedAvailability,
+    recurringAvailability,
+    privateWrappers,
+  ] = await Promise.all([
+    readRepoFile("supabase/migrations/20261203172000_gms_same_day_grouped_servant_swap.sql"),
+    readRepoFile("supabase/migrations/20261203170000_gms_grouped_replacement_same_day_swap.sql"),
+    readRepoFile("supabase/migrations/20261204130000_gms_replacement_approval_full_bundle.sql"),
+    readRepoFile("supabase/migrations/20261122160000_gms_atomic_same_day_assignment_group_swap.sql"),
+    readRepoFile("supabase/migrations/20261108010000_gms_enforce_expired_serving_actions.sql"),
+    readRepoFile("supabase/migrations/20261123081507_gms_restore_d1_automatic_assignment_confirmation.sql"),
+    readRepoFile("supabase/migrations/20261123083654_gms_harden_d1_confirmation_context_and_admin_notifications.sql"),
+    readRepoFile("supabase/migrations/20261109010000_gms_enforce_availability_delete_deadline.sql"),
+    readRepoFile("supabase/migrations/20261124190000_recurring_availability_service_scope_db_guard.sql"),
+    readRepoFile("supabase/migrations/20261123103000_gms_private_definer_rpc_wrappers.sql"),
+  ]);
+
+  function definition(source: string, name: string): string {
+    const start = source.indexOf("CREATE OR REPLACE FUNCTION " + name + "(");
+    assert(start >= 0, "Clean develop migration history must define " + name + ".");
+    const end = source.indexOf("$function$;", start);
+    assert(end > start, "Clean develop function body must be complete for " + name + ".");
+    return source.slice(start, end + "$function$;".length);
+  }
+
+  function temporalCountBetween(body: string, startAnchor: string, stopAnchor: string): number {
+    const start = body.indexOf(startAnchor);
+    assert(start >= 0, "Expected post-lock anchor is missing: " + startAnchor);
+    const contentStart = start + startAnchor.length;
+    const end = body.indexOf(stopAnchor, contentStart);
+    assert(end > contentStart, "Expected write boundary is missing: " + stopAnchor);
+    return (body.slice(contentStart, end).match(/(?:pg_catalog\\.)?now\\(\\)/g) || []).length;
+  }
+
+  const cases: Array<[string, string, string, string, number]> = [
+    [
+      definition(groupedSwap, "gms_internal.create_grouped_swap_offer"),
+      "source grouped-swap creation",
+      "WHERE id=v_source.schedule_id FOR UPDATE;",
+      "  RETURN v_offer_id;",
+      6,
+    ],
+    [
+      definition(groupedSwap, "gms_internal.admin_execute_grouped_swap_offer"),
+      "administrator grouped-swap execution",
+      "  SELECT array_agg(a.id ORDER BY s.start_time,a.id)\\n    INTO v_expected_source_ids",
+      "  UPDATE public.serving_requests SET status='approved'",
+      3,
+    ],
+    [
+      definition(replacement, "gms_internal.create_replacement_request_bundle"),
+      "replacement bundle creation",
+      "  ORDER BY a.id\\n  FOR UPDATE OF a;",
+      "  INSERT INTO public.serving_requests",
+      1,
+    ],
+    [
+      definition(replacementApproval, "gms_internal.admin_resolve_replacement"),
+      "replacement approval",
+      "  SELECT array_agg(a.id ORDER BY s.start_time, a.id)\\n    INTO v_expected_ids",
+      "  UPDATE public.assignments",
+      1,
+    ],
+    [
+      definition(expiredActions, "public.admin_execute_servant_swap"),
+      "cross-date swap execution",
+      "  IF src.id IS NULL OR dst.id IS NULL OR src_assignment.id IS NULL OR dst_assignment.id IS NULL THEN",
+      "  UPDATE public.assignments SET servant_id = dst_assignment.servant_id",
+      2,
+    ],
+    [
+      definition(sameDaySwap, "public.admin_swap_same_day_assignments"),
+      "same-day assignment block swap",
+      "  IF v_first_schedule.service_date IS DISTINCT FROM v_service_date",
+      "  INSERT INTO gms_internal.assignment_operation_context",
+      3,
+    ],
+    [
+      definition(expiredActions, "public.gms_validate_serving_request_insert"),
+      "serving-request insert validation",
+      "  IF NOT FOUND OR v_source_assignment.servant_id IS DISTINCT FROM NEW.requester_servant_id THEN\\n    RAISE EXCEPTION 'The original assignment must belong to the requester and the selected service.';\\n  END IF;",
+      "  RETURN NEW;",
+      1,
+    ],
+    [
+      definition(d1Policy, "public.guard_servant_assignment_update"),
+      "D-1 assignment confirmation guard",
+      "WHERE s.id = OLD.schedule_id;",
+      "  RETURN NEW;",
+      2,
+    ],
+    [
+      definition(datedAvailability, "public.gms_guard_dated_availability_write"),
+      "dated availability deadline guard",
+      "  IF NOT public.is_admin() THEN",
+      "  IF TG_OP = 'DELETE' THEN\\n    RETURN OLD;\\n  END IF;",
+      1,
+    ],
+    [
+      definition(recurringAvailability, "public.gms_guard_recurring_availability_write"),
+      "recurring availability deadline guard",
+      "  IF NOT public.is_admin() THEN",
+      "  IF TG_OP = 'DELETE' THEN\\n    RETURN OLD;\\n  END IF;",
+      1,
+    ],
+  ];
+
+  for (const [body, label, startAnchor, stopAnchor, expected] of cases) {
+    assert(temporalCountBetween(body, startAnchor, stopAnchor) === expected,
+      label + " must have exactly " + expected + " time-dependent eligibility check(s) after its lock anchor.");
+  }
+
+  const d1Worker = definition(d1Hardening, "public.auto_confirm_d1_assignments");
+  assert(d1Worker.includes("v_jakarta_today date := (pg_catalog.now() AT TIME ZONE 'Asia/Jakarta')::date;") &&
+    d1Worker.includes("  v_due_date := v_jakarta_today + 1;") &&
+    d1Worker.includes("d1-admin-summary:") &&
+    d1Worker.includes("p.id::text"),
+    "The D-1 patch must preserve the latest develop worker, including per-admin notification idempotency.");
+
+  assert(privateWrappers.includes("'public.admin_execute_servant_swap(uuid)'") &&
+    privateWrappers.includes("'public.admin_swap_same_day_assignments(uuid,uuid)'"),
+    "The clean develop migration sequence must move the two public implementations to the private gms_internal schema before this clock patch runs.");
 });
