@@ -43,17 +43,21 @@ The replay performs these steps:
    setup files in their original order.
 3. Skips `migrations_20261114_publish_all_churches.sql`, which is explicitly
    marked superseded by the serialized publication migration.
-4. Creates an active local-only placeholder job using `SELECT 1`. The historic
+4. Applies local-only RPC ACL defaults: revokes `PUBLIC`/`anon` execution
+   from existing public `SECURITY DEFINER` functions and from future public
+   functions created by the replay, while preserving explicit authenticated
+   and service-role grants.
+5. Creates an active local-only placeholder job using `SELECT 1`. The historic
    dispatcher migration replaces its command with the normal queue-gated
    request. The clean replay has no seeded users, assignments, notification
    rows, or Vault secrets, and the final verifier asserts the push queue is
    empty. Thus the job cannot send an outbound request during replay.
-5. Restores normal migration behavior and runs `supabase migration up` against
+6. Restores normal migration behavior and runs `supabase migration up` against
    the local database (no `--remote`, project link, access token, or database
    secret is used).
-6. Verifies the full timestamped migration ledger, core tables/columns/RPCs,
+7. Verifies the full timestamped migration ledger, core tables/columns/RPCs,
    pg_cron/pg_net, and the expected D-1 and push-dispatch jobs.
-7. Marks all cron jobs inactive in that disposable database and stops the
+8. Marks all cron jobs inactive in that disposable database and stops the
    local Supabase stack. No real project URL or Vault credentials are configured.
 
 The CI workflow uses the same script on a GitHub-hosted runner. It has
