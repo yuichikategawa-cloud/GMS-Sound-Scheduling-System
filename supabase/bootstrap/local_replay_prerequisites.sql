@@ -8,8 +8,11 @@ CREATE EXTENSION IF NOT EXISTS pg_net;
 
 -- Reproduce the restricted function ACL defaults expected by later RPC
 -- isolation migrations. Preserve explicit authenticated/service_role grants.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon;
+  REVOKE EXECUTE ON FUNCTIONS FROM anon;
 
 DO $local_rpc_acl$
 DECLARE

@@ -78,3 +78,123 @@ BEGIN
   END IF;
 END
 $clean_replay$;
+
+
+-- Verify availability-removal RPC portability on a genuinely clean database.
+-- The application fixture is empty, so these calls must reach their first
+-- expected validation error rather than fail on an absent Staging-only mutex.
+DO $availability_removal_portability$
+DECLARE
+  v_message text;
+  v_probe_oid oid;
+BEGIN
+  IF to_regprocedure('public.request_availability_removal(uuid)') IS NULL
+     OR to_regprocedure('public.admin_review_availability_removal(uuid,boolean)') IS NULL
+     OR to_regprocedure('gms_internal.request_availability_removal(uuid)') IS NULL
+     OR to_regprocedure('gms_internal.admin_review_availability_removal(uuid,boolean)') IS NULL THEN
+    RAISE EXCEPTION 'Clean replay is missing the availability-removal wrappers or private implementations';
+  END IF;
+
+  IF (SELECT p.prosecdef FROM pg_catalog.pg_proc AS p
+      WHERE p.oid = to_regprocedure('public.request_availability_removal(uuid)'))
+     OR (SELECT p.prosecdef FROM pg_catalog.pg_proc AS p
+         WHERE p.oid = to_regprocedure('public.admin_review_availability_removal(uuid,boolean)')) THEN
+    RAISE EXCEPTION 'Public availability-removal wrappers must be SECURITY INVOKER';
+  END IF;
+
+  IF NOT (SELECT p.prosecdef FROM pg_catalog.pg_proc AS p
+          WHERE p.oid = to_regprocedure('gms_internal.request_availability_removal(uuid)'))
+     OR NOT (SELECT p.prosecdef FROM pg_catalog.pg_proc AS p
+             WHERE p.oid = to_regprocedure('gms_internal.admin_review_availability_removal(uuid,boolean)')) THEN
+    RAISE EXCEPTION 'Private availability-removal implementations must remain SECURITY DEFINER';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_proc AS p
+    CROSS JOIN LATERAL pg_catalog.aclexplode(
+      COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))
+    ) AS acl
+    WHERE p.oid IN (
+      to_regprocedure('public.request_availability_removal(uuid)'),
+      to_regprocedure('public.admin_review_availability_removal(uuid,boolean)'),
+      to_regprocedure('gms_internal.request_availability_removal(uuid)'),
+      to_regprocedure('gms_internal.admin_review_availability_removal(uuid,boolean)')
+    )
+      AND acl.privilege_type = 'EXECUTE'
+      AND acl.grantee = 0
+  ) OR has_function_privilege('anon', 'public.request_availability_removal(uuid)', 'EXECUTE')
+    OR has_function_privilege('anon', 'public.admin_review_availability_removal(uuid,boolean)', 'EXECUTE')
+    OR has_function_privilege('anon', 'gms_internal.request_availability_removal(uuid)', 'EXECUTE')
+    OR has_function_privilege('anon', 'gms_internal.admin_review_availability_removal(uuid,boolean)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'PUBLIC or anon must not execute availability-removal functions';
+  END IF;
+
+  IF NOT has_function_privilege('authenticated', 'public.request_availability_removal(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.admin_review_availability_removal(uuid,boolean)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.request_availability_removal(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.admin_review_availability_removal(uuid,boolean)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Availability-removal RPC wrapper grants were not preserved';
+  END IF;
+
+  BEGIN
+    PERFORM public.request_availability_removal('00000000-0000-0000-0000-000000000001'::uuid);
+    RAISE EXCEPTION 'TEST_UNEXPECTED_AVAILABILITY_REMOVAL_SUCCESS';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message <> 'Availability record no longer exists.' THEN
+      RAISE EXCEPTION 'Availability-removal request failed before its expected missing-row guard: %', v_message;
+    END IF;
+  END;
+
+  BEGIN
+    PERFORM public.admin_review_availability_removal(
+      '00000000-0000-0000-0000-000000000001'::uuid,
+      false
+    );
+    RAISE EXCEPTION 'TEST_UNEXPECTED_AVAILABILITY_REVIEW_SUCCESS';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message <> 'Administrator approval is required.' THEN
+      RAISE EXCEPTION 'Availability-removal review failed before its expected admin guard: %', v_message;
+    END IF;
+  END;
+END;
+$availability_removal_portability$;
+
+-- Prove newly created public functions inherit the hardened defaults:
+-- no PUBLIC/anon/authenticated EXECUTE, while service_role remains available.
+CREATE FUNCTION public.__gms_clean_replay_acl_probe()
+RETURNS integer
+LANGUAGE sql
+IMMUTABLE
+AS 'SELECT 1';
+
+DO $future_function_acl$
+DECLARE
+  v_oid oid := to_regprocedure('public.__gms_clean_replay_acl_probe()');
+BEGIN
+  IF v_oid IS NULL THEN
+    RAISE EXCEPTION 'Could not create the future-function ACL probe';
+  END IF;
+
+  IF has_function_privilege('anon', v_oid, 'EXECUTE')
+     OR has_function_privilege('authenticated', v_oid, 'EXECUTE')
+     OR EXISTS (
+       SELECT 1
+       FROM pg_catalog.pg_proc AS p
+       CROSS JOIN LATERAL pg_catalog.aclexplode(p.proacl) AS acl
+       WHERE p.oid = v_oid
+         AND acl.grantee = 0
+         AND acl.privilege_type = 'EXECUTE'
+     ) THEN
+    RAISE EXCEPTION 'New public functions still inherit PUBLIC, anon, or authenticated EXECUTE';
+  END IF;
+
+  IF NOT has_function_privilege('service_role', v_oid, 'EXECUTE') THEN
+    RAISE EXCEPTION 'The service_role default EXECUTE privilege was not preserved';
+  END IF;
+END;
+$future_function_acl$;
+
+DROP FUNCTION public.__gms_clean_replay_acl_probe();
