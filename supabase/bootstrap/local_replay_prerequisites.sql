@@ -13,6 +13,11 @@ BEGIN
     FROM cron.job
     WHERE jobname = 'gms-dispatch-web-push'
   ) THEN
+    -- This active local placeholder satisfies the later migration guard.
+    -- The first tracked dispatcher migration replaces this harmless command
+    -- with its normal queue-gated command. The clean replay has no queue rows
+    -- and no Vault secrets, so no outbound request can be made. All cron jobs
+    -- are disabled again before the local stack is stopped.
     PERFORM cron.schedule(
       'gms-dispatch-web-push',
       '0 0 * * *',
@@ -21,17 +26,3 @@ BEGIN
   END IF;
 END
 $local_dispatch_job$;
-
-DO $disable_dispatch$
-DECLARE
-  v_job_id bigint;
-BEGIN
-  SELECT jobid INTO v_job_id
-  FROM cron.job
-  WHERE jobname = 'gms-dispatch-web-push';
-
-  IF v_job_id IS NOT NULL THEN
-    PERFORM cron.alter_job(job_id := v_job_id, active := false);
-  END IF;
-END
-$disable_dispatch$;
