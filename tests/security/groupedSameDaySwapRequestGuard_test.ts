@@ -73,11 +73,14 @@ Deno.test("same-day request exception is limited to the trusted grouped-offer tr
 });
 
 Deno.test("grouped creator sets and clears context around only its serving-request insert", () => {
-  const contextInsert = guardFix.indexOf("INSERT INTO gms_internal.grouped_swap_request_context");
-  const requestInsert = guardFix.indexOf("INSERT INTO public.serving_requests");
-  const contextDelete = guardFix.indexOf("DELETE FROM gms_internal.grouped_swap_request_context");
-  assert(contextInsert >= 0 && requestInsert > contextInsert, "Context must be created before the request trigger fires.");
-  assert(contextDelete > requestInsert, "Context must be removed immediately after the request insert.");
+  assert(
+    guardFix.includes("v_context_insert || v_insert_anchor"),
+    "The grouped-offer function must inject the context before its serving-request INSERT.",
+  );
+  assert(
+    guardFix.includes("v_returning_anchor || v_context_cleanup"),
+    "The grouped-offer function must delete context immediately after the INSERT returns.",
+  );
   assert(
     guardFix.includes("IF p_target_service_date = v_source_schedule.service_date THEN"),
     "Context creation and cleanup must be restricted to same-day offers.",
