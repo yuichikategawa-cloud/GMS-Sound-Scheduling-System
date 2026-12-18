@@ -7,6 +7,9 @@ const relationshipGuard = await Deno.readTextFile(
 const guardFix = await Deno.readTextFile(
   "supabase/migrations/20261218184021_gms_grouped_same_day_swap_request_context.sql",
 );
+const requestRegression = await Deno.readTextFile(
+  "supabase/tests/grouped_same_day_swap_request_guard.sql",
+);
 const workloadFix = await Deno.readTextFile(
   "supabase/migrations/20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql",
 );
@@ -76,6 +79,21 @@ Deno.test("same-day request exception is limited to the trusted grouped-offer tr
   ]) {
     assert(guardFix.includes(fragment), "Missing guarded same-day invariant: " + fragment);
   }
+  assert(
+    requestRegression.includes("generate_series(current_date+8,current_date+180,interval '1 day')") &&
+      requestRegression.includes("public.create_grouped_swap_offer("),
+    "The SQL guard regression must create a fresh future-dated grouped request fixture.",
+  );
+  assert(
+    requestRegression.includes("public.gms_availability_rule_matches(r,d::date)") &&
+      requestRegression.includes("public.gms_servant_matches_preferences("),
+    "The SQL guard fixture must respect recurring availability and service preferences.",
+  );
+  assert(
+    !requestRegression.includes("DISABLE TRIGGER serving_requests_d3_cutoff") &&
+      !requestRegression.includes("dc4b7d66-4581-45e0-9714-4ee6946c66db"),
+    "The test must preserve the D-3 trigger and avoid shared seeded assignments.",
+  );
 });
 
 Deno.test("grouped creator sets and clears context around only its serving-request insert", () => {
