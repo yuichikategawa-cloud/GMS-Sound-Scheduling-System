@@ -226,3 +226,13 @@ No Staging migration was applied for this audit. No Production database change, 
 - Added Deno migration-contract checks plus Staging rollback-only SQL fixture/assertions. Phase 1 runs the exact migration twice inside one explicit transaction, checks the resolver, all ten scheduling/availability targets, and D-1 post-lock loop after each application, then rolls back.
 - The exact migration file was executed twice in one rollback-only transaction against the existing Staging project after temporarily restoring the resolver to its pre-clock form. Both assertions passed; post-rollback catalog verification confirmed the original Staging function and migration ledger were restored. No hosted migration was applied.
 - Source changes are committed to this PR in the release-specific follow-up commit. Exact-head CI and protected Preview checks are separate validations; the PR remains Draft and unmerged. No Production migration, merge, or Production deployment is included.
+
+ 
+## 2026-12-18 — grouped same-day swap request trigger reconciliation
+
+- QA for the same-day grouped swap form exposed a stale generic `serving_requests` INSERT guard. The grouped swap creator and atomic executor already supported same-day exchange, but `public.gms_validate_serving_request_insert()` still rejected every request whose source and target dates matched.
+- Added `supabase/migrations/20261218171000_gms_grouped_same_day_swap_request_context.sql`. It creates a private, transaction-scoped context row only inside `gms_internal.create_grouped_swap_offer()`; the INSERT trigger permits same-day only when that exact context matches the requester, source schedule/assignment, target servant, target date and church. The grouped RPC deletes the context immediately after the request insert.
+- Direct same-day `serving_requests` inserts remain rejected; same-schedule swaps remain rejected; cross-date behavior is unchanged. The context table is inaccessible to `PUBLIC`, `anon`, and `authenticated`.
+- Added a Deno migration-contract test and a Staging rollback-only behavior regression using the exact two-service BSD / three-service Karawaci QA fixture. The SQL regression tests successful grouped-offer creation, complete target bundle capture, context cleanup, and rejection of a direct same-day insert without context.
+- The D-3 cutoff trigger is disabled only inside this rollback-only fixture test to keep the seeded date usable after its calendar cutoff; the transaction re-enables it and is rolled back. The D-3 cutoff continues to have its separate regression coverage.
+- This migration is candidate-only and is not applied to either hosted database except inside the rollback-only CI/simulation transaction. Production and Staging migration ledgers remain unchanged.

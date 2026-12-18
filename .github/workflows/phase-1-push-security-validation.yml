@@ -169,6 +169,8 @@ jobs:
         run: deno test --no-lock --allow-read=supabase/migrations tests/requests/replacementApprovalGuardrailsMigration_test.ts
       - name: Test post-lock scheduling eligibility clock migration contract
         run: deno test --no-lock --allow-read=supabase/migrations tests/security/postLockSchedulingEligibilityClock_test.ts
+      - name: Test trusted same-day grouped swap request guard
+        run: deno test --no-lock --allow-read=supabase/migrations tests/security/groupedSameDaySwapRequestGuard_test.ts
       - name: Test grouped swap migration security and ordering
         run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
       - name: Test swap and replacement D-3 cutoff migration safeguards
@@ -276,6 +278,20 @@ jobs:
             cat supabase/tests/post_lock_scheduling_eligibility_clock.sql
             sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218014500_gms_post_lock_scheduling_eligibility_clock.sql
             cat supabase/tests/post_lock_scheduling_eligibility_clock.sql
+            printf 'ROLLBACK;\n'
+          } > "$test_sql"
+          psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file "$test_sql"
+      - name: Run rollback-only same-day grouped swap request guard regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_sql="$(mktemp)"
+          trap 'rm -f "$test_sql"' EXIT
+          {
+            printf 'BEGIN;\n'
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218171000_gms_grouped_same_day_swap_request_context.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218171000_gms_grouped_same_day_swap_request_context.sql
+            cat supabase/tests/grouped_same_day_swap_request_guard.sql
             printf 'ROLLBACK;\n'
           } > "$test_sql"
           psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file "$test_sql"
