@@ -26,9 +26,10 @@ The current candidate's four exact-head GitHub Actions workflows passed. That es
 Read-only project and migration-ledger checks on 2026-12-17 reported:
 
 - Production: `ACTIVE_HEALTHY`, 56 recorded migrations through `20261203152737`.
-- Staging: `ACTIVE_HEALTHY`, 115 recorded migrations through `20261217013303`.
-- Release-candidate migrations 1–14 below are already represented in the Staging ledger. Do not replay them on Staging.
+- Staging: `ACTIVE_HEALTHY`, 116 recorded migrations through `20261218184021`.
+- Candidate migrations 1–14 and 16 below are already represented in the Staging ledger. Do not replay them on Staging.
 - Migration 15 (`20261217020000`) was exercised against Staging only inside an explicit transaction that was rolled back. It is not recorded in either hosted migration ledger.
+- Migration 16 (`20261218184021`) was applied persistently to the existing Staging project only. Production remains unchanged.
 - Re-read both live ledgers immediately before any eventual Production execution; never rely on this snapshot as a substitute for final preflight.
 
 ## 3. Ordered candidate migration manifest
@@ -52,6 +53,7 @@ Run strictly in timestamp order. Each file contains its own top-level `BEGIN;` a
 | 13 | `20261214043447_availability_removal_security_definer_hardening.sql` | Moves privileged availability-removal bodies to `gms_internal` and retains public SECURITY INVOKER wrappers. **Must not proceed until the Data API exposed-schema configuration is directly verified.** |
 | 14 | `20261216092829_gms_grouped_swap_recipient_expiry_guard.sql` | Revalidates the grouped-swap parent request and every source/recipient service before accepting an offer. Requires a pending parent request and published, still-upcoming source/target services in Asia/Jakarta after ordered row locks; retains decline access and the private definer/public invoker boundary. This migration is applied and runtime-verified in Staging only; Production application remains pending. |
 | 15 | `20261217020000_gms_availability_removal_portability_and_function_acl_defaults.sql` | Makes the availability-removal mutex optional only when the helper is absent, while failing closed if either private function or its single expected source anchor is missing. Preserves mutex serialization where it exists, and tightens default EXECUTE for future postgres-owned public functions without changing existing ACLs. Tested in a rollback-only Staging transaction; not recorded in either hosted ledger. |
+| 16 | `20261218184021_gms_grouped_same_day_swap_request_context.sql` | Permits the trusted grouped-swap RPC to insert a same-day request through a transaction-scoped private context. The generic insert trigger still rejects direct same-day inserts without that exact context. Applied and rollback-fixture-verified in Staging only; Production remains unchanged. |
 
 ## 4. Mandatory preflight — before the first Production statement
 
@@ -196,9 +198,9 @@ For each migration, one at a time:
 |---|---|
 | PR #340 exact-head CI | 4/4 passed |
 | Exact-head protected Preview | READY |
-| Staging migration package represented | Migrations 1–14 recorded; migration 15 rollback-tested only; do not replay 1–14 |
+| Staging migration package represented | Migrations 1–14 and 16 recorded; migration 15 rollback-tested only; do not replay recorded migrations |
 | Production migration package | 15 versions still ahead |
-| Staging migration ledger | 115 entries through `20261217013303`; migrations 1–14 present; migration 15 not recorded |
+| Staging migration ledger | 116 entries through `20261218184021`; migrations 1–14 and 16 present; migration 15 not recorded |
 | Manual backup policy | Owner-managed manual exports; create and record a fresh release backup immediately before execution |
 | Production Data API exposed schemas | Verified by owner screenshots: `gms_internal` unchecked; `net` absent |
 | Authenticated end-to-end Preview acceptance (issues #8/#9) | Pending; both issues remain open |
