@@ -211,20 +211,7 @@ BEGIN
     RAISE EXCEPTION 'The requester service block changed. Refresh and review the complete same-day group';
   END IF;
 
-  IF EXISTS (
-    SELECT 1
-    FROM unnest(v_assignment_ids) AS selected_id
-    LEFT JOIN public.assignments a ON a.id = selected_id
-    LEFT JOIN public.schedules s ON s.id = a.schedule_id
-    WHERE a.id IS NULL
-       OR a.servant_id IS DISTINCT FROM req.requester_servant_id
-       OR s.service_date IS DISTINCT FROM v_seed_schedule.service_date
-       OR s.location_id IS DISTINCT FROM v_seed_schedule.location_id
-       OR s.status <> 'published'
-       OR (s.service_date + s.start_time) AT TIME ZONE 'Asia/Jakarta' <= pg_catalog.now()
-  ) THEN
-    RAISE EXCEPTION 'One or more services in the replacement request are no longer published or upcoming';
-  END IF;
+
 
   IF EXISTS (
     SELECT 1
