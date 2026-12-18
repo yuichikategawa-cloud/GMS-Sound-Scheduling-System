@@ -170,7 +170,7 @@ jobs:
       - name: Test post-lock scheduling eligibility clock migration contract
         run: deno test --no-lock --allow-read=supabase/migrations tests/security/postLockSchedulingEligibilityClock_test.ts
       - name: Test trusted same-day grouped swap request guard
-        run: deno test --no-lock --allow-read=supabase/migrations tests/security/groupedSameDaySwapRequestGuard_test.ts
+        run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/groupedSameDaySwapRequestGuard_test.ts
       - name: Test grouped swap migration security and ordering
         run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
       - name: Test swap and replacement D-3 cutoff migration safeguards
