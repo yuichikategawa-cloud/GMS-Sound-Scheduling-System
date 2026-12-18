@@ -5,7 +5,7 @@ const relationshipGuard = await Deno.readTextFile(
   "supabase/migrations/20261104143030_gms_serving_request_relationship_guard.sql",
 );
 const guardFix = await Deno.readTextFile(
-  "supabase/migrations/20261218171000_gms_grouped_same_day_swap_request_context.sql",
+  "supabase/migrations/20261218184021_gms_grouped_same_day_swap_request_context.sql",
 );
 
 function assert(condition: unknown, message: string): asserts condition {
