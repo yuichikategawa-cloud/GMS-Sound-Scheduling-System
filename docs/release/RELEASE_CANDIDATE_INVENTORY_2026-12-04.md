@@ -236,3 +236,12 @@ No Staging migration was applied for this audit. No Production database change, 
 - Added a Deno migration-contract test and a Staging rollback-only behavior regression using the exact two-service BSD / three-service Karawaci QA fixture. The SQL regression tests successful grouped-offer creation, complete target bundle capture, context cleanup, and rejection of a direct same-day insert without context.
 - The D-3 cutoff trigger is disabled only inside this rollback-only fixture test to keep the seeded date usable after its calendar cutoff; the transaction re-enables it and is rolled back. The D-3 cutoff continues to have its separate regression coverage.
 - Applied persistently to the existing Staging project only as ledger version `20261218184021`; Production remains untouched. The Deno migration-contract test and Staging rollback-only behavior regression passed before application, and the same rollback-only fixture passed against the installed Staging schema.
+
+
+## 2026-12-18 — grouped same-day 2-to-3 workload approval correction
+
+- Reproduced a valid two-service-to-three-service grouped swap that could be created and accepted but failed at administrator approval because the private executor’s workload guards excluded the incoming IDs instead of each servant’s outgoing IDs.
+- Added `supabase/migrations/20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql` and applied it to the existing Staging project only as ledger version `20261218191232`. The correction changes only the two retained-workload exclusions in `gms_internal.admin_execute_grouped_swap_offer(uuid)`; function owner, SECURITY DEFINER setting, search path and remaining checks were verified unchanged.
+- Added a future-date-aware SQL regression that exercises both linked Staging accounts through offer creation, complete recipient acceptance, administrator approval, assignment exchange (2 ↔ 3), final daily workload (3 and 2), two completion notifications and private-context cleanup. The fixture verifies availability, recurring availability, preferences and qualifications and is wrapped in a transaction that rolls back.
+- Applied the migration twice and ran the end-to-end approval regression in one explicit rollback-only transaction; all assertions passed. Postflight found no temporary test rows, and the D-3 trigger remains enabled.
+- Staging now has 117 migration-ledger entries through `20261218191232`. Production remains untouched. PR #340 remains Draft and unmerged. CI and the refreshed protected Preview are pending exact-head validation.

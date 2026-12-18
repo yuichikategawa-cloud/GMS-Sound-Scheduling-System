@@ -7,6 +7,12 @@ const relationshipGuard = await Deno.readTextFile(
 const guardFix = await Deno.readTextFile(
   "supabase/migrations/20261218184021_gms_grouped_same_day_swap_request_context.sql",
 );
+const workloadFix = await Deno.readTextFile(
+  "supabase/migrations/20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql",
+);
+const workloadRegression = await Deno.readTextFile(
+  "supabase/tests/grouped_same_day_swap_workload_approval.sql",
+);
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -93,4 +99,40 @@ Deno.test("grouped creator sets and clears context around only its serving-reque
     guardFix.includes("v_has_insert_context OR v_has_cleanup_context"),
     "The migration must fail closed on a partial context patch.",
   );
+});
+
+Deno.test("same-day grouped swap workload counts exclude each servant's outgoing block", () => {
+  assert(
+    workloadFix.includes("v_requester_new text := $requester_new$") &&
+      workloadFix.includes("AND a.id<>ALL(v_source_ids)"),
+    "Requester workload must exclude the requester’s outgoing source assignments.",
+  );
+  assert(
+    workloadFix.includes("v_recipient_new text := $recipient_new$") &&
+      workloadFix.includes("AND a.id<>ALL(v_offer.selected_assignment_ids)"),
+    "Recipient workload must exclude the recipient’s outgoing selected assignments.",
+  );
+  assert(
+    workloadFix.includes("ELSIF v_req_old_pos=0 AND v_rec_old_pos=0"),
+    "The forward migration must be safe to execute again after its exact patch is installed.",
+  );
+
+  for (const fragment of [
+    "public.create_grouped_swap_offer(",
+    "public.respond_grouped_swap_offer(",
+    "public.admin_execute_grouped_swap_offer(",
+    "generate_series(current_date+8,current_date+180,interval '1 day')",
+    "public.gms_availability_rule_matches(r,d::date)",
+    "public.gms_servant_matches_preferences(",
+    "Final service workloads are not three for the requester and two for the recipient",
+    "'grouped-swap-target:'||v_offer_id::text",
+    "'grouped-swap-requester:'||v_offer_id::text",
+    "gms_internal.grouped_swap_request_context",
+    "gms_internal.assignment_operation_context",
+  ]) {
+    assert(
+      workloadRegression.includes(fragment),
+      "The rollback-only 2-to-3 approval regression must cover: " + fragment,
+    );
+  }
 });
