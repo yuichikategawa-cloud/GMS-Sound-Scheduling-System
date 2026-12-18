@@ -289,8 +289,8 @@ jobs:
           trap 'rm -f "$test_sql"' EXIT
           {
             printf 'BEGIN;\n'
-            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218171000_gms_grouped_same_day_swap_request_context.sql
-            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218171000_gms_grouped_same_day_swap_request_context.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218184021_gms_grouped_same_day_swap_request_context.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218184021_gms_grouped_same_day_swap_request_context.sql
             cat supabase/tests/grouped_same_day_swap_request_guard.sql
             printf 'ROLLBACK;\n'
           } > "$test_sql"
