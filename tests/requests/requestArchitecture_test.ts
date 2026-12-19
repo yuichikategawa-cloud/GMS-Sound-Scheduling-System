@@ -76,11 +76,12 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
 });
 
 Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", async () => {
-  const [app, scheduleWorkspace, scheduleDisplay, migration] = await Promise.all([
+  const [app, scheduleWorkspace, scheduleDisplay, migration, reminderMigration] = await Promise.all([
     readRepoFile("src/App.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
     readRepoFile("supabase/migrations/20261123091740_gms_production_parity_release_bundle_20261123.sql"),
+    readRepoFile("supabase/migrations/20261121190000_gms_scheduling_experience_overhaul.sql"),
   ]);
 
   assert(!app.includes("useAssignmentConfirmationActions") &&
@@ -116,14 +117,14 @@ Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", as
     migration.includes("REVOKE ALL ON FUNCTION public.auto_confirm_d1_assignments()") &&
     !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments()"),
     "The D-1 confirmation routine must be unavailable to client roles.");
-  assert(migration.includes("CREATE OR REPLACE FUNCTION public.gms_generate_daily_serving_reminders()") &&
-    !migration.includes("confirmation_reminder") &&
-    !migration.includes("Please confirm tomorrow"),
-    "Daily reminders must not ask servants to confirm tomorrow's assignment after the D-1 policy is restored.");
-  assert(migration.includes("'profile_verification_reminder'") &&
-    migration.includes("'availability_deadline'") &&
-    migration.includes("interval '30 days'"),
-    "Retiring H-1 assignment reminders must preserve profile, availability deadline, and notification retention behavior.");
+  assert(reminderMigration.includes("CREATE OR REPLACE FUNCTION public.gms_generate_daily_serving_reminders()") &&
+    !reminderMigration.includes("confirmation_reminder") &&
+    !reminderMigration.includes("Please confirm tomorrow"),
+    "Daily reminders must not ask servants to confirm tomorrow's assignment.");
+  assert(reminderMigration.includes("'profile_verification_reminder'") &&
+    reminderMigration.includes("'availability_deadline'") &&
+    reminderMigration.includes("interval '30 days'"),
+    "Daily reminder migration must preserve profile, availability deadline, and notification retention behavior.");
   assert(migration.includes("ALTER FUNCTION public.auto_confirm_d1_assignments() OWNER TO postgres") &&
     migration.includes("REVOKE ALL ON FUNCTION public.auto_confirm_d1_assignments()") &&
     !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments() TO anon") &&
