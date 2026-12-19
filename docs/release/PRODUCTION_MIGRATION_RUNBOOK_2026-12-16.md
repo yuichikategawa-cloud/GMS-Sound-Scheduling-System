@@ -84,16 +84,17 @@ This satisfies the required exclusion gate for both internal schemas. Keep `gms_
 
 Database schema USAGE/EXECUTE privileges are a separate PostgreSQL layer. Authenticated/service roles may still need `gms_internal` for SECURITY INVOKER wrappers, and Supabase's platform-managed `pg_net` event trigger grants access to `net`; neither fact overrides the verified Data API exclusion. Do not revoke those privileges ad hoc or relocate/reinstall `pg_net` as part of this release.
 
-### Current Supabase security-advisor comparison (2026-12-17)
+### Current Supabase security-advisor comparison (2026-12-19)
 
-Read-only `get_issues(type='security', severity='warning')` comparisons and catalog checks show:
+Fresh read-only `get_advisors(type='security')` checks on 2026-12-19 show:
 
-- **Production:** Auth leaked-password protection disabled (one warning); two authenticated-callable public SECURITY DEFINER availability-removal RPCs (one warning group, two affected functions); `pg_net` installed in `public` (one extension warning). No critical security issue was returned by this warning-threshold scan.
-- **Staging:** the two availability-removal SECURITY DEFINER findings are absent. Catalog state matches the intended migration-13 boundary: private `gms_internal` implementations are SECURITY DEFINER; public functions with the same signatures are SECURITY INVOKER; both expose authenticated EXECUTE and deny anon EXECUTE. This is direct evidence that migration 13 removes the specific public-function lint finding on Staging.
+- **Production:** three warning categories, four affected findings: leaked-password protection disabled (one); two authenticated-callable public SECURITY DEFINER availability-removal RPCs (two functions); and `pg_net` installed in `public` (one extension warning). No critical-level finding was returned by this advisor scan.
+- **Staging:** the two availability-removal SECURITY DEFINER findings and the `pg_net`-in-public warning are absent. Its only warning is leaked-password protection disabled (one). Catalog state matches the intended migration-13 boundary: private `gms_internal` implementations are SECURITY DEFINER; public functions with the same signatures are SECURITY INVOKER; both expose authenticated EXECUTE and deny anon EXECUTE.
+- **Migration 13 remains the candidate fix for the two Production availability-removal findings.** The corresponding Staging result is evidence that the candidate removes those specific warnings there; it does not authorize Production execution.
 - **The remaining `pg_net` warning is a known, separately deferred parity difference.** Both projects have `pg_net` version `0.20.4`; `pg_extension.extnamespace` is `public` in Production and `extensions` in Staging, while the extension member functions reside in `net` in both. The existing `docs/release/PRODUCTION_PARITY_RELEASE_RUNBOOK_2026-11-23.md` records version 0.20.4 as non-relocatable and says moving it requires extension replacement/reinstallation. Do not relocate or reinstall it as part of this release; instead, ensure `net` is excluded from the Data API.
 - **Leaked-password protection is an accepted plan limitation, not a release action.** The owner confirmed this feature requires a paid Supabase tier and is unavailable under the current plan. It is disabled in both environments; do not change Auth settings or block this release on it.
-- Informational RLS-enabled/no-policy findings relate to `gms_internal.assignment_operation_context` and `public.serving_push_queue`; the prior parity runbook records these as deliberate service-only/private tables without anon/authenticated table privileges. Do not add permissive policies.
-- The Production security scan therefore has one migration-13-specific warning group that is absent in Staging, plus the known `pg_net` namespace warning and the accepted paid-feature limitation for leaked-password protection. The hosted Data API exclusion gate is now owner-verified for Production.
+- Both projects report the same two informational RLS-enabled/no-policy findings: `gms_internal.assignment_operation_context` and `public.serving_push_queue`. The prior parity runbook records these as deliberate service-only/private tables without anon/authenticated table privileges. Do not add permissive policies.
+- Re-run the advisors and catalog checks during the final Production preflight. This snapshot is a readiness record, not proof that the warnings cannot change before release.
 
 ## 5. Execution and per-migration checkpoints — only after approval
 
