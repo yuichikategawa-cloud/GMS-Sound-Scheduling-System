@@ -121,10 +121,12 @@ Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", as
     migration.includes("'availability_deadline'") &&
     migration.includes("interval '30 days'"),
     "Retiring H-1 assignment reminders must preserve profile, availability deadline, and notification retention behavior.");
-  assert(migration.includes("REVOKE ALL ON FUNCTION public.auto_confirm_d1_assignments()") &&
-    migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments() TO postgres") &&
-    !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments() TO authenticated"),
-    "The D-1 job function must remain unavailable to API roles and callable by its owner.");
+  assert(migration.includes("ALTER FUNCTION public.auto_confirm_d1_assignments() OWNER TO postgres") &&
+    migration.includes("REVOKE ALL ON FUNCTION public.auto_confirm_d1_assignments()") &&
+    !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments() TO anon") &&
+    !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments() TO authenticated") &&
+    !migration.includes("GRANT EXECUTE ON FUNCTION public.auto_confirm_d1_assignments() TO service_role"),
+    "The D-1 job function must remain postgres-owned and unavailable to API roles.");
 });
 
 
