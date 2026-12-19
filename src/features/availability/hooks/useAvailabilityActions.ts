@@ -66,6 +66,9 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
         service_date: String(formData.get("service_date")),
         status: statusValue as AvailabilityStatus,
         notes: String(formData.get("notes") || "").trim(),
+        // A single-date edit leaves its original bulk submission and gets its
+        // own notification rather than being swallowed by the old batch key.
+        submission_group_id: null,
       };
       if (!isAdmin && deadline && todayInJakarta() > deadline) {
         setMessage("The availability submission deadline (" + fmtDate(deadline) + ") has passed. Please contact the administrator if you need to change your availability.");
@@ -124,10 +127,15 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
       setLoading(true);
       setMessage("");
       try {
-        const { error } = await upsertAvailabilityRecords(client, rows);
+        const submissionGroupId = crypto.randomUUID();
+        const groupedRows = rows.map(row => ({
+          ...row,
+          submission_group_id: submissionGroupId,
+        }));
+        const { error } = await upsertAvailabilityRecords(client, groupedRows);
         if (error) throw error;
         await loadData();
-        setMessage(rows.length + " availability record(s) saved.");
+        setMessage(rows.length + " availability record(s) saved as one submission.");
         return true;
       } catch (error) {
         setMessage(errorText(error));

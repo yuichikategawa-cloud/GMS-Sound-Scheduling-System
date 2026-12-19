@@ -3464,3 +3464,147 @@
     white-space:normal;
   }
 }
+
+
+/* Personal schedule summary — balanced desktop dashboard layout. */
+@media(min-width:601px){
+  .my-schedule-summary{
+    grid-template-columns:minmax(260px,.9fr) minmax(0,2.1fr);
+    gap:14px;
+    align-items:stretch;
+  }
+  .my-days-card{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto 1fr;
+    align-content:stretch;
+    gap:18px;
+    min-height:190px;
+    padding:20px 22px;
+    background:#faf9ff;
+    border-color:#e7e3f5;
+  }
+  .my-days-card-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-width:0;
+  }
+  .my-days-card .my-schedule-label{
+    min-width:0;
+    font-size:10px;
+    letter-spacing:.09em;
+  }
+  .my-days-card .my-days-slide-stage{
+    align-self:center;
+    grid-column:1;
+    width:100%;
+    padding-right:0;
+  }
+  .my-days-card .my-days-slide{
+    column-gap:15px;
+  }
+  .my-days-card .my-days-slide strong{
+    font-size:46px;
+    line-height:1;
+  }
+  .my-days-card .my-days-slide small{
+    max-width:230px;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .my-next-card{
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    gap:14px;
+    padding:19px 21px;
+  }
+  .my-next-card-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px 16px;
+  }
+  .my-next-heading{
+    min-width:0;
+    font-size:15px;
+  }
+  .my-next-date{
+    margin:0;
+    padding:6px 11px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:var(--surface-muted,#f5f6fa);
+    color:var(--ink);
+    font-size:12px;
+    font-weight:750;
+    line-height:1.25;
+    white-space:nowrap;
+  }
+  .my-next-day-group{
+    gap:9px;
+    margin-top:0;
+  }
+  .my-next-location-label{
+    display:block;
+    width:fit-content;
+    max-width:100%;
+    padding:5px 10px;
+    border-radius:7px;
+    background:color-mix(in srgb,var(--church-band,#9d6686) 10%,#fff);
+    font-size:11px;
+    line-height:1.3;
+  }
+  .my-next-services-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
+    gap:9px;
+    min-width:0;
+  }
+  .my-next-services-grid .my-next-service{
+    min-width:0;
+    min-height:72px;
+    align-content:center;
+    padding:10px 12px;
+  }
+}
+@media(max-width:600px){
+  .my-next-card-header{
+    display:block;
+  }
+  .my-next-date{
+    margin-top:10px;
+  }
+  .my-next-services-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+  }
+  .my-next-location-label{
+    width:fit-content;
+    max-width:100%;
+  }
+  .my-days-card-heading{
+    grid-column:1 / -1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+}
+:root[data-theme="dark"] .my-days-card{
+  background:#20213b!important;
+  border-color:#414368!important;
+}
+:root[data-theme="dark"] .my-next-date{
+  background:#26354c;
+  border-color:#40516d;
+  color:#edf2ff;
+}
+:root[data-theme="dark"] .my-next-location-label{
+  background:color-mix(in srgb,var(--church-band,#9d6686) 24%,#202f46);
+  color:#f2f6fc;
+}

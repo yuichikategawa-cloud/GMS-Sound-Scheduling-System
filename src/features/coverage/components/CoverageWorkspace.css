@@ -41,3 +41,10 @@
 :root[data-theme="dark"] .coverage-case-warning{background:#382e20;border-color:#70552c;color:#f0d39f}
 :root[data-theme="dark"] .coverage-open-count,:root[data-theme="dark"] .coverage-status{background:#3b3021;color:#f0c27a}
 @media(max-width:760px){.coverage-heading{align-items:flex-start}.coverage-case-card{padding:12px}.coverage-case-heading{align-items:flex-start}.coverage-status{font-size:0;padding:7px}.coverage-status svg{width:15px;height:15px}.coverage-candidate{flex-wrap:wrap}.coverage-candidate-info{flex-basis:calc(100% - 44px)}.coverage-assign-button{margin-left:33px}}
+
+/* Replacement request detail hierarchy: keep the service bundle readable at a glance. */
+.coverage-case-context{grid-template-columns:minmax(0,1fr);width:100%;box-sizing:border-box;line-height:1.65;gap:6px}
+.coverage-case-context>span{min-width:0;overflow-wrap:anywhere}
+.coverage-case-context>span:last-child{padding-top:7px;border-top:1px solid var(--border,#e3e7f0)}
+.coverage-case-title h3{overflow-wrap:anywhere}
+.coverage-case-card{width:100%;min-width:0;box-sizing:border-box}

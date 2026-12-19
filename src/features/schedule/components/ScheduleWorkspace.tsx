@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
 import "./ScheduleWorkspace.css";
+import "./ScheduleWorkspace-MyDaysCarousel.css";
 import type { Location, ScheduleView, Servant } from "../../../types";
 import type { ScheduleWorkspaceState } from "../hooks/useScheduleWorkspace";
 import type { MonthlyPlanApplyInput } from "../services/schedulePersistence";
@@ -77,7 +78,7 @@ export default function ScheduleWorkspace({
     serviceFilter, setServiceFilter,
     fromDate, setFromDate,
     toDate, setToDate,
-    upcomingUniqueServingDays, nextMonthLabel, nextMySchedule, myUpcomingSchedules,
+    currentJakartaDate, myPublishedSchedules, nextMySchedule, myUpcomingSchedules,
     dailyGroups, calendarSections
   } = workspace;
   const clearFilters = () => {
@@ -91,7 +92,7 @@ export default function ScheduleWorkspace({
   return (
     <Suspense fallback={<div className="workspace-loading"><span className="spinner" aria-hidden="true"/>Loading schedule tools…</div>}>
     <>
-      {!isAdmin && <MyScheduleSummary upcomingUniqueServingDays={upcomingUniqueServingDays} nextMonthLabel={nextMonthLabel} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
+      {!isAdmin && <MyScheduleSummary publishedSchedules={myPublishedSchedules} currentJakartaDate={currentJakartaDate} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
       {!isAdmin && <MyUpcomingAssignments items={myUpcomingSchedules} servantId={myServant?.id ?? ""} onRequest={onSubmitServingRequest}/>}
       {isAdmin ? (
         <>

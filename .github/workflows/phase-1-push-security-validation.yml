@@ -99,6 +99,10 @@ jobs:
         run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
       - name: Test complete same-day assignment block swap eligibility
         run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
+      - name: Test current-month upcoming serving-day summary
+        run: deno test --no-lock tests/schedule/currentMonthServingDays_test.ts
+      - name: Test same-church same-day swap and grouped replacement migrations
+        run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/sameDaySwapSameChurchMigration_test.ts
       - name: Test Production compatibility of exact-date availability migration
         run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
       - name: Test weekend schedule generation
@@ -131,8 +135,12 @@ jobs:
         run: deno test --no-lock tests/availability/availabilityInputValidation_test.ts
       - name: Test availability persistence operations
         run: deno test --no-lock tests/availability/availabilityPersistence_test.ts
+      - name: Test compact grouped availability overview
+        run: deno test --no-lock tests/availability/availabilityOverviewGroups_test.ts
       - name: Test availability removal migration security and workflow
         run: deno test --no-lock --allow-read=supabase/migrations tests/availability/availabilityRemovalMigration_test.ts
+      - name: Test availability-removal portability and future function ACL defaults
+        run: deno test --no-lock --allow-read=supabase/migrations tests/security/availabilityRemovalPortability_test.ts
       - name: Test Availability data loading
         run: deno test --no-lock tests/availability/availabilityData_test.ts
       - name: Test Availability and Requests feature boundaries
@@ -155,6 +163,14 @@ jobs:
         run: deno test --no-lock tests/requests/requestData_test.ts
       - name: Test serving request persistence operations
         run: deno test --no-lock tests/requests/requestPersistence_test.ts
+      - name: Test full-bundle replacement candidate eligibility and monthly workload
+        run: deno test --no-lock tests/coverage/coverCandidates_test.ts
+      - name: Test final full-bundle replacement approval guardrails
+        run: deno test --no-lock --allow-read=supabase/migrations tests/requests/replacementApprovalGuardrailsMigration_test.ts
+      - name: Test post-lock scheduling eligibility clock migration contract
+        run: deno test --no-lock --allow-read=supabase/migrations tests/security/postLockSchedulingEligibilityClock_test.ts
+      - name: Test trusted same-day grouped swap request guard
+        run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/groupedSameDaySwapRequestGuard_test.ts
       - name: Test grouped swap migration security and ordering
         run: deno test --no-lock --allow-read=supabase/migrations tests/requests/groupedSwapOfferMigration_test.ts
       - name: Test swap and replacement D-3 cutoff migration safeguards
@@ -249,8 +265,54 @@ jobs:
             END IF;
           END
           \$schema_check\$;";
+      - name: Run rollback-only post-lock scheduling eligibility clock migration regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_sql="$(mktemp)"
+          trap 'rm -f "$test_sql"' EXIT
+          {
+            printf 'BEGIN;\n'
+            cat supabase/tests/post_lock_scheduling_eligibility_clock_prepare.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218014500_gms_post_lock_scheduling_eligibility_clock.sql
+            cat supabase/tests/post_lock_scheduling_eligibility_clock.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218014500_gms_post_lock_scheduling_eligibility_clock.sql
+            cat supabase/tests/post_lock_scheduling_eligibility_clock.sql
+            printf 'ROLLBACK;\n'
+          } > "$test_sql"
+          psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file "$test_sql"
+      - name: Run rollback-only same-day grouped swap request guard regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_sql="$(mktemp)"
+          trap 'rm -f "$test_sql"' EXIT
+          {
+            printf 'BEGIN;\n'
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218184021_gms_grouped_same_day_swap_request_context.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218184021_gms_grouped_same_day_swap_request_context.sql
+            cat supabase/tests/grouped_same_day_swap_request_guard.sql
+            printf 'ROLLBACK;\n'
+          } > "$test_sql"
+          psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file "$test_sql"
+      - name: Run rollback-only two-to-three service grouped swap approval regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_sql="$(mktemp)"
+          trap 'rm -f "$test_sql"' EXIT
+          {
+            printf '%s\n' 'BEGIN;'
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql
+            cat supabase/tests/grouped_same_day_swap_workload_approval.sql
+            printf '%s\n' 'ROLLBACK;'
+          } > "$test_sql"
+          psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file "$test_sql"
       - name: Run rollback-only public SECURITY DEFINER wrapper regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/public_security_definer_wrappers.sql
+      - name: Run rollback-only availability-removal RPC hardening regression
+        run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/availability_removal_security_definer_hardening.sql
       - name: Run rollback-only assignment-confirmation notification idempotency regression
         run: psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/assignment_confirmation_notification_idempotency.sql
       - name: Run rollback-only bulk-assignment pending-request guard regression

@@ -82,7 +82,7 @@ Deno.test("Availability overview presents date records, recurring restrictions, 
     workspace.includes('dateFilter?"Recurring restrictions on "+fmtDate(dateFilter):"Recurring restrictions"') &&
     workspace.includes("<h3>Serving preferences & eligibility</h3>"),
     "The overview must show all three availability data categories separately.");
-  assert(workspace.includes("{rows.length}") && workspace.includes("{visibleRules.length}") &&
+  assert(workspace.includes("{overviewGroups.length}") && workspace.includes("{visibleRules.length}") &&
     workspace.includes("{visiblePreferences.length}"),
     "The overview must show independent counts for all three categories.");
   assert(workspace.includes('dateFilter?"No date-specific submissions for "+fmtDate(dateFilter)+".":"No upcoming date-specific submissions yet."') &&
@@ -104,8 +104,9 @@ Deno.test("Availability date filter scopes date submissions and recurring rules 
   assert(workspace.includes('a.is_recurring&&a.service_date===dateFilter') &&
     workspace.includes('const visibleRules=ownRules.filter(rule=>!dateFilter'),
     "A selected date must filter recurring restrictions to rules that apply on that date.");
-  assert(workspace.includes('dateFilter?a.service_date===dateFilter:a.service_date>=today()'),
-    "A selected date must show exact-date submissions, including past dates.");
+  assert(workspace.includes("(dateFilter||a.service_date>=today())") &&
+    workspace.includes("groupAvailabilityOverviewRows(eligibleRows,dateFilter)"),
+    "A selected date must include its exact-date submission groups, including past dates, while retaining all other dates within a matching bulk submission.");
   assert(workspace.includes("Serving preferences remain visible as general eligibility rules."),
     "The date filter must explain why general serving preferences remain visible.");
   assert(workspace.includes("availability-deadline-error") &&
@@ -194,4 +195,32 @@ Deno.test("Availability entry mode switch stays content-sized on mobile", async 
     styles.includes(".availability-form-panel .availability-mode-switch button{") &&
     styles.includes("white-space:nowrap;"),
     "Mobile mode labels must remain on one line with touch-sized controls.");
+});
+
+
+Deno.test("bulk availability servant checkboxes keep a fixed non-shrinking mobile hit area", async () => {
+  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  const pickerStart = styles.indexOf(".bulk-servant-picker .bulk-servant-list label{");
+  const inputStart = styles.indexOf('.bulk-servant-picker .bulk-servant-list input[type="checkbox"]{');
+  const inputEnd = styles.indexOf("\n}", inputStart);
+  assert(pickerStart >= 0 && inputStart > pickerStart && inputEnd > inputStart,
+    "The servant picker must have dedicated label and checkbox layout rules.");
+
+  const labelRule = styles.slice(pickerStart, styles.indexOf("\n}", pickerStart));
+  const inputRule = styles.slice(inputStart, inputEnd);
+  assert(labelRule.includes("grid-template-columns:20px minmax(0,1fr)") &&
+    labelRule.includes("align-items:center") &&
+    labelRule.includes("overflow-wrap:anywhere"),
+    "Servant names must use a fixed checkbox column and wrap in the remaining space.");
+  for (const dimension of [
+    "width:20px!important",
+    "height:20px!important",
+    "min-width:20px!important",
+    "min-height:20px!important",
+    "max-width:20px!important",
+    "max-height:20px!important",
+    "flex:none!important",
+  ]) {
+    assert(inputRule.includes(dimension), "Mobile servant checkboxes must retain " + dimension + ".");
+  }
 });

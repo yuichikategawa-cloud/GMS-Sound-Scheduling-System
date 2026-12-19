@@ -356,3 +356,190 @@ Deno.test("Calendar date headers have clear visual hierarchy in both themes", as
     styles.includes("color:#cbd8eb!important;"),
     "Dark-mode date text must use contrasting champagne gold while service counts stay secondary.");
 });
+
+
+Deno.test("personal serving-day summary uses an accessible vertical month stack without changing assignment details", async () => {
+  const [display, hook, workspace, carouselStyles, summaryStyles] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useScheduleWorkspace.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-MyDaysCarousel.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+  ]);
+
+  const summaryStart = display.indexOf("export function MyScheduleSummary(");
+  const summaryEnd = display.indexOf("\nexport function DailySummary", summaryStart);
+  const summary = display.slice(summaryStart, summaryEnd);
+  assert(display.includes("getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate)") &&
+    display.includes("countUpcomingUniqueServingDaysForMonth(") &&
+    display.includes("onTouchStart=") && display.includes("onTouchEnd=") &&
+    display.includes("const deltaY = start.y - touch.clientY") &&
+    display.includes("Math.abs(deltaY) < Math.abs(deltaX) * 1.2") &&
+    display.includes("moveMonth(deltaY > 0 ? 1 : -1, true)") &&
+    display.includes("Swipe up for the next month or down for the previous month.") &&
+    display.includes("my-days-slide-stage"),
+    "The personal summary must preserve monthly unique-day counting and use a vertical, direction-aware touch gesture.");
+
+  assert(summary.includes("my-days-swipe-indicator") &&
+    summary.includes("showMonthSwipeIndicator") &&
+    summary.includes("onTouchMove=") &&
+    summary.includes("setShowMonthSwipeIndicator(true)") &&
+    summary.includes("window.clearTimeout(indicatorHideTimer.current)") &&
+    summary.includes('event.key === "ArrowUp"') &&
+    summary.includes('event.key === "ArrowDown"') &&
+    summary.includes("tabIndex={0}") &&
+    summary.includes("window.setTimeout(() =>") &&
+    summary.includes("}, 900);") &&
+    summary.includes("hideMonthSwipeIndicator()") &&
+    summary.includes('aria-hidden="true"') &&
+    !summary.includes("my-days-month-pagination") &&
+    !summary.includes("<nav"),
+    "The month position dots must be decorative, appear during a vertical swipe, and hide automatically after the gesture finishes.");
+
+  assert(hook.includes("getMyPublishedSchedules(schedules, myServantId)") &&
+    hook.includes("currentJakartaDate, nextMySchedule") &&
+    workspace.includes("publishedSchedules={myPublishedSchedules}") &&
+    workspace.includes("currentJakartaDate={currentJakartaDate}") &&
+    workspace.includes('import "./ScheduleWorkspace-MyDaysCarousel.css";'),
+    "The summary must use only the signed-in servant's published schedules and the current Jakarta date.");
+
+  assert(summary.includes('className="my-days-desktop-controls"') &&
+    summary.includes('role="group" aria-label="Browse months"') &&
+    summary.includes('aria-label="Next month"') &&
+    summary.includes('aria-label="Previous month"') &&
+    summary.includes("disabled={activeMonthIndex >= availableMonths.length - 1}") &&
+    summary.includes("disabled={activeMonthIndex === 0}"),
+    "Desktop users must have visible, accessible month controls with correct first/last-month disabled states.");
+
+  assert(summary.includes('<div className="my-next-card"') &&
+    summary.includes('className="my-next-card-header"') &&
+    summary.includes('className="my-next-heading"') &&
+    summary.includes('className="my-next-date"') &&
+    summary.includes('className="my-next-services-grid"') &&
+    summary.includes('className="my-next-location-label church-identity-label"') &&
+    summary.includes("upcoming.filter(item=>item.location_id===location.id)") &&
+    summary.includes("Your role:") &&
+    summary.includes("shortTime(item.start_time)") &&
+    summary.includes("shortTime(item.end_time)"),
+    "The redesigned next-assignment panel must retain its date, church, service, time, and role details in a responsive service grid.");
+
+
+  const cardRule = carouselStyles.match(/\.my-days-card\{([^}]*)\}/)?.[1] ?? "";
+  assert(cardRule.includes("position:relative") && cardRule.includes("touch-action:pan-x") &&
+    !/padding|margin|grid-template|align-content|gap/.test(cardRule),
+    "The swipe surface must capture vertical gestures without changing the summary card's spacing or dimensions.");
+
+  assert(carouselStyles.includes(".my-days-desktop-controls{") &&
+    carouselStyles.includes(".my-days-desktop-controls>span{") &&
+    carouselStyles.includes(".my-days-desktop-controls button{") &&
+    carouselStyles.includes("display:flex") &&
+    carouselStyles.includes("button:focus-visible") &&
+    carouselStyles.includes("button:disabled") &&
+    carouselStyles.includes("@media(max-width:600px)") &&
+    carouselStyles.includes("display:none"),
+    "Visible desktop month controls must be keyboard accessible, show disabled boundaries, and stay out of the mobile swipe design.");
+
+
+  assert(carouselStyles.includes(".my-days-swipe-indicator{") &&
+    carouselStyles.includes("position:absolute") &&
+    carouselStyles.includes("right:12px") &&
+    carouselStyles.includes("flex-direction:column") &&
+    carouselStyles.includes("pointer-events:none") &&
+    carouselStyles.includes("opacity:0") &&
+    carouselStyles.includes("visibility:hidden") &&
+    carouselStyles.includes(".my-days-swipe-indicator.visible{") &&
+    carouselStyles.includes("opacity:1") &&
+    carouselStyles.includes(".my-days-swipe-dot.active{"),
+    "The two-dot stack indicator must sit vertically at the card right edge, remain non-interactive, and be hidden when idle.");
+
+  assert(carouselStyles.includes("grid-column:1 / -1") &&
+    carouselStyles.includes("overflow-wrap:break-word") &&
+    carouselStyles.includes("white-space:normal") &&
+    carouselStyles.includes("padding-right:20px"),
+    "The month label must wrap naturally with right-side space reserved so transient dots never cover the text.");
+
+  assert(summaryStyles.includes("@media(min-width:601px)") &&
+    summaryStyles.includes("grid-template-columns:minmax(260px,.9fr) minmax(0,2.1fr)") &&
+    summaryStyles.includes(".my-next-card-header{") &&
+    summaryStyles.includes(".my-next-services-grid{") &&
+    summaryStyles.includes("grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))") &&
+    summaryStyles.includes("@media(max-width:600px)") &&
+    summaryStyles.includes("grid-template-columns:minmax(0,1fr)"),
+    "Desktop summary cards must use balanced proportions, compact multi-column services and a stacked mobile fallback.");
+});
+
+
+Deno.test("servant schedule cards disable swap and replacement after the D-3 deadline", async () => {
+  const [display, requestActions] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/requests/hooks/useRequestActions.ts", import.meta.url)),
+  ]);
+
+  const cardStart = display.indexOf("export function ScheduleCard(");
+  const cardEnd = display.indexOf("\n}", cardStart);
+  assert(cardStart >= 0 && cardEnd > cardStart, "The shared ScheduleCard component must remain present.");
+  const card = display.slice(cardStart, cardEnd);
+
+  assert(card.includes("const serviceUpcoming=isScheduleUpcoming(item.service_date,item.start_time)") &&
+    card.includes("const requestWindowOpen=isServingRequestWithinCutoff(item.service_date)"),
+    "ScheduleCard must evaluate both the actual Jakarta service start and the D-3 request cutoff.");
+  assert(card.includes("serviceUpcoming&&") &&
+    (card.match(/disabled={!requestWindowOpen}/g) ?? []).length === 2 &&
+    card.includes("Request window closed · Deadline:") &&
+    card.includes("servingRequestDeadlineDate(item.service_date)"),
+    "Future schedule cards must disable both request actions after D-3 and show the exact deadline instead of leaving misleading active controls.");
+
+  assert(requestActions.includes("if (!isScheduleUpcoming(schedule.service_date, schedule.start_time))") &&
+    requestActions.includes("if (!isServingRequestWithinCutoff(schedule.service_date))"),
+    "The action handler must continue to reject stale requests independently of the disabled UI controls.");
+});
+
+
+Deno.test("service-template save validates input, preserves admin authorization, and reports persistence outcomes", async () => {
+  const [panels, actions, persistence, styles] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useScheduleActions.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/services/schedulePersistence.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
+  ]);
+
+  const formStart = panels.indexOf('<form className="new-template-form"');
+  const formEnd = panels.indexOf("</form>", formStart);
+  assert(formStart >= 0 && formEnd > formStart, "The schedule setup must retain its dedicated service-template form.");
+  const form = panels.slice(formStart, formEnd);
+
+  for (const fragment of [
+    "if(!newName.trim())",
+    "if(!newLocation)",
+    "if(newStart>=newEnd)",
+    "setSavingTemplate(true)",
+    "await onAddTemplate(newLocation,newDay,newName.trim(),newStart,newEnd)",
+    "catch(error)",
+    "setFormError(error instanceof Error?",
+    "finally{",
+    "setSavingTemplate(false)",
+    'role="alert"',
+  ]) {
+    assert(form.includes(fragment), "The service-template form must retain its validation and feedback contract: " + fragment);
+  }
+
+  assert(actions.includes('if (!client || !isAdmin) throw new Error("Only an administrator with an active session can save service templates.")') &&
+    actions.includes("!Number.isInteger(day) || ![0, 6].includes(day)") &&
+    actions.includes("if (error) throw error;") &&
+    actions.includes("await loadData();") &&
+    actions.includes("template saved. Select it above to generate future weekends."),
+    "The Schedule action hook must enforce admin-only writes, validate weekend/time payloads, surface errors, and refresh after success.");
+
+  assert(persistence.includes('client.from("service_templates").upsert(payload, {') &&
+    persistence.includes('onConflict: "location_id,day_of_week,service_name"'),
+    "Service-template persistence must preserve the existing table and conflict-key contract.");
+
+  const mobile = styles.slice(styles.indexOf("/* Final mobile layout: keep the two selection actions side by side"));
+  assert(mobile.includes("@media (max-width: 760px)") &&
+    mobile.includes("grid-template-columns: repeat(2, minmax(0, 1fr))") &&
+    mobile.includes(".template-picker-head > .clear-btn") &&
+    mobile.includes("min-height: 48px") &&
+    mobile.includes("text-align: center") &&
+    mobile.includes(':root[data-theme="dark"] .template-picker-head > .clear-btn'),
+    "The mobile template selection actions must remain side by side, touch-sized, outlined, centered, and readable in dark mode.");
+});
