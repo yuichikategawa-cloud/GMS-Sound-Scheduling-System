@@ -9,15 +9,15 @@
 | GitHub repository | `yuichikategawa-cloud/GMS-Sound-Scheduling-System` |
 | Release PR | #340 — open, Draft, unmerged |
 | Release branch | `release/2026-12-04` |
-| Latest fully validated PR head | `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5` (application/test source head `d985f602d124f66660e0e2318e59e70d64f6dfbf`; remaining commit is documentation-only) |
-| Release PR status | #340 remains open, Draft, unmerged; fetch live head again before execution |
+| Latest fully validated PR head | `d376af887ba0fafc9549c7867018ba0e7568b1ec` (all four required workflows passed on this exact head; changes after the Preview build at `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5` are documentation-only) |
+| Release PR status | #340 remains open, Draft, unmerged. Owner-confirmed authenticated Staging Preview acceptance was recorded on 2026-12-19; this does not authorize Production action. Fetch the live head again before execution. |
 | Production main baseline | `15edd1d9fb5c799247616a0521258e34c9d67101` |
 | Production Supabase project | `zqpmzvhudxprzdfijrtu` |
 | Staging Supabase project | `uurgomjrsvzfmcpsnitu` |
 | Protected Preview — refreshed and READY | https://gms-sound-scheduling-system-pdhwglpcc-mike-s6.vercel.app |
 | Preview deployment | `dpl_B89ejoLcnzYpon5RbaVteu84Jagv` — **READY**, target Preview, branch `release/2026-12-04`, built from PR head `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`; the D-1 UI-copy correction is included. Deployment URL: https://gms-sound-scheduling-system-pdhwglpcc-mike-s6.vercel.app. Branch alias: https://gms-sound-scheduling-system-git-release-2026-12-04-mike-s6.vercel.app. Project SSO protection is enabled. |
 
-The four required GitHub Actions workflows passed on exact PR head 43d7ddd52dde710e02dd33fb71bb020dc11d5cf5: Phase 1 run 50434830566, Staging QA run 50434830552, Production branch validation run 50434830549, and Monthly Smart Scheduler run 50434830556. Phase 1 passed Deno 77/77, rollback-only Staging SQL 26/26, and frontend 8/8. The application/test source correction is at d985f602d124f66660e0e2318e59e70d64f6dfbf; the later commits were documentation-only. This establishes repository/CI validation, not authenticated Preview QA or Production migration authorization.
+The four required GitHub Actions workflows passed on current PR head `d376af887ba0fafc9549c7867018ba0e7568b1ec`: Phase 1 run `50456116223` (Deno 77/77, rollback-only Staging SQL 26/26, frontend 8/8), Staging QA run `50456116236`, Production branch validation run `50456116283`, and Monthly Smart Scheduler run `50456116248`. The isolated Staging AI Worker deployment step in the Monthly Smart Scheduler workflow was skipped by its existing condition. The protected Preview deployment remains READY and was built from `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`; comparison to the current PR head shows only release-document changes after that deployment. The owner completed authenticated Staging Preview QA and confirmed acceptance on 2026-12-19. This establishes the recorded Preview acceptance and exact-head CI validation, not Production migration, merge, or deployment authorization.
 
 **Strict boundary:** Until separately approved, do not apply SQL or change data, secrets, Auth, PostgREST, Vercel Production settings, aliases, scheduled jobs, or Production deployment. Do not merge PR #340 to `main`.
 
@@ -34,7 +34,7 @@ Read-only project and migration-ledger checks on 2026-12-19 reported:
 
 ## 3. Ordered candidate migration manifest
 
-Run strictly in timestamp order. Each file contains its own top-level `BEGIN;` and `COMMIT;`; the 18-file package is **not** one atomic transaction. A later failure does not roll back earlier migrations that have committed.
+Run strictly in timestamp order. Migrations 1–17 each contain their own top-level `BEGIN;` and `COMMIT;`. Migration 18 (`20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql`) is a single `DO` statement and has no explicit `BEGIN;`/`COMMIT;` wrapper. The 18-file package is **not** one atomic transaction: a later migration failure does not roll back earlier migrations that have committed.
 
 | Order | Migration file | Purpose / watchpoint |
 |---:|---|---|
