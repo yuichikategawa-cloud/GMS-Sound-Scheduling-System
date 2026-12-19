@@ -9,15 +9,15 @@
 | GitHub repository | `yuichikategawa-cloud/GMS-Sound-Scheduling-System` |
 | Release PR | #340 — open, Draft, unmerged |
 | Release branch | `release/2026-12-04` |
-| Last fully validated release-candidate SHA | `8b6345aa85d4c7bfea68a8a3e02c91906900cdfc` |
+| Last fully validated release-candidate SHA | `d985f602d124f66660e0e2318e59e70d64f6dfbf` |
 | Release PR status | #340 remains open, Draft, unmerged; fetch live head again before execution |
 | Production main baseline | `15edd1d9fb5c799247616a0521258e34c9d67101` |
 | Production Supabase project | `zqpmzvhudxprzdfijrtu` |
 | Staging Supabase project | `uurgomjrsvzfmcpsnitu` |
-| Exact release-candidate Preview | https://gms-sound-scheduling-system-2mi5r0g4r-mike-s6.vercel.app |
-| Preview deployment | `dpl_65GHU7b9DmpkQAHr7FXfFcoDUZ5Y` — READY, protected Preview; branch `release/2026-12-04`, exact SHA above; branch alias: https://gms-sound-scheduling-system-git-release-2026-12-04-mike-s6.vercel.app |
+| Existing protected Preview (not yet refreshed to current source/test SHA) | https://gms-sound-scheduling-system-2mi5r0g4r-mike-s6.vercel.app |
+| Preview deployment | `dpl_65GHU7b9DmpkQAHr7FXfFcoDUZ5Y` — READY, protected Preview on branch `release/2026-12-04`, but built from the earlier application/test SHA `8b6345aa85d4c7bfea68a8a3e02c91906900cdfc`; it does **not** include the D-1 UI-copy correction now in head `d985f602d124f66660e0e2318e59e70d64f6dfbf`. Branch alias: https://gms-sound-scheduling-system-git-release-2026-12-04-mike-s6.vercel.app |
 
-The current candidate's four exact-head GitHub Actions workflows passed. That establishes repository/CI validation, not Production migration authorization.
+The current candidate's four required GitHub Actions workflows passed on exact head d985f602d124f66660e0e2318e59e70d64f6dfbf: Phase 1 run 50434514039, Staging QA run 50434514104, Production branch validation run 50434513965, and Monthly Smart Scheduler run 50434513972. Phase 1 passed Deno 77/77, rollback-only Staging SQL 26/26, and frontend 8/8. This establishes repository/CI validation, not authenticated Preview QA or Production migration authorization.
 
 **Strict boundary:** Until separately approved, do not apply SQL or change data, secrets, Auth, PostgREST, Vercel Production settings, aliases, scheduled jobs, or Production deployment. Do not merge PR #340 to `main`.
 
@@ -218,15 +218,16 @@ For each migration, one at a time:
 
 | Gate | Current status |
 |---|---|
-| PR #340 exact-head CI | **4/4 passed** on `8b6345aa85d4c7bfea68a8a3e02c91906900cdfc`: Phase 1 run 50370552260; Staging QA run 50370552314; Production branch validation run 50370552792; Monthly Smart Scheduler run 50370552289 |
-| Exact-head protected Preview | **READY** — deployment `dpl_65GHU7b9DmpkQAHr7FXfFcoDUZ5Y`, exact SHA above; root HTTP 200 was verified; authenticated interactive click-through remains pending |
+| PR #340 exact-head CI | **4/4 passed** on `d985f602d124f66660e0e2318e59e70d64f6dfbf`: Phase 1 run 50434514039 (Deno 77/77, SQL 26/26, frontend 8/8); Staging QA run 50434514104; Production branch validation run 50434513965; Monthly Smart Scheduler run 50434513972 |
+| Protected Preview | **READY but behind current source/test head** — deployment `dpl_65GHU7b9DmpkQAHr7FXfFcoDUZ5Y` serves app/test SHA `8b6345aa85d4c7bfea68a8a3e02c91906900cdfc`; root HTTP 200 was verified previously. The latest D-1 UI-copy correction is not deployed there; no new Preview was created. Authenticated UI walkthrough remains pending |
 | Staging migration package represented | Candidate migrations 1–14 and 17–18 are recorded; candidate migrations 15 and 16 were rollback-tested only and are not recorded. Do not replay recorded migrations |
 | Production migration package | 18 candidate versions remain absent from Production |
 | Staging migration ledger | 117 entries through `20261218191232`; candidate migrations 1–14 and 17–18 are represented. Separate Staging-only clock entries `20261217010822` and `20261217013303` are not candidate filenames |
 | Production migration ledger | 56 entries through `20261203152737`; no candidate migration is recorded |
 | Manual backup policy | Owner-managed manual exports; create and record a fresh release backup immediately before execution |
 | Production Data API exposed schemas | Verified by owner screenshots: `gms_internal` unchecked; `net` absent; recheck read-only immediately before execution |
-| Authenticated end-to-end Preview acceptance | Pending; this audit did not perform authenticated interactive UI testing |
+| D-1 confirmation policy | Read-only Production and Staging checks confirm active gms-auto-confirm-d1 cron (0 17 * * * UTC), D-1 function and no H-7 function/job; release UI copy and architecture tests now state D-1 |
+| Authenticated end-to-end Preview acceptance | Pending; existing Preview is behind current source/test head, and this audit did not perform authenticated interactive UI testing |
 | Representative mutex write-throughput/latency assessment | **Partial**; bounded Staging DB-level replacement, availability, assignment and schedule writes plus authenticated member reads were measured. HTTP/PostgREST/edge/browser latency and agreed SLO thresholds remain unmeasured |
 | Human review of full release diff and ordered 18-migration package | Pending |
 | Production migration approval | Not granted |
