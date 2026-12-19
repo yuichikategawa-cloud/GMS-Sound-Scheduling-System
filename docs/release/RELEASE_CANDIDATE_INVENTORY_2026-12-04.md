@@ -276,3 +276,15 @@ No Staging migration was applied for this audit. No Production database change, 
 - The weekly GMS backup reminder is active for Saturdays at 09:00 Asia/Jakarta beginning 2026-12-26. This is a reminder, not a backup: a fresh Production database export and separate Storage-object backup with verifiable checksums and restore procedure remain required.
 - Outstanding gates remain full owner sign-off of the 82-path release diff and ordered migration package, a verifiable Production database+Storage backup, last-moment Data API/catalog recheck, acceptable mutex latency/error thresholds, and separate explicit approvals for Production migration, merge to `main`, and Production deployment.
 - No Production migration, database change, merge, Production deployment, environment variable change or alias promotion was performed.
+
+
+## 2026-12-19 — owner-confirmed Production backup and fresh pre-sequence checks
+
+- The owner confirmed in chat that the Production backup is complete. This is owner-confirmed status only; the backup artifact, exact timestamp, checksum, restore rehearsal, and Storage-object coverage were not independently inspected. Confirm the Storage backup is included or export Storage objects separately and record verification details before any Production migration.
+- Fresh Production preflight confirms all 15 tables targeted by the candidate scheduling mutex exist. The two new candidate columns `serving_requests.assignment_ids` and `servant_availability.submission_group_id` are absent, as expected before migrations 1 and 2.
+- The current Production catalog contains 21 of the 24 function signatures listed in migration `20261210175558`. The three absent signatures are exactly its declared optional signatures. The private/public replacement-bundle functions are introduced by earlier candidate migrations before migration 12; migration 16 depends on the private function, so maintain strict order and verify post-sequence state.
+- Production `gms_internal` ACL baseline remains appropriate for private wrappers: anon USAGE denied; authenticated/service_role USAGE granted; anon/authenticated lack CREATE on public. The private grouped-swap request-context table is absent in Production before migration 17.
+- Production D-1 auto-confirm cron remains active at `0 17 * * *` UTC; expired-availability cleanup remains active at `15 0 * * *` UTC. Production `pg_net` remains version `0.20.4` in `public`.
+- The database `pgrst.db_schemas` GUC is NULL and cannot independently prove the Dashboard Data API schema selection. The earlier owner screenshot showed `gms_internal` unchecked and `net` absent, but a final Dashboard-level recheck is still required immediately before execution.
+- The current ledgers remain Staging 117 through `20261218191232` and Production 56 through `20261203152737`. All 18 candidate migration versions remain absent from Production.
+- All actions above were read-only; no Production migration, grant, setting, cron, data, merge, deployment or alias change was performed.
