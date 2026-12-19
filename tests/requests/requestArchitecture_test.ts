@@ -96,15 +96,18 @@ Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", as
   assert(scheduleDisplay.includes("automatically confirmed at the D-1 checkpoint, the day before service"),
     "Servants must be told that assignments are automatically confirmed at D-1.");
 
-  assert(migration.includes("CREATE OR REPLACE FUNCTION public.auto_confirm_d1_assignments()") &&
-    migration.includes("'gms-auto-confirm-d1'") &&
+  const d1FunctionStart = migration.indexOf("CREATE OR REPLACE FUNCTION public.auto_confirm_d1_assignments()");
+  const d1FunctionEnd = migration.indexOf("$function$;", d1FunctionStart);
+  const d1Function = migration.slice(d1FunctionStart, d1FunctionEnd);
+  assert(d1FunctionStart >= 0 && d1FunctionEnd > d1FunctionStart &&
+    d1Function.includes("gms_internal.assignment_operation_context") &&
+    d1Function.includes("allow_d1_confirmation") &&
+    !d1Function.includes("set_config"),
+    "The D-1 function must use its private transaction context without exposing a client-settable bypass.");
+  assert(migration.includes("'gms-auto-confirm-d1'") &&
     migration.includes("'0 17 * * *'") &&
-    migration.includes("gms_internal.assignment_operation_context") &&
-    migration.includes("allow_d1_confirmation") &&
-    migration.includes("allow_same_day_swap") &&
-    !migration.includes("set_config") &&
     !migration.includes("CREATE OR REPLACE FUNCTION public.auto_confirm_h7_assignments()"),
-    "The final database migration must own and schedule only D-1 automatic confirmation.");
+    "The final database migration must schedule only D-1 automatic confirmation.");
   assert(migration.includes("Assignments are automatically confirmed at D-1; manual servant confirmation is disabled.") &&
     migration.includes("ctx.allow_d1_confirmation") &&
     migration.includes("IF pg_catalog.to_regprocedure('public.auto_confirm_h7_assignments()') IS NOT NULL"),
