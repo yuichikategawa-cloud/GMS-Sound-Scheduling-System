@@ -90,7 +90,7 @@ Deno.test("App retains shared Servants and cross-feature data loading", async ()
     "The optional full account directory must be loaded on demand by the Servants screen.");
   assert(!app.includes("useAssignmentConfirmationActions") &&
     !app.includes("onConfirmAssignment"),
-    "Manual servant assignment confirmation must no longer be composed into the application; confirmation is handled by the scheduled H-7 workflow.");
+    "Manual servant assignment confirmation must no longer be composed into the application; confirmation is handled by the scheduled D-1 workflow.");
 
   const scheduleWorkspace = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx");
   const scheduleDisplay = await readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx");
@@ -101,6 +101,6 @@ Deno.test("App retains shared Servants and cross-feature data loading", async ()
     !scheduleDisplay.includes(">Decline</button>") &&
     !scheduleDisplay.includes("onConfirm"),
     "Servant-facing schedule cards must not render manual Accept or Decline actions.");
-  assert(scheduleDisplay.includes("automatically confirmed 7 calendar days before service"),
-    "Servant-facing schedule copy must explain automatic H-7 confirmation.");
+  assert(scheduleDisplay.includes("automatically confirmed at the D-1 checkpoint, the day before service"),
+    "Servant-facing schedule copy must explain automatic D-1 confirmation.");
 });
