@@ -1,5 +1,19 @@
 # Release candidate inventory — 2026-12-04
 
+> **Current release state is recorded in the 2026-12-19 snapshot below.** The dated entries that follow are an audit history; older commit SHAs, deployment URLs, migration counts and gate states are historical and are superseded by this snapshot. Do not use an older snapshot as an execution instruction.
+
+## Current release snapshot — 2026-12-19
+
+- **PR:** #340 remains open, Draft, mergeable and unmerged. Branch `release/2026-12-04`; base `main` at `15edd1d9fb5c799247616a0521258e34c9d67101`; exact validated head `8b6345aa85d4c7bfea68a8a3e02c91906900cdfc`.
+- **Exact-head CI:** all four required workflows passed on that SHA: Phase 1 full validation (run `50370552260`), Staging QA validation (run `50370552314`), Production branch validation (run `50370552792`), and Monthly Smart Scheduler validation (run `50370552289`).
+- **Protected Preview:** deployment `dpl_65GHU7b9DmpkQAHr7FXfFcoDUZ5Y` is READY on the exact head above. URL: https://gms-sound-scheduling-system-2mi5r0g4r-mike-s6.vercel.app. Branch alias: https://gms-sound-scheduling-system-git-release-2026-12-04-mike-s6.vercel.app. The deployment uses the existing Staging-backed Preview configuration. The root page returns HTTP 200; authenticated interactive UI walkthrough has not been performed.
+- **Staging database:** ACTIVE_HEALTHY; 117 migration-ledger entries through `20261218191232`.
+- **Production database:** ACTIVE_HEALTHY; 56 migration-ledger entries through `20261203152737`. No release-candidate migration has been applied to Production.
+- **18-file candidate migration crosswalk:** migrations 1–14 plus 17 (`20261218184021_gms_grouped_same_day_swap_request_context.sql`) and 18 (`20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql`) are represented in the Staging ledger. Candidate 15 (`20261217020000_gms_availability_removal_portability_and_function_acl_defaults.sql`) and 16 (`20261218014500_gms_post_lock_scheduling_eligibility_clock.sql`) passed their rollback-only Staging validations but are absent from both hosted ledgers. Staging separately records environment-specific clock migrations `20261217010822` and `20261217013303`; those are not candidate filenames and must not be mistaken for candidate migration 16.
+- **Latest grouped-swap correction:** migration 18 corrects the requester/recipient retained-workload exclusions for a 2-service ↔ 3-service same-day exchange. The rollback-only end-to-end regression passed offer creation, complete acceptance, admin approval, ownership exchange, final 3/2 workloads, two notifications and context cleanup. The D-3 cutoff trigger remained enabled; the isolated request-guard fixture preserves the unrelated existing pending request.
+- **Release gates still open:** authenticated Preview QA; human review of the full source diff and ordered 18-migration package; completion/acceptance of representative mutex performance criteria (current DB-level measurements do not establish HTTP/PostgREST/edge/browser latency or an agreed SLO); fresh owner-managed Production database export and separate Storage-object backup immediately before any approved migration; final live Production catalog/ledger preflight; and separate explicit approval for Production migrations, PR merge and Production deployment.
+- **Safety boundary:** no Production migration, Production data/configuration/secret change, Production alias/deployment promotion, or merge to `main` has been performed. PR #340 remains Draft and unmerged.
+
 ## Candidate baseline
 
 - Repository: `yuichikategawa-cloud/GMS-Sound-Scheduling-System`
