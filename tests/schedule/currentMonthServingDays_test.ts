@@ -1,6 +1,9 @@
 /// <reference lib="deno.ns" />
 
-import { countUpcomingUniqueServingDaysForMonth } from "../../src/shared/scheduling/servingDayWorkload.ts";
+import {
+  countUpcomingUniqueServingDaysForMonth,
+  getMyPublishedSchedules,
+} from "../../src/shared/scheduling/servingDayWorkload.ts";
 
 const now = new Date("2026-12-03T10:00:00.000Z"); // 5:00 PM in Asia/Jakarta
 
@@ -28,5 +31,39 @@ Deno.test("upcoming serving-day summary excludes services that have already star
   const count = countUpcomingUniqueServingDaysForMonth(schedules, "2026-12-03", now);
   if (count !== 1) {
     throw new Error("Only the service starting after the current Jakarta time should count as upcoming; received " + count);
+  }
+});
+
+Deno.test("personal published schedule excludes declined assignments but keeps pending and confirmed assignments", () => {
+  const schedules = [
+    {
+      id: "declined",
+      status: "published" as const,
+      assignments: [{ servant_id: "servant-1", confirmation_status: "declined" }],
+    },
+    {
+      id: "pending",
+      status: "published" as const,
+      assignments: [{ servant_id: "servant-1", confirmation_status: "pending" }],
+    },
+    {
+      id: "confirmed",
+      status: "published" as const,
+      assignments: [{ servant_id: "servant-1", confirmation_status: "confirmed" }],
+    },
+    {
+      id: "other-servant",
+      status: "published" as const,
+      assignments: [{ servant_id: "servant-2", confirmation_status: "confirmed" }],
+    },
+    {
+      id: "draft",
+      status: "draft" as const,
+      assignments: [{ servant_id: "servant-1", confirmation_status: "confirmed" }],
+    },
+  ];
+  const visible = getMyPublishedSchedules(schedules, "servant-1");
+  if (visible.map(schedule => schedule.id).join(",") !== "pending,confirmed") {
+    throw new Error("Expected only this servant's non-declined published assignments; received " + visible.map(schedule => schedule.id).join(","));
   }
 });
