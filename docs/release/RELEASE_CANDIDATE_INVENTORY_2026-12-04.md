@@ -1,10 +1,10 @@
 # Release candidate inventory — 2026-12-04
 
-> **Current release state is recorded in the 2026-12-19 snapshot below.** The dated entries that follow are an audit history; older commit SHAs, deployment URLs, migration counts and gate states are historical and are superseded by this snapshot. Do not use an older snapshot as an execution instruction.
+> **Current release state is recorded in the 2026-12-21 snapshot below.** The dated entries that follow are an audit history; older commit SHAs, deployment URLs, migration counts and gate states are historical and are superseded by this snapshot. Do not use an older snapshot as an execution instruction.
 
 ## Current release snapshot — 2026-12-21
 
-- **PR:** #340 remains open, Draft, mergeable and unmerged. Branch `release/2026-12-04`; base `main` at `15edd1d9fb5c799247616a0521258e34c9d67101`; current head `83576cd6748ed4abad59698e797e7e15cacd063d`; 82 changed paths.
+- **PR:** #340 remains open, Draft, mergeable and unmerged. Branch `release/2026-12-04`; base `main` at `15edd1d9fb5c799247616a0521258e34c9d67101`; 82 changed paths. The source/test validation baseline is `83576cd6748ed4abad59698e797e7e15cacd063d`; subsequent commits in this documentation refresh changed only the two release Markdown files.
 - **Exact-head CI:** all four required workflows passed on `83576cd6748ed4abad59698e797e7e15cacd063d`: Phase 1 run `50507899336`; Staging QA `50507899310`; Production branch validation `50507899386`; Monthly Smart Scheduler `50507899371`. The isolated Staging AI Worker deployment step remains skipped by its existing condition.
 - **Protected Preview:** deployment `dpl_B89ejoLcnzYpon5RbaVteu84Jagv` remains READY at https://gms-sound-scheduling-system-pdhwglpcc-mike-s6.vercel.app, built from application/test commit `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`. The current head's later changes are release documentation only; do not describe the docs head as deployed. Owner-confirmed authenticated Preview acceptance was recorded on 2026-12-19.
 - **Database ledgers:** Staging is ACTIVE_HEALTHY with 117 entries through `20261218191232`; Production is ACTIVE_HEALTHY with 56 entries through `20261203152737`. Candidate migrations 1–14 and 17–18 are represented in Staging; candidate migrations 15 and 16 are rollback-tested only and absent from both hosted ledgers. Staging's separate versions `20261217010822` and `20261217013303` must not be confused with candidate migration 16.
