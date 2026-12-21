@@ -55,13 +55,17 @@ export function countUpcomingUniqueServingDaysForMonth(
 }
 
 /**
- * Returns only published schedules assigned to the currently signed-in servant.
- * Keeping this selector pure makes the personal dashboard's scope testable.
+ * Returns published schedules with a live, non-declined assignment for the
+ * currently signed-in servant. Declined rows must not appear as upcoming work
+ * or expose request actions that the persistence layer will reject.
  */
 export function getMyPublishedSchedules<
   T extends {
     status?: "draft" | "published";
-    assignments: readonly { servant_id: string | null }[];
+    assignments: readonly {
+      servant_id: string | null;
+      confirmation_status?: string | null;
+    }[];
   },
 >(
   schedules: readonly T[],
@@ -70,7 +74,10 @@ export function getMyPublishedSchedules<
   if (!servantId) return [];
   return schedules.filter(schedule =>
     schedule.status === "published" &&
-    schedule.assignments.some(assignment => assignment.servant_id === servantId)
+    schedule.assignments.some(assignment =>
+      assignment.servant_id === servantId &&
+      assignment.confirmation_status !== "declined"
+    )
   );
 }
 
@@ -118,4 +125,3 @@ export function getMonthlyServingDayCarouselMonths(
 
   return months;
 }
-
