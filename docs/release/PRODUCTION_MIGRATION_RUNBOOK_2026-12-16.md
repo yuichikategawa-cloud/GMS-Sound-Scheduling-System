@@ -9,7 +9,7 @@
 | GitHub repository | `yuichikategawa-cloud/GMS-Sound-Scheduling-System` |
 | Release PR | #340 — open, Draft, unmerged |
 | Release branch | `release/2026-12-04` |
-| Latest fully validated PR head | `346b6d4cedd50897bae867ea0dd623909ac6a5a1` (all four required workflows passed on this exact application/test and release-document head; subsequent runbook/inventory edits are documentation-only. Preview build remains at `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`) |
+| Latest fully validated PR head | `83576cd6748ed4abad59698e797e7e15cacd063d` (all four required workflows passed on this exact head: Phase 1 `50507899336`, Staging QA `50507899310`, Production branch validation `50507899386`, Monthly Smart Scheduler `50507899371`; the latest changes since the accepted Preview are release-document updates only. Preview application/test build remains `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`.) |
 | Release PR status | #340 remains open, Draft, unmerged. Owner-confirmed authenticated Staging Preview acceptance was recorded on 2026-12-19; this does not authorize Production action. Fetch the live head again before execution. |
 | Production main baseline | `15edd1d9fb5c799247616a0521258e34c9d67101` |
 | Production Supabase project | `zqpmzvhudxprzdfijrtu` |
@@ -283,3 +283,15 @@ No Production changes were made while preparing this runbook.
 - **Extension:** Production `pg_net` remains version `0.20.4` in `public`, matching the previously documented parity warning. No extension move/reinstall was attempted.
 - **Current candidate ledger:** Staging has 117 entries through `20261218191232`; candidate migrations 1–14 and 17–18 are recorded, while candidate migrations 15 and 16 are not. Production has 56 entries through `20261203152737`; none of the 18 candidate migration versions is recorded.
 - These checks were read-only. No migration, database setting, function, ACL, or cron change was made.
+
+
+## 11. 2026-12-21 — exact-head refresh and remaining release gates
+
+- Current PR #340 head: `83576cd6748ed4abad59698e797e7e15cacd063d`; base `main` remains `15edd1d9fb5c799247616a0521258e34c9d67101`. PR remains open, Draft, mergeable and unmerged, with 82 changed paths.
+- All four required workflows passed on the exact current head: Phase 1 `50507899336`; Staging QA `50507899310`; Production branch validation `50507899386`; Monthly Smart Scheduler `50507899371`. The isolated Staging AI Worker deployment step was skipped by its existing condition.
+- The protected Preview remains READY at `dpl_B89ejoLcnzYpon5RbaVteu84Jagv`, built from application/test commit `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`. The current PR head contains release-document changes after that Preview build only. Do not treat the current documentation head as deployed.
+- Fresh project issue scans completed for both environments. Production still reports disabled leaked-password protection, two authenticated-executable SECURITY DEFINER availability-removal wrappers, and `pg_net` in `public`; Staging reports only the leaked-password warning. No remediation or project setting change was made.
+- The owner-confirmed Production backup from 2026-12-19 remains unverified at artifact level: timestamp, checksum, restore evidence and Storage-object coverage were not inspected. Confirm Storage coverage and retain verifiable artifacts before any Production migration.
+- Staging remains at 117 migration entries through `20261218191232`; Production remains at 56 through `20261203152737`. Candidate migrations 1–14 and 17–18 are represented in Staging; candidate 15 and 16 are rollback-tested only and absent from both hosted ledgers. Re-read live ledgers and catalogs immediately before any separately approved Production execution.
+- Remaining gates: full owner review/sign-off of all 82 changed paths and the ordered migration/recovery package; verifiable database and Storage backups; Dashboard-level Data API exposed-schema recheck; accepted mutex latency/error thresholds; and separate explicit approvals for Production migrations, merge to `main`, and Production deployment.
+- No Production migration, data/config/secrets/Auth/PostgREST/cron change, merge, Production deployment or alias promotion was performed. PR #340 remains Draft and unmerged.
