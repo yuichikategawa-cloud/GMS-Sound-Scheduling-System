@@ -1,4 +1,16 @@
-import type { ServingPreferenceRecord } from "../contracts/scheduling.ts";
+export type ServingPreferenceEligibilityRule = {
+  servant_id: string;
+  active?: boolean | null;
+  effective_from?: string | null;
+  effective_until?: string | null;
+  rule_type: string;
+  days_of_week?: number[] | null;
+  start_time?: string | null;
+  end_time?: string | null;
+  location_id?: string | null;
+  service_names?: string[] | null;
+  specific_service_date?: string | null;
+};
 
 export type ServingPreferenceSchedule = {
   service_date: string;
@@ -17,7 +29,7 @@ export type ServingPreferenceSchedule = {
 export function isServingPreferenceEligible(
   servantId: string,
   schedule: ServingPreferenceSchedule,
-  preferences: readonly ServingPreferenceRecord[],
+  preferences: readonly ServingPreferenceEligibilityRule[],
 ): boolean {
   const activeRules = preferences.filter(rule =>
     rule.servant_id === servantId && rule.active !== false,
