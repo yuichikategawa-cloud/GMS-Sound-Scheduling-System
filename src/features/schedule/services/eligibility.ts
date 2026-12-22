@@ -1,8 +1,7 @@
-import type { ServingPreferenceRecord } from "../../../shared/contracts/scheduling.ts";
-import { isServingPreferenceEligible } from "../../../shared/scheduling/servingPreferenceEligibility.ts";
+import { isServingPreferenceEligible, type ServingPreferenceEligibilityRule } from "../../../shared/scheduling/servingPreferenceEligibility.ts";
 
 export type ScheduleRoleSelection = { role: string; id: string };
-export type ServingPreferenceRule = ServingPreferenceRecord;
+export type ServingPreferenceRule = ServingPreferenceEligibilityRule;
 export type ScheduleEligibilityInput = {
   selected: ScheduleRoleSelection[]; serviceDate: string; locationId: string; serviceName: string;
   startTime: string; endTime: string; preferences: ServingPreferenceRule[];
