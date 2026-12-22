@@ -2,6 +2,7 @@ import type { ScheduleView, Servant } from "../../../types";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
 import { getAvailabilityStatusForDate } from "../../../shared/scheduling/availabilityStatus";
 import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../../../shared/scheduling/servingDayWorkload";
+import { isServingPreferenceEligible } from "../../../shared/scheduling/servingPreferenceEligibility.ts";
 
 export type CoverCandidate = {
   servant: Servant;
@@ -25,46 +26,6 @@ function getAdjacentDateKeys(dateKey: string): Set<string> {
     adjacent.setUTCDate(adjacent.getUTCDate() + offset);
     return adjacent.toISOString().slice(0, 10);
   }));
-}
-
-function eligibleForPreference(
-  candidateId: string,
-  schedule: ScheduleView,
-  preferences: readonly ServingPreferenceRecord[],
-): boolean {
-  const activeRules = preferences.filter(rule =>
-    rule.servant_id === candidateId && rule.active !== false,
-  );
-  const effectiveRules = activeRules.filter(rule =>
-    (!rule.effective_from || rule.effective_from <= schedule.service_date) &&
-    (!rule.effective_until || rule.effective_until >= schedule.service_date),
-  );
-  const weekday = new Date(`${schedule.service_date}T12:00:00`).getDay();
-  const timeRules = effectiveRules.filter(rule => rule.rule_type === "allowed_time_window");
-  const scopeRules = effectiveRules.filter(rule => rule.rule_type === "allowed_service_scope");
-
-  // Match the database resolver: an exact-date rule is an allow-list for its
-  // own church/service scope, regardless of the rule's date. If such a rule
-  // exists, that scope is allowed only on one of its configured dates. Rules
-  // for another church/service must not affect this service.
-  const exactDateScopeRules = activeRules.filter(rule =>
-    rule.rule_type === "allowed_specific_service_date" &&
-    rule.location_id === schedule.location_id &&
-    (rule.service_names ?? []).includes(schedule.service_name),
-  );
-
-  const timeAllowed = !timeRules.length || timeRules.some(rule =>
-    (!rule.days_of_week?.length || rule.days_of_week.includes(weekday)) &&
-    schedule.start_time.slice(0, 5) >= String(rule.start_time).slice(0, 5) &&
-    schedule.end_time.slice(0, 5) <= String(rule.end_time).slice(0, 5),
-  );
-  const serviceAllowed = exactDateScopeRules.length
-    ? exactDateScopeRules.some(rule => rule.specific_service_date === schedule.service_date)
-    : !scopeRules.length || scopeRules.some(rule =>
-      rule.location_id === schedule.location_id &&
-      (!rule.service_names?.length || rule.service_names.includes(schedule.service_name)),
-    );
-  return timeAllowed && serviceAllowed;
 }
 
 function qualificationMatches(servant: Servant, schedule: ScheduleView, role: string): boolean {
@@ -136,7 +97,7 @@ export function findCoverCandidates(
         serviceName: item.service_name,
       });
       return qualificationMatches(servant, item, assignment.role) &&
-        eligibleForPreference(servant.id, item, preferences) &&
+        isServingPreferenceEligible(servant.id, item, preferences) &&
         availabilityStatus !== "unavailable" &&
         !item.assignments.some(existing =>
           existing.id !== assignment.id && existing.servant_id === servant.id
