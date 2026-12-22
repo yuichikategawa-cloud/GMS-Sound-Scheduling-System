@@ -1,6 +1,7 @@
 /// <reference lib="deno.ns" />
 
 import { findCoverCandidates } from "../../src/features/coverage/services/coverCandidates.ts";
+import { isServingPreferenceEligible } from "../../src/shared/scheduling/servingPreferenceEligibility.ts";
 
 import type { ScheduleView, Servant } from "../../src/types.ts";
 import type { AvailabilityRecord, ServingRequestRecord, ServingPreferenceRecord } from "../../src/shared/contracts/scheduling.ts";
@@ -218,4 +219,26 @@ Deno.test("replacement candidate evaluation rejects duplicate assignment IDs in 
   );
   assert(result.length === 0,
     "A malformed bundle with duplicate assignment IDs must not be normalized into a different request.");
+});
+
+
+Deno.test("shared serving-preference resolver applies exact-date allow-lists during preference-save conflict checks", () => {
+  const service = schedule("sunday-aog", targetDate, "loc-karawaci", "GMS Karawaci", "AOG", "16:00", "18:00", []);
+  const exactDateRule: ServingPreferenceRecord = {
+    id: "exact-date-aog",
+    servant_id: "candidate",
+    active: true,
+    rule_type: "allowed_specific_service_date",
+    location_id: "loc-karawaci",
+    service_names: ["AOG"],
+    specific_service_date: "2026-12-27",
+  };
+  assert(!isServingPreferenceEligible("candidate", service, [exactDateRule]),
+    "A matching exact-date scope must reject an already assigned service on a different date.");
+  assert(isServingPreferenceEligible("candidate", { ...service, service_date: "2026-12-27" }, [exactDateRule]),
+    "The configured exact date must remain eligible.");
+  assert(isServingPreferenceEligible("candidate", { ...service, service_name: "Service 1" }, [exactDateRule]),
+    "An exact-date allow-list must not block another service.");
+  assert(isServingPreferenceEligible("candidate", { ...service, location_id: "loc-bsd" }, [exactDateRule]),
+    "An exact-date allow-list must not block another church.");
 });
