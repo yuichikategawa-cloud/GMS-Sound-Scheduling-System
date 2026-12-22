@@ -1,4 +1,4 @@
-# GMS Production Migration Runbook — 2026-12-17
+# GMS Production Migration Runbook — 2026-12-22
 
 > **Status: preparation only. NOT AUTHORIZED FOR EXECUTION.** This document records the proposed order and the required preflight, verification, stop, and recovery controls. It does not authorize applying SQL, merging PR #340, or deploying Production.
 
@@ -9,15 +9,15 @@
 | GitHub repository | `yuichikategawa-cloud/GMS-Sound-Scheduling-System` |
 | Release PR | #340 — open, Draft, unmerged |
 | Release branch | `release/2026-12-04` |
-| Latest fully validated PR head | `83576cd6748ed4abad59698e797e7e15cacd063d` (all four required workflows passed on this exact head: Phase 1 `50507899336`, Staging QA `50507899310`, Production branch validation `50507899386`, Monthly Smart Scheduler `50507899371`; the latest changes since the accepted Preview are release-document updates only. Preview application/test build remains `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`.) |
-| Release PR status | #340 remains open, Draft, unmerged. Owner-confirmed authenticated Staging Preview acceptance was recorded on 2026-12-19; this does not authorize Production action. Fetch the live head again before execution. |
+| Latest application/test and QA Preview head | `bb32097b2fc312a505da7f5503d2366320cdbb45`; all four required workflows passed on this exact SHA: Phase 1 `51104419999`, Staging QA `51104419940`, Production branch validation `51104419986`, Monthly Smart Scheduler `51104419897`. This is the current application/test head and the exact commit deployed to the refreshed protected Preview. |
+| Release PR status | #340 remains open, Draft, mergeable and unmerged. Owner confirmed all manual QA tests passed on the refreshed Preview for `bb32097b2fc312a505da7f5503d2366320cdbb45` on 2026-12-22. This does not authorize Production action. Fetch the live head again before execution. |
 | Production main baseline | `15edd1d9fb5c799247616a0521258e34c9d67101` |
 | Production Supabase project | `zqpmzvhudxprzdfijrtu` |
 | Staging Supabase project | `uurgomjrsvzfmcpsnitu` |
-| Protected Preview — refreshed and READY | https://gms-sound-scheduling-system-pdhwglpcc-mike-s6.vercel.app |
-| Preview deployment | `dpl_B89ejoLcnzYpon5RbaVteu84Jagv` — **READY**, target Preview, branch `release/2026-12-04`, built from PR head `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`; the D-1 UI-copy correction is included. Deployment URL: https://gms-sound-scheduling-system-pdhwglpcc-mike-s6.vercel.app. Branch alias: https://gms-sound-scheduling-system-git-release-2026-12-04-mike-s6.vercel.app. Project SSO protection is enabled. |
+| Protected Preview — refreshed and READY | https://gms-sound-scheduling-system-9xcjlktvc-mike-s6.vercel.app |
+| Preview deployment | `dpl_8nv7gswEZjyaPi5k5PUWoepUx5NK` — **READY**, target Preview, branch `release/2026-12-04`, built from exact PR head `bb32097b2fc312a505da7f5503d2366320cdbb45`. Deployment URL: https://gms-sound-scheduling-system-9xcjlktvc-mike-s6.vercel.app. Branch alias: https://gms-sound-scheduling-system-git-release-2026-12-04-mike-s6.vercel.app. Project SSO protection is enabled. Owner confirmed manual QA passed on 2026-12-22. |
 
-The four required GitHub Actions workflows passed on PR head `346b6d4cedd50897bae867ea0dd623909ac6a5a1`: Phase 1 run `50486432354` (Deno, frontend, and rollback-only Staging SQL jobs all passed); Staging QA run `50486432333` (source regression, frontend, and Deno jobs all passed); Production branch validation run `50486432335` (build passed); and Monthly Smart Scheduler run `50486432392` (Deno and frontend-build passed; its isolated Staging AI Worker deployment step was skipped by the existing condition). The protected Preview deployment remains READY and was built from `43d7ddd52dde710e02dd33fb71bb020dc11d5cf5`; comparison to this application/test head shows only release-document changes after that deployment. The owner completed authenticated Staging Preview QA and confirmed acceptance on 2026-12-19. This establishes Preview acceptance and exact-head CI validation, not Production migration, merge, or deployment authorization.
+The four required GitHub Actions workflows passed on exact application/test SHA `bb32097b2fc312a505da7f5503d2366320cdbb45`: Phase 1 full validation run `51104419999`; Staging QA run `51104419940`; Production branch validation run `51104419986`; and Monthly Smart Scheduler run `51104419897`. The Phase 1 Deno regression suite includes the declined-assignment preference-conflict test. The refreshed protected Preview was built from the same exact SHA and reached READY. The owner confirmed all manual QA tests went well on 2026-12-22, including the declined-assignment preference-save case and the availability, schedule, replacement, and grouped-swap flows. This validates the tested Preview build; it does not authorize Production migration, merge, or deployment.
 
 **Strict boundary:** Until separately approved, do not apply SQL or change data, secrets, Auth, PostgREST, Vercel Production settings, aliases, scheduled jobs, or Production deployment. Do not merge PR #340 to `main`.
 
@@ -318,3 +318,15 @@ Fresh security, performance and health advisor checks were completed read-only a
 - **Health:** both projects returned no health-advisor findings.
 - **Grouped swap recipient UI:** source review confirms the client-side Accept availability check verifies that source/target schedules exist and have not started, but does not check that each schedule is still published. The database RPC independently revalidates published status and rejects unpublished services, so this is a non-blocking UI consistency issue, not a server-side integrity bypass. No source change was made; any fix would require new exact-head CI and fresh authenticated Preview acceptance.
 - All checks were read-only. No migration, index, function, ACL, Auth, project setting, data, Preview or Production deployment change was made.
+
+
+## 14. 2026-12-22 — refreshed exact-head Preview QA acceptance
+
+- **Exact PR identity:** #340 remains open, Draft, mergeable and unmerged on `bb32097b2fc312a505da7f5503d2366320cdbb45`, based on `main` `15edd1d9fb5c799247616a0521258e34c9d67101`. It contains 84 changed paths.
+- **Exact-head CI:** all four required workflows passed: Phase 1 `51104419999`, Staging QA `51104419940`, Production branch validation `51104419986`, and Monthly Smart Scheduler `51104419897`.
+- **Protected Preview:** deployment `dpl_8nv7gswEZjyaPi5k5PUWoepUx5NK` reached READY at https://gms-sound-scheduling-system-9xcjlktvc-mike-s6.vercel.app, built from the exact PR head above. SSO protection is enabled. The deployment has Preview target only; no Production alias was changed.
+- **Owner QA acceptance:** the owner confirmed on 2026-12-22 that all manual tests went well. The tested scope included declined assignments no longer blocking preference changes; pending/confirmed assignments retaining conflict checks; and the availability, schedule, replacement, and grouped-swap flows. Record this as owner-confirmed QA, not an independently captured test report.
+- **Latest code delta:** the only application/test change after the prior accepted Preview was the declined-assignment preference-conflict correction in `src/features/availability/hooks/useAvailabilityActions.ts`, its shared helper, and `tests/coverage/coverCandidates_test.ts`. This exact change is now covered by the refreshed Preview and exact-head CI.
+- **Backup and recovery:** the owner previously confirmed a Production backup on 2026-12-19. Artifact timestamp, checksum, restore evidence and separate Storage-object coverage remain unverified; do not treat the confirmation as independently verified backup evidence.
+- **Still-open gates:** finish owner review/sign-off of the complete 84-path diff and ordered 18-migration/recovery package; verify Production database and Storage backup artifacts and restore procedure; recheck Dashboard Data API exposed schemas and live Production catalogs/ledgers immediately before any execution; complete representative concurrent-writer and latency assessment and agree thresholds; obtain separate explicit approvals for Production migrations, merge to `main`, and the single intentional Production deployment.
+- **Safety boundary:** no Production migration, data/configuration/secret/Auth/PostgREST/cron change, merge, Production deployment or alias promotion was performed. PR #340 remains Draft and unmerged.
