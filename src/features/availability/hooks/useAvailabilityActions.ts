@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { FormEvent } from "react";
-import { errorText, fmtDate, shortTime, todayInJakarta } from "../../../shared/formatters";
+import { errorText, fmtDate, todayInJakarta } from "../../../shared/formatters";
+import { isServingPreferenceEligible } from "../../../shared/scheduling/servingPreferenceEligibility.ts";
 import { isRecurringUnavailableOverride, validateBulkAvailabilityRows } from "../services/availabilityInputValidation";
 import type { ScheduleView, Servant } from "../../../types";
 import {
@@ -187,20 +188,7 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
       const combined = [...currentForPerson, preference];
       const conflicts = schedules
         .filter(schedule => schedule.service_date >= todayInJakarta() && schedule.assignments.some(assignment => assignment.servant_id === preference.servant_id))
-        .filter(schedule => {
-          const dateDow = new Date(schedule.service_date + "T12:00:00").getDay();
-          const timeRules = combined.filter(rule => rule.rule_type === "allowed_time_window");
-          const serviceRules = combined.filter(rule => rule.rule_type === "allowed_service_scope");
-          const timeAllowed = !timeRules.length || timeRules.some(rule =>
-            (!rule.days_of_week?.length || rule.days_of_week.includes(dateDow)) &&
-            shortTime(schedule.start_time) >= String(rule.start_time).slice(0, 5) &&
-            shortTime(schedule.end_time) <= String(rule.end_time).slice(0, 5),
-          );
-          const serviceAllowed = !serviceRules.length || serviceRules.some(rule =>
-            rule.location_id === schedule.location_id && (!rule.service_names?.length || rule.service_names.includes(schedule.service_name)),
-          );
-          return !timeAllowed || !serviceAllowed;
-        });
+        .filter(schedule => !isServingPreferenceEligible(preference.servant_id, schedule, combined));
       if (conflicts.length) {
         const summaries = conflicts.slice(0, 4).map(schedule => schedule.service_name + " · " + fmtDate(schedule.service_date)).join("; ");
         setMessage("This restriction would conflict with " + conflicts.length + " existing upcoming assignment(s): " + summaries + ". Review or change those assignments before saving the restriction.");
