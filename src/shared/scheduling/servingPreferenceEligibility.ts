@@ -20,6 +20,21 @@ export type ServingPreferenceSchedule = {
   end_time: string;
 };
 
+export type ServingPreferenceAssignment = {
+  servant_id: string;
+  confirmation_status?: string | null;
+};
+
+/** Treat pending/confirmed assignments as active; declined assignments do not block preference changes. */
+export function hasNonDeclinedServingAssignment(
+  assignments: readonly ServingPreferenceAssignment[],
+  servantId: string,
+): boolean {
+  return assignments.some(assignment =>
+    assignment.servant_id === servantId && assignment.confirmation_status !== "declined",
+  );
+}
+
 /**
  * Resolves active serving-preference rules for one servant and service.
  * Exact-date rules are scoped allow-lists: once configured for a church/service,

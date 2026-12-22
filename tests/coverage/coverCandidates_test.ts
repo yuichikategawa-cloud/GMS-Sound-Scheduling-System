@@ -1,7 +1,10 @@
 /// <reference lib="deno.ns" />
 
 import { findCoverCandidates } from "../../src/features/coverage/services/coverCandidates.ts";
-import { isServingPreferenceEligible } from "../../src/shared/scheduling/servingPreferenceEligibility.ts";
+import {
+  hasNonDeclinedServingAssignment,
+  isServingPreferenceEligible,
+} from "../../src/shared/scheduling/servingPreferenceEligibility.ts";
 
 import type { ScheduleView, Servant } from "../../src/types.ts";
 import type { AvailabilityRecord, ServingRequestRecord, ServingPreferenceRecord } from "../../src/shared/contracts/scheduling.ts";
@@ -241,4 +244,32 @@ Deno.test("shared serving-preference resolver applies exact-date allow-lists dur
     "An exact-date allow-list must not block another service.");
   assert(isServingPreferenceEligible("candidate", { ...service, location_id: "loc-bsd" }, [exactDateRule]),
     "An exact-date allow-list must not block another church.");
+});
+
+
+Deno.test("serving-preference conflict checks ignore declined assignments but retain pending and confirmed assignments", () => {
+  const declinedOnly = [
+    { servant_id: "candidate", confirmation_status: "declined" },
+  ];
+  const pending = [
+    { servant_id: "candidate", confirmation_status: "pending" },
+  ];
+  const confirmed = [
+    { servant_id: "candidate", confirmation_status: "confirmed" },
+  ];
+  const mixed = [
+    { servant_id: "candidate", confirmation_status: "declined" },
+    { servant_id: "candidate", confirmation_status: "confirmed" },
+  ];
+
+  assert(!hasNonDeclinedServingAssignment(declinedOnly, "candidate"),
+    "A declined assignment must not block saving a serving-preference rule.");
+  assert(hasNonDeclinedServingAssignment(pending, "candidate"),
+    "A pending assignment must continue to be checked for preference conflicts.");
+  assert(hasNonDeclinedServingAssignment(confirmed, "candidate"),
+    "A confirmed assignment must continue to be checked for preference conflicts.");
+  assert(hasNonDeclinedServingAssignment(mixed, "candidate"),
+    "A non-declined assignment must still be checked even if the servant also has a declined assignment.");
+  assert(!hasNonDeclinedServingAssignment(confirmed, "another-servant"),
+    "Assignments belonging to another servant must not affect this servant's preference validation.");
 });

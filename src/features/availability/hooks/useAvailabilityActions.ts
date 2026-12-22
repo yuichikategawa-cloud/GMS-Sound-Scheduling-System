@@ -1,7 +1,10 @@
 import { useMemo } from "react";
 import type { FormEvent } from "react";
 import { errorText, fmtDate, todayInJakarta } from "../../../shared/formatters";
-import { isServingPreferenceEligible } from "../../../shared/scheduling/servingPreferenceEligibility.ts";
+import {
+  hasNonDeclinedServingAssignment,
+  isServingPreferenceEligible,
+} from "../../../shared/scheduling/servingPreferenceEligibility.ts";
 import { isRecurringUnavailableOverride, validateBulkAvailabilityRows } from "../services/availabilityInputValidation";
 import type { ScheduleView, Servant } from "../../../types";
 import {
@@ -187,7 +190,7 @@ export function useAvailabilityActions(dependencies: AvailabilityActionDependenc
       const currentForPerson = servingPreferences.filter(rule => rule.servant_id === preference.servant_id && rule.active !== false);
       const combined = [...currentForPerson, preference];
       const conflicts = schedules
-        .filter(schedule => schedule.service_date >= todayInJakarta() && schedule.assignments.some(assignment => assignment.servant_id === preference.servant_id))
+        .filter(schedule => schedule.service_date >= todayInJakarta() && hasNonDeclinedServingAssignment(schedule.assignments, preference.servant_id))
         .filter(schedule => !isServingPreferenceEligible(preference.servant_id, schedule, combined));
       if (conflicts.length) {
         const summaries = conflicts.slice(0, 4).map(schedule => schedule.service_name + " · " + fmtDate(schedule.service_date)).join("; ");
