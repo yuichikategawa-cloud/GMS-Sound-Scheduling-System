@@ -120,12 +120,12 @@ BEGIN
   v_old := $anchor$WHERE a.id=ANY(v_source_ids) AND a.servant_id=v_req.requester_servant_id
     AND s.service_date=v_source_schedule.service_date AND s.location_id=v_source_schedule.location_id
     AND s.status='published'
-    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>v_checked_at;$anchor$;
+    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>now();$anchor$;
   v_new := $anchor$WHERE a.id=ANY(v_source_ids) AND a.servant_id=v_req.requester_servant_id
     AND s.service_date=v_source_schedule.service_date AND s.location_id=v_source_schedule.location_id
     AND s.status='published'
     AND a.confirmation_status IS DISTINCT FROM 'declined'
-    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>v_checked_at;$anchor$;
+    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>now();$anchor$;
   v_count := (pg_catalog.length(v_definition)-pg_catalog.length(pg_catalog.replace(v_definition,v_old,'')))/pg_catalog.length(v_old);
   IF v_count=1 THEN
     v_definition := pg_catalog.replace(v_definition,v_old,v_new);
@@ -137,13 +137,13 @@ BEGIN
     AND s.service_date=v_source_schedule.service_date
     AND s.location_id=v_source_schedule.location_id
     AND s.status='published'
-    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'
+    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>v_checked_at;$anchor$;
   v_new := $anchor$WHERE a.servant_id=v_req.requester_servant_id
     AND s.service_date=v_source_schedule.service_date
     AND s.location_id=v_source_schedule.location_id
     AND s.status='published'
     AND a.confirmation_status IS DISTINCT FROM 'declined'
-    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>now();$anchor$;
+    AND (s.service_date+s.start_time) AT TIME ZONE 'Asia/Jakarta'>v_checked_at;$anchor$;
   v_count := (pg_catalog.length(v_definition)-pg_catalog.length(pg_catalog.replace(v_definition,v_old,'')))/pg_catalog.length(v_old);
   IF v_count=1 THEN
     v_definition := pg_catalog.replace(v_definition,v_old,v_new);
