@@ -70,7 +70,7 @@ BEGIN
       ('GMS Karawaci','Service 1','09:00'::time,'11:00'::time),
       ('GMS Karawaci','Service 2','11:00'::time,'13:00'::time),
       ('GMS Karawaci','Service 3','13:00'::time,'15:00'::time),
-      ('GMS Karawaci','Service 4','15:00'::time,'17:00'::time)
+      ('GMS Karawaci','Service 4','17:00'::time,'19:00'::time)
   ), people(servant_id) AS (
     VALUES (v_requester_id),(v_target_servant_id)
   ), candidate_dates AS (
@@ -135,7 +135,7 @@ BEGIN
   VALUES(v_service_date,v_bsd_location_id,'Service 5','17:00','19:00','published',false)
   RETURNING id INTO v_bsd_service_5;
   INSERT INTO public.schedules(service_date,location_id,service_name,start_time,end_time,status,is_special)
-  VALUES(v_service_date,v_karawaci_location_id,'Service 4','15:00','17:00','published',false)
+  VALUES(v_service_date,v_karawaci_location_id,'Service 4','17:00','19:00','published',false)
   RETURNING id INTO v_karawaci_service_4;
 
   INSERT INTO public.assignments(schedule_id,servant_id,role)

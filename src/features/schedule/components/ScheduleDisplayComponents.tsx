@@ -326,7 +326,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true}:{groups:Array<{date:
 }
 
 export function ScheduleCard({item,isAdmin,onEdit,onDelete,onPublish,myServantId,onRequest}:{item:ScheduleView;isAdmin:boolean;onEdit:()=>void;onDelete:()=>void;onPublish:()=>void;myServantId:string;onRequest:(kind:"replacement"|"swap")=>void}){
- const own=item.assignments.find(a=>a.servant_id===myServantId);
+ const own=item.assignments.find(a=>a.servant_id===myServantId&&a.confirmation_status!=="declined");
  const serviceUpcoming=isScheduleUpcoming(item.service_date,item.start_time);
  const requestWindowOpen=isServingRequestWithinCutoff(item.service_date);
  return <details className="schedule-card" open><summary className="schedule-card-summary"><div><div className="date-text">{fmtDate(item.service_date)} {isAdmin&&<span className={`status-chip ${item.status||"draft"}`}>{item.status||"draft"}</span>}</div><div className="location-text church-identity-label" style={{"--church-band":dailyChurchColor(item.location_name)} as React.CSSProperties}>{item.location_name}</div><div className={`service-title category-${dailyServiceCategory(item.service_name)}`}>{item.service_name}{dailyServiceCategory(item.service_name)==="special"&&<em className="service-category-label">SPECIAL</em>}</div><div className="time-text">{shortTime(item.start_time)} – {shortTime(item.end_time)}</div></div><ChevronDown size={19}/></summary>
