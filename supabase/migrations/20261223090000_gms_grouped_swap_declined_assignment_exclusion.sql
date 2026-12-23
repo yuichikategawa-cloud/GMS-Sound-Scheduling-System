@@ -224,7 +224,7 @@ BEGIN
         AND retained.id<>ALL(v_source_ids)
         AND retained.confirmation_status IS DISTINCT FROM 'declined'$anchor$;
   v_count := (pg_catalog.length(v_definition)-pg_catalog.length(pg_catalog.replace(v_definition,v_old,'')))/pg_catalog.length(v_old);
-  IF v_count=1 THEN
+  IF v_count=2 THEN
     v_definition := pg_catalog.replace(v_definition,v_old,v_new);
   ELSIF v_count<>0 OR pg_catalog.strpos(v_definition,v_new)=0 THEN
     RAISE EXCEPTION 'Unexpected requester retained-overlap guard';
@@ -236,7 +236,7 @@ BEGIN
         AND retained.id<>ALL(v_offer.selected_assignment_ids)
         AND retained.confirmation_status IS DISTINCT FROM 'declined'$anchor$;
   v_count := (pg_catalog.length(v_definition)-pg_catalog.length(pg_catalog.replace(v_definition,v_old,'')))/pg_catalog.length(v_old);
-  IF v_count=1 THEN
+  IF v_count=2 THEN
     v_definition := pg_catalog.replace(v_definition,v_old,v_new);
   ELSIF v_count<>0 OR pg_catalog.strpos(v_definition,v_new)=0 THEN
     RAISE EXCEPTION 'Unexpected recipient retained-overlap guard';
