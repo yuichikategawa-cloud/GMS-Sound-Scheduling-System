@@ -295,7 +295,7 @@ jobs:
             printf 'ROLLBACK;\n'
           } > "$test_sql"
           psql "$STAGING_DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file "$test_sql"
-      - name: Run rollback-only two-to-three service grouped swap approval regression
+      - name: Run rollback-only two-to-three service grouped swap approval and declined-assignment regression
         shell: bash
         run: |
           set -euo pipefail
@@ -305,6 +305,8 @@ jobs:
             printf '%s\n' 'BEGIN;'
             sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql
             sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261218191232_gms_grouped_swap_same_day_workload_exclusions.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261223090000_gms_grouped_swap_declined_assignment_exclusion.sql
+            sed '/^BEGIN;$/d; /^COMMIT;$/d' supabase/migrations/20261223090000_gms_grouped_swap_declined_assignment_exclusion.sql
             cat supabase/tests/grouped_same_day_swap_workload_approval.sql
             printf '%s\n' 'ROLLBACK;'
           } > "$test_sql"
