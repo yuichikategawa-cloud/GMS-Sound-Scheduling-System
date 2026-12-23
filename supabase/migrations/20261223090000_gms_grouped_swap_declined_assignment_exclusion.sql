@@ -333,7 +333,6 @@ BEGIN
   END IF;
 
   EXECUTE v_definition;
-  EXECUTE v_definition;
 END;
 $patch_grouped_swap_declined_assignments$;
 
