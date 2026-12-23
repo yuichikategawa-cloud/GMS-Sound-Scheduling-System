@@ -326,7 +326,7 @@ Deno.test("grouped same-day swap creation and approval exclude declined assignme
     "gms_internal.admin_execute_grouped_swap_offer(uuid)",
     "a.confirmation_status IS DISTINCT FROM ''declined''",
     "a.confirmation_status = ''declined''",
-    "v_expected_source_ids",
+    "Unexpected grouped swap final source-bundle revalidation",
     "grouped swap target-offer integrity guard",
   ]) {
     if (!declinedGroupedSwapMigration.includes(fragment)) {
