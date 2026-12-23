@@ -142,7 +142,7 @@ Deno.test("same-day grouped swap workload counts exclude each servant's outgoing
     "generate_series(current_date+8,current_date+180,interval '1 day')",
     "public.gms_availability_rule_matches(r,d::date)",
     "public.gms_servant_matches_preferences(",
-    "Final service workloads are not three for the requester and two for the recipient",
+    "Final active service workloads are not three for the requester and two for the recipient",
     "'grouped-swap-target:'||v_offer_id::text",
     "'grouped-swap-requester:'||v_offer_id::text",
     "gms_internal.grouped_swap_request_context",
