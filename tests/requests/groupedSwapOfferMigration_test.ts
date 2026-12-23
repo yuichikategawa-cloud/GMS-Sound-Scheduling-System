@@ -316,3 +316,21 @@ Deno.test("grouped swap recipient response rejects resolved requests and any exp
   }
 });
 
+
+
+const declinedGroupedSwapMigration = await Deno.readTextFile("supabase/migrations/20261223090000_gms_grouped_swap_declined_assignment_exclusion.sql");
+
+Deno.test("grouped same-day swap creation and approval exclude declined assignments from both bundles", () => {
+  for (const fragment of [
+    "gms_internal.create_grouped_swap_offer(uuid[],uuid,date,uuid,text)",
+    "gms_internal.admin_execute_grouped_swap_offer(uuid)",
+    "a.confirmation_status IS DISTINCT FROM ''declined''",
+    "a.confirmation_status = ''declined''",
+    "v_expected_source_ids",
+    "grouped swap target-offer integrity guard",
+  ]) {
+    if (!declinedGroupedSwapMigration.includes(fragment)) {
+      throw new Error("Declined-assignment grouped swap migration is missing " + fragment);
+    }
+  }
+});

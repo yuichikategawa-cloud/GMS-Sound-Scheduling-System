@@ -333,3 +333,12 @@ Fresh security, performance and health advisor checks were completed read-only a
 
 - **Fresh read-only Production security advisor scan (2026-12-22 18:07 UTC):** two authenticated-executable public SECURITY DEFINER availability-removal RPC findings; one `pg_net`-in-public warning; one leaked-password-protection warning; and two INFO RLS-enabled/no-policy findings (`gms_internal.assignment_operation_context`, `public.serving_push_queue`). These are recorded findings, not new changes. No remediation was performed.
 - **Fresh read-only migration ledgers (2026-12-22):** Staging remains 117 entries through `20261218191232`; Production remains 56 through `20261203152737`. Staging records candidate versions 1–14 and 17–18; candidate 15 and 16 remain absent from both ledgers. Production records none of the 18 candidate versions.
+
+
+## 15. 2026-12-23 — grouped-swap declined-assignment parity correction
+
+- Focused review found the grouped same-day swap creator and administrator executor still counted declined assignments when rebuilding the mandatory source bundle and recipient target bundle, while the current client and replacement flow exclude declined assignments.
+- Added forward-only migration `20261223090000_gms_grouped_swap_declined_assignment_exclusion.sql`. It patches the existing private creator/executor definitions using exact, fail-closed anchors, preserves environment-specific function bodies, excludes declined assignments from bundle construction, and rejects a source/target assignment that becomes declined before administrator approval.
+- Updated the Requests client to omit declined source and recipient assignments. Extended the rollback-only grouped same-day swap approval fixture with one declined assignment on each side; both must remain with their original servant while the active 2-to-3 bundle exchanges successfully.
+- This is a newly discovered edge case not covered by the owner's prior manual QA scenarios. It requires CI and a new protected Preview QA pass before it can be considered accepted. No Preview was created in this step.
+- PR #340 remains Draft and unmerged. No Production migration, merge, or deployment was performed.

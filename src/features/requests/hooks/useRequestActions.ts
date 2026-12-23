@@ -170,7 +170,7 @@ export function useRequestActions({
     if (!isServingRequestWithinCutoff(source.service_date)) {
       return "Swap and replacement requests must be submitted by 11:59 PM WIB on D-3 (three calendar days before the service). The submission window has closed.";
     }
-    const own = source.assignments.find(assignment => assignment.servant_id === myServant.id);
+    const own = source.assignments.find(assignment => assignment.servant_id === myServant.id && assignment.confirmation_status !== "declined");
     const sourceScheduleIds = schedules
       .filter(schedule =>
         schedule.service_date === source.service_date &&
@@ -188,14 +188,14 @@ export function useRequestActions({
       return "Your selected service could not be found in the offered group. Refresh the schedule and try again.";
     }
     const sourceRows = schedules.flatMap(schedule => schedule.service_date === source.service_date && schedule.location_id === source.location_id
-      ? schedule.assignments.filter(assignment => sourceAssignmentIds.includes(assignment.id ?? "")).map(assignment => ({ schedule, assignment }))
+      ? schedule.assignments.filter(assignment => sourceAssignmentIds.includes(assignment.id ?? "") && assignment.confirmation_status !== "declined").map(assignment => ({ schedule, assignment }))
       : []);
     if (sourceRows.length !== sourceAssignmentIds.length || sourceRows.some(({schedule,assignment}) => schedule.status !== "published" || !isScheduleUpcoming(schedule.service_date,schedule.start_time) || assignment.servant_id !== myServant.id)) {
       return "One or more selected services are no longer available. Refresh the schedule and try again.";
     }
     const targetAssignments = schedules.flatMap(schedule =>
       schedule.service_date === targetDate && schedule.location_id === targetLocationId
-        ? schedule.assignments.filter(assignment => assignment.servant_id === targetServantId).map(assignment => ({ schedule, assignment }))
+        ? schedule.assignments.filter(assignment => assignment.servant_id === targetServantId && assignment.confirmation_status !== "declined").map(assignment => ({ schedule, assignment }))
         : [],
     );
     const targetScheduleIds = [...new Set(targetAssignments.map(entry => entry.schedule.id))];

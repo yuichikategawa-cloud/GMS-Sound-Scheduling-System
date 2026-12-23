@@ -286,3 +286,8 @@ No Staging migration was applied for this audit. No Production database change, 
 - The database `pgrst.db_schemas` GUC is NULL and cannot independently prove the Dashboard Data API schema selection. The earlier owner screenshot showed `gms_internal` unchecked and `net` absent, but a final Dashboard-level recheck is still required immediately before execution.
 - The current ledgers remain Staging 117 through `20261218191232` and Production 56 through `20261203152737`. All 18 candidate migration versions remain absent from Production.
 - All actions above were read-only; no Production migration, grant, setting, cron, data, merge, deployment or alias change was performed.
+
+
+## Additional focused finding — 2026-12-23
+
+The grouped same-day swap source and target bundle functions were inconsistent with the declined-assignment behavior already used by personal schedules and replacement requests. A forward-only migration `20261223090000_gms_grouped_swap_declined_assignment_exclusion.sql` and regression fixture now exclude declined rows from both exchange bundles and reject rows that become declined before administrator approval. The Requests client also filters declined source/recipient rows. This change has not yet passed CI or a fresh Preview QA cycle; the prior Preview acceptance applies to the earlier application commit only. Production remains untouched.

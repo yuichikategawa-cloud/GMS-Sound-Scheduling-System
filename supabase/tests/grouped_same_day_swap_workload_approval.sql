@@ -13,14 +13,18 @@ DECLARE
   v_service_date date;
   v_bsd_service_3 uuid;
   v_bsd_service_4 uuid;
+  v_bsd_service_5 uuid;
   v_karawaci_service_1 uuid;
   v_karawaci_service_2 uuid;
   v_karawaci_service_3 uuid;
+  v_karawaci_service_4 uuid;
   v_source_assignment_1 uuid;
   v_source_assignment_2 uuid;
+  v_source_declined_assignment uuid;
   v_target_assignment_1 uuid;
   v_target_assignment_2 uuid;
   v_target_assignment_3 uuid;
+  v_target_declined_assignment uuid;
   v_source_ids uuid[];
   v_target_ids uuid[];
   v_offer_id uuid;
@@ -62,9 +66,11 @@ BEGIN
     VALUES
       ('GMS BSD','Service 3','13:00'::time,'15:00'::time),
       ('GMS BSD','Service 4','15:00'::time,'17:00'::time),
+      ('GMS BSD','Service 5','17:00'::time,'19:00'::time),
       ('GMS Karawaci','Service 1','09:00'::time,'11:00'::time),
       ('GMS Karawaci','Service 2','11:00'::time,'13:00'::time),
-      ('GMS Karawaci','Service 3','13:00'::time,'15:00'::time)
+      ('GMS Karawaci','Service 3','13:00'::time,'15:00'::time),
+      ('GMS Karawaci','Service 4','15:00'::time,'17:00'::time)
   ), people(servant_id) AS (
     VALUES (v_requester_id),(v_target_servant_id)
   ), candidate_dates AS (
@@ -125,6 +131,12 @@ BEGIN
   INSERT INTO public.schedules(service_date,location_id,service_name,start_time,end_time,status,is_special)
   VALUES(v_service_date,v_karawaci_location_id,'Service 3','13:00','15:00','published',false)
   RETURNING id INTO v_karawaci_service_3;
+  INSERT INTO public.schedules(service_date,location_id,service_name,start_time,end_time,status,is_special)
+  VALUES(v_service_date,v_bsd_location_id,'Service 5','17:00','19:00','published',false)
+  RETURNING id INTO v_bsd_service_5;
+  INSERT INTO public.schedules(service_date,location_id,service_name,start_time,end_time,status,is_special)
+  VALUES(v_service_date,v_karawaci_location_id,'Service 4','15:00','17:00','published',false)
+  RETURNING id INTO v_karawaci_service_4;
 
   INSERT INTO public.assignments(schedule_id,servant_id,role)
   VALUES(v_bsd_service_3,v_requester_id,'FOH')
@@ -141,6 +153,12 @@ BEGIN
   INSERT INTO public.assignments(schedule_id,servant_id,role)
   VALUES(v_karawaci_service_3,v_target_servant_id,'FOH')
   RETURNING id INTO v_target_assignment_3;
+  INSERT INTO public.assignments(schedule_id,servant_id,role,confirmation_status)
+  VALUES(v_bsd_service_5,v_requester_id,'FOH','declined')
+  RETURNING id INTO v_source_declined_assignment;
+  INSERT INTO public.assignments(schedule_id,servant_id,role,confirmation_status)
+  VALUES(v_karawaci_service_4,v_target_servant_id,'FOH','declined')
+  RETURNING id INTO v_target_declined_assignment;
 
   v_source_ids := ARRAY[v_source_assignment_1,v_source_assignment_2];
   v_target_ids := ARRAY[v_target_assignment_1,v_target_assignment_2,v_target_assignment_3];
@@ -161,7 +179,10 @@ BEGIN
   IF v_request_id IS NULL OR (
     SELECT count(*) FROM public.grouped_swap_offer_items
     WHERE offer_id=v_offer_id AND target_assignment_id=ANY(v_target_ids)
-  ) <> 3 THEN
+  ) <> 3 OR EXISTS (
+    SELECT 1 FROM public.grouped_swap_offer_items
+    WHERE offer_id=v_offer_id AND target_assignment_id=v_target_declined_assignment
+  ) THEN
     RAISE EXCEPTION 'The grouped same-day offer did not capture the full three-service target block';
   END IF;
 
@@ -186,10 +207,14 @@ BEGIN
     RAISE EXCEPTION 'The approved grouped swap did not transfer both complete service blocks';
   END IF;
   IF (SELECT count(*) FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
-      WHERE a.servant_id=v_requester_id AND s.service_date=v_service_date) <> 3
+      WHERE a.servant_id=v_requester_id AND s.service_date=v_service_date AND a.confirmation_status IS DISTINCT FROM 'declined') <> 3
      OR (SELECT count(*) FROM public.assignments a JOIN public.schedules s ON s.id=a.schedule_id
-      WHERE a.servant_id=v_target_servant_id AND s.service_date=v_service_date) <> 2 THEN
-    RAISE EXCEPTION 'Final service workloads are not three for the requester and two for the recipient';
+      WHERE a.servant_id=v_target_servant_id AND s.service_date=v_service_date AND a.confirmation_status IS DISTINCT FROM 'declined') <> 2 THEN
+    RAISE EXCEPTION 'Final active service workloads are not three for the requester and two for the recipient';
+  END IF;
+  IF (SELECT servant_id FROM public.assignments WHERE id=v_source_declined_assignment) IS DISTINCT FROM v_requester_id
+     OR (SELECT servant_id FROM public.assignments WHERE id=v_target_declined_assignment) IS DISTINCT FROM v_target_servant_id THEN
+    RAISE EXCEPTION 'Declined assignments must remain with their original servants and stay outside the exchanged bundles';
   END IF;
 
   SELECT count(*) INTO v_notification_count
