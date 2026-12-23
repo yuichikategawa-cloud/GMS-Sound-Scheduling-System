@@ -344,3 +344,25 @@ Fresh security, performance and health advisor checks were completed read-only a
 - Updated the Requests client to omit declined source and recipient assignments. Extended the rollback-only grouped same-day swap approval fixture with one declined assignment on each side; both must remain with their original servant while the active 2-to-3 bundle exchanges successfully.
 - This edge case was not covered by the prior owner QA pass. All four required workflows now pass on `32d7a33c08fc888a7f0a0377398c6e3009bb9dad`; the rollback-only Staging SQL regression applied the migration twice and passed the full 2-to-3 grouped-swap approval fixture with declined rows on both sides. A fresh protected Preview and owner QA pass are still required before accepting this new correction. No Preview was created.
 - PR #340 remains Draft and unmerged. No Production migration, merge, or deployment was performed.
+
+
+## 16. 2026-12-23 — owner acceptance of scheduling performance release thresholds
+
+The owner explicitly accepted the proposed database/RPC-level performance thresholds in chat on 2026-12-23. These are now the release criteria for the representative Staging concurrency evidence; they do not authorize Production execution.
+
+| Workload | Accepted p99 threshold |
+|---|---:|
+| Authenticated member reads under write load | ≤ 200 ms |
+| Admin assignment mutations and admin schedule saves | ≤ 500 ms |
+| Availability writes | ≤ 1,000 ms |
+| Replacement-request RPC | ≤ 700 ms |
+
+**Required correctness and cleanup conditions:** zero failed transactions, deadlocks, statement timeouts, lock timeouts, unexpected write failures, residual benchmark rows, or lock waiters after each run. A run that breaches a threshold or any correctness/cleanup condition is a stop condition pending review; do not weaken the global scheduling write mutex or its triggers as an ad hoc response.
+
+**Evidence and interpretation:** the existing bounded Staging samples recorded zero failed transactions in every tested stream. Reported p99 values were 609.05 ms for the replacement-request RPC; 895.56 ms for availability writes (maximum 1,006.13 ms); 124.88 ms for authenticated member reads during availability writes; 398.04 ms for admin assignment mutations; 392.99 ms for admin schedule saves; and 128.79 ms for authenticated member reads during admin writes. Thus the observed p99 values are within the accepted limits, although the availability sample's single maximum was slightly above 1,000 ms. The acceptance criterion is p99, not maximum latency.
+
+A fresh read-only Staging snapshot at 2026-12-23 11:22:03.397596 UTC reported zero competing active sessions, zero lock waiters and zero ungranted locks. Health advisor returned no findings; performance advisor returned 16 informational unused-index notices. No index was changed. Candidate migration `20261223090000` remains absent from the hosted Staging migration ledger because it was tested only inside a rollback-only transaction.
+
+**Limitations:** these are short, single-run database/RPC measurements, not sustained-capacity evidence and not end-to-end HTTP/PostgREST/Edge/browser latency. The release gate records the scope actually measured; do not describe it as an end-to-end latency test. Re-run only if a relevant application/database change or a material workload/environment change invalidates the evidence.
+
+**Safety boundary:** this acceptance records performance criteria only. PR #340 remains Draft and unmerged. It does not authorize Production migrations, merge to `main`, or Production deployment; each still requires separate explicit approval. No Production state was changed.
