@@ -2,12 +2,12 @@
 
 # Release candidate inventory — 2026-12-04
 
-> **Current release state is recorded in the 2026-12-22 snapshot below.** The dated entries that follow are an audit history; older commit SHAs, deployment URLs, migration counts and gate states are historical and are superseded by this snapshot. Do not use an older snapshot as an execution instruction.
+> **Current release state is recorded in the 2026-12-23 snapshot below.** The dated entries that follow are an audit history; older commit SHAs, deployment URLs, migration counts and gate states are historical and are superseded by this snapshot. Do not use an older snapshot as an execution instruction.
 
-## Current release snapshot — 2026-12-22
+## Current release snapshot — 2026-12-23
 
-- **PR:** #340 remains open, Draft, mergeable and unmerged. Current head `32d7a33c08fc888a7f0a0377398c6e3009bb9dad`; base `main` at `15edd1d9fb5c799247616a0521258e34c9d67101`; 87 changed paths.
-- **Exact-head CI:** all four required workflows passed on this exact SHA: Phase 1 `51235158752`; Staging QA `51235158747`; Production branch validation `51235158792`; Monthly Smart Scheduler `51235158811`.
+- **PR:** #340 remains open, Draft, mergeable and unmerged. Current PR head `c88a17a93e0dfe30b15a0095d8c3a4778b84e205` is documentation-only after application/test head `32d7a33c08fc888a7f0a0377398c6e3009bb9dad`; base `main` at `15edd1d9fb5c799247616a0521258e34c9d67101`; 87 changed paths.
+- **Exact-head CI:** all four required workflows passed on application/test SHA `32d7a33c08fc888a7f0a0377398c6e3009bb9dad`: Phase 1 `51235158752`; Staging QA `51235158747`; Production branch validation `51235158792`; Monthly Smart Scheduler `51235158811`. The later documentation-only PR head `c88a17a93e0dfe30b15a0095d8c3a4778b84e205` also passed Phase 1 `51235504341`, Staging QA `51235504351`, Production branch validation `51235504248`, and Monthly Smart Scheduler `51235504181`.
 - **Preview:** the previous protected deployment `dpl_8nv7gswEZjyaPi5k5PUWoepUx5NK` remains READY at https://gms-sound-scheduling-system-9xcjlktvc-mike-s6.vercel.app, built from `bb32097...`. It predates the new grouped-swap declined-assignment correction. Prior owner QA remains valid for that earlier revision; the current head needs a fresh Preview QA pass. No new Preview was created.
 - **Latest application correction:** declined assignments are excluded from serving-preference conflicts and from grouped same-day swap source/recipient bundles, cross-church/overlap/consecutive-day/workload checks, and final recipient/admin revalidation. Pending and confirmed assignments remain included. The forward migration is `20261223090000_gms_grouped_swap_declined_assignment_exclusion.sql`; rollback-only Staging SQL applied it twice and passed the 2-to-3 approval fixture with declined assignments on both sides.
 - **Live ledgers (last recorded read-only cross-check):** Staging 117 through `20261218191232`; Production 56 through `20261203152737`. Of 19 candidate versions, Staging records 1–14 and 17–18; 15, 16 and 19 (`20261223090000`) are not recorded. Production has none of the 19 candidate versions. Staging separately records PR #345 versions `20261217010822` and `20261217013303`; never replay them. Candidate #340 migration 16 is a distinct consolidated file, not interchangeable with PR #345's versions.
