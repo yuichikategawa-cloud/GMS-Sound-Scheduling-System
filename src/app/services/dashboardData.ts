@@ -24,7 +24,11 @@ import type {
 export type { NotificationPreferenceState } from "../../features/notifications/services/notificationData";
 import type { AuditLogRecord } from "../../features/audit/services/auditData";
 import { loadAvailabilityWorkspaceData } from "../../features/availability/services/availabilityData";
-import { loadServantLocationRoleRecords, loadServantRecords } from "../../features/servants/services/servantManagement";
+import {
+  loadServantLocationRoleRecords,
+  loadServantLocationRoleServiceEligibilityRecords,
+  loadServantRecords,
+} from "../../features/servants/services/servantManagement";
 import { loadServantMemberProfile } from "../../features/servants/services/servantDirectory";
 import { loadServingRequestData } from "../../features/requests/services/requestData";
 import { loadServingNotificationData } from "../../features/notifications/services/notificationData";
@@ -33,6 +37,7 @@ export interface DashboardDataLoaders {
   loadScheduleWorkspaceData: typeof loadScheduleWorkspaceData;
   loadServantRecords: typeof loadServantRecords;
   loadServantLocationRoleRecords: typeof loadServantLocationRoleRecords;
+  loadServantLocationRoleServiceEligibilityRecords: typeof loadServantLocationRoleServiceEligibilityRecords;
   loadAvailabilityWorkspaceData: typeof loadAvailabilityWorkspaceData;
   loadServingRequestData: typeof loadServingRequestData;
   loadServingNotificationData: typeof loadServingNotificationData;
@@ -64,6 +69,7 @@ const defaultLoaders: DashboardDataLoaders = {
   loadScheduleWorkspaceData,
   loadServantRecords,
   loadServantLocationRoleRecords,
+  loadServantLocationRoleServiceEligibilityRecords,
   loadAvailabilityWorkspaceData,
   loadServingRequestData,
   loadServingNotificationData,
@@ -87,6 +93,7 @@ export async function loadDashboardData(
     scheduleDataRes,
     servantRes,
     servantLocationRolesRes,
+    servantServiceEligibilityRes,
     availabilityDataRes,
     requestDataRes,
     notificationDataRes,
@@ -95,6 +102,7 @@ export async function loadDashboardData(
     loaders.loadScheduleWorkspaceData(client),
     loaders.loadServantRecords(client),
     loaders.loadServantLocationRoleRecords(client),
+    loaders.loadServantLocationRoleServiceEligibilityRecords(client),
     loaders.loadAvailabilityWorkspaceData(client),
     loaders.loadServingRequestData(client),
     loaders.loadServingNotificationData(client, notificationCutoff, userId),
@@ -125,6 +133,18 @@ export async function loadDashboardData(
         : servantLocationRolesRes.error instanceof Error
         ? servantLocationRolesRes.error.message
         : "Church-specific servant qualifications could not be loaded. Smart Scheduling is unavailable until they can be verified."]
+      : []),
+    ...(servantServiceEligibilityRes.error
+      ? [(
+        typeof servantServiceEligibilityRes.error === "object" &&
+        servantServiceEligibilityRes.error !== null &&
+        "message" in servantServiceEligibilityRes.error &&
+        typeof servantServiceEligibilityRes.error.message === "string"
+      )
+        ? servantServiceEligibilityRes.error.message
+        : servantServiceEligibilityRes.error instanceof Error
+        ? servantServiceEligibilityRes.error.message
+        : "Service-specific servant eligibility could not be loaded. Smart Scheduling is unavailable until it can be verified."]
       : []),
     ...(scheduleDataRes.templates.error
       ? [scheduleDataRes.templates.error.message || "Service templates could not be loaded."]
@@ -161,9 +181,25 @@ export async function loadDashboardData(
     const current = byLocation[permission.location_id] ?? [];
     byLocation[permission.location_id] = [...current, permission.role];
   }
+  const serviceEligibilityByServant = new Map<
+    string,
+    import("../../types").ServantRoleServiceEligibilityMatrix
+  >();
+  for (const servant of (servantRes.data ?? []) as Servant[]) {
+    serviceEligibilityByServant.set(servant.id, {});
+  }
+  for (const rule of servantServiceEligibilityRes.data ?? []) {
+    const byLocation = serviceEligibilityByServant.get(rule.servant_id);
+    if (!byLocation || !locations.some((location) => location.id === rule.location_id)) continue;
+    byLocation[rule.location_id] = {
+      ...(byLocation[rule.location_id] ?? {}),
+      [rule.role]: [...new Set(rule.allowed_service_names ?? [])],
+    };
+  }
   const servants = ((servantRes.data ?? []) as Servant[]).map((servant) => ({
     ...servant,
     qualified_roles_by_location: locationRolesByServant.get(servant.id) ?? {},
+    service_eligibility_by_location_role: serviceEligibilityByServant.get(servant.id) ?? {},
   }));
   const assignments = (scheduleDataRes.assignments.data ?? []) as Assignment[];
   const schedules = mapSchedules(
