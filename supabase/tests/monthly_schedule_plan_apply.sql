@@ -860,9 +860,19 @@ BEGIN
   END IF;
 
 
-  -- SERVICE-LEVEL ROLE ELIGIBILITY: the database independently rejects a
-  -- restricted role/service pairing even when a caller bypasses the UI.
-  SELECT pg_catalog.jsonb_object_agg(
+  -- The feature migration is intentionally installed only after this PR's
+  -- Staging approval. Until then, keep the existing live-Staging regression
+  -- green and skip only the new database assertions.
+  IF pg_catalog.to_regclass('public.servant_location_role_service_eligibility') IS NOT NULL
+     AND pg_catalog.to_regprocedure('public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)') IS NOT NULL
+     AND position(
+       'service_eligibility_override' IN pg_catalog.pg_get_functiondef(
+         pg_catalog.to_regprocedure('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)')
+       )
+     ) > 0 THEN
+    -- SERVICE-LEVEL ROLE ELIGIBILITY: the database independently rejects a
+    -- restricted role/service pairing even when a caller bypasses the UI.
+    SELECT pg_catalog.jsonb_object_agg(
     l.id::text,
     CASE WHEN l.id = v_alam
       THEN pg_catalog.jsonb_build_object('FOH', pg_catalog.jsonb_build_array('Service 1'))
@@ -966,7 +976,11 @@ BEGIN
     PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
   END IF;
 
-  RAISE NOTICE 'Monthly schedule plan Staging regression passed: additive inserts, role qualification, exact service eligibility, one-assignment override, immutable saved rules, concurrency guards, preference restrictions, cross-church, overlap and admin authorization.';
+  ELSE
+    RAISE NOTICE 'Service-specific eligibility SQL assertions skipped: the new migration is not installed in this Staging database yet.';
+  END IF;
+
+  RAISE NOTICE 'Monthly schedule plan Staging regression passed: additive inserts, role qualification, service eligibility when migrated, one-assignment override, immutable saved rules, concurrency guards, preference restrictions, cross-church, overlap and admin authorization.';
 END;
 $monthly_schedule_plan_apply$;
 
