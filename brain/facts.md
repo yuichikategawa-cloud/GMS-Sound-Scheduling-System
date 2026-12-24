@@ -942,3 +942,20 @@ This section supersedes the earlier statement above that representative write-mu
 - No Production DDL, migrations, data, Auth/RLS, PostgREST config, secret, Vercel Production setting, deployment, alias or branch merge was made.
 
 **Current handoff:** PR #340 head `252670fcac0c0d757d552dd23c6d89dce2588270`, all four exact-head CI workflows green; runbook SHA `1c9214982351d9c33d856050202bbfcf4ba47cfe` has actionable read-only dashboard/API instructions; critical Supabase advisor scans empty in both projects; external Production db_schema proof and issues #8/#9 authenticated acceptance remain outstanding.
+
+## 2026-12-24 — Production release completed after PR #340
+
+- **Status:** verified from GitHub PR #340, GitHub Actions, Supabase Production migration ledger, and Vercel deployment records.
+- PR #340 was squash-merged into `main` on 2026-12-24. Merge commit: `6c03f60d7d6116b46e69568fde0db9bc08623270`.
+- The squash commit's Git tree was verified identical to reviewed PR head `0df442ceacddf055e44d62e246a624e992d2dbd2`; this preserves the exact reviewed file contents.
+- The approved 19-migration Production package was applied and verified exactly once per migration name. The full approved-source to remote timestamp ledger mapping and accepted timestamp exception are recorded in [PR #340 migration execution comment](https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/340#issuecomment-8022772940). No migration repair or replay was performed.
+- Exactly one intentional Vercel Production deployment was created after separate owner approval:
+  - Deployment ID: `dpl_HvHhEJW2vTH1Xp9etWMXfAGaeTh8`
+  - Exact source commit: `6c03f60d7d6116b46e69568fde0db9bc08623270`
+  - Status: `READY`; configured Production aliases were assigned without alias error.
+  - Primary domain: https://gms-sound-scheduling-system.vercel.app
+  - Deployment record: https://vercel.com/mike-s6/gms-sound-scheduling-system/HvHhEJW2vTH1Xp9etWMXfAGaeTh8
+- Post-merge Phase 1 validation and Production branch validation passed on the merge commit. The Production build completed successfully.
+- Deployment-scoped Production runtime log lookup for the checked 30-minute window returned no error/fatal records and no runtime log records; this is not a traffic-based guarantee. Human Production smoke testing remains a separate verification step unless subsequently recorded.
+- Earlier December 7–16 handoff entries above are historical snapshots and must not be read as the current Production release state. Preserve them for traceability.
+- **Source:** verified GitHub/Vercel/Supabase records and owner-approved operations in the 2026-12-24 conversation.
