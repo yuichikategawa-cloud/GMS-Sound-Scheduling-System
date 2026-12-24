@@ -870,6 +870,56 @@ BEGIN
          pg_catalog.to_regprocedure('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)')
        )
      ) > 0 THEN
+    -- SECURITY: the rule table is RLS-enabled, authenticated-read only,
+    -- and never directly writable by either client role or service_role.
+    IF NOT EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public'
+        AND c.relname = 'servant_location_role_service_eligibility'
+        AND c.relrowsecurity
+    ) THEN
+      RAISE EXCEPTION 'Service eligibility table must have row-level security enabled';
+    END IF;
+
+    IF has_table_privilege('anon', 'public.servant_location_role_service_eligibility', 'SELECT')
+       OR has_table_privilege('anon', 'public.servant_location_role_service_eligibility', 'INSERT')
+       OR has_table_privilege('anon', 'public.servant_location_role_service_eligibility', 'UPDATE')
+       OR has_table_privilege('anon', 'public.servant_location_role_service_eligibility', 'DELETE')
+       OR NOT has_table_privilege('authenticated', 'public.servant_location_role_service_eligibility', 'SELECT')
+       OR has_table_privilege('authenticated', 'public.servant_location_role_service_eligibility', 'INSERT')
+       OR has_table_privilege('authenticated', 'public.servant_location_role_service_eligibility', 'UPDATE')
+       OR has_table_privilege('authenticated', 'public.servant_location_role_service_eligibility', 'DELETE')
+       OR has_table_privilege('service_role', 'public.servant_location_role_service_eligibility', 'SELECT')
+       OR has_table_privilege('service_role', 'public.servant_location_role_service_eligibility', 'INSERT')
+       OR has_table_privilege('service_role', 'public.servant_location_role_service_eligibility', 'UPDATE')
+       OR has_table_privilege('service_role', 'public.servant_location_role_service_eligibility', 'DELETE') THEN
+      RAISE EXCEPTION 'Service eligibility table grants do not match authenticated-read-only access';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR has_function_privilege('service_role', 'public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR NOT has_function_privilege('authenticated', 'public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR has_function_privilege('anon', 'gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR has_function_privilege('service_role', 'gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR NOT has_function_privilege('authenticated', 'gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE') THEN
+      RAISE EXCEPTION 'Service eligibility RPC grants do not match authenticated-only execution';
+    END IF;
+
+    IF (
+      SELECT p.prosecdef
+      FROM pg_catalog.pg_proc p
+      WHERE p.oid = pg_catalog.to_regprocedure('public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)')
+    ) IS DISTINCT FROM false
+    OR (
+      SELECT p.prosecdef
+      FROM pg_catalog.pg_proc p
+      WHERE p.oid = pg_catalog.to_regprocedure('gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)')
+    ) IS DISTINCT FROM true THEN
+      RAISE EXCEPTION 'Service eligibility RPC security invoker/definer boundaries are incorrect';
+    END IF;
+
     -- SERVICE-LEVEL ROLE ELIGIBILITY: the database independently rejects a
     -- restricted role/service pairing even when a caller bypasses the UI.
     SELECT pg_catalog.jsonb_object_agg(
