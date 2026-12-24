@@ -24,7 +24,16 @@ const locations = [
 const servants = [{ id: "servant-1", full_name: "Ada", active: true, auth_user_id: "user-1" }];
 const scheduleData = {
   locations: { data: locations, error: null },
-  templates: { data: [{ id: "template-1" }], error: null },
+  templates: {
+    data: [
+      { id: "template-1", location_id: "location-1", day_of_week: 0, service_name: "Service 1", start_time: "09:00", end_time: "10:00", active: true },
+      { id: "template-2", location_id: "location-1", day_of_week: 0, service_name: "Service 2", start_time: "10:00", end_time: "11:00", active: true },
+      { id: "template-6", location_id: "location-1", day_of_week: 0, service_name: "Service 6", start_time: "11:00", end_time: "12:00", active: true },
+      { id: "template-7", location_id: "location-1", day_of_week: 0, service_name: "Service 7", start_time: "12:00", end_time: "13:00", active: true },
+      { id: "template-archived", location_id: "location-1", day_of_week: 0, service_name: "Archived Service", start_time: "13:00", end_time: "14:00", active: false },
+    ],
+    error: null,
+  },
   schedules: { data: [{
     id: "schedule-1",
     service_date: "2026-11-08",
@@ -70,7 +79,12 @@ function createLoaders(overrides: Record<string, unknown> = {}) {
           servant_id: "servant-1",
           location_id: "location-1",
           role: "FOH" as const,
-          allowed_service_names: ["Service 1", "Service 2", "Service 6", "Service 7"],
+          allowed_service_names: ["Service 1", "Service 2", "Service 6", "Service 7", "Breakfast With God"],
+        }, {
+          servant_id: "servant-1",
+          location_id: "location-1",
+          role: "Monitor" as const,
+          allowed_service_names: ["Leader Community"],
         }],
         error: null,
       };
@@ -136,7 +150,7 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
   }, "The servant role map must hydrate church-specific qualification rows.");
   assertEqual(result.servants[0].service_eligibility_by_location_role, {
     "location-1": { FOH: ["Service 1", "Service 2", "Service 6", "Service 7"] },
-  }, "Exact service allow-lists must hydrate by church and role.");
+  }, "Hydration retains active recurring services but removes special-only names so they cannot restrict normal assignments.");
   assertEqual(result.schedules[0], {
     ...scheduleData.schedules.data[0],
     location_name: "North Campus",
