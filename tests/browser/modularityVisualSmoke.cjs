@@ -59,7 +59,7 @@ const markup = [
   '<section class="visual-screen" data-screen="servants" aria-label="Servant Information visual fixture"><div class="servant-info-page"><div class="toolbar"><div><h2>Servant Information</h2><p class="subtle">Directory, qualifications and serving overview.</p></div><div class="toolbar-actions"><button class="btn primary">Add servant</button></div></div>',
   '<section class="servant-kpi-grid"><article class="servant-kpi"><span>Total servants</span><b>42</b></article><article class="servant-kpi"><span>Linked accounts</span><b>36</b></article><article class="servant-kpi"><span>Active this month</span><b>28</b></article><article class="servant-kpi"><span>Needs attention</span><b>2</b></article></section>',
   '<section class="servant-directory-block"><div class="servant-directory-heading"><div><h3>Servant directory</h3><p class="subtle">Search servants and review their qualifications.</p></div><b>42 servants</b></div><div class="servant-filters"><input placeholder="Search name"><select><option>All locations</option></select><select><option>All roles</option></select><select><option>All accounts</option></select></div>',
-  '<div class="servant-record-list"><article class="servant-record"><div class="servant-record-heading"><button class="servant-record-summary"><span class="servant-avatar">VQ</span><span class="servant-record-name"><b>Visual QA Servant</b><small>Linked account · GMS Alam Sutera</small></span></button><button class="btn secondary servant-link-trigger">Linked</button></div><div class="servant-record-detail"><div><h4>Serving qualifications</h4><p>FOH · Monitor · Assistant</p></div><div><h4>Monthly serving limit</h4><p>4 serving days</p></div><div><h4>Recent activity</h4><p>Last served this month</p></div></div></article></div></section></div></section>',
+  '<div class="servant-record-list"><article class="servant-record"><div class="servant-record-heading"><button class="servant-record-summary"><span class="servant-avatar">VQ</span><span class="servant-record-name"><b>Visual QA Servant</b><small>Linked account · GMS Alam Sutera</small></span></button><button class="btn secondary servant-link-trigger">Linked</button></div><div class="servant-record-detail"><div><h4>Personal information</h4><p>Email: qa@example.test</p></div><div><h4>CG information</h4><p>Young Adult</p></div><div><h4>Leadership &amp; account</h4><p>Visual QA Admin</p></div><details class="servant-monthly-serving-limit"><summary class="servant-monthly-serving-limit-summary">Monthly workload</summary><div class="servant-monthly-serving-limit-content"><p>Monthly serving-day soft limit.</p></div></details><details class="servant-role-qualification"><summary class="servant-role-qualification-heading">Church-specific sound role qualifications</summary><div class="servant-role-qualification-content">FOH · Monitor · Assistant</div></details><details class="servant-role-service-eligibility" open><summary class="servant-role-service-eligibility-heading"><div><span class="servant-role-qualification-eyebrow">SMART SCHEDULING</span><h4>Service-specific role eligibility</h4><p>Limit a role to exact services at each church.</p></div><span class="servant-role-service-eligibility-count">Rules not verified</span></summary><div class="servant-role-service-eligibility-content"><p class="servant-service-eligibility-load-error">Existing service rules could not be verified.</p></div></details></div></article></div></section></div></section>',
   '<section class="visual-screen" data-screen="requests" aria-label="Requests and Inbox visual fixture"><div class="requests-panel"><div class="requests-center-heading"><h2>Requests &amp; Inbox</h2><p class="subtle">Review serving requests and notifications.</p></div><div class="requests-center-tabs"><button class="selected">Requests</button><button>Inbox</button><button>History</button></div>',
   '<section class="requests-content-card"><div class="list-heading"><h3>Servant requests</h3><span>2 pending</span></div><article class="request-row"><div class="request-main"><b>Sunday Service 2 · Swap request</b><small>Visual QA Servant · 29 November 2026</small></div><div class="request-actions"><button class="btn secondary tiny">Decline</button><button class="btn primary tiny">Accept</button></div></article></section>',
   '<section class="servant-inbox"><div class="inbox-intro"><div><h2>Inbox</h2><p class="subtle">Updates about your serving schedule.</p></div><span class="inbox-unread-count">2 unread</span></div><div class="inbox-list">',
@@ -122,6 +122,14 @@ try {
             monthlyDateFontSize: (() => { const node = active?.querySelector(".monthly-church-date>h4"); return node ? getComputedStyle(node).fontSize : ""; })(),
             personalSummaryColumns: (() => { const node = active?.querySelector(".my-schedule-summary"); return node ? getComputedStyle(node).gridTemplateColumns : ""; })(),
             myDaysNumberFontSize: (() => { const node = active?.querySelector(".my-days-card strong"); return node ? getComputedStyle(node).fontSize : ""; })(),
+            serviceEligibilityCard: (() => {
+              const node = active?.querySelector(".servant-role-service-eligibility");
+              const parent = node?.parentElement;
+              if (!node || !parent) return null;
+              const parentStyle = getComputedStyle(parent);
+              const availableWidth = parent.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight);
+              return { cardWidth: node.getBoundingClientRect().width, availableWidth };
+            })(),
           };
         });
         const prefix = screen + "/" + theme + "/" + viewport.name;
@@ -150,6 +158,12 @@ try {
         if (screen === "schedule-personal" && viewport.width <= 600) {
           if (metrics.personalSummaryColumns.split(" ").length !== 1) failures.push(prefix + ": Personal Schedule summary must stack into one mobile column");
           if (metrics.myDaysNumberFontSize !== "48px") failures.push(prefix + ": My Days number must retain its 48px mobile emphasis");
+        }
+        if (screen === "servants") {
+          if (!metrics.serviceEligibilityCard) failures.push(prefix + ": Service-specific eligibility card must exist in the expanded servant detail");
+          else if (Math.abs(metrics.serviceEligibilityCard.cardWidth - metrics.serviceEligibilityCard.availableWidth) > 2) {
+            failures.push(prefix + ": Service-specific eligibility card must span the full servant-detail width (" + metrics.serviceEligibilityCard.cardWidth + "px vs " + metrics.serviceEligibilityCard.availableWidth + "px)");
+          }
         }
         if (!metrics.contentColor) failures.push(prefix + ": app shell content style was not applied");
         checks++;
