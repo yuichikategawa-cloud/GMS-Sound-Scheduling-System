@@ -125,10 +125,26 @@ try {
             serviceEligibilityCard: (() => {
               const node = active?.querySelector(".servant-role-service-eligibility");
               const parent = node?.parentElement;
-              if (!node || !parent) return null;
+              const monthly = active?.querySelector(".servant-monthly-serving-limit");
+              const qualifications = active?.querySelector(".servant-role-qualification");
+              if (!node || !parent || !monthly || !qualifications) return null;
               const parentStyle = getComputedStyle(parent);
+              const style = getComputedStyle(node);
+              const monthlyStyle = getComputedStyle(monthly);
+              const qualificationStyle = getComputedStyle(qualifications);
               const availableWidth = parent.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight);
-              return { cardWidth: node.getBoundingClientRect().width, availableWidth };
+              return {
+                cardWidth: node.getBoundingClientRect().width,
+                availableWidth,
+                background: style.backgroundColor,
+                monthlyBackground: monthlyStyle.backgroundColor,
+                qualificationBackground: qualificationStyle.backgroundColor,
+                borderColor: style.borderTopColor,
+                monthlyBorderColor: monthlyStyle.borderTopColor,
+                topMargin: style.marginTop,
+                monthlyTopMargin: monthlyStyle.marginTop,
+                monthlyBottomMargin: monthlyStyle.marginBottom,
+              };
             })(),
           };
         });
@@ -160,9 +176,22 @@ try {
           if (metrics.myDaysNumberFontSize !== "48px") failures.push(prefix + ": My Days number must retain its 48px mobile emphasis");
         }
         if (screen === "servants") {
-          if (!metrics.serviceEligibilityCard) failures.push(prefix + ": Service-specific eligibility card must exist in the expanded servant detail");
-          else if (Math.abs(metrics.serviceEligibilityCard.cardWidth - metrics.serviceEligibilityCard.availableWidth) > 2) {
-            failures.push(prefix + ": Service-specific eligibility card must span the full servant-detail width (" + metrics.serviceEligibilityCard.cardWidth + "px vs " + metrics.serviceEligibilityCard.availableWidth + "px)");
+          if (!metrics.serviceEligibilityCard) {
+            failures.push(prefix + ": Service-specific eligibility card and neighboring panels must exist in the expanded servant detail");
+          } else {
+            const card = metrics.serviceEligibilityCard;
+            if (Math.abs(card.cardWidth - card.availableWidth) > 2) {
+              failures.push(prefix + ": Service-specific eligibility card must span the full servant-detail width (" + card.cardWidth + "px vs " + card.availableWidth + "px)");
+            }
+            if (card.background !== card.monthlyBackground || card.background !== card.qualificationBackground) {
+              failures.push(prefix + ": Service-specific eligibility surface must match the neighboring workload and role qualification cards");
+            }
+            if (card.borderColor !== card.monthlyBorderColor) {
+              failures.push(prefix + ": Service-specific eligibility border must match the neighboring workload card");
+            }
+            if (card.topMargin !== card.monthlyTopMargin || card.topMargin !== card.monthlyBottomMargin) {
+              failures.push(prefix + ": Service-specific eligibility spacing must match the adjacent monthly workload card margins");
+            }
           }
         }
         if (!metrics.contentColor) failures.push(prefix + ": app shell content style was not applied");
