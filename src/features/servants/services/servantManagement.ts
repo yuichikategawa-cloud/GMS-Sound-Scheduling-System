@@ -21,8 +21,20 @@ export interface ServantLocationRoleRecordsResponse {
   error: unknown | null;
 }
 
+export interface ServantLocationRoleServiceEligibilityRecord {
+  servant_id: string;
+  location_id: string;
+  role: Role;
+  allowed_service_names: string[];
+}
+
+export interface ServantLocationRoleServiceEligibilityRecordsResponse {
+  data: ServantLocationRoleServiceEligibilityRecord[] | null;
+  error: unknown | null;
+}
+
 export interface ServantManagementClient {
-  from(tableName: "servants" | "servant_location_roles"): any;
+  from(tableName: "servants" | "servant_location_roles" | "servant_location_role_service_eligibility"): any;
   rpc(
     functionName: "admin_link_servant_account",
     args: {
@@ -56,6 +68,13 @@ export interface ServantManagementClient {
       p_roles_by_location: Record<string, Role[]>;
     },
   ): PromiseLike<ServantManagementResponse>;
+  rpc(
+    functionName: "admin_set_servant_location_role_service_eligibility",
+    args: {
+      p_servant_id: string;
+      p_eligibility_by_location: import("../../../types").ServantRoleServiceEligibilityMatrix;
+    },
+  ): PromiseLike<ServantManagementResponse>;
 }
 
 /** Loads required servant records using the existing full-row, name-ordered query. */
@@ -70,6 +89,13 @@ export function loadServantLocationRoleRecords(
   client: ServantManagementClient,
 ): PromiseLike<ServantLocationRoleRecordsResponse> {
   return client.from("servant_location_roles").select("*");
+}
+
+/** Loads exact service allow-lists for each servant, church and sound role. */
+export function loadServantLocationRoleServiceEligibilityRecords(
+  client: ServantManagementClient,
+): PromiseLike<ServantLocationRoleServiceEligibilityRecordsResponse> {
+  return client.from("servant_location_role_service_eligibility").select("*");
 }
 
 /** Replaces a servant's complete church-specific role matrix in one guarded transaction. */
@@ -87,6 +113,29 @@ export function setServantLocationRoles(
   return client.rpc("admin_set_servant_location_roles", {
     p_servant_id: servantId,
     p_roles_by_location: normalized,
+  });
+}
+
+/** Replaces the full service eligibility matrix without changing role qualifications. */
+export function setServantLocationRoleServiceEligibility(
+  client: ServantManagementClient,
+  servantId: string,
+  eligibilityByLocation: import("../../../types").ServantRoleServiceEligibilityMatrix,
+): PromiseLike<ServantManagementResponse> {
+  const normalized = Object.fromEntries(
+    Object.entries(eligibilityByLocation).map(([locationId, roles]) => [
+      locationId,
+      Object.fromEntries(
+        Object.entries(roles).map(([role, names]) => [
+          role,
+          [...new Set(names.map(name => name.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+        ]),
+      ),
+    ]),
+  );
+  return client.rpc("admin_set_servant_location_role_service_eligibility", {
+    p_servant_id: servantId,
+    p_eligibility_by_location: normalized,
   });
 }
 
