@@ -1424,7 +1424,7 @@
 
 
 /* Exact per-church, per-role service eligibility controls. */
-.servant-role-service-eligibility{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:10px;background:var(--surface)}
+.servant-role-service-eligibility{grid-column:1 / -1;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:10px;background:var(--surface)}
 .servant-role-service-eligibility-heading{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;list-style:none}
 .servant-role-service-eligibility-heading::-webkit-details-marker{display:none}
 .servant-role-service-eligibility-heading>div{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
