@@ -38,6 +38,11 @@ BEGIN
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Only administrators can update service-specific servant eligibility';
   END IF;
+
+  -- Use the same table-before-servant lock order as monthly plan application:
+  -- this serializes eligibility edits without a table/servant-row deadlock.
+  LOCK TABLE public.servant_location_role_service_eligibility IN ROW EXCLUSIVE MODE;
+
   IF p_servant_id IS NULL THEN RAISE EXCEPTION 'A servant must be selected'; END IF;
   PERFORM 1 FROM public.servants WHERE id = p_servant_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'The selected servant does not exist'; END IF;
