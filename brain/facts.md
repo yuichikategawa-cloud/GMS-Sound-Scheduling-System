@@ -1025,3 +1025,14 @@ This section supersedes the earlier statement above that representative write-mu
 - **Still not performed:** PR #347 merge into `develop`, Production migration, or Production deployment. Each remains separately gated.
 - **Next step:** reload the Staging-configured Preview and verify the eligibility editor loads without the schema-cache error, then configure and save a sample servant rule as an administrator before the owner approves the PR merge.
 - **Source:** user approval; GitHub migration file; Supabase Staging/Production project and SQL results; rollback-only SQL regression, 2026-12-24.
+
+
+## 2026-12-24 — Service eligibility card visual parity update
+
+- **Status:** implementation and browser visual regression checks passed; Preview refresh is being carried out under the existing feature Preview approval.
+- The user requested applying the approved reference image to the service-specific role eligibility card. The original mismatch was confirmed in `src/features/servants/components/ServantInformationPanel.css`: the eligibility card used `var(--surface)` and `var(--line)`, while neighboring expanded cards use the muted card surface and stronger border. It also used a 10px top margin versus the adjacent monthly workload panel's 8px margin.
+- Updated only the owning eligibility component styles to use `var(--surface-muted)`, `var(--border-strong)`, a 12px corner radius, 8px vertical margin, and the same semantic text/surface tokens for the location, role rows, service option labels, and helper/error content. The summary padding now follows the neighboring monthly panel. No labels, inputs, church grouping, save behavior, override behavior, or eligibility rules were changed.
+- Added Playwright assertions to `tests/browser/modularityVisualSmoke.cjs` measuring full-width card layout, matching background and border with the adjacent panels, and matching vertical margins. Checks run across the existing 8 viewports and light/dark themes.
+- Exact code/test commit: `dca344fd9bbea26557d4a8027c546592475b5a52`. All five required workflows passed on this SHA: Monthly Smart Scheduler (run 51641077884), Staging QA (51641077854), Production branch validation (51641077779), Modularity visual guardrails (51641077757), and Phase 1 full validation (51641077806). The Playwright visual matrix passed.
+- PR #347 remains Draft, open, and unmerged; target remains `develop`. No database schema/data, Production settings, or merge actions were part of this UI-only change.
+- **Source:** user's visual reference and explicit instruction; GitHub diff/PR/workflow records, 2026-12-24.
