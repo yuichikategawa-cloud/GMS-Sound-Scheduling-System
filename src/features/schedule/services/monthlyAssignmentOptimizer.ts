@@ -26,6 +26,7 @@ export type MonthlyGeneratedAssignment = {
   servant_name: string;
   preview_manual?: boolean;
   preview_team?: boolean;
+  preview_service_eligibility_override?: boolean;
 };
 
 export type MonthlyUnfilledPositionReason =
@@ -44,7 +45,8 @@ export type MonthlyUnfilledPositionReason =
   | "overlapping_service"
   | "serving_restriction"
   | "no_eligible_candidate"
-  | "role_not_qualified";
+  | "role_not_qualified"
+  | "service_not_allowed";
 
 export type MonthlyUnfilledPosition = {
   schedule_key: string;
@@ -143,7 +145,8 @@ type BlockReason =
   | "consecutive_day"
   | "daily_service_limit"
   | "service_sequence_gap"
-  | "role_not_qualified";
+  | "role_not_qualified"
+  | "service_not_allowed";
 
 const REQUIRED_ROLES: Role[] = ["FOH", "Monitor"];
 export const MAX_SERVICES_PER_DAY = 4;
@@ -329,6 +332,18 @@ function isRoleQualified(servant: Servant, role: Role, locationId: string): bool
   return !Array.isArray(legacyRoles) || legacyRoles.includes(role);
 }
 
+/** Missing service rules are unrestricted; an explicit empty list permits none. */
+export function isServantAllowedForRoleService(
+  servant: Servant,
+  role: Role,
+  locationId: string,
+  serviceName: string,
+): boolean {
+  const roleRules = servant.service_eligibility_by_location_role?.[locationId];
+  if (!roleRules || !Object.prototype.hasOwnProperty.call(roleRules, role)) return true;
+  return roleRules[role]?.includes(serviceName) ?? false;
+}
+
 function numberedServiceIndex(serviceName: string): number | null {
   const match = /(?:^| - )Service ([1-9]\d*)$/i.exec(serviceName.trim());
   return match ? Number(match[1]) : null;
@@ -378,6 +393,9 @@ function getBlockReasons(
   const reasons: BlockReason[] = [];
   if (servant.active !== true) reasons.push("inactive");
   if (role && !isRoleQualified(servant, role, slot.location_id)) reasons.push("role_not_qualified");
+  if (role && !isServantAllowedForRoleService(servant, role, slot.location_id, slot.service_name)) {
+    reasons.push("service_not_allowed");
+  }
 
   if (availabilityStatus(servant.id, slot.service_date, availability, preferences, slot.location_id, slot.service_name) === "unavailable") {
     reasons.push("unavailable");
@@ -611,6 +629,7 @@ function unfilledReason(
     daily_service_limit: 0,
     service_sequence_gap: 0,
     role_not_qualified: 0,
+    service_not_allowed: 0,
   };
 
   for (const servant of assignableServants) {
@@ -627,6 +646,7 @@ function unfilledReason(
   }
 
   if (reasonCounts.role_not_qualified === assignableServants.length) return "role_not_qualified";
+  if (reasonCounts.service_not_allowed === assignableServants.length) return "service_not_allowed";
   if (reasonCounts.unavailable === assignableServants.length) return "unavailable";
   if (reasonCounts.serving_preference === assignableServants.length) return "serving_preference";
   if (reasonCounts.cross_church === assignableServants.length) return "cross_church_conflict";
@@ -662,10 +682,11 @@ function countBlockedCandidates(
  * edits remain in force. Automatic proposals are intentionally recalculated
  * after a manual selection rather than treated as commitments here.
  */
-export function getMonthlyAssignmentCandidates(
+function listMonthlyAssignmentCandidates(
   input: MonthlyAssignmentOptimizerInput,
   slot: MonthlyScheduleSlot,
   role: Role,
+  allowServiceEligibilityOverride: boolean,
 ): Servant[] {
   if (input.dataErrors?.some(Boolean) || slot.blocked_reason) return [];
 
@@ -678,17 +699,43 @@ export function getMonthlyAssignmentCandidates(
   );
 
   return activeServants
-    .filter((servant) => getBlockReasons(
-      servant,
-      slot,
-      commitments,
-      input.availability,
-      input.preferences,
-      role,
-    ).length === 0)
+    .filter((servant) => {
+      const blockers = getBlockReasons(
+        servant,
+        slot,
+        commitments,
+        input.availability,
+        input.preferences,
+        role,
+      );
+      return allowServiceEligibilityOverride
+        ? blockers.every((reason) => reason === "service_not_allowed")
+        : blockers.length === 0;
+    })
     .sort((first, second) =>
       first.full_name.localeCompare(second.full_name) || first.id.localeCompare(second.id)
     );
+}
+
+/** Strict candidates for automatic assignment and shared-team grouping. */
+export function getMonthlyAssignmentCandidates(
+  input: MonthlyAssignmentOptimizerInput,
+  slot: MonthlyScheduleSlot,
+  role: Role,
+): Servant[] {
+  return listMonthlyAssignmentCandidates(input, slot, role, false);
+}
+
+/**
+ * Manual admin candidates. Only the saved service allow-list may be bypassed;
+ * church-role qualification, availability and all conflict rules remain hard.
+ */
+export function getMonthlyManualAssignmentCandidates(
+  input: MonthlyAssignmentOptimizerInput,
+  slot: MonthlyScheduleSlot,
+  role: Role,
+): Servant[] {
+  return listMonthlyAssignmentCandidates(input, slot, role, true);
 }
 
 /**
@@ -731,6 +778,7 @@ export function optimizeMonthlyAssignments(
         servant_name: assignment.servant_name,
         ...(assignment.preview_manual ? { preview_manual: true } : {}),
         ...(assignment.preview_team ? { preview_team: true } : {}),
+        ...(assignment.preview_service_eligibility_override ? { preview_service_eligibility_override: true } : {}),
       }))
   );
   const preexistingConflictSlots = new Map<string, string[]>();
@@ -762,13 +810,19 @@ export function optimizeMonthlyAssignments(
           : item.slot_key === slot.key)
       );
       const otherCommitments = baseCommitments.filter((item) => item !== selfCommitment);
+      const isPreviewSelection = assignment.preview_manual || assignment.preview_team;
       const reasons = getBlockReasons(
         servant,
         slot,
         otherCommitments,
         input.availability,
         input.preferences,
-      );
+        isPreviewSelection ? assignment.role : undefined,
+      ).filter((reason) => !(
+        assignment.preview_manual &&
+        assignment.preview_service_eligibility_override &&
+        reason === "service_not_allowed"
+      ));
       if (!isRoleQualified(servant, assignment.role, slot.location_id)) {
         conflicts.push(assignment.servant_name + " is not currently qualified for " + assignment.role + ".");
       }
@@ -883,7 +937,10 @@ export function optimizeMonthlyAssignments(
         input.availability,
         input.preferences,
       ).length) continue;
-      if (![...roles].some((role) => isRoleQualified(servant, role, slot.location_id))) continue;
+      if (![...roles].some((role) =>
+        isRoleQualified(servant, role, slot.location_id) &&
+        isServantAllowedForRoleService(servant, role, slot.location_id, slot.service_name)
+      )) continue;
       addOpportunity(servant.id, slotKey);
     }
   }
