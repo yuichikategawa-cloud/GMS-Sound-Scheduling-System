@@ -86,3 +86,12 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Previous implementation status (superseded):** Requirements clarified; implementation plan presented on 2026-12-24. Application/database implementation had not yet been approved or started.
 - **2026-12-24 status update:** The user approved implementation. Work is active on `feat/service-specific-role-eligibility-2026-12-24`; Staging migration, Preview deployment, and merge remain separate approval gates.
 - **Source:** User clarification and explicit implementation approval in the 2026-12-24 conversation.
+
+
+## 2026-12-24 — Approval and application of service eligibility migration to Staging
+
+- **Decision:** The user explicitly approved applying `20261224134234_gms_servant_location_role_service_eligibility.sql` to the GMS Staging Supabase project.
+- **Execution:** Applied only to `gms-sound-scheduling-staging` (`uurgomjrsvzfmcpsnitu`), verified RLS/grants/RPC security and the monthly-plan override enforcement, and passed the feature-enabled rollback-only Staging SQL regression.
+- **History alignment:** The Staging migration history row was reconciled to the exact repository timestamp `20261224134234` to avoid future migration replay/drift.
+- **Boundary:** This approval did not authorize merging PR #347, applying the migration to Production, or deploying Production. Those remain separate explicit approval gates.
+- **Source:** User's explicit approval and verified Supabase Staging/Production operations, 2026-12-24.
