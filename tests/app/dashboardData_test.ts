@@ -326,8 +326,8 @@ Deno.test("servant refresh reports unverified service eligibility instead of tre
     "A failed targeted refresh must not mark saved service restrictions as verified.");
   assertEqual(result.serviceEligibilityError, serviceReadError.message,
     "The refresh must retain a useful read failure for the admin editor.");
-  assertSame(result.qualificationError, serviceReadError,
-    "The refresh must signal the caller to pause scheduling when service rules cannot be read.");
+  assertEqual(result.qualificationError, serviceReadError.message,
+    "The refresh must signal the caller to pause scheduling with the useful read error.");
   assertEqual(result.servants[0].service_eligibility_by_location_role, {},
     "A failed lookup may return an empty in-memory placeholder only while readiness remains false.");
 });
