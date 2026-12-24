@@ -1,4 +1,4 @@
-import type { Role, Servant } from "../../../types";
+import type { Role, Servant, ServiceTemplate, ServantRoleServiceEligibilityMatrix } from "../../../types";
 
 export interface ServantManagementResponse {
   data?: unknown | null;
@@ -31,6 +31,48 @@ export interface ServantLocationRoleServiceEligibilityRecord {
 export interface ServantLocationRoleServiceEligibilityRecordsResponse {
   data: ServantLocationRoleServiceEligibilityRecord[] | null;
   error: unknown | null;
+}
+
+/**
+ * Returns only active, reusable recurring service-template names for one church.
+ * Existing schedule names are deliberately excluded because they may be one-off services.
+ */
+export function getActiveRecurringServiceNames(
+  templates: readonly ServiceTemplate[],
+  locationId: string,
+): string[] {
+  return [...new Set(
+    templates
+      .filter(template => template.active && template.location_id === locationId)
+      .map(template => template.service_name.trim())
+      .filter(Boolean),
+  )].sort((first, second) => first.localeCompare(second));
+}
+
+/**
+ * Removes obsolete one-off names from saved allow-lists while preserving an
+ * explicit empty list (which intentionally disables the role at that church).
+ */
+export function retainActiveRecurringServiceEligibility(
+  matrix: ServantRoleServiceEligibilityMatrix,
+  templates: readonly ServiceTemplate[],
+): ServantRoleServiceEligibilityMatrix {
+  const result: ServantRoleServiceEligibilityMatrix = {};
+  for (const [locationId, roles] of Object.entries(matrix)) {
+    const activeNames = new Set(getActiveRecurringServiceNames(templates, locationId));
+    const retainedRoles: Partial<Record<Role, string[]>> = {};
+    for (const [role, names] of Object.entries(roles) as Array<[Role, string[]]>) {
+      const uniqueNames = [...new Set(names ?? [])];
+      if (uniqueNames.length === 0) {
+        retainedRoles[role] = [];
+        continue;
+      }
+      const retained = uniqueNames.filter(name => activeNames.has(name));
+      if (retained.length) retainedRoles[role] = retained;
+    }
+    if (Object.keys(retainedRoles).length) result[locationId] = retainedRoles;
+  }
+  return result;
 }
 
 export interface ServantManagementClient {
