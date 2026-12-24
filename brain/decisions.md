@@ -75,3 +75,13 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Walkthrough evidence:** Existing Draft PR #340 is being used as a validation-only walkthrough example. It remains Draft and must not be merged as part of this exercise. Human authenticated QA, Production backup/recovery confirmation, and final migration/recovery review remain outstanding.
 - **Source:** User's workflow selection and read-only GitHub/Vercel/repository-document review, 2026-12-07.
 - **Implementation:** brain/AGENTS.md release workflow and brain/facts.md.
+
+
+## 2026-12-24 — Service-specific eligibility and assignment-scoped admin override
+
+- **Confirmed requirement:** Service eligibility must be configurable per servant, church location, and sound role, and must be enforced by automatic monthly schedule generation and automatic serving-team grouping.
+- **Confirmed override behavior:** An administrator may manually assign a servant to a service outside that servant's saved service eligibility when staffing requires it.
+- **Override scope:** The exception applies only to the explicitly selected manual assignment. It must not modify, broaden, or erase the saved eligibility configuration. Future automatic schedule generation must continue enforcing the saved restriction.
+- **Usability requirement:** The admin interface should clearly identify that the manual assignment is outside the saved service eligibility, so it is an intentional override rather than an invisible bypass.
+- **Implementation status:** Requirements clarified; implementation plan presented on 2026-12-24. Application/database implementation has not been approved or started. This decision records expected behavior only.
+- **Source:** User clarification in the 2026-12-24 conversation.
