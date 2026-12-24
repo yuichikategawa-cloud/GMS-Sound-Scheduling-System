@@ -39,3 +39,12 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Current status:** The full-width layout fix is deployed to Preview; owner visual confirmation is still needed. `Rules not verified` is expected because the feature migration has not been applied to Staging. Editing and saving remain safely disabled.
 - **Next step:** Obtain explicit approval for the Staging-only feature migration before applying it. After migration, refresh/reload and verify the eligibility editor and scheduler integration end-to-end.
 - **Not performed:** no Staging/Production migration, PR merge, or Production deployment.
+
+
+## 2026-12-24 — Staging migration completed; Preview functional QA next
+
+- **Source:** user approval and verified Supabase Staging migration/SQL results.
+- **Status:** The service-specific eligibility migration is applied to `gms-sound-scheduling-staging`; migration history is aligned to repository version `20261224134234`. The focused rollback-only monthly scheduling regression passed with service-specific assertions enabled.
+- **Security:** RLS and authenticated-read-only table grants verified; public invoker/private definer RPC split and authenticated-only execute grants verified; Production objects remain absent.
+- **Next step:** Owner reloads the Preview, confirms the missing-table/schema-cache error is gone, and verifies the service eligibility editor can load and save a sample rule. Then request separate approval to merge PR #347.
+- **Not performed:** PR merge, Production migration, Production deployment.
