@@ -393,7 +393,15 @@ function getBlockReasons(
   const reasons: BlockReason[] = [];
   if (servant.active !== true) reasons.push("inactive");
   if (role && !isRoleQualified(servant, role, slot.location_id)) reasons.push("role_not_qualified");
-  if (role && !isServantAllowedForRoleService(servant, role, slot.location_id, slot.service_name)) {
+  // Service allow-lists describe recurring template services only. One-off and
+  // special schedule instances remain eligible for automatic assignment, while
+  // church qualification, availability and conflict checks still apply.
+  if (
+    role &&
+    slot.template_id !== null &&
+    slot.is_special !== true &&
+    !isServantAllowedForRoleService(servant, role, slot.location_id, slot.service_name)
+  ) {
     reasons.push("service_not_allowed");
   }
 
