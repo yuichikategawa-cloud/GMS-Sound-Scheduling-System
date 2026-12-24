@@ -156,7 +156,12 @@ export async function loadDashboardData(
         ? servantLocationRolesRes.error.message
         : "Church-specific servant qualifications could not be loaded. Smart Scheduling is unavailable until they can be verified."]
       : []),
-    ...(serviceEligibilityError ? [serviceEligibilityError] : []),
+    ...(
+      servantServiceEligibilityRes.error ||
+      (!Array.isArray(servantServiceEligibilityRes.data) && !scheduleDataRes.templates.error)
+        ? [serviceEligibilityError ?? "Service-specific servant eligibility could not be verified."]
+        : []
+    ),
     ...(scheduleDataRes.templates.error
       ? [scheduleDataRes.templates.error.message || "Service templates could not be loaded."]
       : []),
