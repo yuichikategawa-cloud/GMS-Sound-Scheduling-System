@@ -62,6 +62,8 @@ export interface DashboardData {
   accountProfiles: ServantDirectoryAccountProfile[];
   notificationPrefs: NotificationPreferenceState;
   scheduleGenerationErrors: string[];
+  serviceEligibilityReady: boolean;
+  serviceEligibilityError: string | null;
   optionalErrors: string[];
 }
 
@@ -120,6 +122,21 @@ export async function loadDashboardData(
     if (result.error) throw result.error;
   }
 
+  const serviceEligibilityReady = !servantServiceEligibilityRes.error &&
+    Array.isArray(servantServiceEligibilityRes.data);
+  const serviceEligibilityError = serviceEligibilityReady
+    ? null
+    : (
+      typeof servantServiceEligibilityRes.error === "object" &&
+      servantServiceEligibilityRes.error !== null &&
+      "message" in servantServiceEligibilityRes.error &&
+      typeof servantServiceEligibilityRes.error.message === "string"
+    )
+    ? servantServiceEligibilityRes.error.message
+    : servantServiceEligibilityRes.error instanceof Error
+    ? servantServiceEligibilityRes.error.message
+    : "Service-specific servant eligibility could not be verified. Refresh the workspace before editing these rules.";
+
   const scheduleGenerationErrors = [
     ...availabilityDataRes.generationErrors,
     ...(servantLocationRolesRes.error
@@ -134,18 +151,7 @@ export async function loadDashboardData(
         ? servantLocationRolesRes.error.message
         : "Church-specific servant qualifications could not be loaded. Smart Scheduling is unavailable until they can be verified."]
       : []),
-    ...(servantServiceEligibilityRes.error
-      ? [(
-        typeof servantServiceEligibilityRes.error === "object" &&
-        servantServiceEligibilityRes.error !== null &&
-        "message" in servantServiceEligibilityRes.error &&
-        typeof servantServiceEligibilityRes.error.message === "string"
-      )
-        ? servantServiceEligibilityRes.error.message
-        : servantServiceEligibilityRes.error instanceof Error
-        ? servantServiceEligibilityRes.error.message
-        : "Service-specific servant eligibility could not be loaded. Smart Scheduling is unavailable until it can be verified."]
-      : []),
+    ...(serviceEligibilityError ? [serviceEligibilityError] : []),
     ...(scheduleDataRes.templates.error
       ? [scheduleDataRes.templates.error.message || "Service templates could not be loaded."]
       : []),
@@ -237,6 +243,8 @@ export async function loadDashboardData(
       }
       : notificationDataRes.preferences.data,
     scheduleGenerationErrors,
+    serviceEligibilityReady,
+    serviceEligibilityError,
     optionalErrors,
   };
 }
