@@ -233,11 +233,26 @@ BEGIN
   IF v_count <> 1 THEN RAISE EXCEPTION 'Monthly proposed assignment projection changed'; END IF;
   v_definition := pg_catalog.replace(v_definition,v_old,v_new);
 
-  v_old := 'LOCK TABLE public.servant_serving_preferences IN SHARE MODE;';
-  v_new := 'LOCK TABLE public.servant_serving_preferences IN SHARE MODE;
-  LOCK TABLE public.servant_location_role_service_eligibility IN SHARE MODE;';
+  -- Both the canonical branch and Staging may have different preference-lock
+  -- implementations. The servant-row share lock is the stable common point:
+  -- acquire the eligibility table lock immediately before it, preserving the
+  -- table-before-servant order used by the admin eligibility RPC.
+  v_old := '  -- Share-lock servant rows so a concurrent deactivation cannot pass the
+  -- final eligibility check while this transaction is applying the plan.
+  PERFORM s.id
+  FROM public.servants s
+  WHERE s.id IN (
+    SELECT a.servant_id FROM pg_temp.gms_monthly_expected_assignments a
+    UNION
+    SELECT p.servant_id FROM pg_temp.gms_monthly_plan p
+  )
+  ORDER BY s.id
+  FOR SHARE OF s;';
+  v_new := '  LOCK TABLE public.servant_location_role_service_eligibility IN SHARE MODE;
+
+' || v_old;
   v_count := (pg_catalog.length(v_definition)-pg_catalog.length(pg_catalog.replace(v_definition,v_old,'')))/pg_catalog.length(v_old);
-  IF v_count <> 1 THEN RAISE EXCEPTION 'Monthly eligibility lock point changed'; END IF;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Monthly eligibility servant-lock anchor changed'; END IF;
   v_definition := pg_catalog.replace(v_definition,v_old,v_new);
 
   v_old := '  IF EXISTS (
