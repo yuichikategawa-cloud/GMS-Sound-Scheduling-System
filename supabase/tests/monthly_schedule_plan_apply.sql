@@ -60,6 +60,7 @@ DECLARE
   v_result jsonb;
   v_expected jsonb;
   v_plan jsonb;
+  v_service_eligibility jsonb;
   v_count integer;
 BEGIN
   SELECT id INTO v_admin
@@ -861,9 +862,20 @@ BEGIN
 
   -- SERVICE-LEVEL ROLE ELIGIBILITY: the database independently rejects a
   -- restricted role/service pairing even when a caller bypasses the UI.
-  INSERT INTO public.servant_location_role_service_eligibility(
-    servant_id, location_id, role, allowed_service_names
-  ) VALUES (v_role_limited, v_alam, 'FOH', ARRAY['Service 1']::text[]);
+  SELECT pg_catalog.jsonb_object_agg(
+    l.id::text,
+    CASE WHEN l.id = v_alam
+      THEN pg_catalog.jsonb_build_object('FOH', pg_catalog.jsonb_build_array('Service 1'))
+      ELSE '{}'::jsonb
+    END
+  )
+  INTO v_service_eligibility
+  FROM public.locations l;
+
+  PERFORM public.admin_set_servant_location_role_service_eligibility(
+    v_role_limited,
+    v_service_eligibility
+  );
 
   v_expected := jsonb_build_array(jsonb_build_object(
     'template_id', NULL, 'schedule_id', NULL,
@@ -935,7 +947,26 @@ BEGIN
     RAISE EXCEPTION 'The one-assignment override failed or mutated the saved service allow-list';
   END IF;
 
-  RAISE NOTICE 'Monthly schedule plan Staging regression passed: additive inserts, role qualification, exact service eligibility, one-assignment override, locked confirmation preservation, concurrency guards, preference restrictions, cross-church, overlap and admin authorization.';
+  -- The service-rule management RPC remains administrator-only.
+  IF v_non_admin IS NOT NULL THEN
+    PERFORM set_config('request.jwt.claim.sub', v_non_admin::text, true);
+    BEGIN
+      PERFORM public.admin_set_servant_location_role_service_eligibility(
+        v_role_limited,
+        v_service_eligibility
+      );
+      RAISE EXCEPTION USING ERRCODE = 'ZX913',
+        MESSAGE = 'Service eligibility management unexpectedly accepted a non-admin caller';
+    EXCEPTION WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+      IF v_message <> 'Only administrators can update service-specific servant eligibility' THEN
+        RAISE EXCEPTION 'Unexpected non-admin service eligibility result: %', v_message;
+      END IF;
+    END;
+    PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
+  END IF;
+
+  RAISE NOTICE 'Monthly schedule plan Staging regression passed: additive inserts, role qualification, exact service eligibility, one-assignment override, immutable saved rules, concurrency guards, preference restrictions, cross-church, overlap and admin authorization.';
 END;
 $monthly_schedule_plan_apply$;
 
