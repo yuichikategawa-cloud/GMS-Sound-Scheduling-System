@@ -83,5 +83,6 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Confirmed override behavior:** An administrator may manually assign a servant to a service outside that servant's saved service eligibility when staffing requires it.
 - **Override scope:** The exception applies only to the explicitly selected manual assignment. It must not modify, broaden, or erase the saved eligibility configuration. Future automatic schedule generation must continue enforcing the saved restriction.
 - **Usability requirement:** The admin interface should clearly identify that the manual assignment is outside the saved service eligibility, so it is an intentional override rather than an invisible bypass.
-- **Implementation status:** Requirements clarified; implementation plan presented on 2026-12-24. Application/database implementation has not been approved or started. This decision records expected behavior only.
-- **Source:** User clarification in the 2026-12-24 conversation.
+- **Previous implementation status (superseded):** Requirements clarified; implementation plan presented on 2026-12-24. Application/database implementation had not yet been approved or started.
+- **2026-12-24 status update:** The user approved implementation. Work is active on `feat/service-specific-role-eligibility-2026-12-24`; Staging migration, Preview deployment, and merge remain separate approval gates.
+- **Source:** User clarification and explicit implementation approval in the 2026-12-24 conversation.
