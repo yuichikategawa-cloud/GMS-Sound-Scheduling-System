@@ -959,3 +959,11 @@ This section supersedes the earlier statement above that representative write-mu
 - Deployment-scoped Production runtime log lookup for the checked 30-minute window returned no error/fatal records and no runtime log records; this is not a traffic-based guarantee. Human Production smoke testing remains a separate verification step unless subsequently recorded.
 - Earlier December 7–16 handoff entries above are historical snapshots and must not be read as the current Production release state. Preserve them for traceability.
 - **Source:** verified GitHub/Vercel/Supabase records and owner-approved operations in the 2026-12-24 conversation.
+
+## 2026-12-24 — Service-specific servant eligibility implementation started
+
+- **Status:** verified from the user's explicit approval and the GitHub feature branch.
+- The user approved implementation of exact service allow-lists scoped by servant, church, and sound role. Automatic schedule generation and team grouping must enforce them; an admin manual override must remain scoped to one assignment and must not change future eligibility.
+- Feature branch: `feat/service-specific-role-eligibility-2026-12-24`, created from `develop` at `86393431c3d79ef6154242ecdd6bb9a9f58c1c91`.
+- The service-eligibility migration is authored on the feature branch but is not applied to Staging or Production. No Preview deployment or branch merge has been authorized.
+- **Source:** user approval and GitHub repository state, 2026-12-24.
