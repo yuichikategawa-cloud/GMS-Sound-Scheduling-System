@@ -124,7 +124,9 @@ export async function loadDashboardData(
   }
 
   const serviceEligibilityReady = !servantServiceEligibilityRes.error &&
-    Array.isArray(servantServiceEligibilityRes.data);
+    Array.isArray(servantServiceEligibilityRes.data) &&
+    !scheduleDataRes.templates.error &&
+    Array.isArray(scheduleDataRes.templates.data);
   const serviceEligibilityError = serviceEligibilityReady
     ? null
     : (
@@ -136,6 +138,8 @@ export async function loadDashboardData(
     ? servantServiceEligibilityRes.error.message
     : servantServiceEligibilityRes.error instanceof Error
     ? servantServiceEligibilityRes.error.message
+    : scheduleDataRes.templates.error
+    ? scheduleDataRes.templates.error.message || "Recurring service templates could not be loaded."
     : "Service-specific servant eligibility could not be verified. Refresh the workspace before editing these rules.";
 
   const scheduleGenerationErrors = [
