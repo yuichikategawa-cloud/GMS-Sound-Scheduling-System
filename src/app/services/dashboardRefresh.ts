@@ -18,6 +18,7 @@ export async function loadScheduleRefreshData(
 ): Promise<{
   locations: Location[];
   templates: ServiceTemplate[];
+  templatesVerified: boolean;
   schedules: ScheduleView[];
 }> {
   const result = await loadScheduleWorkspaceData(client);
@@ -28,6 +29,7 @@ export async function loadScheduleRefreshData(
   return {
     locations,
     templates: result.templates.error ? [] : result.templates.data ?? [],
+    templatesVerified: !result.templates.error && Array.isArray(result.templates.data),
     schedules: mapSchedules(
       (result.schedules.data ?? []) as Schedule[],
       result.assignments.data ?? [],
@@ -96,6 +98,15 @@ export async function loadServantRefreshData(
       );
     }
   }
+  if (templates) {
+    for (const [servantId, matrix] of serviceEligibilityByServant) {
+      serviceEligibilityByServant.set(
+        servantId,
+        retainActiveRecurringServiceEligibility(matrix, templates as ServiceTemplate[]),
+      );
+    }
+  }
+
   const serviceEligibilityReady = !serviceEligibilityResult.error &&
     Array.isArray(serviceEligibilityResult.data);
   const serviceEligibilityError = serviceEligibilityReady
