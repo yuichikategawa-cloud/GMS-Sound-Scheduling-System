@@ -200,6 +200,11 @@ export default function App() {
         // A newly added/removed church changes the qualification matrix used by
         // Smart Scheduling. Rebuild it before applying the new Schedule views.
         const servantData = await loadServantRefreshData(supabase, data.locations);
+        dispatchDashboardState({
+          type: "set-service-eligibility-status",
+          ready: servantData.serviceEligibilityReady,
+          error: servantData.serviceEligibilityError,
+        });
         if (servantData.qualificationError) {
           throw new Error("Church-specific servant qualifications could not be refreshed.");
         }
@@ -251,6 +256,11 @@ export default function App() {
     if (!supabase) return;
     try {
       const data = await loadServantRefreshData(supabase, locations);
+      dispatchDashboardState({
+        type: "set-service-eligibility-status",
+        ready: data.serviceEligibilityReady,
+        error: data.serviceEligibilityError,
+      });
       if (data.qualificationError) {
         throw new Error("Church-specific servant qualifications could not be refreshed.");
       }
