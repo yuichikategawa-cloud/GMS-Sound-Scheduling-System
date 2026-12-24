@@ -5,7 +5,6 @@ import type { Location, Role, ScheduleView, Servant, ServiceTemplate } from "../
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
 import { buildMonthlyScheduleSlots } from "../services/monthlyScheduleGeneration";
 import {
-  getMonthlyAssignmentCandidates,
   getMonthlyManualAssignmentCandidates,
   isServantAllowedForRoleService,
   optimizeMonthlyAssignments,
