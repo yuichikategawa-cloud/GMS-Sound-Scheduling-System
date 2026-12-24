@@ -6,6 +6,7 @@ import { ChevronDown, GitMerge, Plus, Trash2, X } from "lucide-react";
 import type { Location, Role, ScheduleView, Servant, ServiceTemplate, ServantRoleServiceEligibilityMatrix } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
 import { dailyChurchColor } from "../../../shared/churchColors";
+import { getActiveRecurringServiceNames, retainActiveRecurringServiceEligibility } from "../services/servantManagement";
 
 type ServantInformationPanelProps = {
   isAdmin: boolean;
@@ -214,14 +215,8 @@ export default function ServantInformationPanel({
   const serviceEligibilityFor = (servant: Servant): ServantRoleServiceEligibilityMatrix =>
     serviceEligibilityDrafts[servant.id] ?? servant.service_eligibility_by_location_role ?? {};
 
-  const serviceNamesFor = (locationId: string, servant: Servant): string[] => {
-    const savedNames = Object.values(serviceEligibilityFor(servant)[locationId] ?? {}).flatMap(names => names ?? []);
-    return [...new Set([
-      ...templates.filter(template => template.active && template.location_id === locationId).map(template => template.service_name),
-      ...schedules.filter(schedule => schedule.location_id === locationId).map(schedule => schedule.service_name),
-      ...savedNames,
-    ].filter(Boolean))].sort((first, second) => first.localeCompare(second));
-  };
+  const serviceNamesFor = (locationId: string): string[] =>
+    getActiveRecurringServiceNames(templates, locationId);
 
   const normalizedServiceEligibility = (matrix: ServantRoleServiceEligibilityMatrix) =>
     Object.fromEntries(Object.entries(matrix).sort(([a], [b]) => a.localeCompare(b)).map(([locationId, roles]) => [
@@ -239,7 +234,7 @@ export default function ServantInformationPanel({
   const toggleServiceEligibility = (servant: Servant, locationId: string, role: Role, enabled: boolean) => {
     const current = serviceEligibilityFor(servant);
     const nextRoles = { ...(current[locationId] ?? {}) };
-    if (enabled) nextRoles[role] = serviceNamesFor(locationId, servant);
+    if (enabled) nextRoles[role] = serviceNamesFor(locationId);
     else delete nextRoles[role];
     const next = { ...current };
     if (Object.keys(nextRoles).length) next[locationId] = nextRoles;
@@ -262,7 +257,8 @@ export default function ServantInformationPanel({
 
   const saveServiceEligibility = async (servant: Servant) => {
     const current = serviceEligibilityFor(servant);
-    const complete = Object.fromEntries(locations.map(location => [location.id, current[location.id] ?? {}]));
+    const retained = retainActiveRecurringServiceEligibility(current, templates);
+    const complete = Object.fromEntries(locations.map(location => [location.id, retained[location.id] ?? {}]));
     setServiceEligibilityBusy(state => ({ ...state, [servant.id]: true }));
     try {
       const saved = await onSaveServiceEligibility(servant, complete);
@@ -707,15 +703,17 @@ export default function ServantInformationPanel({
                           <section className="servant-service-eligibility-location" key={location.id} style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>
                             <h5>{location.name}</h5>
                             {soundRoles.map(role => {
-                              const configured = Object.prototype.hasOwnProperty.call(locationRules, role);
+                              const savedRoleRule = Object.prototype.hasOwnProperty.call(locationRules, role);
                               const allowed = locationRules[role] ?? [];
+                              const visibleAllowed = allowed.filter(serviceName => serviceNames.includes(serviceName));
+                              const configured = savedRoleRule && (allowed.length === 0 || visibleAllowed.length > 0);
                               return (
                                 <div className="servant-service-eligibility-role" key={role}>
                                   {isAdmin ? (
                                     <label className="servant-service-eligibility-toggle">
                                       <input type="checkbox" checked={configured} onChange={event => toggleServiceEligibility(servant, location.id, role, event.target.checked)} />
                                       <span>Limit {role} to selected services</span>
-                                      <small>{configured ? allowed.length + " allowed" : "All services"}</small>
+                                      <small>{configured ? visibleAllowed.length + " allowed" : "All services"}</small>
                                     </label>
                                   ) : (
                                     <div className="servant-service-eligibility-readonly">
