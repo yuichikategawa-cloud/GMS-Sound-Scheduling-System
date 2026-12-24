@@ -3,7 +3,11 @@ import { mapSchedules } from "../../features/schedule/services/mapSchedules";
 import { loadScheduleWorkspaceData } from "../../features/schedule/services/scheduleData";
 import type { ServiceTemplate } from "../../features/schedule/services/scheduleData";
 import { loadAvailabilityWorkspaceData } from "../../features/availability/services/availabilityData";
-import { loadServantLocationRoleRecords, loadServantRecords } from "../../features/servants/services/servantManagement";
+import {
+  loadServantLocationRoleRecords,
+  loadServantLocationRoleServiceEligibilityRecords,
+  loadServantRecords,
+} from "../../features/servants/services/servantManagement";
 import { loadServingRequestData } from "../../features/requests/services/requestData";
 
 /** Reloads only Schedule-owned data after a Schedule mutation. */
@@ -42,9 +46,10 @@ export async function loadServantRefreshData(
   client: any,
   locations: Location[],
 ): Promise<{ servants: Servant[]; qualificationError: unknown | null }> {
-  const [servantResult, roleResult] = await Promise.all([
+  const [servantResult, roleResult, serviceEligibilityResult] = await Promise.all([
     loadServantRecords(client),
     loadServantLocationRoleRecords(client),
+    loadServantLocationRoleServiceEligibilityRecords(client),
   ]);
   if (servantResult.error) throw servantResult.error;
 
@@ -63,12 +68,26 @@ export async function loadServantRefreshData(
       permission.role,
     ];
   }
+  const serviceEligibilityByServant = new Map<
+    string,
+    import("../../types").ServantRoleServiceEligibilityMatrix
+  >();
+  for (const servant of servantResult.data ?? []) serviceEligibilityByServant.set(servant.id, {});
+  for (const rule of serviceEligibilityResult.data ?? []) {
+    const byLocation = serviceEligibilityByServant.get(rule.servant_id);
+    if (!byLocation || !locations.some(location => location.id === rule.location_id)) continue;
+    byLocation[rule.location_id] = {
+      ...(byLocation[rule.location_id] ?? {}),
+      [rule.role]: [...new Set(rule.allowed_service_names ?? [])],
+    };
+  }
   return {
     servants: (servantResult.data ?? []).map(servant => ({
       ...servant,
       qualified_roles_by_location: rolesByServant.get(servant.id) ?? {},
+      service_eligibility_by_location_role: serviceEligibilityByServant.get(servant.id) ?? {},
     })),
-    qualificationError: roleResult.error,
+    qualificationError: roleResult.error ?? serviceEligibilityResult.error,
   };
 }
 
