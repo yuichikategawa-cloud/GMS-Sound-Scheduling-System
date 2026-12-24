@@ -967,3 +967,15 @@ This section supersedes the earlier statement above that representative write-mu
 - Feature branch: `feat/service-specific-role-eligibility-2026-12-24`, created from `develop` at `86393431c3d79ef6154242ecdd6bb9a9f58c1c91`.
 - The service-eligibility migration is authored on the feature branch but is not applied to Staging or Production. No Preview deployment or branch merge has been authorized.
 - **Source:** user approval and GitHub repository state, 2026-12-24.
+
+
+## 2026-12-24 — Service eligibility review hardening and PR #347
+
+- **Status:** implementation branch updated; PR opened as Draft for exact-head CI and review.
+- Added a fail-closed editor-readiness contract: a missing/error/malformed service-eligibility read is now represented explicitly, blocks Smart Scheduling, and prevents the servant admin UI from interpreting unknown saved rules as an unrestricted empty matrix or saving that fallback.
+- Added dashboard-data and dashboard-state regression tests for successful hydration, failed reads, malformed empty payloads, readiness transitions, and session reset behavior.
+- Draft PR: https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/347 targeting `develop`.
+- First PR CI attempt on head `6093dbe719448cea22c7c2d78785de97d12bfe52` found TS7053 in `ScheduleManagementPanels.tsx`: a generic string indexed the role-keyed eligibility matrix. Corrected the callback parameter to the existing `Role` type in commit `13e8bd14cfe99e83f9ec8fe98ff5352e007ce67c`.
+- On the first PR head, Deno coverage for dashboard state/data, service eligibility, and the rollback-only Staging SQL regression completed successfully; frontend builds failed only on the TS7053 error above. A new five-workflow exact-head run has started for `13e8bd14cfe99e83f9ec8fe98ff5352e007ce67c`; its outcome is pending.
+- The migration is authored only. It has not been applied to Staging or Production. No Preview deployment, merge, Production migration, or deployment was performed.
+- **Source:** GitHub branch/PR files, workflow job logs and results, 2026-12-24.
