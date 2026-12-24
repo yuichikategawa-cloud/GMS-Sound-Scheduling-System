@@ -1008,3 +1008,20 @@ This section supersedes the earlier statement above that representative write-mu
 - The screenshot's `Rules not verified` state is expected until the feature migration creates `public.servant_location_role_service_eligibility` in Staging. Read-only inspection previously confirmed that the table and RPC are absent. The UI remains fail-closed; no schema change or cache refresh can substitute for applying the migration.
 - **Still not performed:** Staging migration, merge of PR #347, Production migration, or Production deployment. The user has approved Preview only; each of those actions remains separately gated.
 - **Source:** user screenshot; GitHub branch/PR and exact-head workflow records; Vercel deployment/alias/environment metadata; prior read-only Supabase Staging inspection, 2026-12-24.
+
+
+## 2026-12-24 — Service-specific eligibility migration applied to Staging
+
+- **Status:** verified applied and tested in Staging; Production unchanged.
+- The user explicitly approved the Staging-only migration on 2026-12-24.
+- Applied repository migration `supabase/migrations/20261224134234_gms_servant_location_role_service_eligibility.sql` from blob `f9af25bf082e118d902fb435b963262c6aef5926` to Supabase project `uurgomjrsvzfmcpsnitu` (`gms-sound-scheduling-staging`, region `eu-west-1`, PostgreSQL 17.11). Supabase returned `success: true`.
+- The Supabase apply-migration tool initially recorded the row with execution version `20261224180042` and the correct migration name. This was reconciled to the repository filename version `20261224134234` in `supabase_migrations.schema_migrations`; final row is exactly `20261224134234 / 20261224134234_gms_servant_location_role_service_eligibility`. No application data was changed by this history correction.
+- All seven dynamic monthly-plan migration anchors were verified exactly once against the live Staging function before applying.
+- Post-migration verification: table exists with six expected columns; RLS enabled; authenticated SELECT only; no direct anon, authenticated write, or service_role table privileges. Public RPC exists as SECURITY INVOKER, private RPC exists as SECURITY DEFINER, and authenticated-only execution grants are correct. Monthly plan function contains the per-row override field and exact service-allow-list rejection.
+- Ran `supabase/tests/monthly_schedule_plan_apply.sql` from the feature branch against Staging after migration. The feature-gated assertions were active; the complete test returned successfully. The test file ends with ROLLBACK, so synthetic test records were not retained. It verified exact-service rejection, one-assignment manual override, unchanged saved allow-list, and non-admin denial, alongside existing monthly-plan regressions.
+- Staging service eligibility table has zero rows immediately after migration, as expected before administrators configure service rules.
+- Read-only Production verification after Staging application confirmed the new table, public RPC, and private RPC are all absent from project `zqpmzvhudxprzdfijrtu`.
+- Supabase security issues check found one existing warning unrelated to this migration: leaked-password protection is disabled in Auth. No migration-specific warning was reported.
+- **Still not performed:** PR #347 merge into `develop`, Production migration, or Production deployment. Each remains separately gated.
+- **Next step:** reload the Staging-configured Preview and verify the eligibility editor loads without the schema-cache error, then configure and save a sample servant rule as an administrator before the owner approves the PR merge.
+- **Source:** user approval; GitHub migration file; Supabase Staging/Production project and SQL results; rollback-only SQL regression, 2026-12-24.
