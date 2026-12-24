@@ -211,7 +211,7 @@ export default function ServantInformationPanel({
     serviceEligibilityDrafts[servant.id] ?? servant.service_eligibility_by_location_role ?? {};
 
   const serviceNamesFor = (locationId: string, servant: Servant): string[] => {
-    const savedNames = Object.values(serviceEligibilityFor(servant)[locationId] ?? {}).flat();
+    const savedNames = Object.values(serviceEligibilityFor(servant)[locationId] ?? {}).flatMap(names => names ?? []);
     return [...new Set([
       ...templates.filter(template => template.active && template.location_id === locationId).map(template => template.service_name),
       ...schedules.filter(schedule => schedule.location_id === locationId).map(schedule => schedule.service_name),
@@ -224,7 +224,7 @@ export default function ServantInformationPanel({
       locationId,
       Object.fromEntries(Object.entries(roles).sort(([a], [b]) => a.localeCompare(b)).map(([role, names]) => [
         role,
-        [...new Set(names)].sort((a, b) => a.localeCompare(b)),
+        [...new Set(names ?? [])].sort((a, b) => a.localeCompare(b)),
       ])),
     ]));
 
@@ -675,7 +675,6 @@ export default function ServantInformationPanel({
                       </div>
                     )}
                     </div>
-                  </details>
                   </details>
                   <details className="servant-role-service-eligibility">
                     <summary className="servant-role-service-eligibility-heading">
