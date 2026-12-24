@@ -45,7 +45,12 @@ export function loadAvailabilityRefreshData(client: any) {
 export async function loadServantRefreshData(
   client: any,
   locations: Location[],
-): Promise<{ servants: Servant[]; qualificationError: unknown | null }> {
+): Promise<{
+  servants: Servant[];
+  qualificationError: unknown | null;
+  serviceEligibilityReady: boolean;
+  serviceEligibilityError: string | null;
+}> {
   const [servantResult, roleResult, serviceEligibilityResult] = await Promise.all([
     loadServantRecords(client),
     loadServantLocationRoleRecords(client),
@@ -81,13 +86,30 @@ export async function loadServantRefreshData(
       [rule.role]: [...new Set(rule.allowed_service_names ?? [])],
     };
   }
+  const serviceEligibilityReady = !serviceEligibilityResult.error &&
+    Array.isArray(serviceEligibilityResult.data);
+  const serviceEligibilityError = serviceEligibilityReady
+    ? null
+    : (
+      typeof serviceEligibilityResult.error === "object" &&
+      serviceEligibilityResult.error !== null &&
+      "message" in serviceEligibilityResult.error &&
+      typeof serviceEligibilityResult.error.message === "string"
+    )
+    ? serviceEligibilityResult.error.message
+    : serviceEligibilityResult.error instanceof Error
+    ? serviceEligibilityResult.error.message
+    : "Service-specific servant eligibility could not be verified. Refresh the workspace before editing these rules.";
+
   return {
     servants: (servantResult.data ?? []).map(servant => ({
       ...servant,
       qualified_roles_by_location: rolesByServant.get(servant.id) ?? {},
       service_eligibility_by_location_role: serviceEligibilityByServant.get(servant.id) ?? {},
     })),
-    qualificationError: roleResult.error ?? serviceEligibilityResult.error,
+    qualificationError: roleResult.error ?? (serviceEligibilityReady ? null : serviceEligibilityError),
+    serviceEligibilityReady,
+    serviceEligibilityError,
   };
 }
 
