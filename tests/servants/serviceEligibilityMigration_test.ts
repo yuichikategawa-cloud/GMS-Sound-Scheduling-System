@@ -22,7 +22,10 @@ Deno.test("service eligibility migration restricts writes to the admin RPC and a
   assertIncludes(migration, "GRANT SELECT ON public.servant_location_role_service_eligibility TO authenticated", "authenticated reads");
   assertIncludes(migration, "IF NOT public.is_admin() THEN", "the administrator guard");
   assertIncludes(migration, "SECURITY DEFINER", "the guarded private implementation");
+  assertIncludes(migration, "REVOKE ALL ON public.servant_location_role_service_eligibility", "direct table privilege revocation");
   assertIncludes(migration, "REVOKE ALL ON FUNCTION gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)", "private RPC revocation");
+  assertIncludes(migration, "REVOKE ALL ON FUNCTION public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)", "public wrapper revocation");
+  assertIncludes(migration, "LANGUAGE sql VOLATILE SECURITY INVOKER", "the public invoker wrapper");
   assertIncludes(migration, "GRANT EXECUTE ON FUNCTION public.admin_set_servant_location_role_service_eligibility(uuid,jsonb) TO authenticated", "the public invoker wrapper grant");
 });
 
