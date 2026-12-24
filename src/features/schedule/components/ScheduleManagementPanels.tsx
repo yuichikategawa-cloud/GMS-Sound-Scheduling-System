@@ -133,7 +133,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   const serviceRows=ROLES.map(role=>({schedule_id:schedule.id,role,servant_id:draft[schedule.id]?.[role]||null}));
   await onApply(serviceRows);
  };
- const assignmentFeedback=(schedule:ScheduleView,role:string,servantId:string)=>{
+ const assignmentFeedback=(schedule:ScheduleView,role:Role,servantId:string)=>{
   const blockers:string[]=[];const warnings:string[]=[];
   const person=servants.find(p=>p.id===servantId);
   const churchRoles=person?.qualified_roles_by_location;
