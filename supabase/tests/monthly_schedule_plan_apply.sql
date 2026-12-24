@@ -920,92 +920,153 @@ BEGIN
       RAISE EXCEPTION 'Service eligibility RPC security invoker/definer boundaries are incorrect';
     END IF;
 
-    -- SERVICE-LEVEL ROLE ELIGIBILITY: the database independently rejects a
-    -- restricted role/service pairing even when a caller bypasses the UI.
+    -- SERVICE-LEVEL ROLE ELIGIBILITY: only active recurring templates may
+    -- be saved, and only template-backed non-special services enforce those
+    -- saved rules when Monthly Smart Scheduling applies a proposal.
     SELECT pg_catalog.jsonb_object_agg(
-    l.id::text,
-    CASE WHEN l.id = v_alam
-      THEN pg_catalog.jsonb_build_object('FOH', pg_catalog.jsonb_build_array('Service 1'))
-      ELSE '{}'::jsonb
-    END
-  )
-  INTO v_service_eligibility
-  FROM public.locations l;
+      l.id::text,
+      CASE WHEN l.id = v_alam
+        THEN pg_catalog.jsonb_build_object('FOH', pg_catalog.jsonb_build_array(v_prefix || '_new'))
+        ELSE '{}'::jsonb
+      END
+    )
+    INTO v_service_eligibility
+    FROM public.locations l;
 
-  PERFORM public.admin_set_servant_location_role_service_eligibility(
-    v_role_limited,
-    v_service_eligibility
-  );
+    -- The eligibility setter rejects one-off names even if a client bypasses
+    -- the editor and calls the RPC directly.
+    BEGIN
+      PERFORM public.admin_set_servant_location_role_service_eligibility(
+        v_role_limited,
+        (
+          SELECT pg_catalog.jsonb_object_agg(
+            l.id::text,
+            CASE WHEN l.id = v_alam
+              THEN pg_catalog.jsonb_build_object('FOH', pg_catalog.jsonb_build_array(v_prefix || '_special_only'))
+              ELSE '{}'::jsonb
+            END
+          )
+          FROM public.locations l
+        )
+      );
+      RAISE EXCEPTION USING ERRCODE = 'ZX914',
+        MESSAGE = 'Service eligibility unexpectedly accepted a one-off service name';
+    EXCEPTION WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+      IF v_message <> 'Service eligibility may include only active recurring service templates' THEN
+        RAISE EXCEPTION 'Unexpected one-off service rule validation result: %', v_message;
+      END IF;
+    END;
 
-  v_expected := jsonb_build_array(jsonb_build_object(
-    'template_id', NULL, 'schedule_id', NULL,
-    'service_date', '2099-12-25', 'location_id', v_alam,
-    'service_name', v_prefix || '_service_eligibility',
-    'start_time', '14:00', 'end_time', '15:00',
-    'expected_status', 'new_special', 'assignments', '[]'::jsonb
-  ));
-  v_plan := jsonb_build_array(jsonb_build_object(
-    'service_date', '2099-12-25', 'location_id', v_alam,
-    'service_name', v_prefix || '_service_eligibility',
-    'role', 'FOH', 'servant_id', v_role_limited
-  ));
-
-  BEGIN
-    PERFORM public.admin_apply_monthly_schedule_plan(
-      DATE '2099-12-01', v_expected, v_plan, false
+    PERFORM public.admin_set_servant_location_role_service_eligibility(
+      v_role_limited,
+      v_service_eligibility
     );
-    RAISE EXCEPTION USING ERRCODE = 'ZX912',
-      MESSAGE = 'Monthly plan unexpectedly bypassed exact service-role eligibility';
-  EXCEPTION WHEN OTHERS THEN
-    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
-    IF v_message <> 'A selected servant is not allowed to serve this role at this service' THEN
-      RAISE EXCEPTION 'Unexpected service-role eligibility result: %', v_message;
+
+    -- Normal recurring template service outside the FOH allow-list is rejected.
+    v_expected := jsonb_build_array(jsonb_build_object(
+      'template_id', v_template_restricted, 'schedule_id', NULL,
+      'service_date', '2099-12-26', 'location_id', v_alam,
+      'service_name', v_prefix || '_restricted',
+      'start_time', '16:00', 'end_time', '17:00',
+      'expected_status', 'new', 'assignments', '[]'::jsonb
+    ));
+    v_plan := jsonb_build_array(jsonb_build_object(
+      'service_date', '2099-12-26', 'location_id', v_alam,
+      'service_name', v_prefix || '_restricted',
+      'role', 'FOH', 'servant_id', v_role_limited
+    ));
+
+    BEGIN
+      PERFORM public.admin_apply_monthly_schedule_plan(
+        DATE '2099-12-01', v_expected, v_plan, false
+      );
+      RAISE EXCEPTION USING ERRCODE = 'ZX912',
+        MESSAGE = 'Monthly plan unexpectedly bypassed recurring service-role eligibility';
+    EXCEPTION WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+      IF v_message <> 'A selected servant is not allowed to serve this role at this service' THEN
+        RAISE EXCEPTION 'Unexpected recurring service-role eligibility result: %', v_message;
+      END IF;
+    END;
+
+    IF EXISTS (
+      SELECT 1 FROM public.schedules
+      WHERE service_date=DATE '2099-12-26'
+        AND location_id=v_alam
+        AND service_name=v_prefix || '_restricted'
+    ) THEN
+      RAISE EXCEPTION 'Recurring service-rule rejection did not roll back the new draft service';
     END IF;
-  END;
 
-  IF EXISTS (
-    SELECT 1 FROM public.schedules
-    WHERE service_date=DATE '2099-12-25'
-      AND location_id=v_alam
-      AND service_name=v_prefix || '_service_eligibility'
-  ) THEN
-    RAISE EXCEPTION 'Service-role eligibility rejection did not roll back the new draft service';
-  END IF;
+    -- The assignment-scoped manual override still works for a recurring
+    -- service and does not mutate the servant's saved recurring allow-list.
+    v_plan := jsonb_build_array(jsonb_build_object(
+      'service_date', '2099-12-26', 'location_id', v_alam,
+      'service_name', v_prefix || '_restricted',
+      'role', 'FOH', 'servant_id', v_role_limited,
+      'service_eligibility_override', true
+    ));
+    SELECT public.admin_apply_monthly_schedule_plan(
+      DATE '2099-12-01', v_expected, v_plan, false
+    ) INTO v_result;
 
-  -- The manual override is scoped to this plan row and must not mutate
-  -- the servant's saved allow-list for future automatic scheduling.
-  v_plan := jsonb_build_array(jsonb_build_object(
-    'service_date', '2099-12-25', 'location_id', v_alam,
-    'service_name', v_prefix || '_service_eligibility',
-    'role', 'FOH', 'servant_id', v_role_limited,
-    'service_eligibility_override', true
-  ));
-  SELECT public.admin_apply_monthly_schedule_plan(
-    DATE '2099-12-01', v_expected, v_plan, false
-  ) INTO v_result;
+    IF v_result->>'created_schedules' <> '1'
+       OR v_result->>'inserted_assignments' <> '1'
+       OR NOT EXISTS (
+         SELECT 1
+         FROM public.schedules s
+         JOIN public.assignments a ON a.schedule_id=s.id
+         WHERE s.service_date=DATE '2099-12-26'
+           AND s.location_id=v_alam
+           AND s.service_name=v_prefix || '_restricted'
+           AND a.role='FOH'
+           AND a.servant_id=v_role_limited
+       )
+       OR NOT EXISTS (
+         SELECT 1
+         FROM public.servant_location_role_service_eligibility e
+         WHERE e.servant_id=v_role_limited
+           AND e.location_id=v_alam
+           AND e.role='FOH'
+           AND e.allowed_service_names=ARRAY[v_prefix || '_new']::text[]
+       ) THEN
+      RAISE EXCEPTION 'The recurring manual override failed or mutated the saved service allow-list';
+    END IF;
 
-  IF v_result->>'created_schedules' <> '1'
-     OR v_result->>'inserted_assignments' <> '1'
-     OR NOT EXISTS (
-       SELECT 1
-       FROM public.schedules s
-       JOIN public.assignments a ON a.schedule_id=s.id
-       WHERE s.service_date=DATE '2099-12-25'
-         AND s.location_id=v_alam
-         AND s.service_name=v_prefix || '_service_eligibility'
-         AND a.role='FOH'
-         AND a.servant_id=v_role_limited
-     )
-     OR NOT EXISTS (
-       SELECT 1
-       FROM public.servant_location_role_service_eligibility e
-       WHERE e.servant_id=v_role_limited
-         AND e.location_id=v_alam
-         AND e.role='FOH'
-         AND e.allowed_service_names=ARRAY['Service 1']::text[]
-     ) THEN
-    RAISE EXCEPTION 'The one-assignment override failed or mutated the saved service allow-list';
-  END IF;
+    -- Special/one-off service still receives automatic assignment. Its name
+    -- is not part of the recurring allow-list and does not require override.
+    v_expected := jsonb_build_array(jsonb_build_object(
+      'template_id', NULL, 'schedule_id', NULL,
+      'service_date', '2099-12-25', 'location_id', v_alam,
+      'service_name', v_prefix || '_special_only',
+      'start_time', '14:00', 'end_time', '15:00',
+      'expected_status', 'new_special', 'assignments', '[]'::jsonb
+    ));
+    v_plan := jsonb_build_array(jsonb_build_object(
+      'service_date', '2099-12-25', 'location_id', v_alam,
+      'service_name', v_prefix || '_special_only',
+      'role', 'FOH', 'servant_id', v_role_limited
+    ));
+    SELECT public.admin_apply_monthly_schedule_plan(
+      DATE '2099-12-01', v_expected, v_plan, false
+    ) INTO v_result;
+
+    IF v_result->>'created_schedules' <> '1'
+       OR v_result->>'inserted_assignments' <> '1'
+       OR NOT EXISTS (
+         SELECT 1
+         FROM public.schedules s
+         JOIN public.assignments a ON a.schedule_id=s.id
+         WHERE s.service_date=DATE '2099-12-25'
+           AND s.location_id=v_alam
+           AND s.service_name=v_prefix || '_special_only'
+           AND s.is_special IS TRUE
+           AND a.role='FOH'
+           AND a.servant_id=v_role_limited
+       ) THEN
+      RAISE EXCEPTION 'A special one-off service was incorrectly restricted by recurring service eligibility';
+    END IF;
 
   -- The service-rule management RPC remains administrator-only.
   IF v_non_admin IS NOT NULL THEN
