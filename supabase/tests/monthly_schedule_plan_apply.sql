@@ -858,7 +858,84 @@ BEGIN
     RAISE EXCEPTION 'A qualified FOH role assignment did not apply after the rejected Monitor role';
   END IF;
 
-  RAISE NOTICE 'Monthly schedule plan Staging regression passed: additive inserts, special service insert, servant role qualification, locked confirmation preservation, new-service race, manual assignment race, confirmation race, explicit/recurring unavailable, prefer-not acknowledgement, cross-church, overlap, saved service scope and admin authorization.';
+
+  -- SERVICE-LEVEL ROLE ELIGIBILITY: the database independently rejects a
+  -- restricted role/service pairing even when a caller bypasses the UI.
+  INSERT INTO public.servant_location_role_service_eligibility(
+    servant_id, location_id, role, allowed_service_names
+  ) VALUES (v_role_limited, v_alam, 'FOH', ARRAY['Service 1']::text[]);
+
+  v_expected := jsonb_build_array(jsonb_build_object(
+    'template_id', NULL, 'schedule_id', NULL,
+    'service_date', '2099-12-25', 'location_id', v_alam,
+    'service_name', v_prefix || '_service_eligibility',
+    'start_time', '14:00', 'end_time', '15:00',
+    'expected_status', 'new_special', 'assignments', '[]'::jsonb
+  ));
+  v_plan := jsonb_build_array(jsonb_build_object(
+    'service_date', '2099-12-25', 'location_id', v_alam,
+    'service_name', v_prefix || '_service_eligibility',
+    'role', 'FOH', 'servant_id', v_role_limited
+  ));
+
+  BEGIN
+    PERFORM public.admin_apply_monthly_schedule_plan(
+      DATE '2099-12-01', v_expected, v_plan, false
+    );
+    RAISE EXCEPTION USING ERRCODE = 'ZX912',
+      MESSAGE = 'Monthly plan unexpectedly bypassed exact service-role eligibility';
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message <> 'A selected servant is not allowed to serve this role at this service' THEN
+      RAISE EXCEPTION 'Unexpected service-role eligibility result: %', v_message;
+    END IF;
+  END;
+
+  IF EXISTS (
+    SELECT 1 FROM public.schedules
+    WHERE service_date=DATE '2099-12-25'
+      AND location_id=v_alam
+      AND service_name=v_prefix || '_service_eligibility'
+  ) THEN
+    RAISE EXCEPTION 'Service-role eligibility rejection did not roll back the new draft service';
+  END IF;
+
+  -- The manual override is scoped to this plan row and must not mutate
+  -- the servant's saved allow-list for future automatic scheduling.
+  v_plan := jsonb_build_array(jsonb_build_object(
+    'service_date', '2099-12-25', 'location_id', v_alam,
+    'service_name', v_prefix || '_service_eligibility',
+    'role', 'FOH', 'servant_id', v_role_limited,
+    'service_eligibility_override', true
+  ));
+  SELECT public.admin_apply_monthly_schedule_plan(
+    DATE '2099-12-01', v_expected, v_plan, false
+  ) INTO v_result;
+
+  IF v_result->>'created_schedules' <> '1'
+     OR v_result->>'inserted_assignments' <> '1'
+     OR NOT EXISTS (
+       SELECT 1
+       FROM public.schedules s
+       JOIN public.assignments a ON a.schedule_id=s.id
+       WHERE s.service_date=DATE '2099-12-25'
+         AND s.location_id=v_alam
+         AND s.service_name=v_prefix || '_service_eligibility'
+         AND a.role='FOH'
+         AND a.servant_id=v_role_limited
+     )
+     OR NOT EXISTS (
+       SELECT 1
+       FROM public.servant_location_role_service_eligibility e
+       WHERE e.servant_id=v_role_limited
+         AND e.location_id=v_alam
+         AND e.role='FOH'
+         AND e.allowed_service_names=ARRAY['Service 1']::text[]
+     ) THEN
+    RAISE EXCEPTION 'The one-assignment override failed or mutated the saved service allow-list';
+  END IF;
+
+  RAISE NOTICE 'Monthly schedule plan Staging regression passed: additive inserts, role qualification, exact service eligibility, one-assignment override, locked confirmation preservation, concurrency guards, preference restrictions, cross-church, overlap and admin authorization.';
 END;
 $monthly_schedule_plan_apply$;
 
