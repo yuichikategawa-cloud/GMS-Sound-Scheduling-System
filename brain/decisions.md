@@ -95,3 +95,13 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **History alignment:** The Staging migration history row was reconciled to the exact repository timestamp `20261224134234` to avoid future migration replay/drift.
 - **Boundary:** This approval did not authorize merging PR #347, applying the migration to Production, or deploying Production. Those remain separate explicit approval gates.
 - **Source:** User's explicit approval and verified Supabase Staging/Production operations, 2026-12-24.
+
+
+## 2026-12-24 — Recurring-only eligibility rules and special-service scheduling
+
+- **Decision from user clarification:** Service eligibility allow-lists apply only to recurring template services. The picker must show active recurring template services only. Special and one-off schedules remain available to Smart Scheduling and may receive automatic servant assignments without being restricted by recurring allow-lists.
+- **Other constraints remain:** Church-specific role qualification, role validity, availability, schedule overlap, same-day/daily limits, and other existing hard blockers continue to apply to special and one-off services. Assignment-scoped manual override remains unchanged.
+- **Soft limits:** No change authorized or implemented. Monthly serving-day soft limits remain a scoring preference plus warning, not a hard cap.
+- **Implementation:** Existing feature branch and Draft PR #347 reused. Follow-up DB migration `20261224193000_gms_recurring_only_service_eligibility.sql` is authored but not installed. The user’s implementation approval does not automatically authorize the separate follow-up Staging migration, PR merge, Production migration, or Production deployment.
+- **Next gates:** Explicit approval for the follow-up Staging migration, then Preview QA, and separate approval for merge into `develop`. Production actions remain separately gated.
+- **Source:** User clarification and verified GitHub/CI/readonly Staging evidence, 2026-12-24.
