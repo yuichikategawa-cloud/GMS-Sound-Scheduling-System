@@ -979,3 +979,18 @@ This section supersedes the earlier statement above that representative write-mu
 - On the first PR head, Deno coverage for dashboard state/data, service eligibility, and the rollback-only Staging SQL regression completed successfully; frontend builds failed only on the TS7053 error above. A new five-workflow exact-head run has started for `13e8bd14cfe99e83f9ec8fe98ff5352e007ce67c`; its outcome is pending.
 - The migration is authored only. It has not been applied to Staging or Production. No Preview deployment, merge, Production migration, or deployment was performed.
 - **Source:** GitHub branch/PR files, workflow job logs and results, 2026-12-24.
+
+
+## 2026-12-24 — Service-specific eligibility review and exact-head CI completed
+
+- **Status:** implementation and code review complete on the existing feature branch; PR #347 remains Draft for owner review and the next approval gate.
+- Exact feature head: `8d7bc05c5c829f9be9bbbcea628ab0ea807f2c3d`. Draft PR: https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/347, targeting `develop` at `86393431c3d79ef6154242ecdd6bb9a9f58c1c91`.
+- All five exact-head workflows passed on `8d7bc05c5c829f9be9bbbcea628ab0ea807f2c3d`: Monthly Smart Scheduler validation (run 51632603145), Staging QA validation (51632603182), Production branch validation (51632603177), Modularity visual guardrails (51632603187), and Phase 1 full validation (51632603207).
+- The admin editor now disables service-rule changes whenever the saved eligibility matrix cannot be verified. Dashboard hydration and targeted servant refresh both expose readiness/error state; refresh failures explicitly clear readiness before aborting dependent scheduling refreshes. Regression tests cover failed and malformed reads.
+- Monthly manual override candidates are labelled before selection and after selection. The UI explains that an override applies to one assignment only and does not change saved rules. The database monthly-plan RPC carries the override only on the selected proposed row; automatic allocation and shared-team grouping remain strict.
+- The migration's dynamic monthly-plan patch now locks `servant_location_role_service_eligibility` immediately before the stable servant-row `FOR SHARE` lock. It no longer relies on the preference-table lock statement, whose implementation differs between environments. The migration remains fail-closed if the expected anchor is absent or duplicated.
+- Read-only inspection of both current Staging and Production private monthly-plan function definitions confirmed that all seven required migration anchors occur exactly once in each environment: plan staging table, final assignment table, plan JSON parser, existing-assignment projection, proposed-assignment projection, servant-row lock, and preference validation.
+- Read-only checks confirmed the new service-eligibility table and RPC are absent from both Staging and Production. No migration was applied. CI's Staging database tests were rollback-only; their service-feature SQL assertions remain gated until the migration is separately approved and installed.
+- Added rollback-only SQL assertions for RLS, table grants, RPC execution grants, and the public-invoker/private-definer boundary. These assertions run only after the feature migration is present.
+- **Approval gates still open:** Staging migration, Preview deployment, merge into `develop`, and any Production migration/deployment each require separate explicit approval. No hosted mutation, Preview deployment, merge, or Production action was performed.
+- **Source:** GitHub PR/branch/workflow records and read-only Supabase Staging/Production queries, 2026-12-24.
