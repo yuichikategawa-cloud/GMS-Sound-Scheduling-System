@@ -33,6 +33,8 @@ export function createInitialDashboardState(): DashboardState {
     accountProfiles: [],
     notificationPrefs: { ...defaultNotificationPreferences },
     scheduleGenerationErrors: [],
+    serviceEligibilityReady: false,
+    serviceEligibilityError: null,
   };
 }
 
@@ -66,6 +68,7 @@ export type DashboardStateAction =
     availabilityDeadline: string;
   }
   | { type: "set-servants"; value: DashboardState["servants"] }
+  | { type: "set-service-eligibility-status"; ready: boolean; error: string | null }
   | { type: "add-schedule-generation-error"; value: string }
   | {
     type: "set-requests";
@@ -114,6 +117,8 @@ export function dashboardStateReducer(
         accountProfiles: data.accountProfiles,
         notificationPrefs: data.notificationPrefs,
         scheduleGenerationErrors: data.scheduleGenerationErrors ?? [],
+        serviceEligibilityReady: data.serviceEligibilityReady,
+        serviceEligibilityError: data.serviceEligibilityError,
       };
     }
     case "clear-member-data":
@@ -154,6 +159,12 @@ export function dashboardStateReducer(
       };
     case "set-servants":
       return { ...state, servants: action.value };
+    case "set-service-eligibility-status":
+      return {
+        ...state,
+        serviceEligibilityReady: action.ready,
+        serviceEligibilityError: action.error,
+      };
     case "add-schedule-generation-error":
       return {
         ...state,
