@@ -67,7 +67,9 @@ export function retainActiveRecurringServiceEligibility(
         retainedRoles[role] = [];
         continue;
       }
-      const retained = uniqueNames.filter(name => activeNames.has(name));
+      const retained = uniqueNames
+        .filter(name => activeNames.has(name))
+        .sort((first, second) => first.localeCompare(second));
       if (retained.length) retainedRoles[role] = retained;
     }
     if (Object.keys(retainedRoles).length) result[locationId] = retainedRoles;
