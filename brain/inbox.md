@@ -56,3 +56,13 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Change:** The service eligibility card now follows the neighboring panels' semantic navy/light surface styling, stronger border, and 8px vertical spacing. Nested church and role surfaces use the same theme tokens; text remains legible in light and dark themes. All controls and scheduling behavior are unchanged.
 - **Verification:** Playwright visual assertions and all five required workflows passed on code/test SHA `dca344fd9bbea26557d4a8027c546592475b5a52`.
 - **Current status:** Feature branch PR #347 remains Draft and unmerged. The existing feature Preview deployment approval is being used only to refresh the Staging Preview, not Production.
+
+
+## 2026-12-24 — Special/one-off services excluded from recurring eligibility restrictions
+
+- **Source:** User clarification.
+- **Requirement:** The service-eligibility picker lists only active recurring service templates. Monthly Smart Scheduling may still auto-assign qualified servants to special/one-off services, but those instances do not inherit recurring FOH/Monitor/Assistant allow-lists. Other qualification, availability, and conflict checks remain active.
+- **Implementation:** Picker now uses active templates only; legacy special-only names are filtered from the effective rule matrix when template data is verified; monthly slot objects carry `is_special`; optimizer and team grouping skip the recurring allow-list for special and off-template slots. Soft-limit behavior is unchanged.
+- **Database:** Follow-up migration `20261224193000_gms_recurring_only_service_eligibility.sql` is authored but NOT applied. It validates saved rules against active templates and aligns the database plan-apply guard with the optimizer. Its live Staging anchors match exactly once.
+- **Verification:** All five required workflows passed on `a1b8c770c21b784cb9424768cc46c7090744026c`, including 75-step Phase 1 Deno, rollback-only Staging SQL, and browser visual guardrails.
+- **Next step:** Obtain separate approval for the follow-up Staging migration, then refresh Preview and verify the UI/assignment behavior. PR #347 remains Draft and unmerged.
