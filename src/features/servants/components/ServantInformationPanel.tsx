@@ -698,7 +698,7 @@ export default function ServantInformationPanel({
                         </p>
                       ) : locations.map(location => {
                         const locationRules = serviceEligibilityFor(servant)[location.id] ?? {};
-                        const serviceNames = serviceNamesFor(location.id, servant);
+                        const serviceNames = serviceNamesFor(location.id);
                         return (
                           <section className="servant-service-eligibility-location" key={location.id} style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>
                             <h5>{location.name}</h5>
