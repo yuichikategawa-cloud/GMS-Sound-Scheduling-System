@@ -7,6 +7,7 @@ import {
   loadServantLocationRoleRecords,
   loadServantLocationRoleServiceEligibilityRecords,
   loadServantRecords,
+  retainActiveRecurringServiceEligibility,
 } from "../../features/servants/services/servantManagement";
 import { loadServingRequestData } from "../../features/requests/services/requestData";
 
@@ -45,6 +46,7 @@ export function loadAvailabilityRefreshData(client: any) {
 export async function loadServantRefreshData(
   client: any,
   locations: Location[],
+  templates?: readonly ServiceTemplate[],
 ): Promise<{
   servants: Servant[];
   qualificationError: unknown | null;
@@ -85,6 +87,14 @@ export async function loadServantRefreshData(
       ...(byLocation[rule.location_id] ?? {}),
       [rule.role]: [...new Set(rule.allowed_service_names ?? [])],
     };
+  }
+  if (templates) {
+    for (const [servantId, matrix] of serviceEligibilityByServant) {
+      serviceEligibilityByServant.set(
+        servantId,
+        retainActiveRecurringServiceEligibility(matrix, templates as ServiceTemplate[]),
+      );
+    }
   }
   const serviceEligibilityReady = !serviceEligibilityResult.error &&
     Array.isArray(serviceEligibilityResult.data);
