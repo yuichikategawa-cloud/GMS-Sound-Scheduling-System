@@ -62,6 +62,18 @@ function createLoaders(overrides: Record<string, unknown> = {}) {
         error: null,
       };
     },
+    loadServantLocationRoleServiceEligibilityRecords: async (...args: unknown[]) => {
+      calls.push({ loader: "servant-service-eligibility", args });
+      return {
+        data: [{
+          servant_id: "servant-1",
+          location_id: "location-1",
+          role: "FOH" as const,
+          allowed_service_names: ["Service 1", "Service 2", "Service 6", "Service 7"],
+        }],
+        error: null,
+      };
+    },
     loadAvailabilityWorkspaceData: async (...args: unknown[]) => {
       calls.push({ loader: "availability", args });
       return {
@@ -109,6 +121,7 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
     "requests",
     "schedule",
     "servant-location-roles",
+    "servant-service-eligibility",
     "servants",
   ], "Dashboard loading must call each feature data boundary.");
   assertEqual(calls.find(call => call.loader === "notifications")?.args.slice(1), [
@@ -120,6 +133,9 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
     "location-1": ["FOH"],
     "location-2": ["Monitor"],
   }, "The servant role map must hydrate church-specific qualification rows.");
+  assertEqual(result.servants[0].service_eligibility_by_location_role, {
+    "location-1": { FOH: ["Service 1", "Service 2", "Service 6", "Service 7"] },
+  }, "Exact service allow-lists must hydrate by church and role.");
   assertEqual(result.schedules[0], {
     ...scheduleData.schedules.data[0],
     location_name: "North Campus",
@@ -226,6 +242,21 @@ Deno.test("dashboard blocks Smart Scheduling when church-specific qualification 
 });
 
 
+
+Deno.test("dashboard disables auto scheduling when service-specific eligibility cannot be loaded", async () => {
+  const { loaders } = createLoaders({
+    loadServantLocationRoleServiceEligibilityRecords: async () => ({
+      data: null,
+      error: { message: "Service allow-lists unavailable" },
+    }),
+  });
+  const result = await loadDashboardData({ client: "test" }, "user-1", loaders, now);
+  assertEqual(
+    result.scheduleGenerationErrors.some(error => error.includes("Service allow-lists unavailable")),
+    true,
+    "A failed allow-list lookup must fail closed instead of silently permitting all services.",
+  );
+});
 Deno.test("admin dashboard skips the servant member-profile query and defers admin-only collections", async () => {
   const { loaders, calls } = createLoaders();
   const result = await loadDashboardData({ client: "test" }, "admin-1", loaders, now, true);
