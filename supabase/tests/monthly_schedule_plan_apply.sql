@@ -869,6 +869,16 @@ BEGIN
        'service_eligibility_override' IN pg_catalog.pg_get_functiondef(
          pg_catalog.to_regprocedure('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)')
        )
+     ) > 0
+     AND position(
+       'Service eligibility may include only active recurring service templates' IN pg_catalog.pg_get_functiondef(
+         pg_catalog.to_regprocedure('gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)')
+       )
+     ) > 0
+     AND position(
+       's.is_special IS NOT TRUE' IN pg_catalog.pg_get_functiondef(
+         pg_catalog.to_regprocedure('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)')
+       )
      ) > 0 THEN
     -- SECURITY: the rule table is RLS-enabled, authenticated-read only,
     -- and never directly writable by either client role or service_role.
