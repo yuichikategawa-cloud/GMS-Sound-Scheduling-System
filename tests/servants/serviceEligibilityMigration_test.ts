@@ -26,19 +26,33 @@ Deno.test("service eligibility migration restricts writes to the admin RPC and a
   assertIncludes(migration, "GRANT EXECUTE ON FUNCTION public.admin_set_servant_location_role_service_eligibility(uuid,jsonb) TO authenticated", "the public invoker wrapper grant");
 });
 
-Deno.test("service eligibility edits and plan application use a consistent table lock order", () => {
+Deno.test("service eligibility edits and plan application use a consistent portable table-before-servant lock order", () => {
   const editTableLock = migration.indexOf(
     "LOCK TABLE public.servant_location_role_service_eligibility IN ROW EXCLUSIVE MODE;",
   );
   const editServantLock = migration.indexOf(
     "PERFORM 1 FROM public.servants WHERE id = p_servant_id FOR UPDATE;",
   );
-  const applyTableLock = migration.indexOf(
-    "LOCK TABLE public.servant_location_role_service_eligibility IN SHARE MODE;",
+  const applyAnchor = migration.indexOf(
+    "v_old := '  -- Share-lock servant rows so a concurrent deactivation cannot pass the",
   );
-  if (editTableLock < 0 || editServantLock < 0 || editTableLock > editServantLock || applyTableLock < 0) {
-    throw new Error("Service eligibility edit/apply locking must acquire the eligibility table before servant row locks.");
+  const applyReplacementLock = migration.indexOf(
+    "v_new := '  LOCK TABLE public.servant_location_role_service_eligibility IN SHARE MODE;",
+  );
+  if (
+    editTableLock < 0 ||
+    editServantLock < 0 ||
+    editTableLock > editServantLock ||
+    applyAnchor < 0 ||
+    applyReplacementLock < applyAnchor
+  ) {
+    throw new Error("Service eligibility edit/apply locking must take the eligibility table lock before servant row locks.");
   }
+  assertIncludes(
+    migration,
+    "v_count <> 1 THEN RAISE EXCEPTION 'Monthly eligibility servant-lock anchor changed'",
+    "the portable, fail-closed Staging/develop servant lock anchor",
+  );
 });
 
 Deno.test("monthly plan enforcement permits only an explicit assignment-scoped service override", () => {
