@@ -284,7 +284,7 @@ export default function App() {
       markSmartSchedulerStale("Servant or qualification data could not be refreshed. Run a full dashboard refresh before using Smart Scheduling.");
       throw error;
     }
-  }, [locations, markSmartSchedulerStale]);
+  }, [locations, templates, scheduleGenerationErrors, markSmartSchedulerStale]);
 
   const refreshRequestData = useCallback(async () => {
     if (!supabase) return;
