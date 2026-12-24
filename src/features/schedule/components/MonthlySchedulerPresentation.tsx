@@ -70,6 +70,9 @@ export function GeneratedOrExistingRole({
   const selectedId = selected?.servant_id ?? generated?.servant_id ?? "";
   const selectedName = selected?.servant_name ?? generated?.servant_name ?? "";
   const options = [...candidateOptions];
+  const hasServiceEligibilityOverrideOptions = options.some((servant) =>
+    !isServantAllowedForRoleService(servant, role, slot.location_id, slot.service_name)
+  );
   if (selectedId && !options.some((servant) => servant.id === selectedId)) {
     const current = servants.find((servant) => servant.id === selectedId);
     if (current) options.unshift(current);
@@ -98,10 +101,25 @@ export function GeneratedOrExistingRole({
         onChange={(event) => onManualChange(event.target.value)}
       >
         <option value="">Auto assign / clear manual selection</option>
-        {options.map((servant) => (
-          <option key={servant.id} value={servant.id}>{servant.full_name}</option>
-        ))}
+        {options.map((servant) => {
+          const requiresOverride = !isServantAllowedForRoleService(
+            servant,
+            role,
+            slot.location_id,
+            slot.service_name,
+          );
+          return (
+            <option key={servant.id} value={servant.id}>
+              {servant.full_name}{requiresOverride ? " · SERVICE ELIGIBILITY OVERRIDE" : ""}
+            </option>
+          );
+        })}
       </select>
+      {hasServiceEligibilityOverrideOptions && (
+        <small className="is-manual">
+          Options marked “SERVICE ELIGIBILITY OVERRIDE” bypass the saved rule for this assignment only. The servant’s saved eligibility remains unchanged.
+        </small>
+      )}
     </div>
   );
 }
