@@ -98,17 +98,10 @@ export async function loadServantRefreshData(
       );
     }
   }
-  if (templates) {
-    for (const [servantId, matrix] of serviceEligibilityByServant) {
-      serviceEligibilityByServant.set(
-        servantId,
-        retainActiveRecurringServiceEligibility(matrix, templates as ServiceTemplate[]),
-      );
-    }
-  }
 
   const serviceEligibilityReady = !serviceEligibilityResult.error &&
-    Array.isArray(serviceEligibilityResult.data);
+    Array.isArray(serviceEligibilityResult.data) &&
+    Array.isArray(templates);
   const serviceEligibilityError = serviceEligibilityReady
     ? null
     : (
@@ -120,6 +113,8 @@ export async function loadServantRefreshData(
     ? serviceEligibilityResult.error.message
     : serviceEligibilityResult.error instanceof Error
     ? serviceEligibilityResult.error.message
+    : !Array.isArray(templates)
+    ? "Recurring service templates could not be verified. Refresh the workspace before editing these rules."
     : "Service-specific servant eligibility could not be verified. Refresh the workspace before editing these rules.";
 
   return {
