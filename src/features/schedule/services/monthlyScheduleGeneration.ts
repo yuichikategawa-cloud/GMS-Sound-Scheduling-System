@@ -11,6 +11,7 @@ export type MonthlyScheduleSlotAssignment = {
   confirmation_status?: string;
   preview_manual?: boolean;
   preview_team?: boolean;
+  preview_service_eligibility_override?: boolean;
 };
 
 export type MonthlyScheduleSlot = {
