@@ -9,6 +9,8 @@ import { dailyChurchColor } from "../../../shared/churchColors";
 
 type ServantInformationPanelProps = {
   isAdmin: boolean;
+  serviceEligibilityReady: boolean;
+  serviceEligibilityError: string | null;
   servants: Servant[];
   memberDirectory: any[];
   accountCandidates: any[];
@@ -28,6 +30,8 @@ type ServantInformationPanelProps = {
 
 export default function ServantInformationPanel({
   isAdmin,
+  serviceEligibilityReady,
+  serviceEligibilityError,
   servants,
   memberDirectory,
   accountCandidates,
@@ -684,12 +688,19 @@ export default function ServantInformationPanel({
                         <p>Limit a role to exact services at each church. A role without a saved limit remains available for all services.</p>
                       </div>
                       <span className="servant-role-service-eligibility-count">
-                        {Object.values(serviceEligibilityFor(servant)).reduce((count, roles) => count + Object.keys(roles).length, 0)} service rules
+                        {serviceEligibilityReady
+                          ? Object.values(serviceEligibilityFor(servant)).reduce((count, roles) => count + Object.keys(roles).length, 0) + " service rules"
+                          : "Rules not verified"}
                       </span>
                       <ChevronDown size={17} aria-hidden="true" />
                     </summary>
                     <div className="servant-role-service-eligibility-content">
-                      {locations.map(location => {
+                      {!serviceEligibilityReady ? (
+                        <p className="servant-service-eligibility-load-error" role="alert">
+                          Existing service rules could not be verified. Editing and saving are disabled so an incomplete read cannot replace saved restrictions.
+                          {serviceEligibilityError ? " " + serviceEligibilityError : ""}
+                        </p>
+                      ) : locations.map(location => {
                         const locationRules = serviceEligibilityFor(servant)[location.id] ?? {};
                         const serviceNames = serviceNamesFor(location.id, servant);
                         return (
@@ -733,7 +744,7 @@ export default function ServantInformationPanel({
                       {isAdmin && (
                         <div className="servant-service-eligibility-actions">
                           <small>These limits affect automatic scheduling and shared team grouping only. An administrator can make a one-assignment manual override; this saved rule remains unchanged.</small>
-                          <button type="button" className="btn tiny primary" disabled={!!serviceEligibilityBusy[servant.id] || !serviceEligibilityChanged(servant)} onClick={() => void saveServiceEligibility(servant)}>
+                          <button type="button" className="btn tiny primary" disabled={!serviceEligibilityReady || !!serviceEligibilityBusy[servant.id] || !serviceEligibilityChanged(servant)} onClick={() => void saveServiceEligibility(servant)}>
                             {serviceEligibilityBusy[servant.id] ? "Saving…" : "Save service eligibility"}
                           </button>
                         </div>
