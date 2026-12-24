@@ -1,6 +1,7 @@
 import type { Role, Servant } from "../../../types";
 import type { MonthlyGeneratedAssignment, MonthlyUnfilledPosition } from "../services/monthlyAssignmentOptimizer";
 import type { MonthlyScheduleSlot } from "../services/monthlyScheduleGeneration";
+import { isServantAllowedForRoleService } from "../services/monthlyAssignmentOptimizer";
 
 export function reasonLabel(reason: MonthlyUnfilledPosition["reason"]): string {
   const labels: Record<MonthlyUnfilledPosition["reason"], string> = {
@@ -20,6 +21,7 @@ export function reasonLabel(reason: MonthlyUnfilledPosition["reason"]): string {
     serving_restriction: "Availability and serving restrictions exclude candidates",
     no_eligible_candidate: "No eligible candidate remains",
     role_not_qualified: "No servant is qualified for this role",
+    service_not_allowed: "Saved service restrictions exclude candidates for this role",
   };
   return labels[reason];
 }
@@ -44,11 +46,20 @@ export function GeneratedOrExistingRole({
   onManualChange: (servantId: string) => void;
 }) {
   const selected = slot.assignments.find((assignment) => assignment.role === role);
+  const selectedServant = selected ? servants.find((servant) => servant.id === selected.servant_id) : undefined;
+  const lockedOutsideSavedRule = Boolean(
+    selected &&
+    !selected.preview_manual &&
+    !selected.preview_team &&
+    selectedServant &&
+    !isServantAllowedForRoleService(selectedServant, role, slot.location_id, slot.service_name)
+  );
   if (selected && !selected.preview_manual && !selected.preview_team) {
     return (
       <div className="monthly-role-value is-locked">
         <b>{selected.servant_name}</b>
         <small><span className="monthly-lock-dot"/> Preserved · {selected.confirmation_status === "declined" ? "declined" : "locked"}</small>
+        {lockedOutsideSavedRule && <small className="is-manual">Existing assignment is outside the current saved service rule · preserved for admin review</small>}
       </div>
     );
   }
@@ -69,7 +80,9 @@ export function GeneratedOrExistingRole({
       <b>{selectedName || "Unfilled"}</b>
       <small className={selected?.preview_manual ? "is-manual" : generated || selected?.preview_team ? "is-generated" : "is-unfilled"}>
         {selected?.preview_manual
-          ? "Manual selection · preview only"
+          ? selected.preview_service_eligibility_override
+            ? "Manual selection · SERVICE ELIGIBILITY OVERRIDE · this assignment only"
+            : "Manual selection · preview only"
           : selected?.preview_team
           ? "Shared serving team · preview only"
           : generated
