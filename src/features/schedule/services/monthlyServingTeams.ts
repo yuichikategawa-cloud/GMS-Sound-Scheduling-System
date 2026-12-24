@@ -329,6 +329,12 @@ export function applyMonthlyServingTeamAssignments(input: {
         warnings.push(group.label + " · " + role + ": a servant declined this role in the team. Existing assignments were preserved and the role was not shared automatically.");
         continue;
       }
+      if (currentAssignments.some((item) =>
+        item.assignment.preview_manual && item.assignment.preview_service_eligibility_override
+      )) {
+        warnings.push(group.label + " · " + role + ": a manual service-eligibility override applies to one assignment only, so automatic team grouping did not extend it.");
+        continue;
+      }
       if (fixedIds.length > 1) {
         warnings.push(group.label + " · " + role + ": existing or manually selected servants differ. Those assignments were preserved; the role remains individually assigned for this team.");
         continue;
