@@ -207,6 +207,53 @@ Deno.test("shared serving teams enforce exact service-role allow-lists across ev
   );
 });
 
+Deno.test("a manual service-eligibility override is never extended by automatic team grouping", () => {
+  const slots = [
+    createSlot(alam.id, "2026-12-06", "Service 1", "07:00"),
+    createSlot(alam.id, "2026-12-06", "Service 2", "09:00"),
+  ];
+  const manuallySelected: Servant = {
+    ...createServant("manual-override"),
+    service_eligibility_by_location_role: {
+      [alam.id]: { FOH: ["Service 2"] },
+    },
+  };
+  slots[0].assignments.push({
+    role: "FOH",
+    servant_id: manuallySelected.id,
+    servant_name: manuallySelected.full_name,
+    confirmation_status: "pending",
+    preview_manual: true,
+    preview_service_eligibility_override: true,
+  });
+  const optimizerInput: Omit<MonthlyAssignmentOptimizerInput, "slots"> = {
+    servants: [manuallySelected],
+    availability: [],
+    preferences: [],
+    schedules: [],
+    includeAssistant: false,
+  };
+  const baseline = optimizeMonthlyAssignments({ ...optimizerInput, slots });
+  if (!baseline.ok) throw new Error("Expected a reviewable preview with the explicit manual override.");
+  const groups = buildMonthlyServingTeamGroups({
+    slots,
+    locations,
+    patternsByWeek: { "alam|1": "alam_three" },
+  });
+  const teamPlan = applyMonthlyServingTeamAssignments({ optimizerInput, slots, baseline, groups });
+  const serviceTwoFoh = teamPlan.slots[1].assignments.find(assignment => assignment.role === "FOH");
+
+  assertEqual(
+    serviceTwoFoh,
+    undefined,
+    "An override for Service 1 must not be propagated as a shared FOH assignment to Service 2.",
+  );
+  assert(
+    teamPlan.warnings.some(warning => warning.includes("applies to one assignment only")),
+    "The preview should explain why the manual override was not extended to the team.",
+  );
+});
+
 Deno.test("team grouping falls back to independent optimization when a shared servant is unavailable for one service", () => {
   const slots = [
     createSlot(alam.id, "2026-12-06", "Service 1", "07:00"),
