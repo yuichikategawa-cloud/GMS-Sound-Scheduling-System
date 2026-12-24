@@ -152,6 +152,8 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
   assertEqual(result.notificationPrefs, { new_assignments: false },
     "A successful preference row must pass through unchanged.");
   assertEqual(result.scheduleGenerationErrors, [], "Successful required scheduler input reads should leave generation ready.");
+  assertEqual(result.serviceEligibilityReady, true, "A successful eligibility query must mark the admin editor safe to use.");
+  assertEqual(result.serviceEligibilityError, null, "A successful eligibility query must not retain an error.");
 });
 
 Deno.test("dashboard loading keeps optional-data warnings and empty fallbacks independent", async () => {
@@ -256,6 +258,10 @@ Deno.test("dashboard disables auto scheduling when service-specific eligibility 
     true,
     "A failed allow-list lookup must fail closed instead of silently permitting all services.",
   );
+  assertEqual(result.serviceEligibilityReady, false,
+    "A failed eligibility query must disable service-rule editing.");
+  assertEqual(result.serviceEligibilityError, "Service allow-lists unavailable",
+    "The editor should display the eligibility read error rather than treating it as an empty rule set.");
 });
 Deno.test("admin dashboard skips the servant member-profile query and defers admin-only collections", async () => {
   const { loaders, calls } = createLoaders();
@@ -265,4 +271,22 @@ Deno.test("admin dashboard skips the servant member-profile query and defers adm
   assertSame(result.memberProfile, null, "Admin initial loads should not hydrate servant member-profile data.");
   assertEqual(result.auditLogs, [], "Audit history must stay deferred until the Audit tab is opened.");
   assertEqual(result.memberDirectory, [], "Directory data must stay deferred until Servant Information is opened.");
+});
+
+
+Deno.test("dashboard blocks service-rule editing when an eligibility query returns no rows payload without an error", async () => {
+  const { loaders } = createLoaders({
+    loadServantLocationRoleServiceEligibilityRecords: async () => ({
+      data: null,
+      error: null,
+    }),
+  });
+  const result = await loadDashboardData({ client: "test" }, "user-1", loaders, now);
+  assertEqual(result.serviceEligibilityReady, false,
+    "A malformed successful response must not be interpreted as an unrestricted empty rules table.");
+  assertEqual(result.serviceEligibilityError,
+    "Service-specific servant eligibility could not be verified. Refresh the workspace before editing these rules.",
+    "The editor should explain that rule state was not verified.");
+  assertEqual(result.scheduleGenerationErrors.includes(result.serviceEligibilityError),
+    true, "Smart Scheduling must also fail closed when the eligibility payload is malformed.");
 });
