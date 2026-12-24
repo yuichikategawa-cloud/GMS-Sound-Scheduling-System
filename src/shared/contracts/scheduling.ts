@@ -13,6 +13,8 @@ export interface AvailabilityRecord {
   status: AvailabilityStatus;
   notes?: string | null;
   created_by?: string | null;
+  /** Shared identifier for one multi-date availability submission. */
+  submission_group_id?: string | null;
   is_recurring?: boolean;
   rule_id?: string;
   service_scope_mode?: "all" | "only" | "except";
@@ -44,6 +46,8 @@ export interface ServingRequestRecord {
   id: string;
   schedule_id: string;
   assignment_id?: string | null;
+  /** Complete same-day assignment bundle for grouped replacement requests. */
+  assignment_ids?: string[] | null;
   requester_servant_id: string;
   request_type: ServingRequestType;
   details?: string | null;

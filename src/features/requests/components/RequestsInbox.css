@@ -677,3 +677,29 @@ gap:13px
 :root[data-theme="dark"] .servant-inbox-filters button.selected{background:#55448c;border-color:#8174c2;color:#fff}
 :root[data-theme="dark"] .servant-inbox-filters button span{background:rgba(255,255,255,.14);color:#fff}
 @media(max-width:560px){.servant-inbox-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.servant-inbox-filters button{justify-content:space-between}.servant-inbox-filters button:first-child{grid-column:1/-1}}
+
+/* Use the full content column for Inbox and notification cards; avoid an unused left grid track. */
+.servant-inbox,.requests-panel,.notification-history-section,.notification-history-list{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.notification-history-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.notification-history-list>.inbox-item,.servant-inbox>.inbox-item{width:100%;min-width:0;box-sizing:border-box}
+.notification-history-list .inbox-item-body,.servant-inbox .inbox-item-body{min-width:0;flex:1 1 auto}
+.notification-history-list .inbox-item-body p,.servant-inbox .inbox-item-body p{overflow-wrap:anywhere;line-height:1.55}
+
+
+/* Expired recipient offers stay visible for context, but cannot be accepted. */
+.grouped-swap-expired-note{
+  margin:0;
+  padding:8px 10px;
+  border:1px solid #e7c98b;
+  border-radius:9px;
+  background:#fff8e8;
+  color:#79551b;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.45;
+}
+:root[data-theme="dark"] .grouped-swap-expired-note{
+  border-color:#80643b;
+  background:#3b3022;
+  color:#f2d8a6;
+}

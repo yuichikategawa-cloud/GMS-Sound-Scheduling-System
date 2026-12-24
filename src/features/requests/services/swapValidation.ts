@@ -3,7 +3,7 @@ export interface SwapValidationSchedule {
   service_date: string;
   location_id: string;
   location_name?: string;
-  assignments: readonly { servant_id: string }[];
+  assignments: readonly { servant_id: string; confirmation_status?: string | null }[];
 }
 
 /**
@@ -22,7 +22,7 @@ export function findCrossLocationAssignmentConflict(
     schedule.service_date === destinationDate &&
     schedule.location_id !== destinationLocationId &&
     !excludedScheduleIds.includes(schedule.id) &&
-    schedule.assignments.some(assignment => assignment.servant_id === servantId)
+    schedule.assignments.some(assignment => assignment.servant_id === servantId && assignment.confirmation_status !== "declined")
   ) ?? null;
 }
 

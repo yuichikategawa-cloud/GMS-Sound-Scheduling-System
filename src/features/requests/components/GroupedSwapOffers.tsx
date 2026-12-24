@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle, Layers, ArrowLeftRight } from "lucide-react";
 import { loadRecipientGroupedSwapOffers, respondToGroupedSwapOffer, type GroupedSwapOffer, type GroupedSwapClient } from "../services/groupedSwapOffers";
-import { fmtDate } from "../../../shared/formatters";
+import { fmtDate, isScheduleUpcoming } from "../../../shared/formatters";
 import type { ScheduleView } from "../../../types";
 
 
@@ -29,8 +29,33 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
     return () => { window.removeEventListener("focus", refresh); window.clearInterval(interval); };
   }, [load]);
 
+  function isOfferStillUpcoming(offer: GroupedSwapOffer): boolean {
+    const sourceIds = offer.source_assignment_ids?.length
+      ? offer.source_assignment_ids
+      : [offer.serving_requests?.assignment_id ?? ""];
+    const sourceRows = sourceIds.map(id =>
+      schedules.find(schedule => schedule.assignments.some(assignment => assignment.id === id))
+    );
+    const targetRows = offer.grouped_swap_offer_items.map(item =>
+      schedules.find(schedule => schedule.assignments.some(assignment => assignment.id === item.target_assignment_id))
+    );
+    if (
+      sourceRows.length === 0 ||
+      sourceRows.some(schedule => !schedule) ||
+      targetRows.length === 0 ||
+      targetRows.some(schedule => !schedule)
+    ) return false;
+    return [...sourceRows, ...targetRows].every(schedule =>
+      !!schedule && isScheduleUpcoming(schedule.service_date, schedule.start_time)
+    );
+  }
+
   async function respond(offer: GroupedSwapOffer, accept: boolean) {
     const assignmentIds = accept ? offer.grouped_swap_offer_items.map(item => item.target_assignment_id) : [];
+    if (accept && !isOfferStillUpcoming(offer)) {
+      onMessage("This offer can no longer be accepted because one or more services have already started or are unavailable.");
+      return;
+    }
     if (accept && !assignmentIds.length) {
       onMessage("This offer has no valid services to accept. Please contact an administrator.");
       return;
@@ -68,10 +93,13 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
         </div>
         <p className="grouped-swap-exchange-hint">This offer includes the complete service group shown above. Accept the entire exchange or decline it. The swap only takes effect after administrator approval.</p>
         {offer.serving_requests?.details && <p className="subtle">Note: {offer.serving_requests.details}</p>}
-        {pending && <div className="grouped-swap-actions">
-          <button type="button" className="btn primary" disabled={busy === offer.id} onClick={() => void respond(offer, true)}><CheckCircle2 size={16}/> Accept offer</button>
-          <button type="button" className="btn danger grouped-swap-decline" disabled={busy === offer.id} onClick={() => void respond(offer, false)}><XCircle size={16}/> Decline offer</button>
-        </div>}
+        {pending && <>
+          {!isOfferStillUpcoming(offer) && <p className="grouped-swap-expired-note" role="status">This offer can no longer be accepted because one or more services have already started or are unavailable. You can still decline it.</p>}
+          <div className="grouped-swap-actions">
+            <button type="button" className="btn primary" disabled={busy === offer.id || !isOfferStillUpcoming(offer)} onClick={() => void respond(offer, true)}><CheckCircle2 size={16}/> Accept offer</button>
+            <button type="button" className="btn danger grouped-swap-decline" disabled={busy === offer.id} onClick={() => void respond(offer, false)}><XCircle size={16}/> Decline offer</button>
+          </div>
+        </>}
         {offer.response_status === "accepted" && <p className="subtle">You accepted {offer.selected_assignment_ids.length} service(s). Waiting for administrator review.</p>}
       </article>;
     })}

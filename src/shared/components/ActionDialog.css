@@ -36,6 +36,7 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  margin-top: 8px;
   line-height: 1.4;
 }
 .action-dialog-input input{
@@ -77,7 +78,7 @@
   min-width: 0 !important;
   max-width: 100% !important;
   padding: 0 !important;
-  margin: 0 !important;
+  margin: 22px 0 0 !important;
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -107,4 +108,172 @@
 }
 :root[data-theme="dark"] .action-dialog-message{
   color: #c5d1e2 !important;
+}
+/* Replacement confirmation dialog: visually group the exact schedule summary. */
+.action-dialog{width:min(560px,calc(100vw - 32px));border-radius:18px;box-shadow:0 24px 70px rgba(10,18,38,.28)}
+.action-dialog .modal-head{gap:14px}
+.action-dialog .modal-head h2{font-size:clamp(19px,2.2vw,23px);letter-spacing:-.025em}
+.action-dialog-message{display:block;margin:10px 0 0;padding:0;border:0;border-radius:0;background:transparent;font-size:13px;line-height:1.55;color:var(--text-secondary,var(--muted,#68758a));white-space:normal}
+.action-dialog .modal-actions{padding-top:14px;border-top:1px solid var(--border,#e3e7f0)}
+:root[data-theme="dark"] .action-dialog-message{background:transparent!important;border:0!important;color:#c5d1e2!important}
+:root[data-theme="dark"] .action-dialog .modal-actions{border-color:#40516d}
+@media(max-width:600px){.action-dialog{width:calc(100vw - 24px);padding:16px}.action-dialog-message{padding:0;font-size:12px}}
+
+
+/* Keep the replacement summary panel aligned to the full dialog content width. */
+.action-dialog .modal-head > div{
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.action-dialog .action-dialog-message{
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+
+/* The close control must not reduce the width of the replacement summary. */
+.action-dialog .modal-head{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  width:100%;
+  min-width:0;
+  gap:12px;
+}
+.action-dialog .modal-head>div{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:none;
+}
+.action-dialog .modal-head .action-dialog-message{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  box-sizing:border-box;
+}
+.action-dialog .modal-head>.icon-btn{
+  grid-column:2;
+  grid-row:1;
+  flex:none;
+}
+
+
+/* Structured replacement-request summary. Kept separate from the shared dialog copy. */
+.action-dialog-message{
+  margin:10px 0 0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--text-secondary,var(--muted,#68758a));
+  font-size:13px;
+  line-height:1.55;
+  white-space:normal;
+}
+.action-dialog-summary{
+  display:grid;
+  gap:13px;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  margin-top:18px;
+  padding:16px;
+  border:1px solid var(--border-strong,#d8dfeb);
+  border-radius:15px;
+  background:var(--surface-muted,#f5f7fb);
+  color:var(--text-primary,#273449);
+}
+.action-dialog-summary-head,.action-dialog-summary-meta-item,.action-dialog-service-main{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-width:0;
+}
+.action-dialog-summary-head{
+  color:var(--text-secondary,#68758a);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+.action-dialog-summary-count{
+  padding:4px 8px;
+  border-radius:999px;
+  background:var(--surface-control,#fff);
+  color:var(--text-primary,#273449);
+  font-size:10px;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+.action-dialog-summary-meta{display:grid;gap:11px}
+.action-dialog-summary-meta-item{justify-content:flex-start;align-items:center}
+.action-dialog-summary-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:color-mix(in srgb,var(--focus-border,#7775df) 13%,var(--surface-control,#fff));
+  color:var(--focus-border,#7775df);
+  font-size:0;
+  font-weight:400;
+}
+.action-dialog-summary-icon svg{
+  display:block;
+  width:18px;
+  height:18px;
+  flex:0 0 auto;
+  stroke-width:1.8;
+}
+.action-dialog-summary-meta-item>div{display:grid;gap:2px;min-width:0}
+.action-dialog-summary-meta-item small{color:var(--text-secondary,#68758a);font-size:10px;font-weight:650}
+.action-dialog-summary-meta-item strong{overflow-wrap:anywhere;font-size:13px;line-height:1.35}
+.action-dialog-summary-divider{height:1px;background:var(--border,#dfe5ef)}
+.action-dialog-summary h3{margin:0;font-size:12px;font-weight:850}
+.action-dialog-service-list{display:grid;gap:7px}
+.action-dialog-service-row{
+  display:grid;
+  gap:5px;
+  min-width:0;
+  padding:10px 11px;
+  border:1px solid var(--border,#dfe5ef);
+  border-radius:10px;
+  background:var(--surface-control,#fff);
+}
+.action-dialog-service-main{justify-content:flex-start;flex-wrap:wrap}
+.action-dialog-service-main strong{min-width:0;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.action-dialog-role{
+  padding:3px 7px;
+  border-radius:6px;
+  background:color-mix(in srgb,var(--focus-border,#7775df) 12%,var(--surface-control,#fff));
+  color:var(--focus-border,#625bd0);
+  font-size:10px;
+  font-weight:850;
+}
+.action-dialog-service-time{color:var(--text-secondary,#68758a);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+.action-dialog-summary-footnote{margin:0;color:var(--text-secondary,#68758a);font-size:10px;line-height:1.45}
+.action-dialog-input-hint{margin:14px 0 0;color:var(--text-secondary,#68758a);font-size:12px;line-height:1.5}
+.action-dialog .action-dialog-input{margin-top:22px;gap:9px}
+:root[data-theme="dark"] .action-dialog-message,:root[data-theme="dark"] .action-dialog-input-hint{color:#c5d1e2!important}
+:root[data-theme="dark"] .action-dialog-summary{background:#202d44!important;border-color:#465a77!important;color:#f0f4fb!important}
+:root[data-theme="dark"] .action-dialog-summary-head,:root[data-theme="dark"] .action-dialog-summary-meta-item small,:root[data-theme="dark"] .action-dialog-service-time,:root[data-theme="dark"] .action-dialog-summary-footnote{color:#c5d1e2!important}
+:root[data-theme="dark"] .action-dialog-summary-count{background:#2b3c57!important;color:#eef3fb!important}
+:root[data-theme="dark"] .action-dialog-summary-icon{background:#35416a!important;color:#c4bdff!important}
+:root[data-theme="dark"] .action-dialog-summary-divider{background:#465a77!important}
+:root[data-theme="dark"] .action-dialog-service-row{background:#19283e!important;border-color:#40516d!important}
+:root[data-theme="dark"] .action-dialog-role{background:#39385f!important;color:#d9d5ff!important}
+@media(max-width:600px){
+  .action-dialog-summary{gap:11px;margin-top:16px;padding:13px;border-radius:13px}
+  .action-dialog-summary-meta-item strong{font-size:12px}
+  .action-dialog-service-row{padding:9px 10px}
+  .action-dialog .action-dialog-input{margin-top:22px}
 }

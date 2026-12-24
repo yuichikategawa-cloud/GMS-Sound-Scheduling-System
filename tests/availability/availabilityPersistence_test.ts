@@ -80,15 +80,17 @@ const singleRow: AvailabilitySubmissionRow = {
   service_date: "2026-11-07",
   status: "unavailable",
   notes: "Family commitment",
+  submission_group_id: null,
 };
 
 const bulkRows: AvailabilitySubmissionRow[] = [
-  singleRow,
+  { ...singleRow, submission_group_id: "bulk-availability-1" },
   {
     servant_id: "servant-2",
     service_date: "2026-11-08",
     status: "available",
     notes: "",
+    submission_group_id: "bulk-availability-1",
   },
 ];
 

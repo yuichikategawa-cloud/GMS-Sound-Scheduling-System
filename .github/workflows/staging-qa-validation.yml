@@ -54,8 +54,11 @@ jobs:
       - run: deno test --no-lock tests/schedule/dailyDisplay_test.ts
       - run: deno test --no-lock tests/schedule/assignmentValidation_test.ts
       - run: deno test --no-lock tests/schedule/sameDaySwapGroup_test.ts
+      - run: deno test --no-lock tests/schedule/currentMonthServingDays_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/sameDaySwapSameChurchMigration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations tests/schedule/specificDateOverrideMigration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations,supabase/tests tests/security/privateDefinerRpcMigration_test.ts
+      - run: deno test --no-lock --allow-read=supabase/migrations tests/security/availabilityRemovalPortability_test.ts
       - run: deno test --no-lock tests/requests/swapValidation_test.ts
       - run: deno test --no-lock tests/auth/registration_test.ts
       - run: deno test --no-lock --allow-read=supabase/migrations tests/availability/recurringWeekPatternsMigration_test.ts
@@ -177,5 +180,30 @@ jobs:
           grep -Fq "av.status = 'unavailable'" "$final_schedule_save_migration"
           grep -Fq "s.is_special IS TRUE" "$monthly_plan_sql"
 
+          availability_removal_migration=supabase/migrations/20261214043447_availability_removal_security_definer_hardening.sql
+          availability_removal_sql=supabase/tests/availability_removal_security_definer_hardening.sql
+          test -f "$availability_removal_migration"
+          test -f "$availability_removal_sql"
+          grep -Fq "CREATE OR REPLACE FUNCTION gms_internal.request_availability_removal" "$availability_removal_migration"
+          grep -Fq "CREATE OR REPLACE FUNCTION gms_internal.admin_review_availability_removal" "$availability_removal_migration"
+          grep -Fq "SECURITY INVOKER" "$availability_removal_migration"
+          grep -Fq "gms_internal.acquire_scheduling_write_mutex" "$availability_removal_migration"
+          grep -Fxq 'BEGIN;' "$availability_removal_sql"
+          grep -Fxq 'ROLLBACK;' "$availability_removal_sql"
+          grep -Fq "Repeated pending removal requests did not return the same request ID" "$availability_removal_sql"
+          grep -Fq "Unexpected legacy record result" "$availability_removal_sql"
+          grep -Fq "Unexpected non-admin review result" "$availability_removal_sql"
+          grep -Fq "Decline must retain the original availability row" "$availability_removal_sql"
+          grep -Fq "Approval must remove only the matching availability row" "$availability_removal_sql"
+
+          availability_portability_migration=supabase/migrations/20261217020000_gms_availability_removal_portability_and_function_acl_defaults.sql
+          test -f "$availability_portability_migration"
+          grep -Fq "v_original_call text := 'PERFORM gms_internal.acquire_scheduling_write_mutex();'" "$availability_portability_migration"
+          grep -Fq "pg_catalog.to_regprocedure(''gms_internal.acquire_scheduling_write_mutex()'')" "$availability_portability_migration"
+          grep -Fq "EXECUTE ''SELECT gms_internal.acquire_scheduling_write_mutex()''" "$availability_portability_migration"
+          grep -Fq "Expected exactly one legacy optional-mutex call" "$availability_portability_migration"
+          grep -Fq "REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC" "$availability_portability_migration"
+          grep -Fq "REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated" "$availability_portability_migration"
+          ! grep -Fq "REVOKE EXECUTE ON FUNCTIONS FROM service_role" "$availability_portability_migration"
           echo "Rollback-only SQL regression source checks passed."
           echo "Live Staging execution remains a separate, explicitly authorized validation step."
