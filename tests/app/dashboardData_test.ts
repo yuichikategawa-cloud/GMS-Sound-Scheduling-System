@@ -287,6 +287,6 @@ Deno.test("dashboard blocks service-rule editing when an eligibility query retur
   assertEqual(result.serviceEligibilityError,
     "Service-specific servant eligibility could not be verified. Refresh the workspace before editing these rules.",
     "The editor should explain that rule state was not verified.");
-  assertEqual(result.scheduleGenerationErrors.includes(result.serviceEligibilityError),
+  assertEqual(Boolean(result.serviceEligibilityError && result.scheduleGenerationErrors.includes(result.serviceEligibilityError)),
     true, "Smart Scheduling must also fail closed when the eligibility payload is malformed.");
 });
