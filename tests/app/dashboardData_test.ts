@@ -4,6 +4,7 @@ import {
   loadDashboardData,
   type DashboardDataLoaders,
 } from "../../src/app/services/dashboardData.ts";
+import { loadServantRefreshData } from "../../src/app/services/dashboardRefresh.ts";
 
 function assertEqual(actual: unknown, expected: unknown, message: string): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -289,4 +290,44 @@ Deno.test("dashboard blocks service-rule editing when an eligibility query retur
     "The editor should explain that rule state was not verified.");
   assertEqual(Boolean(result.serviceEligibilityError && result.scheduleGenerationErrors.includes(result.serviceEligibilityError)),
     true, "Smart Scheduling must also fail closed when the eligibility payload is malformed.");
+});
+
+
+Deno.test("servant refresh reports unverified service eligibility instead of treating a failed read as unrestricted", async () => {
+  const serviceReadError = { message: "Service-specific eligibility read failed." };
+  const client = {
+    from(table: string) {
+      if (table === "servants") {
+        return {
+          select: () => ({
+            order: async () => ({ data: servants, error: null }),
+          }),
+        };
+      }
+      if (table === "servant_location_roles") {
+        return {
+          select: async () => ({
+            data: [{ servant_id: "servant-1", location_id: "location-1", role: "FOH" as const }],
+            error: null,
+          }),
+        };
+      }
+      if (table === "servant_location_role_service_eligibility") {
+        return {
+          select: async () => ({ data: null, error: serviceReadError }),
+        };
+      }
+      throw new Error("Unexpected servant refresh table: " + table);
+    },
+  };
+
+  const result = await loadServantRefreshData(client, locations);
+  assertEqual(result.serviceEligibilityReady, false,
+    "A failed targeted refresh must not mark saved service restrictions as verified.");
+  assertEqual(result.serviceEligibilityError, serviceReadError.message,
+    "The refresh must retain a useful read failure for the admin editor.");
+  assertSame(result.qualificationError, serviceReadError,
+    "The refresh must signal the caller to pause scheduling when service rules cannot be read.");
+  assertEqual(result.servants[0].service_eligibility_by_location_role, {},
+    "A failed lookup may return an empty in-memory placeholder only while readiness remains false.");
 });
