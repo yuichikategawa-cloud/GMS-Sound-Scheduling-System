@@ -29,3 +29,13 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - The admin editor now fails closed when eligibility data is unavailable, monthly manual override candidates are labelled as assignment-scoped, and the SQL regression includes RLS/grant/RPC security assertions.
 - **Next step:** owner review, then separate approval for the Staging migration. Preview and merge remain separate gates.
 - **Not performed:** no Staging/Production migration, Preview deployment, PR merge, or Production deployment.
+
+
+## 2026-12-24 — Preview QA: service eligibility card width and migration dependency
+
+- **Source:** User-provided Preview screenshot.
+- **Reported UI issue:** The expanded service-specific eligibility card occupied only one column of the servant detail grid instead of spanning the available width. The same screenshot showed `Rules not verified` with a missing-table schema-cache message.
+- **Resolution:** The card's owning CSS rule now spans the full servant-detail grid. The browser visual fixture asserts its rendered width across the existing responsive viewport and light/dark theme matrix. All five required workflows passed on code/test head `2b46a573d8968a356d6cacff410510082466704e`, and the refreshed Preview for that exact SHA is READY.
+- **Current status:** The full-width layout fix is deployed to Preview; owner visual confirmation is still needed. `Rules not verified` is expected because the feature migration has not been applied to Staging. Editing and saving remain safely disabled.
+- **Next step:** Obtain explicit approval for the Staging-only feature migration before applying it. After migration, refresh/reload and verify the eligibility editor and scheduler integration end-to-end.
+- **Not performed:** no Staging/Production migration, PR merge, or Production deployment.
