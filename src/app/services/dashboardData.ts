@@ -28,6 +28,7 @@ import {
   loadServantLocationRoleRecords,
   loadServantLocationRoleServiceEligibilityRecords,
   loadServantRecords,
+  retainActiveRecurringServiceEligibility,
 } from "../../features/servants/services/servantManagement";
 import { loadServantMemberProfile } from "../../features/servants/services/servantDirectory";
 import { loadServingRequestData } from "../../features/requests/services/requestData";
@@ -201,6 +202,20 @@ export async function loadDashboardData(
       ...(byLocation[rule.location_id] ?? {}),
       [rule.role]: [...new Set(rule.allowed_service_names ?? [])],
     };
+  }
+  // Legacy rule rows may contain one-off names from older UI behavior.
+  // Remove those values from the effective scheduler matrix only after the
+  // active recurring-template query has been verified successfully.
+  if (!scheduleDataRes.templates.error && Array.isArray(scheduleDataRes.templates.data)) {
+    for (const [servantId, matrix] of serviceEligibilityByServant) {
+      serviceEligibilityByServant.set(
+        servantId,
+        retainActiveRecurringServiceEligibility(
+          matrix,
+          scheduleDataRes.templates.data as ServiceTemplate[],
+        ),
+      );
+    }
   }
   const servants = ((servantRes.data ?? []) as Servant[]).map((servant) => ({
     ...servant,
