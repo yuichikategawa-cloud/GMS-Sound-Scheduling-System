@@ -307,6 +307,50 @@ Deno.test("dashboard blocks service-rule editing when an eligibility query retur
 });
 
 
+Deno.test("servant refresh removes one-off names from effective recurring eligibility", async () => {
+  const client = {
+    from(table: string) {
+      if (table === "servants") {
+        return { select: () => ({ order: async () => ({ data: servants, error: null }) }) };
+      }
+      if (table === "servant_location_roles") {
+        return { select: async () => ({ data: [], error: null }) };
+      }
+      if (table === "servant_location_role_service_eligibility") {
+        return {
+          select: async () => ({
+            data: [
+              {
+                servant_id: "servant-1",
+                location_id: "location-1",
+                role: "FOH" as const,
+                allowed_service_names: ["Service 1", "Breakfast With God"],
+              },
+              {
+                servant_id: "servant-1",
+                location_id: "location-1",
+                role: "Monitor" as const,
+                allowed_service_names: ["Leader Community"],
+              },
+            ],
+            error: null,
+          }),
+        };
+      }
+      throw new Error("Unexpected servant refresh table: " + table);
+    },
+  };
+  const activeTemplates = [
+    { id: "template-1", location_id: "location-1", day_of_week: 0, service_name: "Service 1", start_time: "09:00", end_time: "10:00", active: true },
+    { id: "template-old", location_id: "location-1", day_of_week: 0, service_name: "Archived Service", start_time: "10:00", end_time: "11:00", active: false },
+  ];
+  const result = await loadServantRefreshData(client, locations, activeTemplates);
+  assertEqual(result.serviceEligibilityReady, true, "Verified template and rule reads should leave the editor ready.");
+  assertEqual(result.servants[0].service_eligibility_by_location_role, {
+    "location-1": { FOH: ["Service 1"] },
+  }, "The refresh must remove special-only names and inactive template names from the effective recurring allow-list.");
+});
+
 Deno.test("servant refresh reports unverified service eligibility instead of treating a failed read as unrestricted", async () => {
   const serviceReadError = { message: "Service-specific eligibility read failed." };
   const client = {
