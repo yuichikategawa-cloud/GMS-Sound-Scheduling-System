@@ -199,7 +199,7 @@ export default function App() {
       if (JSON.stringify(previousLocationIds) !== JSON.stringify(nextLocationIds)) {
         // A newly added/removed church changes the qualification matrix used by
         // Smart Scheduling. Rebuild it before applying the new Schedule views.
-        const servantData = await loadServantRefreshData(supabase, data.locations, data.templates);
+        const servantData = await loadServantRefreshData(supabase, data.locations, data.templatesVerified ? data.templates : undefined);
         dispatchDashboardState({
           type: "set-service-eligibility-status",
           ready: servantData.serviceEligibilityReady,
@@ -255,7 +255,7 @@ export default function App() {
   const refreshServantData = useCallback(async () => {
     if (!supabase) return;
     try {
-      const data = await loadServantRefreshData(supabase, locations, templates);
+      const data = await loadServantRefreshData(supabase, locations, scheduleGenerationErrors.length === 0 ? templates : undefined);
       dispatchDashboardState({
         type: "set-service-eligibility-status",
         ready: data.serviceEligibilityReady,
