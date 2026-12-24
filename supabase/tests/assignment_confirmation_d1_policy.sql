@@ -37,6 +37,20 @@ BEGIN
     RETURN;
   END IF;
 
+  -- The worker must obtain the global mutex, lock the assignments for the
+  -- current D-1 date, and only then refresh its Jakarta date and wall clock.
+  -- This guards the midnight-boundary lock-wait regression, not just the
+  -- ordinary once-per-night happy path.
+  IF position('gms_internal.acquire_scheduling_write_mutex()' IN v_confirmation_definition) = 0
+     OR position('FOR UPDATE OF a' IN v_confirmation_definition) = 0
+     OR position('v_next_due_date := v_jakarta_today + 1' IN v_confirmation_definition) = 0
+     OR position('EXIT WHEN v_next_due_date = v_due_date' IN v_confirmation_definition) = 0
+     OR position('> v_checked_at' IN v_confirmation_definition) = 0
+     OR position('v_jakarta_today date :=' IN v_confirmation_definition) > 0
+     OR length(v_confirmation_definition) - length(replace(v_confirmation_definition, 'clock_timestamp()', '')) < length('clock_timestamp()') * 2 THEN
+    RAISE EXCEPTION 'D-1 worker must recalculate the Jakarta due date after row locks using wall-clock time';
+  END IF;
+
   IF to_regnamespace('gms_internal') IS NULL
      OR to_regclass('gms_internal.assignment_operation_context') IS NULL THEN
     RAISE EXCEPTION 'Private assignment operation context is missing';
