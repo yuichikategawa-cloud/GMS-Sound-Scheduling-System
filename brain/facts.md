@@ -994,3 +994,17 @@ This section supersedes the earlier statement above that representative write-mu
 - Added rollback-only SQL assertions for RLS, table grants, RPC execution grants, and the public-invoker/private-definer boundary. These assertions run only after the feature migration is present.
 - **Approval gates still open:** Staging migration, Preview deployment, merge into `develop`, and any Production migration/deployment each require separate explicit approval. No hosted mutation, Preview deployment, merge, or Production action was performed.
 - **Source:** GitHub PR/branch/workflow records and read-only Supabase Staging/Production queries, 2026-12-24.
+
+
+## 2026-12-24 — Service eligibility Preview layout feedback and refreshed deployment
+
+- **Status:** verified code fix and QA Preview refresh; human visual confirmation remains outstanding.
+- The user supplied a Preview screenshot showing the expanded service-specific eligibility card using only one of the three servant-detail grid columns. Source inspection confirmed that `.servant-role-service-eligibility` is a direct child of the three-column `.servant-record-detail` grid but did not span the grid, unlike the adjacent monthly workload and church-qualification cards.
+- Updated the owning rule in `src/features/servants/components/ServantInformationPanel.css` to span `grid-column: 1 / -1`, fill the available width, and allow shrinking without overflow. No stacked override was added.
+- Updated `tests/browser/modularityVisualSmoke.cjs` so the servant visual fixture includes the expanded eligibility card and Playwright measures the rendered card width against its parent content width across the existing viewport/theme matrix.
+- Code and visual-test head: `2b46a573d8968a356d6cacff410510082466704e`. All five required workflows passed on this head: Monthly Smart Scheduler (run 51638785237), Staging QA (51638785239), Production branch validation (51638785257), Modularity visual guardrails (51638785283), and Phase 1 full validation (51638785331). The visual width assertion passed. The Phase 1 Staging SQL checks were rollback-only; the new feature-specific SQL assertions remain gated until the migration is installed.
+- Refreshed QA Preview: deployment `dpl_A9uZ6VnYr24vJKNLaQRtwouvEJTi`, status READY, exact SHA `2b46a573d8968a356d6cacff410510082466704e`. URL: https://gms-sound-scheduling-system-hv0oqzq1h-mike-s6.vercel.app. The stable feature-branch Preview alias was assigned without error.
+- Four Staging-only variables remain scoped to this feature branch and Preview target: `VITE_GMS_AI_WORKER_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_VAPID_PUBLIC_KEY`. Their values were not exposed. The temporary Vercel ignored-build-step branch exception was restored to its original rule after deployment.
+- The screenshot's `Rules not verified` state is expected until the feature migration creates `public.servant_location_role_service_eligibility` in Staging. Read-only inspection previously confirmed that the table and RPC are absent. The UI remains fail-closed; no schema change or cache refresh can substitute for applying the migration.
+- **Still not performed:** Staging migration, merge of PR #347, Production migration, or Production deployment. The user has approved Preview only; each of those actions remains separately gated.
+- **Source:** user screenshot; GitHub branch/PR and exact-head workflow records; Vercel deployment/alias/environment metadata; prior read-only Supabase Staging inspection, 2026-12-24.
