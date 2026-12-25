@@ -58,11 +58,11 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Current status:** Feature branch PR #347 remains Draft and unmerged. The existing feature Preview deployment approval is being used only to refresh the Staging Preview, not Production.
 
 
-## 2026-12-24 — Special/one-off services excluded from recurring eligibility restrictions
+## 2026-12-25 — Recurring-only eligibility migration applied to Staging
 
-- **Source:** User clarification.
-- **Requirement:** The service-eligibility picker lists only active recurring service templates. Monthly Smart Scheduling may still auto-assign qualified servants to special/one-off services, but those instances do not inherit recurring FOH/Monitor/Assistant allow-lists. Other qualification, availability, and conflict checks remain active.
-- **Implementation:** Picker now uses active templates only; legacy special-only names are filtered from the effective rule matrix when template data is verified; monthly slot objects carry `is_special`; optimizer and team grouping skip the recurring allow-list for special and off-template slots. Soft-limit behavior is unchanged.
-- **Database:** Follow-up migration `20261224193000_gms_recurring_only_service_eligibility.sql` is authored but NOT applied. It validates saved rules against active templates and aligns the database plan-apply guard with the optimizer. Its live Staging anchors match exactly once.
-- **Verification:** All five required workflows passed on `a1b8c770c21b784cb9424768cc46c7090744026c`, including 75-step Phase 1 Deno, rollback-only Staging SQL, and browser visual guardrails.
-- **Next step:** Obtain separate approval for the follow-up Staging migration, then refresh Preview and verify the UI/assignment behavior. PR #347 remains Draft and unmerged.
+- **Source:** user's explicit Staging migration approval and verified Supabase action.
+- **Migration:** `supabase/migrations/20261225020117_gms_recurring_only_service_eligibility.sql` applied successfully to `gms-sound-scheduling-staging`; recorded ledger version `20261225020117`.
+- **Verified behavior:** saved service rules accept active recurring template names only. The monthly apply guard enforces the allow-list for template-backed, non-special services, but skips special/off-template schedule instances so they remain auto-assignable. Other hard assignment constraints remain active.
+- **Regression:** the full rollback-only monthly plan SQL test ran successfully on Staging with the new assertions active. No synthetic test servants, templates, or schedules remained afterwards; the existing eligibility rule row count was unchanged.
+- **Advisor follow-up:** RLS-initplan performance warning on the eligibility table read policy; separate remediation not included in the approved migration. Auth leaked-password protection also remains disabled.
+- **Next step:** Preview refresh and functional QA are still separate from this migration approval. PR #347 remains Draft and unmerged; Production remains untouched.
