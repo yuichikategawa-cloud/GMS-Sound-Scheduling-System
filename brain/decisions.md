@@ -132,3 +132,12 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Result:** one Vercel Production deployment `dpl_6T7p7uC4E7GwLWsXdgW38b5xnPpy` reached READY and received the Production aliases.
 - This approval and execution did not authorize a database migration, environment/configuration change, or repeat deployment.
 - **Source:** owner approval, PR #352 and Vercel deployment verification, 2026-12-25.
+
+## 2026-12-25 — Preserve monthly scheduling semantics during performance work
+
+- **Owner instruction:** The monthly preview is slow on Production. Explore performance improvements without compromising agreed scheduling rules. Ask the owner when behavior or trade-offs are not explicit; do not make assumptions.
+- **Guardrail:** performance optimization must not silently change hard eligibility/conflict constraints, required-versus-optional role behavior, constrained-first position ordering, candidate tie-breakers, workload scoring weights, Prefer Not handling/acknowledgement, monthly soft-limit warning semantics, serving-team defaults/exceptions, special-service allow-list exemption, assignment-scoped admin override, or preservation/freeze behavior.
+- **Preferred order:** (1) measure stage durations and input sizes; (2) optimize repeated data access using verified equivalence; (3) consider dependency-aware recalculation only with unchanged allocation results; (4) consider Web Worker/progress UI to preserve browser responsiveness.
+- **Do not implement yet:** source inspection has identified likely repeated scans, but no timing evidence proves which hotspot dominates. No implementation or algorithm change is authorized by this record.
+- **Validation requirement:** compare old and proposed allocation results on deterministic fixtures covering all current hard constraints, soft scoring, team grouping, existing assignments and special/override cases. Treat any unexplained output difference as a regression requiring owner review.
+- **Source:** explicit owner instruction, Production performance investigation and source-level analysis, 2026-12-25.
