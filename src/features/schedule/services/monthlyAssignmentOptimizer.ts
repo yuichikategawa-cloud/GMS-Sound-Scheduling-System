@@ -1,5 +1,10 @@
 import type { Role, ScheduleView, Servant } from "../../../types.ts";
-import { getAvailabilityStatusForDate, type AssignmentAvailabilityEntry } from "./assignmentValidation.ts";
+import type { AssignmentAvailabilityEntry } from "./assignmentValidation.ts";
+import {
+  buildAvailabilityStatusIndex,
+  getAvailabilityStatusForDateFromIndex,
+  type AvailabilityStatusIndex,
+} from "../../../shared/scheduling/availabilityStatus.ts";
 import type { ServingPreferenceRule } from "./eligibility.ts";
 import type { MonthlyScheduleSlot } from "./monthlyScheduleGeneration.ts";
 import { countUniqueServingDaysForMonth } from "./servingDayWorkload.ts";
@@ -307,12 +312,12 @@ function hasPreferenceRestriction(
 function availabilityStatus(
   servantId: string,
   serviceDate: string,
-  availability: readonly AssignmentAvailabilityEntry[],
+  availabilityIndex: AvailabilityStatusIndex,
   preferences: readonly ServingPreferenceRule[],
   locationId: string,
   serviceName: string,
 ): "unavailable" | "prefer_not" | "available" | "unknown" {
-  return getAvailabilityStatusForDate(servantId, serviceDate, availability, {
+  return getAvailabilityStatusForDateFromIndex(servantId, serviceDate, availabilityIndex, {
     preferences,
     locationId,
     serviceName,
@@ -386,7 +391,7 @@ function getBlockReasons(
   servant: Servant,
   slot: MonthlyScheduleSlot,
   commitments: readonly AssignmentCommitment[],
-  availability: readonly AssignmentAvailabilityEntry[],
+  availabilityIndex: AvailabilityStatusIndex,
   preferences: readonly ServingPreferenceRule[],
   role?: Role,
 ): BlockReason[] {
@@ -405,7 +410,7 @@ function getBlockReasons(
     reasons.push("service_not_allowed");
   }
 
-  if (availabilityStatus(servant.id, slot.service_date, availability, preferences, slot.location_id, slot.service_name) === "unavailable") {
+  if (availabilityStatus(servant.id, slot.service_date, availabilityIndex, preferences, slot.location_id, slot.service_name) === "unavailable") {
     reasons.push("unavailable");
   }
 
@@ -554,7 +559,7 @@ function scoreCandidate(
   opportunities: ReadonlyMap<string, Set<string>>,
   profiles: ReadonlyMap<string, MonthlyHistoricalServantProfile>,
   derivedRoleCounts: ReadonlyMap<string, Record<Role, number>>,
-  availability: readonly AssignmentAvailabilityEntry[],
+  availabilityIndex: AvailabilityStatusIndex,
   preferences: readonly ServingPreferenceRule[],
   month: string,
 ): number {
@@ -590,7 +595,7 @@ function scoreCandidate(
       (profile.historical_serving_days ?? 0) / 80,
   );
   const preferNotPenalty = availabilityStatus(
-    servant.id, position.slot.service_date, availability, preferences,
+    servant.id, position.slot.service_date, availabilityIndex, preferences,
     position.slot.location_id, position.slot.service_name,
   ) === "prefer_not" ? 30 : 0;
   const configuredSoftLimit = servant.monthly_serving_day_soft_limit;
@@ -617,7 +622,7 @@ function unfilledReason(
   slot: MonthlyScheduleSlot,
   role: Role,
   baseCommitments: readonly AssignmentCommitment[],
-  availability: readonly AssignmentAvailabilityEntry[],
+  availabilityIndex: AvailabilityStatusIndex,
   preferences: readonly ServingPreferenceRule[],
 ): MonthlyUnfilledPositionReason {
   if (slot.blocked_reason === "published") return "published_service";
@@ -645,7 +650,7 @@ function unfilledReason(
       servant,
       slot,
       baseCommitments,
-      availability,
+      availabilityIndex,
       preferences,
       role,
     )) {
@@ -675,11 +680,11 @@ function countBlockedCandidates(
   slot: MonthlyScheduleSlot,
   role: Role,
   commitments: readonly AssignmentCommitment[],
-  availability: readonly AssignmentAvailabilityEntry[],
+  availabilityIndex: AvailabilityStatusIndex,
   preferences: readonly ServingPreferenceRule[],
 ): number {
   return activeServants.filter((servant) =>
-    getBlockReasons(servant, slot, commitments, availability, preferences, role).length > 0
+    getBlockReasons(servant, slot, commitments, availabilityIndex, preferences, role).length > 0
   ).length;
 }
 
@@ -695,9 +700,11 @@ function listMonthlyAssignmentCandidates(
   slot: MonthlyScheduleSlot,
   role: Role,
   allowServiceEligibilityOverride: boolean,
+  suppliedAvailabilityIndex?: AvailabilityStatusIndex,
 ): Servant[] {
   if (input.dataErrors?.some(Boolean) || slot.blocked_reason) return [];
 
+  const availabilityIndex = suppliedAvailabilityIndex ?? buildAvailabilityStatusIndex(input.availability);
   const excludedServantIds = new Set(input.autoAssignmentExcludedServantIds ?? []);
   const activeServants = input.servants.filter((servant) =>
     servant.active === true && !excludedServantIds.has(servant.id)
@@ -712,7 +719,7 @@ function listMonthlyAssignmentCandidates(
         servant,
         slot,
         commitments,
-        input.availability,
+        availabilityIndex,
         input.preferences,
         role,
       );
@@ -730,8 +737,9 @@ export function getMonthlyAssignmentCandidates(
   input: MonthlyAssignmentOptimizerInput,
   slot: MonthlyScheduleSlot,
   role: Role,
+  availabilityIndex?: AvailabilityStatusIndex,
 ): Servant[] {
-  return listMonthlyAssignmentCandidates(input, slot, role, false);
+  return listMonthlyAssignmentCandidates(input, slot, role, false, availabilityIndex);
 }
 
 /**
@@ -742,8 +750,9 @@ export function getMonthlyManualAssignmentCandidates(
   input: MonthlyAssignmentOptimizerInput,
   slot: MonthlyScheduleSlot,
   role: Role,
+  availabilityIndex?: AvailabilityStatusIndex,
 ): Servant[] {
-  return listMonthlyAssignmentCandidates(input, slot, role, true);
+  return listMonthlyAssignmentCandidates(input, slot, role, true, availabilityIndex);
 }
 
 /**
@@ -762,6 +771,8 @@ export function optimizeMonthlyAssignments(
   if (errors.length) return { ok: false, reason: "data_unavailable", errors };
   if (!input.slots.length) return { ok: false, reason: "no_service_slots" };
 
+  // Build once per optimizer run; all blocker and score lookups reuse it.
+  const availabilityIndex = buildAvailabilityStatusIndex(input.availability);
   const excludedServantIds = new Set(input.autoAssignmentExcludedServantIds ?? []);
   const allActiveServants = input.servants.filter((servant) => servant.active === true);
   const activeServants = allActiveServants.filter((servant) =>
@@ -823,7 +834,7 @@ export function optimizeMonthlyAssignments(
         servant,
         slot,
         otherCommitments,
-        input.availability,
+        availabilityIndex,
         input.preferences,
         isPreviewSelection ? assignment.role : undefined,
       ).filter((reason) => !(
@@ -893,7 +904,7 @@ export function optimizeMonthlyAssignments(
     warnings.push(preexistingConflictSlots.size + " service(s) were frozen because an existing assignment has a hard conflict.");
   }
   for (const assignment of generatedAssignments.filter((item) => item.preview_manual || item.preview_team)) {
-    if (availabilityStatus(assignment.servant_id, assignment.service_date, input.availability, input.preferences, assignment.location_id, assignment.service_name) === "prefer_not") {
+    if (availabilityStatus(assignment.servant_id, assignment.service_date, availabilityIndex, input.preferences, assignment.location_id, assignment.service_name) === "prefer_not") {
       preferNotWarnings.push(
         assignment.servant_name + " prefers not to serve on " +
         assignment.service_date + " (" + assignment.service_name + ").",
@@ -942,7 +953,7 @@ export function optimizeMonthlyAssignments(
         servant,
         slot,
         baseCommitments,
-        input.availability,
+        availabilityIndex,
         input.preferences,
       ).length) continue;
       if (![...roles].some((role) =>
@@ -967,7 +978,7 @@ export function optimizeMonthlyAssignments(
           servant,
           position.slot,
           currentCommitments,
-          input.availability,
+          availabilityIndex,
           input.preferences,
           position.role,
         ).length === 0
@@ -1009,7 +1020,7 @@ export function optimizeMonthlyAssignments(
           chosen.position.slot,
           chosen.position.role,
           currentCommitments,
-          input.availability,
+          availabilityIndex,
           input.preferences,
         ),
         blocked_candidate_count: countBlockedCandidates(
@@ -1017,7 +1028,7 @@ export function optimizeMonthlyAssignments(
           chosen.position.slot,
           chosen.position.role,
           currentCommitments,
-          input.availability,
+          availabilityIndex,
           input.preferences,
         ),
       });
@@ -1033,7 +1044,7 @@ export function optimizeMonthlyAssignments(
         opportunities,
         historicalProfiles,
         derivedRoleCounts,
-        input.availability,
+        availabilityIndex,
         input.preferences,
         month,
       );
@@ -1044,7 +1055,7 @@ export function optimizeMonthlyAssignments(
         opportunities,
         historicalProfiles,
         derivedRoleCounts,
-        input.availability,
+        availabilityIndex,
         input.preferences,
         month,
       );
@@ -1081,7 +1092,7 @@ export function optimizeMonthlyAssignments(
     if (availabilityStatus(
       selectedServant.id,
       chosen.position.slot.service_date,
-      input.availability,
+      availabilityIndex,
       input.preferences,
       chosen.position.slot.location_id,
       chosen.position.slot.service_name,
@@ -1109,7 +1120,7 @@ export function optimizeMonthlyAssignments(
       servant,
       slot,
       otherCommitments,
-      input.availability,
+      availabilityIndex,
       input.preferences,
       generated.role,
     ).filter((reason) => reason !== "already_in_service" || !otherCommitments.some((item) =>
@@ -1143,7 +1154,7 @@ export function optimizeMonthlyAssignments(
     if (availabilityStatus(
       assignment.servant_id,
       assignment.service_date,
-      input.availability,
+      availabilityIndex,
       input.preferences,
       assignment.location_id,
       assignment.service_name,
