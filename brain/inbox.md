@@ -117,3 +117,10 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Next step:** measure stage-by-stage wall-clock time and input sizes on Production-sized inputs before changing code. Keep metrics aggregate/count-based; avoid logging servant names or personal availability details.
 - **No code/rule/data/config/deployment changes were made.**
 - **Approval boundary:** implementation is not approved. Present the timing evidence and a rule-preserving implementation plan for explicit owner approval before changing the optimizer or UI.
+
+## 2026-12-25 — Capture one Production monthly preview performance trace
+
+- **Owner action required for exact runtime evidence:** on the authenticated Production app, open Edge/Chrome DevTools → Performance; set CPU throttling to `No throttling`; turn screenshots off; start recording only after the page is idle; click Generate monthly preview once using the same month/location/Assistant/team-pattern settings as the slow run; stop recording immediately after the preview is visible; export the trace JSON and attach it to this conversation.
+- Include the selected month, locations, Assistant on/off and any team-pattern overrides in the message. Do not save/apply the generated plan just for profiling.
+- The trace should identify the actual main-thread long task, candidate optimizer cost versus post-preview React render/candidate-options cost, garbage collection, and any layout/render overhead. DevTools capture is preferred before adding persistent instrumentation or deploying diagnostic code to Production.
+- **Current status:** source and aggregate-data analysis complete; actual per-stage wall-clock durations not yet measured. Do not begin optimization or change rules based only on the source-level estimates above.
