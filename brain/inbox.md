@@ -94,3 +94,68 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Source:** owner confirmed after manual testing that Production login and workflow checks are okay.
 - **Status:** the Production application deployment and owner-reported interactive verification are complete.
 - **Next step:** none for this release. Do not create another deployment for the same release.
+
+## 2026-12-25 — Availability UI Production release completed
+
+- **Source:** owner-approved PR #352 merge and separate approval for one Production deployment.
+- **Release:** `main` commit `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`; Vercel deployment `dpl_6T7p7uC4E7GwLWsXdgW38b5xnPpy`, READY.
+- **Feature:** visible bulk availability preview rows and independent recurring-restriction pagination.
+- **CI:** all four required main-based candidate workflows passed on exact candidate head; post-merge Production branch validation and Phase 1 validation also passed on exact merge commit.
+- **Database:** no migrations or database changes.
+- **Preview policy:** `develop` remains the single standing Staging-backed Preview branch. No temporary release-branch Preview deployment or duplicated Staging variables were required.
+- **Post-deployment:** root, manifest, and app/Availability/pagination/major lazy-loaded JS/CSS assets returned HTTP 200; Vercel runtime-error scan clean in the sampled window.
+- **Human follow-up:** the owner may perform a focused Production UI check of bulk availability preview and recurring restriction pagination. No authenticated session was used by the agent.
+- **Status:** deployment complete. Do not create a second Production deployment for this release.
+
+## 2026-12-25 — Production monthly preview performance investigation
+
+- **User-confirmed environment:** Production. Do not profile only the `develop` Preview and present that as the Production result; Staging/Production data differs.
+- **Current production app SHA:** `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`.
+- **Finding:** the Generate button runs synchronous browser-side slot generation + baseline optimizer + shared-team grouping/application + optional second optimizer pass. It does not call AI or the database. Post-preview rendering also calculates manual candidate dropdowns.
+- **Data snapshot:** 129 schedules, 204 assignments, 45 servants (43 active), 20 active templates, 3 locations, 285 explicit availability rows, 28 recurring rules, 0 active preferences and 0 pending requests (read-only Production aggregate query, 2026-12-25).
+- **Unproven bottleneck candidates:** repeated constrained-first candidate rescans; repeated commitment/availability/preference scans; repeated workload scoring; a second optimizer pass after team seeding; manual-candidate option precomputation after preview; all-schedule/all-assignment dashboard load as future scale risk. These are hypotheses until timed.
+- **Next step:** measure stage-by-stage wall-clock time and input sizes on Production-sized inputs before changing code. Keep metrics aggregate/count-based; avoid logging servant names or personal availability details.
+- **No code/rule/data/config/deployment changes were made.**
+- **Approval boundary:** implementation is not approved. Present the timing evidence and a rule-preserving implementation plan for explicit owner approval before changing the optimizer or UI.
+
+## 2026-12-25 — Capture one Production monthly preview performance trace
+
+- **Owner action required for exact runtime evidence:** on the authenticated Production app, open Edge/Chrome DevTools → Performance; set CPU throttling to `No throttling`; turn screenshots off; start recording only after the page is idle; click Generate monthly preview once using the same month/location/Assistant/team-pattern settings as the slow run; stop recording immediately after the preview is visible; export the trace JSON and attach it to this conversation.
+- Include the selected month, locations, Assistant on/off and any team-pattern overrides in the message. Do not save/apply the generated plan just for profiling.
+- The trace should identify the actual main-thread long task, candidate optimizer cost versus post-preview React render/candidate-options cost, garbage collection, and any layout/render overhead. DevTools capture is preferred before adding persistent instrumentation or deploying diagnostic code to Production.
+- **Current status:** source and aggregate-data analysis complete; actual per-stage wall-clock durations not yet measured. Do not begin optimization or change rules based only on the source-level estimates above.
+
+## 2026-12-25 — Production monthly preview trace analysed; availability index is first candidate
+
+- **Trace result:** Production Generate click blocks the renderer for 23.411 seconds.
+- **Measured profile hotspots:** approximately 10.149 seconds (43.3%) in availability status lookup/full-array filter; approximately 7.336 seconds (31.3%) in the optimizer's repeated constrained-first pending-position scan; approximately 1.443 seconds (6.2%) directly in getBlockReasons(); GC approximately 0.140 seconds (0.6%).
+- **Important correction:** the Production availability array is approximately 3,099 rows on the captured date: 285 explicit rows plus 2,814 virtual rows materialized from 28 recurring rules over the two-year horizon. Earlier notes that counted only explicit rows + rule count understated the actual optimizer input.
+- **Root cause candidate confirmed by profile/source mapping:** every status lookup filters the entire availability array even though it asks for one servant/date. The optimizer repeats those status lookups across remaining vacant positions and active servants.
+- **Next preferred implementation candidate (not authorized or started):** add a per-optimizer-run servant/date index for availability, preserving all existing precedence and exceptions; verify identical optimizer output in deterministic regression fixtures. Only after that, consider reusable commitment indexes/affected-position recomputation.
+- **Not first priority:** manual replacement dropdown precomputation is not prominent in this captured profile; Web Worker/progress UI improves responsiveness but should follow measured CPU reduction.
+- **Approval boundary:** no code/rules/data/config/deployment changes have been made. Obtain explicit owner approval before creating an implementation branch/PR. Preserve every agreed scheduling rule.
+
+## 2026-12-25 — First monthly-preview availability-index optimization implemented
+
+- **Source:** owner-approved implementation scope, Draft PR #354, exact-head CI results.
+- **Change:** nested availability index by servant/date now replaces repeated full availability-array filtering in monthly optimizer and candidate paths. Linear resolver remains the test/reference path. Shared team and manual candidate paths reuse one index per operation.
+- **Regression coverage:** new availability-index equivalence tests compare indexed and linear results for recurring service scopes, explicit date precedence, exact-service date exceptions, Prefer Not, unknown/missing entries, and key ordering/isolation.
+- **Verification:** all four exact-head workflows passed at `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6`: Monthly Smart Scheduler validation (51823585216), Staging QA validation (51823585191), Production branch validation (51823585183), Phase 1 validation (51823585223).
+- **Current status:** implementation and automated CI complete. Draft PR #354 is open against `develop`, base SHA `267cb2e1acc337996683be4067528fbe9833b748`. Merge not approved/performed; no Preview deploy or Production change/deployment.
+- **Next step:** owner code review and explicit approval to merge into `develop`. Preview deployment remains separately gated.
+
+## 2026-12-25 — Availability index merged; post-merge CI and Preview approval remain
+
+- **Source:** owner merge approval and verified GitHub PR #354 merge.
+- **Merged:** PR #354 squash-merged into `develop` as `efd71f98045b046c682e78979a4b825d3f0dbd4e`. The original feature head `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6` passed all four pre-merge workflows.
+- **Branch state:** `develop` points to the merge commit; `main` remains unchanged; completed feature branch no longer appears in the live branch listing.
+- **Post-merge checks:** Staging QA, Production branch validation, Vercel protected Preview OIDC smoke test and Phase 1 push validation were launched for the merge commit. Their then-current status was pending/in progress.
+- **Not performed:** no Preview deployment or Production change/deployment. Preview needs separate explicit owner approval.
+- **Next step:** verify push-triggered CI for exact develop SHA; then request the separate Preview deployment authorization before deploying or refreshing Preview.
+
+## 2026-12-25 — Post-merge develop CI complete for availability index
+
+- **Source:** GitHub Actions runs on exact develop commit `efd71f98045b046c682e78979a4b825d3f0dbd4e`.
+- **Result:** all push workflows passed: Staging QA (51824373235), Production branch validation (51824373265), protected Preview OIDC smoke test (51824373314), and Phase 1 full validation (51824373289). Exact-SHA frontend, Deno, SQL staging, source regression, Deno test and build checks passed.
+- **Boundary:** protected Preview OIDC is a CI smoke test, not an application Preview deployment. No Preview or Production deployment was performed.
+- **Next step:** get separate explicit approval for Preview deployment, deploy the exact validated `develop` SHA, and carry out authenticated QA plus a repeat Performance trace to measure the actual improvement.
