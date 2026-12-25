@@ -107,3 +107,33 @@ This deployment record supersedes the earlier “Remaining release gate” entry
 
 - On 2026-12-25, the owner confirmed that Production login and workflow checks are okay after deployment.
 - This closes the manual authenticated-verification follow-up. It records owner-reported QA only; no additional application/database changes or second deployment were made.
+
+## 2026-12-25 — Availability UI Production application deployment completed (no migrations)
+
+### Deployment identity
+
+- Owner approval: explicit approval for one Production deployment of the exact merged commit, received 2026-12-25.
+- Repository: `yuichikategawa-cloud/GMS-Sound-Scheduling-System`.
+- Release PR: #352, merged to `main`; merge commit `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`.
+- Vercel project: `gms-sound-scheduling-system` (`prj_mKARDl6G5oR5jEF0x6P2tzQqAF9K`).
+- Production deployment: `dpl_6T7p7uC4E7GwLWsXdgW38b5xnPpy`.
+- Deployment URL: `https://gms-sound-scheduling-system-cqn6qm3x8-mike-s6.vercel.app`.
+- Target/state: Production / READY.
+- Assigned aliases: `gms-sound-scheduling-system.vercel.app`, `gms-sound-scheduling-system-mike-s6.vercel.app`, `gms-sound-scheduling-system-git-main-mike-s6.vercel.app`.
+- Exact-SHA Production deployment count: one.
+- Git automatic deployment remains disabled in `vercel.json`; no Vercel project/environment settings were changed.
+
+### Build and post-deployment verification
+
+- Post-merge exact-commit workflows: Production branch validation and Phase 1 full test set both passed on `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`.
+- Vercel TypeScript and Vite build passed; 1,735 modules transformed.
+- Non-blocking build warnings: npm unknown `cache-dir` environment config; esbuild install-script allow-list notice; main JS bundle approximately 501.95 kB (Vite warning threshold 500 kB).
+- Primary Production root and `/manifest.webmanifest` returned HTTP 200.
+- Main JavaScript/CSS, AvailabilityWorkspace JavaScript/CSS, PaginationControls JavaScript/CSS, MonthlySmartScheduler JavaScript, and ServantInformationPanel JavaScript all returned HTTP 200.
+- Vercel runtime error clusters: none in the sampled 15-minute window. Error/fatal runtime log query scoped to the new deployment returned no records.
+
+### Database and approval boundary
+
+- This release is application-only. **No database migration was applied**, no migration ledger row was changed, and no application data was modified.
+- The initial deployment create request omitted the Vercel target and created a non-Production deployment `dpl_6VWU96uUFTEgcZyddz5T96LGo1UB` (`target: null`). It was not promoted; the alias list for that deployment is empty. The approved Production deployment above was created separately with the explicit Production target. Exactly one Production deployment exists for the approved SHA.
+- The owner has not yet reported a fresh authenticated Production UI check for this release; the agent did not use credentials or mutate application data.
