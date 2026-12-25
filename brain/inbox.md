@@ -124,3 +124,13 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - Include the selected month, locations, Assistant on/off and any team-pattern overrides in the message. Do not save/apply the generated plan just for profiling.
 - The trace should identify the actual main-thread long task, candidate optimizer cost versus post-preview React render/candidate-options cost, garbage collection, and any layout/render overhead. DevTools capture is preferred before adding persistent instrumentation or deploying diagnostic code to Production.
 - **Current status:** source and aggregate-data analysis complete; actual per-stage wall-clock durations not yet measured. Do not begin optimization or change rules based only on the source-level estimates above.
+
+## 2026-12-25 — Production monthly preview trace analysed; availability index is first candidate
+
+- **Trace result:** Production Generate click blocks the renderer for 23.411 seconds.
+- **Measured profile hotspots:** approximately 10.149 seconds (43.3%) in availability status lookup/full-array filter; approximately 7.336 seconds (31.3%) in the optimizer's repeated constrained-first pending-position scan; approximately 1.443 seconds (6.2%) directly in getBlockReasons(); GC approximately 0.140 seconds (0.6%).
+- **Important correction:** the Production availability array is approximately 3,099 rows on the captured date: 285 explicit rows plus 2,814 virtual rows materialized from 28 recurring rules over the two-year horizon. Earlier notes that counted only explicit rows + rule count understated the actual optimizer input.
+- **Root cause candidate confirmed by profile/source mapping:** every status lookup filters the entire availability array even though it asks for one servant/date. The optimizer repeats those status lookups across remaining vacant positions and active servants.
+- **Next preferred implementation candidate (not authorized or started):** add a per-optimizer-run servant/date index for availability, preserving all existing precedence and exceptions; verify identical optimizer output in deterministic regression fixtures. Only after that, consider reusable commitment indexes/affected-position recomputation.
+- **Not first priority:** manual replacement dropdown precomputation is not prominent in this captured profile; Web Worker/progress UI improves responsiveness but should follow measured CPU reduction.
+- **Approval boundary:** no code/rules/data/config/deployment changes have been made. Obtain explicit owner approval before creating an implementation branch/PR. Preserve every agreed scheduling rule.
