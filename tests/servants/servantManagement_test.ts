@@ -7,6 +7,10 @@ import {
   linkServantAccountRecord,
   loadServantRecords,
   loadServantLocationRoleRecords,
+  loadServantLocationRoleServiceEligibilityRecords,
+  setServantLocationRoleServiceEligibility,
+  getActiveRecurringServiceNames,
+  retainActiveRecurringServiceEligibility,
   setServantLocationRoles,
   setServantActive,
   setServantQualifiedRoles,
@@ -43,6 +47,7 @@ function createFakeClient(
   response: ServantManagementResponse = { error: null },
   recordsResponse: ServantRecordsResponse = { data: [], error: null },
   locationRoleRecordsResponse: ServantLocationRoleRecordsResponse = { data: [], error: null },
+  serviceEligibilityRecordsResponse: import("../../src/features/servants/services/servantManagement.ts").ServantLocationRoleServiceEligibilityRecordsResponse = { data: [], error: null },
 ): {
   client: ServantManagementClient;
   calls: RecordedCalls;
@@ -65,6 +70,14 @@ function createFakeClient(
           select: (columns: "*") => {
             calls.select.push(columns);
             return locationRoleRecordsResponse;
+          },
+        };
+      }
+      if (tableName === "servant_location_role_service_eligibility") {
+        return {
+          select: (columns: "*") => {
+            calls.select.push(columns);
+            return serviceEligibilityRecordsResponse;
           },
         };
       }
@@ -136,6 +149,85 @@ Deno.test("servant management replaces a complete deduplicated church role matri
     },
   }], "The admin RPC must receive the full church matrix with duplicate roles removed.");
   assertEqual(calls.from, [], "The role matrix must be saved transactionally through its admin RPC.");
+});
+
+
+Deno.test("servant management reads exact service eligibility records", async () => {
+  const rows = [{
+    servant_id: "servant-1",
+    location_id: "alam",
+    role: "FOH" as const,
+    allowed_service_names: ["Service 1", "Service 2", "Service 6", "Service 7"],
+  }];
+  const response = { data: rows, error: null };
+  const { client, calls } = createFakeClient(
+    { error: null },
+    { data: [], error: null },
+    { data: [], error: null },
+    response,
+  );
+  const result = await loadServantLocationRoleServiceEligibilityRecords(client);
+  assertEqual(calls.from, ["servant_location_role_service_eligibility"], "The loader must read the dedicated rules table.");
+  assertSame(result, response, "The loader returns rows and query errors unchanged.");
+});
+
+Deno.test("servant management saves a normalized full service eligibility matrix", async () => {
+  const { client, calls } = createFakeClient();
+  await setServantLocationRoleServiceEligibility(client, "servant-123", {
+    alam: {
+      FOH: ["Service 7", "Service 1", "Service 1", "  Service 2  "],
+      Monitor: [],
+    },
+    bsd: {},
+  });
+  assertEqual(calls.rpc, [{
+    functionName: "admin_set_servant_location_role_service_eligibility",
+    args: {
+      p_servant_id: "servant-123",
+      p_eligibility_by_location: {
+        alam: { FOH: ["Service 1", "Service 2", "Service 7"], Monitor: [] },
+        bsd: {},
+      },
+    },
+  }], "The RPC must receive exact sorted service names and preserve an empty allow-list.");
+  assertEqual(calls.from, [], "Service rules must be saved via the guarded admin RPC.");
+});
+
+Deno.test("service eligibility choices include only active recurring templates", () => {
+  const templates = [
+    { id: "service-1", location_id: "alam", day_of_week: 0, service_name: "Service 1", start_time: "09:00", end_time: "11:00", active: true },
+    { id: "service-2", location_id: "alam", day_of_week: 0, service_name: "Service 2", start_time: "11:00", end_time: "13:00", active: true },
+    { id: "archived", location_id: "alam", day_of_week: 0, service_name: "Archived Service", start_time: "13:00", end_time: "15:00", active: false },
+    { id: "other-church", location_id: "bsd", day_of_week: 0, service_name: "BSD Service", start_time: "09:00", end_time: "11:00", active: true },
+  ];
+  assertEqual(
+    getActiveRecurringServiceNames(templates, "alam"),
+    ["Service 1", "Service 2"],
+    "Only active recurring templates at the selected church should be available; existing one-off schedule names are not part of this source.",
+  );
+});
+
+Deno.test("service eligibility hydration retains active template names and removes one-off-only legacy rules", () => {
+  const templates = [
+    { id: "service-1", location_id: "alam", day_of_week: 0, service_name: "Service 1", start_time: "09:00", end_time: "11:00", active: true },
+    { id: "service-2", location_id: "alam", day_of_week: 0, service_name: "Service 2", start_time: "11:00", end_time: "13:00", active: true },
+  ];
+  const normalized = retainActiveRecurringServiceEligibility({
+    alam: {
+      FOH: ["Breakfast With God", "Service 2", "Service 1", "Service 2"],
+      Monitor: ["Leader Community"],
+      Assistant: [],
+    },
+    bsd: {
+      FOH: ["VSS"],
+    },
+  }, templates);
+  assertEqual(normalized, {
+    alam: {
+      FOH: ["Service 1", "Service 2"],
+      Assistant: [],
+    },
+  }, "One-off names must not restrict recurring service assignments; valid recurring selections and explicit empty allow-lists remain intact.");
 });
 
 Deno.test("servant management loads all servant columns ordered by full name", async () => {

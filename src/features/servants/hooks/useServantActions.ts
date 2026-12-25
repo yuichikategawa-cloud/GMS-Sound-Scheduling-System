@@ -8,6 +8,7 @@ import {
   deleteServantRecord as deleteServantRecordRpc,
   setServantActive,
   setServantLocationRoles,
+  setServantLocationRoleServiceEligibility,
   setServantMonthlyServingDaySoftLimit,
 } from "../services/servantManagement";
 
@@ -162,5 +163,38 @@ export function useServantActions({
     return true;
   }
 
-  return { linkServantAccount, mergeServantRecords, deleteServantRecord, savePerson, togglePerson, saveServantLocationRoles, saveMonthlyServingDaySoftLimit };
+  async function saveServantServiceEligibility(
+    servant: Servant,
+    eligibilityByLocation: import("../../../types").ServantRoleServiceEligibilityMatrix,
+  ): Promise<boolean> {
+    if (!client || !isAdmin) return false;
+    try {
+      const { error } = await setServantLocationRoleServiceEligibility(
+        client,
+        servant.id,
+        eligibilityByLocation,
+      );
+      if (error) {
+        setMessage(errorText(error));
+        return false;
+      }
+      await loadData();
+      setMessage(`Service-specific role eligibility updated for ${servant.full_name}. Existing assignments are not changed.`);
+      return true;
+    } catch (error) {
+      setMessage(errorText(error));
+      return false;
+    }
+  }
+
+  return {
+    linkServantAccount,
+    mergeServantRecords,
+    deleteServantRecord,
+    savePerson,
+    togglePerson,
+    saveServantLocationRoles,
+    saveServantServiceEligibility,
+    saveMonthlyServingDaySoftLimit,
+  };
 }

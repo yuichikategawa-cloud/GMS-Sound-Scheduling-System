@@ -60,6 +60,7 @@ DECLARE
   v_result jsonb;
   v_expected jsonb;
   v_plan jsonb;
+  v_service_eligibility jsonb;
   v_count integer;
 BEGIN
   SELECT id INTO v_admin
@@ -858,7 +859,249 @@ BEGIN
     RAISE EXCEPTION 'A qualified FOH role assignment did not apply after the rejected Monitor role';
   END IF;
 
-  RAISE NOTICE 'Monthly schedule plan Staging regression passed: additive inserts, special service insert, servant role qualification, locked confirmation preservation, new-service race, manual assignment race, confirmation race, explicit/recurring unavailable, prefer-not acknowledgement, cross-church, overlap, saved service scope and admin authorization.';
+
+  -- The feature migration is intentionally installed only after this PR's
+  -- Staging approval. Until then, keep the existing live-Staging regression
+  -- green and skip only the new database assertions.
+  IF pg_catalog.to_regclass('public.servant_location_role_service_eligibility') IS NOT NULL
+     AND pg_catalog.to_regprocedure('public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)') IS NOT NULL
+     AND position(
+       'service_eligibility_override' IN pg_catalog.pg_get_functiondef(
+         pg_catalog.to_regprocedure('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)')
+       )
+     ) > 0
+     AND position(
+       'Service eligibility may include only active recurring service templates' IN pg_catalog.pg_get_functiondef(
+         pg_catalog.to_regprocedure('gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)')
+       )
+     ) > 0
+     AND position(
+       's.is_special IS NOT TRUE' IN pg_catalog.pg_get_functiondef(
+         pg_catalog.to_regprocedure('gms_internal.admin_apply_monthly_schedule_plan(date,jsonb,jsonb,boolean)')
+       )
+     ) > 0 THEN
+    -- SECURITY: the rule table is RLS-enabled, authenticated-read only,
+    -- and never directly writable by either client role or service_role.
+    IF NOT EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public'
+        AND c.relname = 'servant_location_role_service_eligibility'
+        AND c.relrowsecurity
+    ) THEN
+      RAISE EXCEPTION 'Service eligibility table must have row-level security enabled';
+    END IF;
+
+    IF has_table_privilege('anon', 'public.servant_location_role_service_eligibility', 'SELECT')
+       OR has_table_privilege('anon', 'public.servant_location_role_service_eligibility', 'INSERT')
+       OR has_table_privilege('anon', 'public.servant_location_role_service_eligibility', 'UPDATE')
+       OR has_table_privilege('anon', 'public.servant_location_role_service_eligibility', 'DELETE')
+       OR NOT has_table_privilege('authenticated', 'public.servant_location_role_service_eligibility', 'SELECT')
+       OR has_table_privilege('authenticated', 'public.servant_location_role_service_eligibility', 'INSERT')
+       OR has_table_privilege('authenticated', 'public.servant_location_role_service_eligibility', 'UPDATE')
+       OR has_table_privilege('authenticated', 'public.servant_location_role_service_eligibility', 'DELETE')
+       OR has_table_privilege('service_role', 'public.servant_location_role_service_eligibility', 'SELECT')
+       OR has_table_privilege('service_role', 'public.servant_location_role_service_eligibility', 'INSERT')
+       OR has_table_privilege('service_role', 'public.servant_location_role_service_eligibility', 'UPDATE')
+       OR has_table_privilege('service_role', 'public.servant_location_role_service_eligibility', 'DELETE') THEN
+      RAISE EXCEPTION 'Service eligibility table grants do not match authenticated-read-only access';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR has_function_privilege('service_role', 'public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR NOT has_function_privilege('authenticated', 'public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR has_function_privilege('anon', 'gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR has_function_privilege('service_role', 'gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE')
+       OR NOT has_function_privilege('authenticated', 'gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)', 'EXECUTE') THEN
+      RAISE EXCEPTION 'Service eligibility RPC grants do not match authenticated-only execution';
+    END IF;
+
+    IF (
+      SELECT p.prosecdef
+      FROM pg_catalog.pg_proc p
+      WHERE p.oid = pg_catalog.to_regprocedure('public.admin_set_servant_location_role_service_eligibility(uuid,jsonb)')
+    ) IS DISTINCT FROM false
+    OR (
+      SELECT p.prosecdef
+      FROM pg_catalog.pg_proc p
+      WHERE p.oid = pg_catalog.to_regprocedure('gms_internal.admin_set_servant_location_role_service_eligibility(uuid,jsonb)')
+    ) IS DISTINCT FROM true THEN
+      RAISE EXCEPTION 'Service eligibility RPC security invoker/definer boundaries are incorrect';
+    END IF;
+
+    -- SERVICE-LEVEL ROLE ELIGIBILITY: only active recurring templates may
+    -- be saved, and only template-backed non-special services enforce those
+    -- saved rules when Monthly Smart Scheduling applies a proposal.
+    SELECT pg_catalog.jsonb_object_agg(
+      l.id::text,
+      CASE WHEN l.id = v_alam
+        THEN pg_catalog.jsonb_build_object('FOH', pg_catalog.jsonb_build_array(v_prefix || '_new'))
+        ELSE '{}'::jsonb
+      END
+    )
+    INTO v_service_eligibility
+    FROM public.locations l;
+
+    -- The eligibility setter rejects one-off names even if a client bypasses
+    -- the editor and calls the RPC directly.
+    BEGIN
+      PERFORM public.admin_set_servant_location_role_service_eligibility(
+        v_role_limited,
+        (
+          SELECT pg_catalog.jsonb_object_agg(
+            l.id::text,
+            CASE WHEN l.id = v_alam
+              THEN pg_catalog.jsonb_build_object('FOH', pg_catalog.jsonb_build_array(v_prefix || '_special_only'))
+              ELSE '{}'::jsonb
+            END
+          )
+          FROM public.locations l
+        )
+      );
+      RAISE EXCEPTION USING ERRCODE = 'ZX914',
+        MESSAGE = 'Service eligibility unexpectedly accepted a one-off service name';
+    EXCEPTION WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+      IF v_message <> 'Service eligibility may include only active recurring service templates' THEN
+        RAISE EXCEPTION 'Unexpected one-off service rule validation result: %', v_message;
+      END IF;
+    END;
+
+    PERFORM public.admin_set_servant_location_role_service_eligibility(
+      v_role_limited,
+      v_service_eligibility
+    );
+
+    -- Normal recurring template service outside the FOH allow-list is rejected.
+    v_expected := jsonb_build_array(jsonb_build_object(
+      'template_id', v_template_restricted, 'schedule_id', NULL,
+      'service_date', '2099-12-26', 'location_id', v_alam,
+      'service_name', v_prefix || '_restricted',
+      'start_time', '16:00', 'end_time', '17:00',
+      'expected_status', 'new', 'assignments', '[]'::jsonb
+    ));
+    v_plan := jsonb_build_array(jsonb_build_object(
+      'service_date', '2099-12-26', 'location_id', v_alam,
+      'service_name', v_prefix || '_restricted',
+      'role', 'FOH', 'servant_id', v_role_limited
+    ));
+
+    BEGIN
+      PERFORM public.admin_apply_monthly_schedule_plan(
+        DATE '2099-12-01', v_expected, v_plan, false
+      );
+      RAISE EXCEPTION USING ERRCODE = 'ZX912',
+        MESSAGE = 'Monthly plan unexpectedly bypassed recurring service-role eligibility';
+    EXCEPTION WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+      IF v_message <> 'A selected servant is not allowed to serve this role at this service' THEN
+        RAISE EXCEPTION 'Unexpected recurring service-role eligibility result: %', v_message;
+      END IF;
+    END;
+
+    IF EXISTS (
+      SELECT 1 FROM public.schedules
+      WHERE service_date=DATE '2099-12-26'
+        AND location_id=v_alam
+        AND service_name=v_prefix || '_restricted'
+    ) THEN
+      RAISE EXCEPTION 'Recurring service-rule rejection did not roll back the new draft service';
+    END IF;
+
+    -- The assignment-scoped manual override still works for a recurring
+    -- service and does not mutate the servant's saved recurring allow-list.
+    v_plan := jsonb_build_array(jsonb_build_object(
+      'service_date', '2099-12-26', 'location_id', v_alam,
+      'service_name', v_prefix || '_restricted',
+      'role', 'FOH', 'servant_id', v_role_limited,
+      'service_eligibility_override', true
+    ));
+    SELECT public.admin_apply_monthly_schedule_plan(
+      DATE '2099-12-01', v_expected, v_plan, false
+    ) INTO v_result;
+
+    IF v_result->>'created_schedules' <> '1'
+       OR v_result->>'inserted_assignments' <> '1'
+       OR NOT EXISTS (
+         SELECT 1
+         FROM public.schedules s
+         JOIN public.assignments a ON a.schedule_id=s.id
+         WHERE s.service_date=DATE '2099-12-26'
+           AND s.location_id=v_alam
+           AND s.service_name=v_prefix || '_restricted'
+           AND a.role='FOH'
+           AND a.servant_id=v_role_limited
+       )
+       OR NOT EXISTS (
+         SELECT 1
+         FROM public.servant_location_role_service_eligibility e
+         WHERE e.servant_id=v_role_limited
+           AND e.location_id=v_alam
+           AND e.role='FOH'
+           AND e.allowed_service_names=ARRAY[v_prefix || '_new']::text[]
+       ) THEN
+      RAISE EXCEPTION 'The recurring manual override failed or mutated the saved service allow-list';
+    END IF;
+
+    -- Special/one-off service still receives automatic assignment. Its name
+    -- is not part of the recurring allow-list and does not require override.
+    v_expected := jsonb_build_array(jsonb_build_object(
+      'template_id', NULL, 'schedule_id', NULL,
+      'service_date', '2099-12-25', 'location_id', v_alam,
+      'service_name', v_prefix || '_special_only',
+      'start_time', '14:00', 'end_time', '15:00',
+      'expected_status', 'new_special', 'assignments', '[]'::jsonb
+    ));
+    v_plan := jsonb_build_array(jsonb_build_object(
+      'service_date', '2099-12-25', 'location_id', v_alam,
+      'service_name', v_prefix || '_special_only',
+      'role', 'FOH', 'servant_id', v_role_limited
+    ));
+    SELECT public.admin_apply_monthly_schedule_plan(
+      DATE '2099-12-01', v_expected, v_plan, false
+    ) INTO v_result;
+
+    IF v_result->>'created_schedules' <> '1'
+       OR v_result->>'inserted_assignments' <> '1'
+       OR NOT EXISTS (
+         SELECT 1
+         FROM public.schedules s
+         JOIN public.assignments a ON a.schedule_id=s.id
+         WHERE s.service_date=DATE '2099-12-25'
+           AND s.location_id=v_alam
+           AND s.service_name=v_prefix || '_special_only'
+           AND s.is_special IS TRUE
+           AND a.role='FOH'
+           AND a.servant_id=v_role_limited
+       ) THEN
+      RAISE EXCEPTION 'A special one-off service was incorrectly restricted by recurring service eligibility';
+    END IF;
+
+  -- The service-rule management RPC remains administrator-only.
+  IF v_non_admin IS NOT NULL THEN
+    PERFORM set_config('request.jwt.claim.sub', v_non_admin::text, true);
+    BEGIN
+      PERFORM public.admin_set_servant_location_role_service_eligibility(
+        v_role_limited,
+        v_service_eligibility
+      );
+      RAISE EXCEPTION USING ERRCODE = 'ZX913',
+        MESSAGE = 'Service eligibility management unexpectedly accepted a non-admin caller';
+    EXCEPTION WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+      IF v_message <> 'Only administrators can update service-specific servant eligibility' THEN
+        RAISE EXCEPTION 'Unexpected non-admin service eligibility result: %', v_message;
+      END IF;
+    END;
+    PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
+  END IF;
+
+  ELSE
+    RAISE NOTICE 'Service-specific eligibility SQL assertions skipped: the new migration is not installed in this Staging database yet.';
+  END IF;
+
+  RAISE NOTICE 'Monthly schedule plan Staging regression passed: additive inserts, role qualification, service eligibility when migrated, one-assignment override, immutable saved rules, concurrency guards, preference restrictions, cross-church, overlap and admin authorization.';
 END;
 $monthly_schedule_plan_apply$;
 

@@ -3,7 +3,12 @@ import { mapSchedules } from "../../features/schedule/services/mapSchedules";
 import { loadScheduleWorkspaceData } from "../../features/schedule/services/scheduleData";
 import type { ServiceTemplate } from "../../features/schedule/services/scheduleData";
 import { loadAvailabilityWorkspaceData } from "../../features/availability/services/availabilityData";
-import { loadServantLocationRoleRecords, loadServantRecords } from "../../features/servants/services/servantManagement";
+import {
+  loadServantLocationRoleRecords,
+  loadServantLocationRoleServiceEligibilityRecords,
+  loadServantRecords,
+  retainActiveRecurringServiceEligibility,
+} from "../../features/servants/services/servantManagement";
 import { loadServingRequestData } from "../../features/requests/services/requestData";
 
 /** Reloads only Schedule-owned data after a Schedule mutation. */
@@ -13,6 +18,7 @@ export async function loadScheduleRefreshData(
 ): Promise<{
   locations: Location[];
   templates: ServiceTemplate[];
+  templatesVerified: boolean;
   schedules: ScheduleView[];
 }> {
   const result = await loadScheduleWorkspaceData(client);
@@ -23,6 +29,7 @@ export async function loadScheduleRefreshData(
   return {
     locations,
     templates: result.templates.error ? [] : result.templates.data ?? [],
+    templatesVerified: !result.templates.error && Array.isArray(result.templates.data),
     schedules: mapSchedules(
       (result.schedules.data ?? []) as Schedule[],
       result.assignments.data ?? [],
@@ -41,10 +48,17 @@ export function loadAvailabilityRefreshData(client: any) {
 export async function loadServantRefreshData(
   client: any,
   locations: Location[],
-): Promise<{ servants: Servant[]; qualificationError: unknown | null }> {
-  const [servantResult, roleResult] = await Promise.all([
+  templates?: readonly ServiceTemplate[],
+): Promise<{
+  servants: Servant[];
+  qualificationError: unknown | null;
+  serviceEligibilityReady: boolean;
+  serviceEligibilityError: string | null;
+}> {
+  const [servantResult, roleResult, serviceEligibilityResult] = await Promise.all([
     loadServantRecords(client),
     loadServantLocationRoleRecords(client),
+    loadServantLocationRoleServiceEligibilityRecords(client),
   ]);
   if (servantResult.error) throw servantResult.error;
 
@@ -63,12 +77,55 @@ export async function loadServantRefreshData(
       permission.role,
     ];
   }
+  const serviceEligibilityByServant = new Map<
+    string,
+    import("../../types").ServantRoleServiceEligibilityMatrix
+  >();
+  for (const servant of servantResult.data ?? []) serviceEligibilityByServant.set(servant.id, {});
+  for (const rule of serviceEligibilityResult.data ?? []) {
+    const byLocation = serviceEligibilityByServant.get(rule.servant_id);
+    if (!byLocation || !locations.some(location => location.id === rule.location_id)) continue;
+    byLocation[rule.location_id] = {
+      ...(byLocation[rule.location_id] ?? {}),
+      [rule.role]: [...new Set(rule.allowed_service_names ?? [])],
+    };
+  }
+  if (templates) {
+    for (const [servantId, matrix] of serviceEligibilityByServant) {
+      serviceEligibilityByServant.set(
+        servantId,
+        retainActiveRecurringServiceEligibility(matrix, templates as ServiceTemplate[]),
+      );
+    }
+  }
+
+  const serviceEligibilityReady = !serviceEligibilityResult.error &&
+    Array.isArray(serviceEligibilityResult.data) &&
+    Array.isArray(templates);
+  const serviceEligibilityError = serviceEligibilityReady
+    ? null
+    : (
+      typeof serviceEligibilityResult.error === "object" &&
+      serviceEligibilityResult.error !== null &&
+      "message" in serviceEligibilityResult.error &&
+      typeof serviceEligibilityResult.error.message === "string"
+    )
+    ? serviceEligibilityResult.error.message
+    : serviceEligibilityResult.error instanceof Error
+    ? serviceEligibilityResult.error.message
+    : !Array.isArray(templates)
+    ? "Recurring service templates could not be verified. Refresh the workspace before editing these rules."
+    : "Service-specific servant eligibility could not be verified. Refresh the workspace before editing these rules.";
+
   return {
     servants: (servantResult.data ?? []).map(servant => ({
       ...servant,
       qualified_roles_by_location: rolesByServant.get(servant.id) ?? {},
+      service_eligibility_by_location_role: serviceEligibilityByServant.get(servant.id) ?? {},
     })),
-    qualificationError: roleResult.error,
+    qualificationError: roleResult.error ?? (serviceEligibilityReady ? null : serviceEligibilityError),
+    serviceEligibilityReady,
+    serviceEligibilityError,
   };
 }
 

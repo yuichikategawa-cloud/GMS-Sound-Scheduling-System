@@ -3,21 +3,26 @@ import { createPortal } from "react-dom";
 import "./ServantInformationPanel.css";
 import type { ReactNode } from "react";
 import { ChevronDown, GitMerge, Plus, Trash2, X } from "lucide-react";
-import type { Location, Role, ScheduleView, Servant } from "../../../types";
+import type { Location, Role, ScheduleView, Servant, ServiceTemplate, ServantRoleServiceEligibilityMatrix } from "../../../types";
 import { displayList, errorText, fmtDate } from "../../../shared/formatters";
 import { dailyChurchColor } from "../../../shared/churchColors";
+import { getActiveRecurringServiceNames, retainActiveRecurringServiceEligibility } from "../services/servantManagement";
 
 type ServantInformationPanelProps = {
   isAdmin: boolean;
+  serviceEligibilityReady: boolean;
+  serviceEligibilityError: string | null;
   servants: Servant[];
   memberDirectory: any[];
   accountCandidates: any[];
   locations: Location[];
+  templates: ServiceTemplate[];
   schedules: ScheduleView[];
   requests: any[];
   onAdd: () => void;
   onToggle: (servant: Servant) => void;
   onSaveLocationRoles: (servant: Servant, rolesByLocation: Record<string, Role[]>) => Promise<boolean>;
+  onSaveServiceEligibility: (servant: Servant, eligibilityByLocation: ServantRoleServiceEligibilityMatrix) => Promise<boolean>;
   onSaveMonthlyServingDaySoftLimit: (servant: Servant, limit: number | null) => Promise<boolean>;
   onLink: (servant: Servant, userId: string, verifiedNij: string) => Promise<boolean>;
   onMerge: (keepId: string, duplicateId: string, execute: boolean, transferSelection?: { availability_ids: string[]; rule_ids: string[]; preference_ids: string[] }, identityVerified?: boolean) => Promise<any | null>;
@@ -26,15 +31,19 @@ type ServantInformationPanelProps = {
 
 export default function ServantInformationPanel({
   isAdmin,
+  serviceEligibilityReady,
+  serviceEligibilityError,
   servants,
   memberDirectory,
   accountCandidates,
   locations,
+  templates,
   schedules,
   requests,
   onAdd,
   onToggle,
   onSaveLocationRoles,
+  onSaveServiceEligibility,
   onSaveMonthlyServingDaySoftLimit,
   onLink,
   onMerge,
@@ -74,6 +83,8 @@ export default function ServantInformationPanel({
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [roleMatrixDrafts, setRoleMatrixDrafts] = useState<Record<string, Record<string, Role[]>>>({});
   const [roleBusy, setRoleBusy] = useState<Record<string, boolean>>({});
+  const [serviceEligibilityDrafts, setServiceEligibilityDrafts] = useState<Record<string, ServantRoleServiceEligibilityMatrix>>({});
+  const [serviceEligibilityBusy, setServiceEligibilityBusy] = useState<Record<string, boolean>>({});
   const [monthlyLimitDrafts, setMonthlyLimitDrafts] = useState<Record<string, string>>({});
   const [monthlyLimitBusy, setMonthlyLimitBusy] = useState<Record<string, boolean>>({});
   const [monthlyLimitErrors, setMonthlyLimitErrors] = useState<Record<string, string>>({});
@@ -198,6 +209,66 @@ export default function ServantInformationPanel({
       }
     } finally {
       setRoleBusy((current) => ({ ...current, [servant.id]: false }));
+    }
+  };
+
+  const serviceEligibilityFor = (servant: Servant): ServantRoleServiceEligibilityMatrix =>
+    serviceEligibilityDrafts[servant.id] ?? servant.service_eligibility_by_location_role ?? {};
+
+  const serviceNamesFor = (locationId: string): string[] =>
+    getActiveRecurringServiceNames(templates, locationId);
+
+  const normalizedServiceEligibility = (matrix: ServantRoleServiceEligibilityMatrix) =>
+    Object.fromEntries(Object.entries(matrix).sort(([a], [b]) => a.localeCompare(b)).map(([locationId, roles]) => [
+      locationId,
+      Object.fromEntries(Object.entries(roles).sort(([a], [b]) => a.localeCompare(b)).map(([role, names]) => [
+        role,
+        [...new Set(names ?? [])].sort((a, b) => a.localeCompare(b)),
+      ])),
+    ]));
+
+  const serviceEligibilityChanged = (servant: Servant) =>
+    JSON.stringify(normalizedServiceEligibility(serviceEligibilityFor(servant))) !==
+    JSON.stringify(normalizedServiceEligibility(servant.service_eligibility_by_location_role ?? {}));
+
+  const toggleServiceEligibility = (servant: Servant, locationId: string, role: Role, enabled: boolean) => {
+    const current = serviceEligibilityFor(servant);
+    const nextRoles = { ...(current[locationId] ?? {}) };
+    if (enabled) nextRoles[role] = serviceNamesFor(locationId);
+    else delete nextRoles[role];
+    const next = { ...current };
+    if (Object.keys(nextRoles).length) next[locationId] = nextRoles;
+    else delete next[locationId];
+    setServiceEligibilityDrafts(drafts => ({ ...drafts, [servant.id]: next }));
+  };
+
+  const toggleAllowedService = (servant: Servant, locationId: string, role: Role, serviceName: string, checked: boolean) => {
+    const current = serviceEligibilityFor(servant);
+    const nextRoles = { ...(current[locationId] ?? {}) };
+    const currentNames = nextRoles[role] ?? [];
+    nextRoles[role] = checked
+      ? [...new Set([...currentNames, serviceName])].sort((a, b) => a.localeCompare(b))
+      : currentNames.filter(name => name !== serviceName);
+    setServiceEligibilityDrafts(drafts => ({
+      ...drafts,
+      [servant.id]: { ...current, [locationId]: nextRoles },
+    }));
+  };
+
+  const saveServiceEligibility = async (servant: Servant) => {
+    const current = serviceEligibilityFor(servant);
+    const retained = retainActiveRecurringServiceEligibility(current, templates);
+    const complete = Object.fromEntries(locations.map(location => [location.id, retained[location.id] ?? {}]));
+    setServiceEligibilityBusy(state => ({ ...state, [servant.id]: true }));
+    try {
+      const saved = await onSaveServiceEligibility(servant, complete);
+      if (saved) setServiceEligibilityDrafts(drafts => {
+        const next = { ...drafts };
+        delete next[servant.id];
+        return next;
+      });
+    } finally {
+      setServiceEligibilityBusy(state => ({ ...state, [servant.id]: false }));
     }
   };
 
@@ -603,6 +674,79 @@ export default function ServantInformationPanel({
                         >{roleBusy[servant.id] ? "Saving…" : "Save church qualifications"}</button>
                       </div>
                     )}
+                    </div>
+                  </details>
+                  <details className="servant-role-service-eligibility">
+                    <summary className="servant-role-service-eligibility-heading">
+                      <div>
+                        <span className="servant-role-qualification-eyebrow">SMART SCHEDULING</span>
+                        <h4>Service-specific role eligibility</h4>
+                        <p>Limit a role to exact services at each church. A role without a saved limit remains available for all services.</p>
+                      </div>
+                      <span className="servant-role-service-eligibility-count">
+                        {serviceEligibilityReady
+                          ? Object.values(serviceEligibilityFor(servant)).reduce((count, roles) => count + Object.keys(roles).length, 0) + " service rules"
+                          : "Rules not verified"}
+                      </span>
+                      <ChevronDown size={17} aria-hidden="true" />
+                    </summary>
+                    <div className="servant-role-service-eligibility-content">
+                      {!serviceEligibilityReady ? (
+                        <p className="servant-service-eligibility-load-error" role="alert">
+                          Existing service rules could not be verified. Editing and saving are disabled so an incomplete read cannot replace saved restrictions.
+                          {serviceEligibilityError ? " " + serviceEligibilityError : ""}
+                        </p>
+                      ) : locations.map(location => {
+                        const locationRules = serviceEligibilityFor(servant)[location.id] ?? {};
+                        const serviceNames = serviceNamesFor(location.id);
+                        return (
+                          <section className="servant-service-eligibility-location" key={location.id} style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>
+                            <h5>{location.name}</h5>
+                            {soundRoles.map(role => {
+                              const savedRoleRule = Object.prototype.hasOwnProperty.call(locationRules, role);
+                              const allowed = locationRules[role] ?? [];
+                              const visibleAllowed = allowed.filter(serviceName => serviceNames.includes(serviceName));
+                              const configured = savedRoleRule && (allowed.length === 0 || visibleAllowed.length > 0);
+                              return (
+                                <div className="servant-service-eligibility-role" key={role}>
+                                  {isAdmin ? (
+                                    <label className="servant-service-eligibility-toggle">
+                                      <input type="checkbox" checked={configured} onChange={event => toggleServiceEligibility(servant, location.id, role, event.target.checked)} />
+                                      <span>Limit {role} to selected services</span>
+                                      <small>{configured ? visibleAllowed.length + " allowed" : "All services"}</small>
+                                    </label>
+                                  ) : (
+                                    <div className="servant-service-eligibility-readonly">
+                                      <b>{role}</b>
+                                      <span>{configured ? (allowed.length ? allowed.join(", ") : "No services allowed") : "All services"}</span>
+                                    </div>
+                                  )}
+                                  {isAdmin && configured && (
+                                    <div className="servant-service-eligibility-options">
+                                      {serviceNames.map(serviceName => (
+                                        <label key={serviceName}>
+                                          <input type="checkbox" checked={allowed.includes(serviceName)} onChange={event => toggleAllowedService(servant, location.id, role, serviceName, event.target.checked)} />
+                                          <span>{serviceName}</span>
+                                        </label>
+                                      ))}
+                                      {!serviceNames.length && <small>No active service templates or existing services are available for this church yet.</small>}
+                                      {!allowed.length && <small className="servant-service-eligibility-empty">No services selected. Automatic scheduling will not assign this role at this church.</small>}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </section>
+                        );
+                      })}
+                      {isAdmin && (
+                        <div className="servant-service-eligibility-actions">
+                          <small>These limits affect automatic scheduling and shared team grouping only. An administrator can make a one-assignment manual override; this saved rule remains unchanged.</small>
+                          <button type="button" className="btn tiny primary" disabled={!serviceEligibilityReady || !!serviceEligibilityBusy[servant.id] || !serviceEligibilityChanged(servant)} onClick={() => void saveServiceEligibility(servant)}>
+                            {serviceEligibilityBusy[servant.id] ? "Saving…" : "Save service eligibility"}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </details>
                 </div>
