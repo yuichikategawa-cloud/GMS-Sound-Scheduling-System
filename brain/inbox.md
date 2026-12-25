@@ -134,3 +134,12 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Next preferred implementation candidate (not authorized or started):** add a per-optimizer-run servant/date index for availability, preserving all existing precedence and exceptions; verify identical optimizer output in deterministic regression fixtures. Only after that, consider reusable commitment indexes/affected-position recomputation.
 - **Not first priority:** manual replacement dropdown precomputation is not prominent in this captured profile; Web Worker/progress UI improves responsiveness but should follow measured CPU reduction.
 - **Approval boundary:** no code/rules/data/config/deployment changes have been made. Obtain explicit owner approval before creating an implementation branch/PR. Preserve every agreed scheduling rule.
+
+## 2026-12-25 — First monthly-preview availability-index optimization implemented
+
+- **Source:** owner-approved implementation scope, Draft PR #354, exact-head CI results.
+- **Change:** nested availability index by servant/date now replaces repeated full availability-array filtering in monthly optimizer and candidate paths. Linear resolver remains the test/reference path. Shared team and manual candidate paths reuse one index per operation.
+- **Regression coverage:** new availability-index equivalence tests compare indexed and linear results for recurring service scopes, explicit date precedence, exact-service date exceptions, Prefer Not, unknown/missing entries, and key ordering/isolation.
+- **Verification:** all four exact-head workflows passed at `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6`: Monthly Smart Scheduler validation (51823585216), Staging QA validation (51823585191), Production branch validation (51823585183), Phase 1 validation (51823585223).
+- **Current status:** implementation and automated CI complete. Draft PR #354 is open against `develop`, base SHA `267cb2e1acc337996683be4067528fbe9833b748`. Merge not approved/performed; no Preview deploy or Production change/deployment.
+- **Next step:** owner code review and explicit approval to merge into `develop`. Preview deployment remains separately gated.
