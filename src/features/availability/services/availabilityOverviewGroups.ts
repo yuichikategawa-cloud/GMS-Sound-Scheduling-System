@@ -1,5 +1,4 @@
 import type { AvailabilityRecord } from "../../../shared/contracts/scheduling.ts";
-import type { AvailabilitySubmissionRow } from "./availabilityPersistence.ts";
 
 export interface AvailabilityOverviewGroup {
   key: string;
