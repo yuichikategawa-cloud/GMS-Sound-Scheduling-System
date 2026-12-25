@@ -89,7 +89,7 @@ Deno.test("Availability overview presents date records, recurring restrictions, 
     workspace.includes("No recurring restrictions saved.") &&
     workspace.includes("No serving preferences saved."),
     "Each category must have its own accurate empty state.");
-  assert(workspace.includes("visibleRules.map(rule=>") && workspace.includes("visiblePreferences.map(rule=>"),
+  assert(workspace.includes("paginatedRecurringRules.map(rule=>") && workspace.includes("visiblePreferences.map(rule=>"),
     "Saved recurring restrictions and preferences must be rendered from their existing loaded data.");
   assert(styles.includes(".availability-overview-counts") &&
     styles.includes("@media (max-width: 600px)"),
