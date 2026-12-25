@@ -151,3 +151,10 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Status:** implementation is on Draft PR #354 at exact head `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6`, targeting `develop` base `267cb2e1acc337996683be4067528fbe9833b748`; all four exact-head workflows passed. This approval does not authorize PR merge, Preview deployment, or Production deployment.
 - **Next decision gate:** owner review and explicit merge approval. Preview deployment and Production release remain separate gates.
 - **Source:** user's explicit implementation approval and PR #354 exact-head CI, 2026-12-25.
+
+## 2026-12-25 — Merge of monthly availability index approved and completed
+
+- **Decision/action:** the user approved merging PR #354 into `develop`; the PR was squash-merged at `efd71f98045b046c682e78979a4b825d3f0dbd4e`.
+- **Scope preserved:** only the approved availability lookup index and its tests/CI wiring were merged. No scheduling priorities, scoring weights, hard constraints, team rules, manual override scope or assignment preservation behavior were changed.
+- **Separate gates remain:** this merge approval does not authorize Preview deployment or Production promotion/deployment. Do not refresh/deploy Preview without explicit approval.
+- **Source:** user's merge approval and verified GitHub PR/branch state, 2026-12-25.
