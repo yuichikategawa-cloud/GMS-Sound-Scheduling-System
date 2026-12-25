@@ -35,6 +35,14 @@ All other `main` paths remain byte-for-byte unchanged, including Production-only
 - Recurring pagination is independent from date-specific record pagination, resets when overview filters change, and clamps when the filtered result count shrinks.
 - Existing recurring restriction content, filtering semantics and delete actions are preserved.
 
+## Preview branch policy — owner-approved 2026-12-25
+
+- `develop` is the single standing Preview branch and points to the Staging-only environment. Manual Preview deployments remain intentional; do not enable automatic Git deployments or create duplicate Preview deployments.
+- Temporary `release/*` branches are release snapshots for review/CI, not standing Preview branches. Do not add branch-scoped Preview secrets or copy the four Staging variables to temporary release branches.
+- For this candidate, the already-verified `develop` Preview is the functional QA environment. It is built from the exact merged feature-integration commit and has been checked by the owner. The candidate is a selective port onto the Production `main` baseline, so Preview QA is evidence for the feature behavior, while the exact candidate PR CI verifies the main-based snapshot.
+- Verified shared Preview: `https://gms-sound-scheduling-system-ez2mfllhy-mike-s6.vercel.app` — deployment `dpl_FA1ENypT5ytXU5VgULVFdXuAgBvX`, READY, branch `develop`, commit `267cb2e1acc337996683be4067528fbe9833b748`.
+- The four Staging-only Preview variables are present and branch-scoped to `develop`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`, and `VITE_GMS_AI_WORKER_URL`. No settings or secrets were copied or changed for this release.
+
 ## Database and environment impact
 
 - **Migrations:** none.
@@ -47,10 +55,11 @@ All other `main` paths remain byte-for-byte unchanged, including Production-only
 
 1. PR #351 exact head `53ccc0e726fc7953ee1f177571d484e3edc80a2f` passed all five required feature workflows: Production branch validation, Monthly Smart Scheduler validation, Modularity visual guardrails, Staging QA validation, and Phase 1 validation with the full test set. The visual smoke matrix completed 96 layout checks across 8 viewport sizes and light/dark themes with no failures.
 2. The owner visually checked the merged `develop` Preview and confirmed the requested changes are good.
-3. **Required for this main-based candidate:** run and inspect candidate CI on its exact PR head; no earlier source-branch result substitutes for candidate checks.
-4. **Required before promotion:** obtain separate explicit approval to deploy this exact main-based candidate to Preview, then perform candidate-specific authenticated UI QA. The develop Preview QA is source evidence but does not substitute for the main-based candidate Preview.
-5. Obtain explicit owner approval to merge this exact candidate into `main`.
-6. Production deployment requires a further separate explicit approval for exactly one intentional deployment tied to the approved resulting `main` commit.
+3. Candidate CI must pass on this exact main-based PR head; source-branch results do not substitute for candidate CI.
+4. The approved standing Preview environment is the `develop` branch only. The existing Preview deployment `dpl_FA1ENypT5ytXU5VgULVFdXuAgBvX` is READY for exact feature-integration commit `267cb2e1acc337996683be4067528fbe9833b748`; it uses four branch-scoped Staging-only Preview settings. On 2026-12-25, the owner confirmed the Preview behavior is all good.
+5. The owner approved reusing `develop` as the single Preview/QA branch for this release. Do not create a second Preview deployment for the temporary `release/*` branch, and do not duplicate the four Staging environment variables there. Candidate-specific Preview deployment is intentionally not required for this UI-only selective port. The main-based candidate's exact-head CI validates the adapted main snapshot; the develop Preview provides the authenticated functional QA evidence for the PR #351 feature behavior.
+6. Obtain explicit owner approval to merge this exact candidate into `main`.
+7. Production deployment requires a further separate explicit approval for exactly one intentional deployment tied to the approved resulting `main` commit.
 
 ## Recovery
 
