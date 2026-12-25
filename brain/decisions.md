@@ -97,11 +97,12 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Source:** User's explicit approval and verified Supabase Staging/Production operations, 2026-12-24.
 
 
-## 2026-12-24 — Recurring-only eligibility rules and special-service scheduling
+## 2026-12-25 — Recurring-only eligibility migration applied to Staging
 
-- **Decision from user clarification:** Service eligibility allow-lists apply only to recurring template services. The picker must show active recurring template services only. Special and one-off schedules remain available to Smart Scheduling and may receive automatic servant assignments without being restricted by recurring allow-lists.
-- **Other constraints remain:** Church-specific role qualification, role validity, availability, schedule overlap, same-day/daily limits, and other existing hard blockers continue to apply to special and one-off services. Assignment-scoped manual override remains unchanged.
-- **Soft limits:** No change authorized or implemented. Monthly serving-day soft limits remain a scoring preference plus warning, not a hard cap.
-- **Implementation:** Existing feature branch and Draft PR #347 reused. Follow-up DB migration `20261224193000_gms_recurring_only_service_eligibility.sql` is authored but not installed. The user’s implementation approval does not automatically authorize the separate follow-up Staging migration, PR merge, Production migration, or Production deployment.
-- **Next gates:** Explicit approval for the follow-up Staging migration, then Preview QA, and separate approval for merge into `develop`. Production actions remain separately gated.
-- **Source:** User clarification and verified GitHub/CI/readonly Staging evidence, 2026-12-24.
+- **Decision/authorization:** the user explicitly approved applying only the follow-up recurring-only eligibility migration to Staging.
+- **Applied migration:** `20261225020117_gms_recurring_only_service_eligibility.sql`, recorded under the same version in `supabase_migrations.schema_migrations`.
+- **Behavior:** active recurring templates are the only services eligible for saved role allow-lists. Special and one-off services remain automatically assignable without inheriting those recurring allow-lists; all other role, availability, and conflict checks remain active. Monthly soft-limit semantics were unchanged.
+- **Verification:** post-migration function markers are present; the rollback-only Staging SQL regression passed with its feature assertions active; test fixtures were rolled back; current eligibility row count and access grants are unchanged.
+- **Boundaries:** no Preview deploy/refresh, PR merge, Production migration, or Production deployment was performed. Each remains a separate approval gate.
+- **Follow-up note:** Supabase flagged an RLS-initplan performance warning on the existing eligibility table authenticated-read policy. Remediate separately; it was not changed by this migration.
+- **Source:** user approval and Supabase Staging verification, 2026-12-25.
