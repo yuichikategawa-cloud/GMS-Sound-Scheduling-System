@@ -77,3 +77,20 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - Production deployment: not performed. It remains a separate approval gate for one intentional deployment tied to the exact main commit above.
 - Current status: Production database rollout complete; Production application deployment pending owner authorization.
 - Next step: obtain separate explicit Production deployment approval, then deploy exactly once for aafbced8c4e614407514bb78d6002f13ef5ccc49 and perform focused post-deployment smoke verification.
+
+
+## 2026-12-25 — Service-specific eligibility Production deployment completed
+
+- **Source:** explicit owner approval for one Production deployment, exact-commit GitHub checks, and Vercel deployment/build/post-deployment verification.
+- **Deployment:** `dpl_HURytgSPkhba5ZKCfr8rHU2Dp83D` is `READY` on Production for `aafbced8c4e614407514bb78d6002f13ef5ccc49`. Production aliases are assigned; exact SHA deployment count is one.
+- **Smoke checks:** Production alias app shell, web manifest, JS bundle, CSS bundle, Monthly Smart Scheduler chunk, and Servant Information Panel chunk returned HTTP 200. Vercel reported no runtime errors in the sampled 15-minute window.
+- **Build note:** Vite emitted a non-blocking 501.95 kB main chunk warning; npm also emitted environment-config and esbuild install-script warnings. Build completed successfully.
+- **Current status:** application deployment complete. A fresh human-authenticated Production login and key workflow check remains useful; the agent did not use or request user credentials.
+- **Next step:** owner may sign in through the Production domain and confirm Admin dashboard/schedule loading and servant access. Do not create a second deployment for this release.
+
+
+## 2026-12-25 — Production authenticated verification completed
+
+- **Source:** owner confirmed after manual testing that Production login and workflow checks are okay.
+- **Status:** the Production application deployment and owner-reported interactive verification are complete.
+- **Next step:** none for this release. Do not create another deployment for the same release.

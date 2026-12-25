@@ -1065,3 +1065,24 @@ This section supersedes the earlier statement above that representative write-mu
 - Data API: owner confirmed gms_internal and net are excluded from Production's exposed schemas.
 - Not completed: Production application deployment. It still requires separate explicit approval for exactly one deployment tied to the main commit above.
 - Source: user migration approval; GitHub PR #348 and exact-commit CI; Supabase migration ledgers and read-only SQL checks, 2026-12-25.
+
+
+## 2026-12-25 — Service-specific eligibility Production application deployment completed
+
+- **Status:** Vercel confirmed the single approved Production deployment is READY and the exact release commit is serving through the Production aliases.
+- **Release identity:** repository `yuichikategawa-cloud/GMS-Sound-Scheduling-System`; branch `main`; commit `aafbced8c4e614407514bb78d6002f13ef5ccc49`; project `gms-sound-scheduling-system` (`prj_mKARDl6G5oR5jEF0x6P2tzQqAF9K`).
+- **Deployment:** `dpl_HURytgSPkhba5ZKCfr8rHU2Dp83D`; URL `https://gms-sound-scheduling-system-lx5i8liw0-mike-s6.vercel.app`; target `production`; final state `READY`; aliases include `gms-sound-scheduling-system.vercel.app`, `gms-sound-scheduling-system-mike-s6.vercel.app`, and `gms-sound-scheduling-system-git-main-mike-s6.vercel.app`.
+- **Intentional deployment control:** one direct Vercel deployment was created with the exact Git SHA and Production target. Pre-deploy lookup returned zero deployments for that SHA; post-deploy lookup returned exactly one. Git auto deployment remains disabled in `vercel.json`; no Vercel project settings or environment variables were changed.
+- **Build:** TypeScript and Vite production build passed; 1,735 modules transformed. Non-blocking warnings: npm's unknown `cache-dir` config, an `esbuild` install-script allow-list notice, and the main minified JS chunk at approximately 501.95 kB (Vite warning threshold 500 kB). No build error occurred.
+- **Post-deploy HTTP smoke:** Production alias root returned HTTP 200 and the expected GMS app title/root mount; `/manifest.webmanifest`, the referenced main JS bundle, and the referenced CSS bundle each returned HTTP 200. The Monthly Smart Scheduler and Servant Information Panel lazy-loaded JS chunks also returned HTTP 200.
+- **Runtime observations:** Vercel reported no runtime error clusters in the sampled 15-minute post-deployment window; no error/fatal runtime log entries were returned for this deployment in the same window.
+- **Verification boundary:** HTTP/static asset and Vercel deployment checks are verified. No authenticated user session was used by the agent, so a fresh interactive sign-in and Admin/servant workflow test on Production has not been independently performed. The owner had previously completed authenticated QA on the Staging-backed release Preview; all 29 manifest paths were hash-identical between that Preview commit and this Production commit.
+- **Source:** Vercel deployment details/build events, Production alias fetches, HTTP checks, runtime error/log queries, and exact-SHA GitHub workflow results, 2026-12-25.
+
+
+## 2026-12-25 — Owner-confirmed Production interactive verification
+
+- **Owner confirmation:** after the release, the owner confirmed that Production login and workflow checks are working.
+- This is an owner-reported authenticated smoke confirmation. The agent did not use credentials, mutate application data, or create another deployment.
+- The earlier verification-boundary note above records what the agent did not independently perform; this entry records the owner's subsequent confirmation.
+- **Source:** owner confirmation in conversation, 2026-12-25.
