@@ -1086,3 +1086,18 @@ This section supersedes the earlier statement above that representative write-mu
 - This is an owner-reported authenticated smoke confirmation. The agent did not use credentials, mutate application data, or create another deployment.
 - The earlier verification-boundary note above records what the agent did not independently perform; this entry records the owner's subsequent confirmation.
 - **Source:** owner confirmation in conversation, 2026-12-25.
+
+## 2026-12-25 — Availability UI Production deployment completed
+
+- **Release scope:** PR #351 restored the bulk availability preview as directly visible servant/date/status rows and added independent 10-item pagination to recurring restrictions. Owner confirmed the shared `develop` Preview was good.
+- **Production promotion:** PR #352 selectively ported the reviewed UI changes onto the Production `main` baseline and was squash-merged to `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`.
+- **Approved deployment:** Vercel Production deployment `dpl_6T7p7uC4E7GwLWsXdgW38b5xnPpy`, READY, URL `https://gms-sound-scheduling-system-cqn6qm3x8-mike-s6.vercel.app`, exact source branch `main`, exact commit `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`.
+- **Production aliases:** `gms-sound-scheduling-system.vercel.app`, `gms-sound-scheduling-system-mike-s6.vercel.app`, and `gms-sound-scheduling-system-git-main-mike-s6.vercel.app`.
+- **Build:** TypeScript and Vite build passed; 1,735 modules transformed. Warnings were non-blocking: npm unknown `cache-dir` config, esbuild install-script allow-list notice, and main bundle 501.95 kB (500 kB warning threshold).
+- **HTTP smoke:** primary Production root and web manifest returned HTTP 200; main JS/CSS, AvailabilityWorkspace JS/CSS, PaginationControls JS/CSS, MonthlySmartScheduler JS, and ServantInformationPanel JS all returned HTTP 200.
+- **Runtime:** Vercel reported no runtime error clusters in the sampled 15-minute window and no error/fatal logs for this deployment in the same window.
+- **Database/configuration:** no migrations, data changes, environment variable changes, or Vercel project setting changes. Git automatic deployments remain disabled.
+- **Deployment count:** exactly one Production-target deployment exists for this SHA.
+- **Execution note:** an initial create request omitted Vercel's target, which defaulted it to a non-Production deployment `dpl_6VWU96uUFTEgcZyddz5T96LGo1UB` (`target: null`). It was not promoted; its assigned-alias list is empty after the Production aliases were assigned to the explicit Production deployment. The one approved Production deployment above was then created with `target: production`. No Production alias was served by the initial non-Production deployment.
+- **Human QA boundary:** the agent did not sign in or mutate Production application data. Owner-authenticated QA on the develop Preview is recorded separately; a fresh post-deployment Production availability UI spot-check remains owner-controlled.
+- **Source:** owner approval for exactly one Production deployment, GitHub PR #352, exact-SHA CI, Vercel deployment/build/alias/HTTP/runtime verification, 2026-12-25.
