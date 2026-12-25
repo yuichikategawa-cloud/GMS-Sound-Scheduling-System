@@ -116,3 +116,19 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - Version mismatch rule: if a tool records an execution-time version rather than the canonical repository filename version, preserve that actual version in the audit record, verify the exact SQL is recorded, and reconcile only the exact matching ledger row with guarded uniqueness checks. Never rerun the schema migration solely to correct migration history. Stop on ambiguity or a pre-existing canonical version.
 - Approval boundary: approval to apply Production migrations does not approve a Production application deployment. The exact deployment commit and one intentional deployment still require separate explicit approval.
 - Source: user's explicit request to keep the Production migration ledger in the brain; verified Production migration execution and Supabase ledger reconciliation, 2026-12-25.
+
+## 2026-12-25 — Use develop as the single standing Preview branch
+
+- **Owner decision:** use `develop` as the one permanent Preview/QA branch, connected to Staging-only Preview environment variables.
+- Temporary `release/*` branches are release snapshots for exact-SHA CI and review, not standing Preview branches.
+- Do not copy the four Staging Preview variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_GMS_AI_WORKER_URL`) to each temporary release branch.
+- Reuse the existing verified `develop` Preview for feature-level functional QA; the exact main-based release candidate must independently pass its own candidate CI.
+- Keep manual Preview deployments intentional and Git auto deployments disabled.
+- **Source:** explicit owner approval in conversation, and release PR #352 / manifest, 2026-12-25.
+
+## 2026-12-25 — One intentional Production deployment for Availability UI release
+
+- **Decision/authorization:** owner explicitly approved one Production deployment tied to `main` commit `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`.
+- **Result:** one Vercel Production deployment `dpl_6T7p7uC4E7GwLWsXdgW38b5xnPpy` reached READY and received the Production aliases.
+- This approval and execution did not authorize a database migration, environment/configuration change, or repeat deployment.
+- **Source:** owner approval, PR #352 and Vercel deployment verification, 2026-12-25.
