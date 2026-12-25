@@ -959,3 +959,97 @@ This section supersedes the earlier statement above that representative write-mu
 - Deployment-scoped Production runtime log lookup for the checked 30-minute window returned no error/fatal records and no runtime log records; this is not a traffic-based guarantee. Human Production smoke testing remains a separate verification step unless subsequently recorded.
 - Earlier December 7–16 handoff entries above are historical snapshots and must not be read as the current Production release state. Preserve them for traceability.
 - **Source:** verified GitHub/Vercel/Supabase records and owner-approved operations in the 2026-12-24 conversation.
+
+## 2026-12-24 — Service-specific servant eligibility implementation started
+
+- **Status:** verified from the user's explicit approval and the GitHub feature branch.
+- The user approved implementation of exact service allow-lists scoped by servant, church, and sound role. Automatic schedule generation and team grouping must enforce them; an admin manual override must remain scoped to one assignment and must not change future eligibility.
+- Feature branch: `feat/service-specific-role-eligibility-2026-12-24`, created from `develop` at `86393431c3d79ef6154242ecdd6bb9a9f58c1c91`.
+- The service-eligibility migration is authored on the feature branch but is not applied to Staging or Production. No Preview deployment or branch merge has been authorized.
+- **Source:** user approval and GitHub repository state, 2026-12-24.
+
+
+## 2026-12-24 — Service eligibility review hardening and PR #347
+
+- **Status:** implementation branch updated; PR opened as Draft for exact-head CI and review.
+- Added a fail-closed editor-readiness contract: a missing/error/malformed service-eligibility read is now represented explicitly, blocks Smart Scheduling, and prevents the servant admin UI from interpreting unknown saved rules as an unrestricted empty matrix or saving that fallback.
+- Added dashboard-data and dashboard-state regression tests for successful hydration, failed reads, malformed empty payloads, readiness transitions, and session reset behavior.
+- Draft PR: https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/347 targeting `develop`.
+- First PR CI attempt on head `6093dbe719448cea22c7c2d78785de97d12bfe52` found TS7053 in `ScheduleManagementPanels.tsx`: a generic string indexed the role-keyed eligibility matrix. Corrected the callback parameter to the existing `Role` type in commit `13e8bd14cfe99e83f9ec8fe98ff5352e007ce67c`.
+- On the first PR head, Deno coverage for dashboard state/data, service eligibility, and the rollback-only Staging SQL regression completed successfully; frontend builds failed only on the TS7053 error above. A new five-workflow exact-head run has started for `13e8bd14cfe99e83f9ec8fe98ff5352e007ce67c`; its outcome is pending.
+- The migration is authored only. It has not been applied to Staging or Production. No Preview deployment, merge, Production migration, or deployment was performed.
+- **Source:** GitHub branch/PR files, workflow job logs and results, 2026-12-24.
+
+
+## 2026-12-24 — Service-specific eligibility review and exact-head CI completed
+
+- **Status:** implementation and code review complete on the existing feature branch; PR #347 remains Draft for owner review and the next approval gate.
+- Exact feature head: `8d7bc05c5c829f9be9bbbcea628ab0ea807f2c3d`. Draft PR: https://github.com/yuichikategawa-cloud/GMS-Sound-Scheduling-System/pull/347, targeting `develop` at `86393431c3d79ef6154242ecdd6bb9a9f58c1c91`.
+- All five exact-head workflows passed on `8d7bc05c5c829f9be9bbbcea628ab0ea807f2c3d`: Monthly Smart Scheduler validation (run 51632603145), Staging QA validation (51632603182), Production branch validation (51632603177), Modularity visual guardrails (51632603187), and Phase 1 full validation (51632603207).
+- The admin editor now disables service-rule changes whenever the saved eligibility matrix cannot be verified. Dashboard hydration and targeted servant refresh both expose readiness/error state; refresh failures explicitly clear readiness before aborting dependent scheduling refreshes. Regression tests cover failed and malformed reads.
+- Monthly manual override candidates are labelled before selection and after selection. The UI explains that an override applies to one assignment only and does not change saved rules. The database monthly-plan RPC carries the override only on the selected proposed row; automatic allocation and shared-team grouping remain strict.
+- The migration's dynamic monthly-plan patch now locks `servant_location_role_service_eligibility` immediately before the stable servant-row `FOR SHARE` lock. It no longer relies on the preference-table lock statement, whose implementation differs between environments. The migration remains fail-closed if the expected anchor is absent or duplicated.
+- Read-only inspection of both current Staging and Production private monthly-plan function definitions confirmed that all seven required migration anchors occur exactly once in each environment: plan staging table, final assignment table, plan JSON parser, existing-assignment projection, proposed-assignment projection, servant-row lock, and preference validation.
+- Read-only checks confirmed the new service-eligibility table and RPC are absent from both Staging and Production. No migration was applied. CI's Staging database tests were rollback-only; their service-feature SQL assertions remain gated until the migration is separately approved and installed.
+- Added rollback-only SQL assertions for RLS, table grants, RPC execution grants, and the public-invoker/private-definer boundary. These assertions run only after the feature migration is present.
+- **Approval gates still open:** Staging migration, Preview deployment, merge into `develop`, and any Production migration/deployment each require separate explicit approval. No hosted mutation, Preview deployment, merge, or Production action was performed.
+- **Source:** GitHub PR/branch/workflow records and read-only Supabase Staging/Production queries, 2026-12-24.
+
+
+## 2026-12-24 — Service eligibility Preview layout feedback and refreshed deployment
+
+- **Status:** verified code fix and QA Preview refresh; human visual confirmation remains outstanding.
+- The user supplied a Preview screenshot showing the expanded service-specific eligibility card using only one of the three servant-detail grid columns. Source inspection confirmed that `.servant-role-service-eligibility` is a direct child of the three-column `.servant-record-detail` grid but did not span the grid, unlike the adjacent monthly workload and church-qualification cards.
+- Updated the owning rule in `src/features/servants/components/ServantInformationPanel.css` to span `grid-column: 1 / -1`, fill the available width, and allow shrinking without overflow. No stacked override was added.
+- Updated `tests/browser/modularityVisualSmoke.cjs` so the servant visual fixture includes the expanded eligibility card and Playwright measures the rendered card width against its parent content width across the existing viewport/theme matrix.
+- Code and visual-test head: `2b46a573d8968a356d6cacff410510082466704e`. All five required workflows passed on this head: Monthly Smart Scheduler (run 51638785237), Staging QA (51638785239), Production branch validation (51638785257), Modularity visual guardrails (51638785283), and Phase 1 full validation (51638785331). The visual width assertion passed. The Phase 1 Staging SQL checks were rollback-only; the new feature-specific SQL assertions remain gated until the migration is installed.
+- Refreshed QA Preview: deployment `dpl_A9uZ6VnYr24vJKNLaQRtwouvEJTi`, status READY, exact SHA `2b46a573d8968a356d6cacff410510082466704e`. URL: https://gms-sound-scheduling-system-hv0oqzq1h-mike-s6.vercel.app. The stable feature-branch Preview alias was assigned without error.
+- Four Staging-only variables remain scoped to this feature branch and Preview target: `VITE_GMS_AI_WORKER_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_VAPID_PUBLIC_KEY`. Their values were not exposed. The temporary Vercel ignored-build-step branch exception was restored to its original rule after deployment.
+- The screenshot's `Rules not verified` state is expected until the feature migration creates `public.servant_location_role_service_eligibility` in Staging. Read-only inspection previously confirmed that the table and RPC are absent. The UI remains fail-closed; no schema change or cache refresh can substitute for applying the migration.
+- **Still not performed:** Staging migration, merge of PR #347, Production migration, or Production deployment. The user has approved Preview only; each of those actions remains separately gated.
+- **Source:** user screenshot; GitHub branch/PR and exact-head workflow records; Vercel deployment/alias/environment metadata; prior read-only Supabase Staging inspection, 2026-12-24.
+
+
+## 2026-12-24 — Service-specific eligibility migration applied to Staging
+
+- **Status:** verified applied and tested in Staging; Production unchanged.
+- The user explicitly approved the Staging-only migration on 2026-12-24.
+- Applied repository migration `supabase/migrations/20261224134234_gms_servant_location_role_service_eligibility.sql` from blob `f9af25bf082e118d902fb435b963262c6aef5926` to Supabase project `uurgomjrsvzfmcpsnitu` (`gms-sound-scheduling-staging`, region `eu-west-1`, PostgreSQL 17.11). Supabase returned `success: true`.
+- The Supabase apply-migration tool initially recorded the row with execution version `20261224180042` and the correct migration name. This was reconciled to the repository filename version `20261224134234` in `supabase_migrations.schema_migrations`; final row is exactly `20261224134234 / 20261224134234_gms_servant_location_role_service_eligibility`. No application data was changed by this history correction.
+- All seven dynamic monthly-plan migration anchors were verified exactly once against the live Staging function before applying.
+- Post-migration verification: table exists with six expected columns; RLS enabled; authenticated SELECT only; no direct anon, authenticated write, or service_role table privileges. Public RPC exists as SECURITY INVOKER, private RPC exists as SECURITY DEFINER, and authenticated-only execution grants are correct. Monthly plan function contains the per-row override field and exact service-allow-list rejection.
+- Ran `supabase/tests/monthly_schedule_plan_apply.sql` from the feature branch against Staging after migration. The feature-gated assertions were active; the complete test returned successfully. The test file ends with ROLLBACK, so synthetic test records were not retained. It verified exact-service rejection, one-assignment manual override, unchanged saved allow-list, and non-admin denial, alongside existing monthly-plan regressions.
+- Staging service eligibility table has zero rows immediately after migration, as expected before administrators configure service rules.
+- Read-only Production verification after Staging application confirmed the new table, public RPC, and private RPC are all absent from project `zqpmzvhudxprzdfijrtu`.
+- Supabase security issues check found one existing warning unrelated to this migration: leaked-password protection is disabled in Auth. No migration-specific warning was reported.
+- **Still not performed:** PR #347 merge into `develop`, Production migration, or Production deployment. Each remains separately gated.
+- **Next step:** reload the Staging-configured Preview and verify the eligibility editor loads without the schema-cache error, then configure and save a sample servant rule as an administrator before the owner approves the PR merge.
+- **Source:** user approval; GitHub migration file; Supabase Staging/Production project and SQL results; rollback-only SQL regression, 2026-12-24.
+
+
+## 2026-12-24 — Service eligibility card visual parity update
+
+- **Status:** implementation and browser visual regression checks passed; Preview refresh is being carried out under the existing feature Preview approval.
+- The user requested applying the approved reference image to the service-specific role eligibility card. The original mismatch was confirmed in `src/features/servants/components/ServantInformationPanel.css`: the eligibility card used `var(--surface)` and `var(--line)`, while neighboring expanded cards use the muted card surface and stronger border. It also used a 10px top margin versus the adjacent monthly workload panel's 8px margin.
+- Updated only the owning eligibility component styles to use `var(--surface-muted)`, `var(--border-strong)`, a 12px corner radius, 8px vertical margin, and the same semantic text/surface tokens for the location, role rows, service option labels, and helper/error content. The summary padding now follows the neighboring monthly panel. No labels, inputs, church grouping, save behavior, override behavior, or eligibility rules were changed.
+- Added Playwright assertions to `tests/browser/modularityVisualSmoke.cjs` measuring full-width card layout, matching background and border with the adjacent panels, and matching vertical margins. Checks run across the existing 8 viewports and light/dark themes.
+- Exact code/test commit: `dca344fd9bbea26557d4a8027c546592475b5a52`. All five required workflows passed on this SHA: Monthly Smart Scheduler (run 51641077884), Staging QA (51641077854), Production branch validation (51641077779), Modularity visual guardrails (51641077757), and Phase 1 full validation (51641077806). The Playwright visual matrix passed.
+- PR #347 remains Draft, open, and unmerged; target remains `develop`. No database schema/data, Production settings, or merge actions were part of this UI-only change.
+- **Source:** user's visual reference and explicit instruction; GitHub diff/PR/workflow records, 2026-12-24.
+
+
+## 2026-12-25 — Recurring-only eligibility rules applied to Staging
+
+- **Status:** the approved follow-up migration has been applied successfully to GMS Staging and verified. No Production operation, Preview deployment, or merge was performed.
+- **User requirement:** only active recurring service templates appear in the service-eligibility editor. Special/one-off service instances remain eligible for automatic scheduling without inheriting recurring FOH/Monitor/Assistant allow-lists. Church-specific qualification, availability, role validity, conflicts, and other hard scheduling rules remain active.
+- **Application behavior on PR #347:** eligibility choices come only from active templates; legacy one-off names are removed from effective in-memory rules when template data is verified; saved rules are sanitized before save. New special slots and existing off-template or explicitly special slots are exempt from recurring allow-list filtering in the optimizer. The monthly soft-limit scoring and warnings were not changed.
+- **Migration:** repository file is now `supabase/migrations/20261225020117_gms_recurring_only_service_eligibility.sql`, matching the Supabase migration-ledger version. It was applied to project `uurgomjrsvzfmcpsnitu` (`gms-sound-scheduling-staging`, eu-west-1, PostgreSQL 17.11). Supabase returned `success: true`; migration ledger row is exactly `20261225020117 / gms_recurring_only_service_eligibility`.
+- **Post-migration function checks:** private admin setter contains the active-template-name validation; monthly-plan function requires a template-backed slot and skips rows whose schedule is special before enforcing the saved allow-list. Function-definition checks all returned true.
+- **Rollback-only Staging regression:** `supabase/tests/monthly_schedule_plan_apply.sql` executed against Staging successfully after the migration. The feature-gated assertions were active. It checked that the setter rejects one-off names, recurring out-of-allow-list assignments are rejected, an explicit one-assignment override works without changing the saved allow-list, and a special one-off service can be auto-assigned without an override. No SQL error was returned.
+- **Rollback verification:** after the regression, zero synthetic `GMS_TEST_MONTHLY_PLAN_*` servants, service templates, or schedules remained. The service-eligibility table still had its pre-test single rule row. Migration ledger exact-match count was 1.
+- **Access verification:** the eligibility table remains unreadable to anon, readable by authenticated, not directly insertable by authenticated, and the setter RPC remains unavailable to anon but executable by authenticated admins through its authorization guard.
+- **Supabase advisor scan:** checks completed. Current warnings include Auth leaked-password protection disabled (pre-existing), and an RLS-initplan performance warning on the eligibility table's authenticated-read policy (`auth.uid()` is re-evaluated per row; recommended pattern is `(select auth.uid())`). This RLS policy was created by the original eligibility migration, not changed by the current follow-up. Other info-level findings include RLS-enabled tables without policies and unused indexes. No separate remediation was made under this migration approval.
+- **Repository:** PR #347 remains Draft, open, and unmerged. The migration filename rename only aligns repository version with the version generated by Supabase `apply_migration`; SQL content is unchanged.
+- **Still not performed:** Staging-backed Preview deployment/refresh, Preview functional QA, merge to `develop`, Production migration, and Production deployment. These remain separate approval gates.
+- **Next step:** obtain/confirm the separate Preview deployment approval and perform end-to-end QA for recurring service restrictions and automatic special-service assignment before asking for PR merge approval.
+- **Source:** user approval; repository migration and rollback-only SQL test; Supabase Staging migration ledger, function definitions, post-rollback queries, and issues scan, 2026-12-25.

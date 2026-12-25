@@ -83,5 +83,26 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Confirmed override behavior:** An administrator may manually assign a servant to a service outside that servant's saved service eligibility when staffing requires it.
 - **Override scope:** The exception applies only to the explicitly selected manual assignment. It must not modify, broaden, or erase the saved eligibility configuration. Future automatic schedule generation must continue enforcing the saved restriction.
 - **Usability requirement:** The admin interface should clearly identify that the manual assignment is outside the saved service eligibility, so it is an intentional override rather than an invisible bypass.
-- **Implementation status:** Requirements clarified; implementation plan presented on 2026-12-24. Application/database implementation has not been approved or started. This decision records expected behavior only.
-- **Source:** User clarification in the 2026-12-24 conversation.
+- **Previous implementation status (superseded):** Requirements clarified; implementation plan presented on 2026-12-24. Application/database implementation had not yet been approved or started.
+- **2026-12-24 status update:** The user approved implementation. Work is active on `feat/service-specific-role-eligibility-2026-12-24`; Staging migration, Preview deployment, and merge remain separate approval gates.
+- **Source:** User clarification and explicit implementation approval in the 2026-12-24 conversation.
+
+
+## 2026-12-24 — Approval and application of service eligibility migration to Staging
+
+- **Decision:** The user explicitly approved applying `20261224134234_gms_servant_location_role_service_eligibility.sql` to the GMS Staging Supabase project.
+- **Execution:** Applied only to `gms-sound-scheduling-staging` (`uurgomjrsvzfmcpsnitu`), verified RLS/grants/RPC security and the monthly-plan override enforcement, and passed the feature-enabled rollback-only Staging SQL regression.
+- **History alignment:** The Staging migration history row was reconciled to the exact repository timestamp `20261224134234` to avoid future migration replay/drift.
+- **Boundary:** This approval did not authorize merging PR #347, applying the migration to Production, or deploying Production. Those remain separate explicit approval gates.
+- **Source:** User's explicit approval and verified Supabase Staging/Production operations, 2026-12-24.
+
+
+## 2026-12-25 — Recurring-only eligibility migration applied to Staging
+
+- **Decision/authorization:** the user explicitly approved applying only the follow-up recurring-only eligibility migration to Staging.
+- **Applied migration:** `20261225020117_gms_recurring_only_service_eligibility.sql`, recorded under the same version in `supabase_migrations.schema_migrations`.
+- **Behavior:** active recurring templates are the only services eligible for saved role allow-lists. Special and one-off services remain automatically assignable without inheriting those recurring allow-lists; all other role, availability, and conflict checks remain active. Monthly soft-limit semantics were unchanged.
+- **Verification:** post-migration function markers are present; the rollback-only Staging SQL regression passed with its feature assertions active; test fixtures were rolled back; current eligibility row count and access grants are unchanged.
+- **Boundaries:** no Preview deploy/refresh, PR merge, Production migration, or Production deployment was performed. Each remains a separate approval gate.
+- **Follow-up note:** Supabase flagged an RLS-initplan performance warning on the existing eligibility table authenticated-read policy. Remediate separately; it was not changed by this migration.
+- **Source:** user approval and Supabase Staging verification, 2026-12-25.

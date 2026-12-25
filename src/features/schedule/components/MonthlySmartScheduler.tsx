@@ -5,7 +5,8 @@ import type { Location, Role, ScheduleView, Servant, ServiceTemplate } from "../
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
 import { buildMonthlyScheduleSlots } from "../services/monthlyScheduleGeneration";
 import {
-  getMonthlyAssignmentCandidates,
+  getMonthlyManualAssignmentCandidates,
+  isServantAllowedForRoleService,
   optimizeMonthlyAssignments,
   type MonthlyAssignmentOptimizerResult,
   type MonthlyGeneratedAssignment,
@@ -67,6 +68,7 @@ function applyManualOverrides(
   overrides: ManualOverrides,
   servants: readonly Servant[],
 ): MonthlyScheduleSlot[] {
+  const servantsById = new Map(servants.map((servant) => [servant.id, servant]));
   const servantNames = new Map(servants.map((servant) => [servant.id, servant.full_name]));
   return baseSlots.map((slot) => {
     const selected = overrides[slot.key] ?? {};
@@ -83,6 +85,12 @@ function applyManualOverrides(
         servant_name: servantName,
         confirmation_status: "pending",
         preview_manual: true,
+        ...(servantsById.get(servantId) && !isServantAllowedForRoleService(
+          servantsById.get(servantId)!,
+          role,
+          slot.location_id,
+          slot.service_name,
+        ) ? { preview_service_eligibility_override: true } : {}),
       }];
     });
     return additions.length ? { ...slot, assignments: [...slot.assignments, ...additions] } : slot;
@@ -329,6 +337,9 @@ export default function MonthlySmartScheduler({
         service_name: assignment.service_name,
         role: assignment.role,
         servant_id: assignment.servant_id,
+        ...(assignment.preview_service_eligibility_override
+          ? { service_eligibility_override: true }
+          : {}),
       }));
 
     const expectedState: MonthlyPlanExpectedSlot[] = [];
@@ -389,7 +400,7 @@ export default function MonthlySmartScheduler({
     if (baseSlot.assignments.some((assignment) => assignment.role === role)) return;
 
     if (servantId) {
-      const eligible = getMonthlyAssignmentCandidates({
+      const eligible = getMonthlyManualAssignmentCandidates({
         slots: preview.slots,
         servants,
         availability,
@@ -451,7 +462,7 @@ export default function MonthlySmartScheduler({
         if (slot.assignments.some((assignment) => assignment.role === role && !assignment.preview_manual && !assignment.preview_team)) {
           continue;
         }
-        map.set(slot.key + "|" + role, getMonthlyAssignmentCandidates({
+        map.set(slot.key + "|" + role, getMonthlyManualAssignmentCandidates({
           slots: preview.slots,
           servants,
           availability,

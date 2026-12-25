@@ -3,6 +3,7 @@ import "./servingDayWorkload_test.ts";
 
 import {
   getMonthlyAssignmentCandidates,
+  getMonthlyManualAssignmentCandidates,
   optimizeMonthlyAssignments,
   type MonthlyAssignmentOptimizerInput,
 } from "../../src/features/schedule/services/monthlyAssignmentOptimizer.ts";
@@ -659,6 +660,94 @@ Deno.test("monthly manual candidate lookup filters by role qualifications", () =
   ), slot, "Monitor");
 
   assertEqual(candidates.map((item) => item.id), ["monitor-only"], "Manual preview dropdowns must not offer a servant who is not qualified for the selected role.");
+});
+
+
+Deno.test("monthly optimizer enforces exact church and role service allow-lists", () => {
+  const limited: Servant = {
+    ...createServant("vincent"),
+    service_eligibility_by_location_role: {
+      "loc-as": { FOH: ["Service 1", "Service 2", "Service 6", "Service 7"] },
+    },
+  };
+  const allowed = createSlot("2026-11-08", "Service 6", "09:00", "11:00", [], "loc-as");
+  const excluded = createSlot("2026-11-08", "Service 3", "09:00", "11:00", [], "loc-as");
+  const special = {
+    ...createSlot("2026-11-08", "VSS", "09:00", "11:00", [], "loc-as"),
+    template_id: null,
+    is_special: true,
+  };
+  const oneOff = {
+    ...createSlot("2026-11-08", "Breakfast With God", "09:00", "11:00", [], "loc-as"),
+    template_id: null,
+  };
+  const specialInstanceOfTemplate = {
+    ...createSlot("2026-11-08", "Service 3", "09:00", "11:00", [], "loc-as"),
+    is_special: true,
+  };
+  const otherChurch = createSlot("2026-11-08", "Service 3", "09:00", "11:00", [], "loc-bsd");
+
+  assertEqual(getMonthlyAssignmentCandidates(baseInput([allowed], [limited]), allowed, "FOH").map(item => item.id), ["vincent"],
+    "An exact allowed service remains available.");
+  assertEqual(getMonthlyAssignmentCandidates(baseInput([excluded], [limited]), excluded, "FOH"), [],
+    "A service not in the allow-list is excluded from automatic candidates.");
+  assertEqual(getMonthlyAssignmentCandidates(baseInput([special], [limited]), special, "FOH").map(item => item.id), ["vincent"],
+    "A one-off special service can be auto-assigned without inheriting the recurring service allow-list.");
+  assertEqual(getMonthlyAssignmentCandidates(baseInput([oneOff], [limited]), oneOff, "FOH").map(item => item.id), ["vincent"],
+    "An existing off-template one-off service is not restricted by recurring service allow-lists.");
+  assertEqual(getMonthlyAssignmentCandidates(baseInput([specialInstanceOfTemplate], [limited]), specialInstanceOfTemplate, "FOH").map(item => item.id), ["vincent"],
+    "An existing schedule flagged special is unrestricted even when its name matches a recurring template.");
+  assertEqual(getMonthlyAssignmentCandidates(baseInput([otherChurch], [limited]), otherChurch, "FOH").map(item => item.id), ["vincent"],
+    "The same role is unrestricted at a church with no configured rule.");
+});
+
+Deno.test("monthly optimizer automatically assigns a qualified servant to a one-off service outside the recurring allow-list", () => {
+  const special = {
+    ...createSlot("2026-11-08", "Breakfast With God", "09:00", "11:00"),
+    template_id: null,
+    is_special: true,
+  };
+  const limited = {
+    ...createServant("limited"),
+    qualified_roles: ["FOH"] as Role[],
+    qualified_roles_by_location: { "loc-as": ["FOH"] as Role[] },
+    service_eligibility_by_location_role: { "loc-as": { FOH: ["Service 1"] } },
+  };
+  const result = optimizeMonthlyAssignments(baseInput([special], [limited]));
+  if (!result.ok) throw new Error("Expected a partial schedule result for the special service.");
+  assertEqual(result.assignments.filter(item => item.role === "FOH").map(item => item.servant_id), ["limited"],
+    "The recurring service allow-list must not prevent automatic FOH assignment to a special service.");
+});
+
+Deno.test("manual candidate lookup may bypass only service eligibility and keeps other hard blockers", () => {
+  const slot = createSlot("2026-11-08", "Service 3", "09:00", "11:00");
+  const limited: Servant = {
+    ...createServant("limited"),
+    qualified_roles: ["FOH"],
+    service_eligibility_by_location_role: { "loc-as": { FOH: ["Service 1"] } },
+  };
+  const unqualified: Servant = {
+    ...createServant("unqualified"),
+    qualified_roles: ["Monitor"],
+    service_eligibility_by_location_role: { "loc-as": { FOH: ["Service 1"] } },
+  };
+  assertEqual(getMonthlyAssignmentCandidates(baseInput([slot], [limited]), slot, "FOH"), [],
+    "Automatic candidate lookup remains strict.");
+  assertEqual(getMonthlyManualAssignmentCandidates(baseInput([slot], [limited, unqualified]), slot, "FOH").map(item => item.id), ["limited"],
+    "Only service restriction may be overridden; unqualified servants remain excluded.");
+});
+
+Deno.test("monthly optimizer reports service eligibility as the reason for an unfilled role", () => {
+  const slot = createSlot("2026-11-08", "Service 3", "09:00", "11:00");
+  const limited: Servant = {
+    ...createServant("limited"),
+    qualified_roles: ["FOH"],
+    service_eligibility_by_location_role: { "loc-as": { FOH: ["Service 1", "Service 2"] } },
+  };
+  const result = optimizeMonthlyAssignments(baseInput([slot], [limited]));
+  if (!result.ok) throw new Error("Expected generation to return a partial result.");
+  assertEqual(result.unfilledPositions.find(item => item.role === "FOH")?.reason, "service_not_allowed",
+    "The admin preview should explain that saved service restrictions exclude all candidates.");
 });
 
 Deno.test("monthly optimizer is deterministic and does not mutate its inputs", () => {

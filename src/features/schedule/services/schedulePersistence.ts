@@ -120,6 +120,7 @@ export type MonthlyPlanAssignment = {
   service_name: string;
   role: MonthlyPlanRole;
   servant_id: string;
+  service_eligibility_override?: boolean;
 };
 
 export type MonthlyPlanApplyResponse = {

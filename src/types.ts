@@ -12,7 +12,14 @@ export type Servant = {
   qualified_roles?: Role[];
   /** Authoritative role permissions keyed by church location ID. An empty array means no role is allowed at that church. */
   qualified_roles_by_location?: Record<string, Role[]>;
+  /**
+   * Optional service allow-lists keyed by church and role. A missing role key is
+   * unrestricted; a configured empty list disallows every service for that role.
+   */
+  service_eligibility_by_location_role?: ServantRoleServiceEligibilityMatrix;
 };
+export type ServantRoleServiceEligibilityMatrix =
+  Record<string, Partial<Record<Role, string[]>>>;
 export type Schedule = {
   id: string; service_date: string; location_id: string; service_name: string; is_special?: boolean;
   start_time: string; end_time: string; status?: "draft" | "published";

@@ -68,6 +68,8 @@ Deno.test("dashboard state starts with empty collections and enabled notificatio
   assertEqual(state.notificationPrefs, defaultNotificationPreferences,
     "Missing preferences should preserve the all-enabled default.");
   assertEqual(state.scheduleGenerationErrors, [], "Scheduler readiness should start with no stale errors.");
+  assertEqual(state.serviceEligibilityReady, false, "Service-rule editing must start disabled until a successful read.");
+  assertEqual(state.serviceEligibilityError, null, "Initial service-rule state should not invent a read error.");
 });
 
 Deno.test("dashboard hydration replaces all dashboard-owned state atomically", () => {
@@ -105,6 +107,8 @@ Deno.test("dashboard hydration replaces all dashboard-owned state atomically", (
       request_updates: true,
     },
     scheduleGenerationErrors: ["Rules read failed."],
+    serviceEligibilityReady: true,
+    serviceEligibilityError: null,
     optionalErrors: [],
   };
 
@@ -115,6 +119,8 @@ Deno.test("dashboard hydration replaces all dashboard-owned state atomically", (
   assertEqual(next.notificationPrefs, data.notificationPrefs, "Hydration should install notification preferences.");
   assertEqual(next.auditLogs, data.auditLogs, "Hydration should install audit history.");
   assertEqual(next.scheduleGenerationErrors, data.scheduleGenerationErrors, "Hydration should retain scheduler readiness errors.");
+  assertEqual(next.serviceEligibilityReady, true, "Hydration should install the eligibility-read readiness flag.");
+  assertEqual(next.serviceEligibilityError, null, "Hydration should clear a previous eligibility-read error.");
 });
 
 Deno.test("targeted collection updates support functional updates against the latest state", () => {
@@ -260,6 +266,8 @@ Deno.test("session identity reset clears every previous account dashboard datase
   assertEqual(cleared.accountProfiles, [], "Account lookup data from the previous account must be cleared.");
   assertEqual(cleared.availabilityDeadline, "", "The previous account's deadline state must be reset.");
   assertEqual(cleared.scheduleGenerationErrors, [], "Scheduler readiness errors must be cleared on identity change.");
+  assertEqual(cleared.serviceEligibilityReady, false, "Service-rule editing must return to unverified after a session reset.");
+  assertEqual(cleared.serviceEligibilityError, null, "Session reset must clear the previous service-rule error.");
   assertEqual(cleared.notificationPrefs, defaultNotificationPreferences, "Notification preferences must return to defaults before the new account loads.");
 });
 
@@ -281,4 +289,23 @@ Deno.test("lazy admin datasets can be applied independently without replacing co
     "The reducer should accept deferred member directory rows.");
   assertEqual(directoryUpdated.schedules, [],
     "Auxiliary tab hydration must not replace schedule state.");
+});
+
+
+Deno.test("service eligibility readiness can be changed only through an explicit verified refresh result", () => {
+  const initial = createInitialDashboardState();
+  const unavailable = dashboardStateReducer(initial, {
+    type: "set-service-eligibility-status",
+    ready: false,
+    error: "Service rules could not be loaded.",
+  });
+  assertEqual(unavailable.serviceEligibilityReady, false, "A failed read must leave service-rule editing disabled.");
+  assertEqual(unavailable.serviceEligibilityError, "Service rules could not be loaded.", "The read failure should remain visible.");
+  const available = dashboardStateReducer(unavailable, {
+    type: "set-service-eligibility-status",
+    ready: true,
+    error: null,
+  });
+  assertEqual(available.serviceEligibilityReady, true, "A verified refresh can re-enable editing.");
+  assertEqual(available.serviceEligibilityError, null, "A successful refresh clears the stale error.");
 });
