@@ -1078,3 +1078,11 @@ This section supersedes the earlier statement above that representative write-mu
 - **Runtime observations:** Vercel reported no runtime error clusters in the sampled 15-minute post-deployment window; no error/fatal runtime log entries were returned for this deployment in the same window.
 - **Verification boundary:** HTTP/static asset and Vercel deployment checks are verified. No authenticated user session was used by the agent, so a fresh interactive sign-in and Admin/servant workflow test on Production has not been independently performed. The owner had previously completed authenticated QA on the Staging-backed release Preview; all 29 manifest paths were hash-identical between that Preview commit and this Production commit.
 - **Source:** Vercel deployment details/build events, Production alias fetches, HTTP checks, runtime error/log queries, and exact-SHA GitHub workflow results, 2026-12-25.
+
+
+## 2026-12-25 — Owner-confirmed Production interactive verification
+
+- **Owner confirmation:** after the release, the owner confirmed that Production login and workflow checks are working.
+- This is an owner-reported authenticated smoke confirmation. The agent did not use credentials, mutate application data, or create another deployment.
+- The earlier verification-boundary note above records what the agent did not independently perform; this entry records the owner's subsequent confirmation.
+- **Source:** owner confirmation in conversation, 2026-12-25.
