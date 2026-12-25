@@ -1,4 +1,5 @@
 import type { Location, Role } from "../../../types.ts";
+import { buildAvailabilityStatusIndex } from "../../../shared/scheduling/availabilityStatus.ts";
 import {
   getMonthlyAssignmentCandidates,
   MAX_SERVICES_PER_DAY,
@@ -308,6 +309,7 @@ export function applyMonthlyServingTeamAssignments(input: {
   let assignedGroupCount = 0;
   const workloadById = new Map(input.baseline.workloads.map((item) => [item.servant_id, item]));
   const servantById = new Map(input.optimizerInput.servants.map((servant) => [servant.id, servant]));
+  const availabilityIndex = buildAvailabilityStatusIndex(input.optimizerInput.availability);
 
   for (const group of input.groups) {
     const groupSlots = group.slotKeys
@@ -357,7 +359,7 @@ export function applyMonthlyServingTeamAssignments(input: {
         candidateIds = new Set([fixedIds[0]]);
       } else {
         const perSlot = groupSlots.map((slot) =>
-          new Set(getMonthlyAssignmentCandidates(candidateInput, slot, role).map((servant) => servant.id))
+          new Set(getMonthlyAssignmentCandidates(candidateInput, slot, role, availabilityIndex).map((servant) => servant.id))
         );
         candidateIds = perSlot.length ? new Set([...perSlot[0]].filter((id) =>
           perSlot.every((set) => set.has(id))
@@ -368,7 +370,7 @@ export function applyMonthlyServingTeamAssignments(input: {
         .map((id) => servantById.get(id))
         .filter((servant): servant is NonNullable<typeof servant> => Boolean(servant) && servant!.active === true)
         .filter((servant) => missingSlots.every((slot) =>
-          getMonthlyAssignmentCandidates(candidateInput, slot, role).some((candidate) => candidate.id === servant.id)
+          getMonthlyAssignmentCandidates(candidateInput, slot, role, availabilityIndex).some((candidate) => candidate.id === servant.id)
         ));
       const eligibleCandidates = individuallyEligibleCandidates.filter((servant) =>
         canCoverTeamWithinDailyServiceLimit({
