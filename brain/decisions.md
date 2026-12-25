@@ -141,3 +141,13 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Do not implement yet:** source inspection has identified likely repeated scans, but no timing evidence proves which hotspot dominates. No implementation or algorithm change is authorized by this record.
 - **Validation requirement:** compare old and proposed allocation results on deterministic fixtures covering all current hard constraints, soft scoring, team grouping, existing assignments and special/override cases. Treat any unexplained output difference as a regression requiring owner review.
 - **Source:** explicit owner instruction, Production performance investigation and source-level analysis, 2026-12-25.
+
+## 2026-12-25 — Approve first measured monthly-preview optimization
+
+- **Decision:** the user approved only the first measured optimization: create and reuse an availability index keyed by servant ID and service date.
+- **Required invariant:** preserve the existing linear resolver's output exactly for the same source records and service scope. Preserve source ordering, recurring all/only/except scope behavior, explicit date precedence, exact-service exceptions, Prefer Not, and unknown/missing availability behavior.
+- **Implementation limit:** do not change candidate ordering, role priority, workload weights, hard blockers, daily/consecutive-day/overlap/cross-church constraints, team grouping defaults/exceptions, special-service allow-list exemption, manual override scope, or preservation of existing/published/pending-request assignments.
+- **Verification:** keep the linear lookup as reference; add deterministic equivalence tests; run monthly scheduler, Staging QA, Production branch validation, and Phase 1 exact-head CI. Any unexplained output difference is a regression.
+- **Status:** implementation is on Draft PR #354 at exact head `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6`, targeting `develop` base `267cb2e1acc337996683be4067528fbe9833b748`; all four exact-head workflows passed. This approval does not authorize PR merge, Preview deployment, or Production deployment.
+- **Next decision gate:** owner review and explicit merge approval. Preview deployment and Production release remain separate gates.
+- **Source:** user's explicit implementation approval and PR #354 exact-head CI, 2026-12-25.
