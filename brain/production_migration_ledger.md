@@ -101,3 +101,9 @@ The recorded SQL statement was retained in the migration ledger. No schema migra
 ### Release status supersession
 
 This deployment record supersedes the earlier “Remaining release gate” entry above that stated Production deployment and post-deployment smoke checks were not completed. The database migrations and their verification remain recorded in the sections above; no migrations were rerun during application deployment.
+
+
+### Owner-confirmed interactive verification
+
+- On 2026-12-25, the owner confirmed that Production login and workflow checks are okay after deployment.
+- This closes the manual authenticated-verification follow-up. It records owner-reported QA only; no additional application/database changes or second deployment were made.
