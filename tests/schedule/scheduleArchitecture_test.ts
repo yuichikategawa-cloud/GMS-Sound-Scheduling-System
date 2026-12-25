@@ -386,3 +386,48 @@ Deno.test("My Next panel church rail and mobile title hierarchy remain explicit"
     "My Next panel must retain its church identity rail and mobile heading/date hierarchy.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card'), "My Next surface remains in the Personal Schedule theme stylesheet.");
 });
+
+
+Deno.test("personal serving-day carousel preserves summary layout and uses viewport-appropriate navigation", async () => {
+  const [display, hook, workspace, carouselStyles, summaryStyles] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useScheduleWorkspace.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-MyDaysCarousel.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css", import.meta.url)),
+  ]);
+
+  assert(display.includes("getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate)") &&
+    display.includes("countUpcomingUniqueServingDaysForMonth(") &&
+    display.includes("onTouchStart=") && display.includes("onTouchEnd=") &&
+    display.includes('className="my-days-swipe-hint"') &&
+    display.includes("Swipe left or right to change month.") &&
+    display.includes("{availableMonths.length > 1 && ("),
+    "The personal summary must count the selected month, support horizontal touch swipes, and visibly explain the gesture when more months are available.");
+
+  assert(display.includes('aria-label="Previous month"') &&
+    display.includes('aria-label="Next month"') &&
+    display.includes("disabled={activeMonthIndex === 0}") &&
+    display.includes("disabled={activeMonthIndex >= availableMonths.length - 1}"),
+    "Desktop month navigation must stop at the current and last available months.");
+
+  assert(hook.includes("getMyPublishedSchedules(schedules, myServantId)") &&
+    hook.includes("currentJakartaDate, nextMySchedule") &&
+    workspace.includes("publishedSchedules={myPublishedSchedules}") &&
+    workspace.includes("currentJakartaDate={currentJakartaDate}"),
+    "The carousel must use only the signed-in servant's published assignments and the Jakarta current date.");
+
+  const cardRule = carouselStyles.match(/\.my-days-card\{([^}]*)\}/)?.[1] ?? "";
+  assert(cardRule.includes("position:relative") && cardRule.includes("touch-action:pan-y") &&
+    !/padding|margin|grid-template|align-content|gap/.test(cardRule),
+    "The carousel must not alter the existing card dimensions, padding, or content alignment.");
+
+  assert(carouselStyles.includes(".my-days-carousel-controls{\n  position:absolute;") &&
+    carouselStyles.includes(".my-days-swipe-hint{\n  position:absolute;") &&
+    carouselStyles.includes("@media(max-width:760px){\n  .my-days-carousel-controls{display:none}\n  .my-days-swipe-hint{display:flex}\n}"),
+    "Desktop arrows and the mobile swipe hint must be absolutely positioned so navigation does not change the summary card layout.");
+
+  assert(summaryStyles.includes("grid-template-columns:minmax(150px,.7fr) minmax(0,2fr)") &&
+    summaryStyles.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}"),
+    "The existing desktop two-column and mobile one-column summary layout must remain unchanged.");
+});
