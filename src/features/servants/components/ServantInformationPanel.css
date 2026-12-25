@@ -1421,3 +1421,54 @@
     min-width:170px;
   }
 }
+
+
+/* Exact per-church, per-role service eligibility controls. */
+.servant-role-service-eligibility{
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  border:1px solid var(--border-strong);
+  border-radius:12px;
+  overflow:hidden;
+  margin:8px 0;
+  background:var(--surface-muted);
+  color:var(--text-primary);
+}
+.servant-role-service-eligibility-heading{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:var(--text-primary)}
+.servant-role-service-eligibility-heading::-webkit-details-marker{display:none}
+.servant-role-service-eligibility-heading>div{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.servant-role-service-eligibility-heading h4{margin:0;font-size:13px;color:var(--text-primary)}
+.servant-role-service-eligibility-heading p{margin:0;font-size:11px;color:var(--text-secondary)}
+.servant-role-service-eligibility-count{font-size:11px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
+.servant-role-service-eligibility[open]>.servant-role-service-eligibility-heading>svg{transform:rotate(180deg)}
+.servant-role-service-eligibility-content{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.servant-service-eligibility-load-error{margin:0;border:1px solid var(--border-strong);border-radius:8px;padding:10px;background:var(--surface);color:var(--text-secondary);font-size:12px;line-height:1.5}
+.servant-service-eligibility-location{border:1px solid var(--border-strong);border-left:4px solid var(--church-band,#98a2b3);border-radius:9px;padding:10px;display:grid;gap:9px;background:var(--surface)}
+.servant-service-eligibility-location h5{margin:0;font-size:12px;color:var(--text-primary)}
+.servant-service-eligibility-role{display:grid;gap:8px;padding:9px;background:var(--surface-muted);border-radius:8px;color:var(--text-primary)}
+.servant-service-eligibility-toggle{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--text-primary)}
+.servant-service-eligibility-toggle input,.servant-service-eligibility-options input{accent-color:var(--accent)}
+.servant-service-eligibility-toggle small{margin-left:auto;color:var(--text-secondary);font-weight:600}
+.servant-service-eligibility-options{display:flex;flex-wrap:wrap;gap:7px}
+.servant-service-eligibility-options label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);padding:6px 8px;font-size:11px;color:var(--text-primary)}
+.servant-service-eligibility-options>small{font-size:11px;color:var(--text-secondary)}
+.servant-service-eligibility-options .servant-service-eligibility-empty{width:100%;color:var(--status-warning-text);font-weight:700}
+.servant-service-eligibility-readonly{display:flex;justify-content:space-between;gap:12px;font-size:11px}
+.servant-service-eligibility-readonly span{color:var(--text-secondary);text-align:right}
+.servant-service-eligibility-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px}
+.servant-service-eligibility-actions small{max-width:680px;color:var(--text-secondary);font-size:11px}
+:root[data-theme="dark"] .servant-role-service-eligibility-heading h4,
+:root[data-theme="dark"] .servant-service-eligibility-location h5,
+:root[data-theme="dark"] .servant-service-eligibility-toggle,
+:root[data-theme="dark"] .servant-service-eligibility-options label{color:var(--text-primary)}
+:root[data-theme="dark"] .servant-role-service-eligibility-heading p,
+:root[data-theme="dark"] .servant-service-eligibility-readonly span,
+:root[data-theme="dark"] .servant-service-eligibility-actions small{color:var(--text-secondary)}
+@media(max-width:640px){
+ .servant-role-service-eligibility-heading{align-items:flex-start}
+ .servant-role-service-eligibility-count{white-space:normal;text-align:right}
+ .servant-service-eligibility-actions{align-items:stretch;flex-direction:column}
+ .servant-service-eligibility-actions .btn{align-self:flex-start}
+}

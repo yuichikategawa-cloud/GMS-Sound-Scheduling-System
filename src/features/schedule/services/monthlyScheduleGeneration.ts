@@ -11,12 +11,15 @@ export type MonthlyScheduleSlotAssignment = {
   confirmation_status?: string;
   preview_manual?: boolean;
   preview_team?: boolean;
+  preview_service_eligibility_override?: boolean;
 };
 
 export type MonthlyScheduleSlot = {
   key: string;
   template_id: string | null;
   schedule_id: string | null;
+  /** True when this schedule instance is flagged as a special service. */
+  is_special?: boolean;
   service_date: string;
   location_id: string;
   service_name: string;
@@ -181,6 +184,7 @@ export function buildMonthlyScheduleSlots(
         key,
         template_id: template.id,
         schedule_id: scheduleId,
+        is_special: existing?.is_special === true,
         service_date: serviceDate,
         location_id: template.location_id,
         service_name: template.service_name,
@@ -211,6 +215,7 @@ export function buildMonthlyScheduleSlots(
       key,
       template_id: null,
       schedule_id: schedule.id,
+      is_special: schedule.is_special === true,
       service_date: schedule.service_date,
       location_id: schedule.location_id,
       service_name: schedule.service_name,
@@ -262,6 +267,7 @@ export function buildMonthlyScheduleSlots(
       key,
       template_id: null,
       schedule_id: null,
+      is_special: true,
       service_date: special.service_date,
       location_id: special.location_id,
       service_name: special.service_name.trim(),

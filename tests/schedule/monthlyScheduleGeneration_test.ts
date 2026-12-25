@@ -109,6 +109,7 @@ Deno.test("monthly generation can build a month from special services without we
   if (!result.ok) throw new Error("An explicitly added special service should not require weekend templates.");
   assertEqual(result.slots.length, 1, "Only the Christmas service should be present.");
   assertEqual(result.slots[0].template_id, null, "A special service must not invent a recurring template.");
+  assertEqual(result.slots[0].is_special, true, "A newly generated one-off slot must retain its special-service identity.");
 });
 
 Deno.test("monthly generation includes a one-off Friday special service", () => {
@@ -131,12 +132,14 @@ Deno.test("monthly generation includes a one-off Friday special service", () => 
   assertEqual(christmas?.service_date, "2026-12-25", "The custom date should remain December 25.");
   assertEqual(christmas?.template_id, null, "A one-off service does not require a recurring service template.");
   assertEqual(christmas?.status, "new_special", "A new special service is a draft proposal.");
+  assertEqual(christmas?.is_special, true, "A new special service must be marked special for optimizer eligibility checks.");
 });
 
 Deno.test("monthly generation includes existing off-template custom draft services", () => {
   const special = createSchedule("christmas-id", "2026-12-25", "Christmas Service", "draft", ["servant-a"]);
   special.start_time = "10:00";
   special.end_time = "12:00";
+  special.is_special = true;
   const result = buildMonthlyScheduleSlots({
     month: "2026-12",
     locationIds: ["loc-as"],
@@ -147,6 +150,7 @@ Deno.test("monthly generation includes existing off-template custom draft servic
   if (!result.ok) throw new Error("Expected an existing special service to be included.");
   const christmas = result.slots.find((slot) => slot.schedule_id === "christmas-id");
   assertEqual(christmas?.template_id, null, "Existing ad-hoc services should be represented without a recurring template.");
+  assertEqual(christmas?.is_special, true, "The existing schedule's explicit special flag must be carried into the optimizer slot.");
   assertEqual(christmas?.assignments[0]?.servant_id, "servant-a", "Existing special-service assignments must remain locked.");
 });
 

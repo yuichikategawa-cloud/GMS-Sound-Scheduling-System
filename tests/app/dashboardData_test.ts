@@ -4,6 +4,7 @@ import {
   loadDashboardData,
   type DashboardDataLoaders,
 } from "../../src/app/services/dashboardData.ts";
+import { loadServantRefreshData } from "../../src/app/services/dashboardRefresh.ts";
 
 function assertEqual(actual: unknown, expected: unknown, message: string): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -23,7 +24,16 @@ const locations = [
 const servants = [{ id: "servant-1", full_name: "Ada", active: true, auth_user_id: "user-1" }];
 const scheduleData = {
   locations: { data: locations, error: null },
-  templates: { data: [{ id: "template-1" }], error: null },
+  templates: {
+    data: [
+      { id: "template-1", location_id: "location-1", day_of_week: 0, service_name: "Service 1", start_time: "09:00", end_time: "10:00", active: true },
+      { id: "template-2", location_id: "location-1", day_of_week: 0, service_name: "Service 2", start_time: "10:00", end_time: "11:00", active: true },
+      { id: "template-6", location_id: "location-1", day_of_week: 0, service_name: "Service 6", start_time: "11:00", end_time: "12:00", active: true },
+      { id: "template-7", location_id: "location-1", day_of_week: 0, service_name: "Service 7", start_time: "12:00", end_time: "13:00", active: true },
+      { id: "template-archived", location_id: "location-1", day_of_week: 0, service_name: "Archived Service", start_time: "13:00", end_time: "14:00", active: false },
+    ],
+    error: null,
+  },
   schedules: { data: [{
     id: "schedule-1",
     service_date: "2026-11-08",
@@ -59,6 +69,23 @@ function createLoaders(overrides: Record<string, unknown> = {}) {
           { servant_id: "servant-1", location_id: "location-1", role: "FOH" as const },
           { servant_id: "servant-1", location_id: "location-2", role: "Monitor" as const },
         ],
+        error: null,
+      };
+    },
+    loadServantLocationRoleServiceEligibilityRecords: async (...args: unknown[]) => {
+      calls.push({ loader: "servant-service-eligibility", args });
+      return {
+        data: [{
+          servant_id: "servant-1",
+          location_id: "location-1",
+          role: "FOH" as const,
+          allowed_service_names: ["Service 1", "Service 2", "Service 6", "Service 7", "Breakfast With God"],
+        }, {
+          servant_id: "servant-1",
+          location_id: "location-1",
+          role: "Monitor" as const,
+          allowed_service_names: ["Leader Community"],
+        }],
         error: null,
       };
     },
@@ -109,6 +136,7 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
     "requests",
     "schedule",
     "servant-location-roles",
+    "servant-service-eligibility",
     "servants",
   ], "Dashboard loading must call each feature data boundary.");
   assertEqual(calls.find(call => call.loader === "notifications")?.args.slice(1), [
@@ -120,6 +148,9 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
     "location-1": ["FOH"],
     "location-2": ["Monitor"],
   }, "The servant role map must hydrate church-specific qualification rows.");
+  assertEqual(result.servants[0].service_eligibility_by_location_role, {
+    "location-1": { FOH: ["Service 1", "Service 2", "Service 6", "Service 7"] },
+  }, "Hydration retains active recurring services but removes special-only names so they cannot restrict normal assignments.");
   assertEqual(result.schedules[0], {
     ...scheduleData.schedules.data[0],
     location_name: "North Campus",
@@ -136,6 +167,8 @@ Deno.test("dashboard loading composes feature data and maps shared Schedule view
   assertEqual(result.notificationPrefs, { new_assignments: false },
     "A successful preference row must pass through unchanged.");
   assertEqual(result.scheduleGenerationErrors, [], "Successful required scheduler input reads should leave generation ready.");
+  assertEqual(result.serviceEligibilityReady, true, "A successful eligibility query must mark the admin editor safe to use.");
+  assertEqual(result.serviceEligibilityError, null, "A successful eligibility query must not retain an error.");
 });
 
 Deno.test("dashboard loading keeps optional-data warnings and empty fallbacks independent", async () => {
@@ -226,6 +259,25 @@ Deno.test("dashboard blocks Smart Scheduling when church-specific qualification 
 });
 
 
+
+Deno.test("dashboard disables auto scheduling when service-specific eligibility cannot be loaded", async () => {
+  const { loaders } = createLoaders({
+    loadServantLocationRoleServiceEligibilityRecords: async () => ({
+      data: null,
+      error: { message: "Service allow-lists unavailable" },
+    }),
+  });
+  const result = await loadDashboardData({ client: "test" }, "user-1", loaders, now);
+  assertEqual(
+    result.scheduleGenerationErrors.some(error => error.includes("Service allow-lists unavailable")),
+    true,
+    "A failed allow-list lookup must fail closed instead of silently permitting all services.",
+  );
+  assertEqual(result.serviceEligibilityReady, false,
+    "A failed eligibility query must disable service-rule editing.");
+  assertEqual(result.serviceEligibilityError, "Service allow-lists unavailable",
+    "The editor should display the eligibility read error rather than treating it as an empty rule set.");
+});
 Deno.test("admin dashboard skips the servant member-profile query and defers admin-only collections", async () => {
   const { loaders, calls } = createLoaders();
   const result = await loadDashboardData({ client: "test" }, "admin-1", loaders, now, true);
@@ -234,4 +286,106 @@ Deno.test("admin dashboard skips the servant member-profile query and defers adm
   assertSame(result.memberProfile, null, "Admin initial loads should not hydrate servant member-profile data.");
   assertEqual(result.auditLogs, [], "Audit history must stay deferred until the Audit tab is opened.");
   assertEqual(result.memberDirectory, [], "Directory data must stay deferred until Servant Information is opened.");
+});
+
+
+Deno.test("dashboard blocks service-rule editing when an eligibility query returns no rows payload without an error", async () => {
+  const { loaders } = createLoaders({
+    loadServantLocationRoleServiceEligibilityRecords: async () => ({
+      data: null,
+      error: null,
+    }),
+  });
+  const result = await loadDashboardData({ client: "test" }, "user-1", loaders, now);
+  assertEqual(result.serviceEligibilityReady, false,
+    "A malformed successful response must not be interpreted as an unrestricted empty rules table.");
+  assertEqual(result.serviceEligibilityError,
+    "Service-specific servant eligibility could not be verified. Refresh the workspace before editing these rules.",
+    "The editor should explain that rule state was not verified.");
+  assertEqual(Boolean(result.serviceEligibilityError && result.scheduleGenerationErrors.includes(result.serviceEligibilityError)),
+    true, "Smart Scheduling must also fail closed when the eligibility payload is malformed.");
+});
+
+
+Deno.test("servant refresh removes one-off names from effective recurring eligibility", async () => {
+  const client = {
+    from(table: string) {
+      if (table === "servants") {
+        return { select: () => ({ order: async () => ({ data: servants, error: null }) }) };
+      }
+      if (table === "servant_location_roles") {
+        return { select: async () => ({ data: [], error: null }) };
+      }
+      if (table === "servant_location_role_service_eligibility") {
+        return {
+          select: async () => ({
+            data: [
+              {
+                servant_id: "servant-1",
+                location_id: "location-1",
+                role: "FOH" as const,
+                allowed_service_names: ["Service 1", "Breakfast With God"],
+              },
+              {
+                servant_id: "servant-1",
+                location_id: "location-1",
+                role: "Monitor" as const,
+                allowed_service_names: ["Leader Community"],
+              },
+            ],
+            error: null,
+          }),
+        };
+      }
+      throw new Error("Unexpected servant refresh table: " + table);
+    },
+  };
+  const activeTemplates = [
+    { id: "template-1", location_id: "location-1", day_of_week: 0, service_name: "Service 1", start_time: "09:00", end_time: "10:00", active: true },
+    { id: "template-old", location_id: "location-1", day_of_week: 0, service_name: "Archived Service", start_time: "10:00", end_time: "11:00", active: false },
+  ];
+  const result = await loadServantRefreshData(client, locations, activeTemplates);
+  assertEqual(result.serviceEligibilityReady, true, "Verified template and rule reads should leave the editor ready.");
+  assertEqual(result.servants[0].service_eligibility_by_location_role, {
+    "location-1": { FOH: ["Service 1"] },
+  }, "The refresh must remove special-only names and inactive template names from the effective recurring allow-list.");
+});
+
+Deno.test("servant refresh reports unverified service eligibility instead of treating a failed read as unrestricted", async () => {
+  const serviceReadError = { message: "Service-specific eligibility read failed." };
+  const client = {
+    from(table: string) {
+      if (table === "servants") {
+        return {
+          select: () => ({
+            order: async () => ({ data: servants, error: null }),
+          }),
+        };
+      }
+      if (table === "servant_location_roles") {
+        return {
+          select: async () => ({
+            data: [{ servant_id: "servant-1", location_id: "location-1", role: "FOH" as const }],
+            error: null,
+          }),
+        };
+      }
+      if (table === "servant_location_role_service_eligibility") {
+        return {
+          select: async () => ({ data: null, error: serviceReadError }),
+        };
+      }
+      throw new Error("Unexpected servant refresh table: " + table);
+    },
+  };
+
+  const result = await loadServantRefreshData(client, locations);
+  assertEqual(result.serviceEligibilityReady, false,
+    "A failed targeted refresh must not mark saved service restrictions as verified.");
+  assertEqual(result.serviceEligibilityError, serviceReadError.message,
+    "The refresh must retain a useful read failure for the admin editor.");
+  assertEqual(result.qualificationError, serviceReadError.message,
+    "The refresh must signal the caller to pause scheduling with the useful read error.");
+  assertEqual(result.servants[0].service_eligibility_by_location_role, {},
+    "A failed lookup may return an empty in-memory placeholder only while readiness remains false.");
 });

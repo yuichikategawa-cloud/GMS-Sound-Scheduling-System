@@ -161,6 +161,99 @@ Deno.test("one eligible servant is shared across every sequential service in a s
   assertEqual(finalResult.ok, true, "The normal optimizer's hard-constraint validation must accept the shared team assignments.");
 });
 
+Deno.test("shared serving teams enforce exact service-role allow-lists across every grouped service", () => {
+  const slots = [
+    createSlot(alam.id, "2026-12-06", "Service 1", "07:00"),
+    createSlot(alam.id, "2026-12-06", "Service 2", "09:00"),
+  ];
+  const servants: Servant[] = [
+    {
+      ...createServant("service-one-only"),
+      service_eligibility_by_location_role: {
+        [alam.id]: { FOH: ["Service 1"], Monitor: ["Service 1"] },
+      },
+    },
+    {
+      ...createServant("service-two-only"),
+      service_eligibility_by_location_role: {
+        [alam.id]: { FOH: ["Service 2"], Monitor: ["Service 2"] },
+      },
+    },
+  ];
+  const optimizerInput: Omit<MonthlyAssignmentOptimizerInput, "slots"> = {
+    servants,
+    availability: [],
+    preferences: [],
+    schedules: [],
+    includeAssistant: false,
+  };
+  const baseline = optimizeMonthlyAssignments({ ...optimizerInput, slots });
+  if (!baseline.ok) throw new Error("Expected baseline optimization to produce a reviewable preview.");
+  const groups = buildMonthlyServingTeamGroups({
+    slots,
+    locations,
+    patternsByWeek: { "alam|1": "alam_three" },
+  });
+  const teamPlan = applyMonthlyServingTeamAssignments({ optimizerInput, slots, baseline, groups });
+
+  assertEqual(
+    teamPlan.slots.every(slot => slot.assignments.every(assignment => !assignment.preview_team)),
+    true,
+    "A team must not share a servant when no person is eligible for the role at every exact service in that team.",
+  );
+  assert(
+    teamPlan.warnings.some(warning => warning.includes("no single qualified and available servant")),
+    "The preview should explain that exact service restrictions prevent a shared team.",
+  );
+});
+
+Deno.test("a manual service-eligibility override is never extended by automatic team grouping", () => {
+  const slots = [
+    createSlot(alam.id, "2026-12-06", "Service 1", "07:00"),
+    createSlot(alam.id, "2026-12-06", "Service 2", "09:00"),
+  ];
+  const manuallySelected: Servant = {
+    ...createServant("manual-override"),
+    service_eligibility_by_location_role: {
+      [alam.id]: { FOH: ["Service 2"] },
+    },
+  };
+  slots[0].assignments.push({
+    role: "FOH",
+    servant_id: manuallySelected.id,
+    servant_name: manuallySelected.full_name,
+    confirmation_status: "pending",
+    preview_manual: true,
+    preview_service_eligibility_override: true,
+  });
+  const optimizerInput: Omit<MonthlyAssignmentOptimizerInput, "slots"> = {
+    servants: [manuallySelected],
+    availability: [],
+    preferences: [],
+    schedules: [],
+    includeAssistant: false,
+  };
+  const baseline = optimizeMonthlyAssignments({ ...optimizerInput, slots });
+  if (!baseline.ok) throw new Error("Expected a reviewable preview with the explicit manual override.");
+  const groups = buildMonthlyServingTeamGroups({
+    slots,
+    locations,
+    patternsByWeek: { "alam|1": "alam_three" },
+  });
+  const teamPlan = applyMonthlyServingTeamAssignments({ optimizerInput, slots, baseline, groups });
+  const serviceTwoFoh = teamPlan.slots[1].assignments.find(assignment => assignment.role === "FOH");
+
+  assertEqual(
+    serviceTwoFoh,
+    undefined,
+    "An override for Service 1 must not be propagated as a shared FOH assignment to Service 2.",
+  );
+  assert(
+    teamPlan.warnings.some(warning => warning.includes("applies to one assignment only")),
+    "The preview should explain why the manual override was not extended to the team.",
+  );
+});
+
 Deno.test("team grouping falls back to independent optimization when a shared servant is unavailable for one service", () => {
   const slots = [
     createSlot(alam.id, "2026-12-06", "Service 1", "07:00"),

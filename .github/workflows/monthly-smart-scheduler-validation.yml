@@ -42,6 +42,8 @@ on:
       - "tests/schedule/historicalRosterProfiles_test.ts"
       - "tests/schedule/schedulePersistence_test.ts"
       - "tests/servants/servantManagement_test.ts"
+      - "tests/servants/serviceEligibilityMigration_test.ts"
+      - "supabase/migrations/20261224134234_gms_servant_location_role_service_eligibility.sql"
       - "tests/availability/availabilityData_test.ts"
       - "tests/shared/formatters_test.ts"
       - "supabase/migrations/20261111113446_gms_monthly_schedule_plan_apply.sql"
@@ -89,6 +91,8 @@ jobs:
         run: deno test --no-lock tests/schedule/monthlyAssignmentOptimizer_test.ts
       - name: Test servant management and role qualification persistence
         run: deno test --no-lock tests/servants/servantManagement_test.ts
+      - name: Test service-specific eligibility migration guards
+        run: deno test --no-lock --allow-read=supabase/migrations tests/servants/serviceEligibilityMigration_test.ts
       - name: Run read-only December pilot against the inspected Staging snapshot
         run: deno test --no-lock tests/schedule/monthlyScheduleStagingPilot_test.ts
       - name: Test historical servant roster mapping
