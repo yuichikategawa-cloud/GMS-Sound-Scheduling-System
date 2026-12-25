@@ -1175,3 +1175,12 @@ This section supersedes the earlier statement above that representative write-mu
 - **Post-merge CI:** push-triggered Staging QA, Production branch validation, Vercel protected Preview OIDC smoke test and Phase 1 validation were launched on the merge SHA. At the time of this entry, these runs were still pending/in progress; their result must be recorded separately after completion.
 - **Release boundary:** no Preview deployment was requested or performed and no Production code, database, migration, configuration or deployment was changed. Preview deployment requires separate explicit owner approval.
 - **Source:** GitHub PR #354 merge result, live branch heads and branch listing, 2026-12-25.
+
+## 2026-12-25 — Post-merge CI passed for monthly availability index
+
+- **Exact develop commit:** `efd71f98045b046c682e78979a4b825d3f0dbd4e`.
+- **Push workflows all passed:** Staging QA validation (run 51824373235), Production branch validation (51824373265), Vercel protected Preview OIDC smoke test (51824373314), and Phase 1 validation with full test set (51824373289).
+- **Exact-SHA checks:** frontend, Deno, SQL staging, SQL regression source, protected Preview OIDC, Deno test set and build are all completed successfully and report the same merge SHA.
+- **Preview note:** the protected Preview OIDC check is a GitHub Actions smoke test only; it is not a Vercel Preview deployment and does not authorize or establish authenticated application QA.
+- **Release boundary:** `develop` is validated by push CI; `main` remains unchanged. No Preview or Production deployment has occurred.
+- **Source:** GitHub Actions push workflow results/check-runs for `efd71f98045b046c682e78979a4b825d3f0dbd4e`, 2026-12-25.
