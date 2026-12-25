@@ -1,5 +1,6 @@
--- GMS Serving Management System
--- Run the complete file in Supabase Dashboard > SQL Editor.
+-- GMS Serving Management System — historical core schema layer.
+-- This file is a foundation, not the complete current application schema.
+-- For a reproducible local installation, use ../scripts/replay-supabase-clean-db.sh.
 -- Uses Supabase Auth. Never put a service_role key in the frontend.
 
 create extension if not exists pgcrypto;
@@ -43,6 +44,7 @@ create table if not exists public.schedules (
   location_id uuid not null references public.locations(id) on delete restrict,
   service_name text not null,
   is_special boolean not null default false,
+  status text not null default 'published',
   start_time time not null,
   end_time time not null,
   created_at timestamptz not null default now(),
