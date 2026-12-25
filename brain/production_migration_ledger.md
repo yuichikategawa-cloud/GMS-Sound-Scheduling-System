@@ -72,3 +72,32 @@ The recorded SQL statement was retained in the migration ledger. No schema migra
 - Completed: main merge, Production migration 1, Production migration 2, canonical ledger verification, object/security/function verification.
 - Not completed: Production Vercel deployment and post-deployment smoke checks.
 - Required next approval: explicit owner approval for one intentional Production deployment tied to commit aafbced8c4e614407514bb78d6002f13ef5ccc49. Do not deploy based solely on migration approval.
+
+
+## 2026-12-25 — Production application deployment completed
+
+### Deployment identity
+
+- Owner approval: explicit approval for one intentional Production deployment, received 2026-12-25.
+- Repository: `yuichikategawa-cloud/GMS-Sound-Scheduling-System`.
+- Production branch and commit: `main` / `aafbced8c4e614407514bb78d6002f13ef5ccc49`.
+- Vercel project: `gms-sound-scheduling-system` (`prj_mKARDl6G5oR5jEF0x6P2tzQqAF9K`).
+- Deployment ID: `dpl_HURytgSPkhba5ZKCfr8rHU2Dp83D`.
+- Deployment URL: `https://gms-sound-scheduling-system-lx5i8liw0-mike-s6.vercel.app`.
+- Target/state: Production / READY.
+- Production aliases assigned: `gms-sound-scheduling-system.vercel.app`, `gms-sound-scheduling-system-mike-s6.vercel.app`, and `gms-sound-scheduling-system-git-main-mike-s6.vercel.app`.
+- Deployment count: zero records existed for the approved SHA immediately before the create call; exactly one READY Production deployment exists for the SHA after completion. No redeploy or second create call was made.
+- Git auto deployment remains disabled in `vercel.json`; no ongoing automatic deployment behavior was enabled.
+
+### Build and post-deployment verification
+
+- Exact-commit GitHub workflows: Production branch validation and Phase 1 validation with full test set both completed successfully on `aafbced8c4e614407514bb78d6002f13ef5ccc49`.
+- Vercel build: TypeScript compilation passed; Vite production build passed; 1,735 modules transformed.
+- Non-blocking build warnings: unknown npm `cache-dir` environment config; `esbuild@0.25.12` install-script allow-list notice; main minified JS chunk approximately 501.95 kB, above the 500 kB Vite warning threshold. No build failure.
+- Production alias root returned HTTP 200 with the expected GMS app title and root mount. `/manifest.webmanifest`, main JavaScript bundle, main CSS bundle, Monthly Smart Scheduler lazy chunk, and Servant Information Panel lazy chunk each returned HTTP 200.
+- Vercel runtime errors query found no runtime errors in the sampled 15-minute post-deployment window; no error/fatal runtime logs were returned for the deployment in that interval.
+- Verification boundary: the agent verified deployment identity, status, aliases, static app shell/assets, and Vercel runtime error reporting. It did not perform an authenticated interactive user session or mutate application data. The owner had previously completed authenticated QA on the Staging-backed release Preview; the 29 paths in the release manifest had identical Git blob SHAs between that Preview commit and the Production release commit.
+
+### Release status supersession
+
+This deployment record supersedes the earlier “Remaining release gate” entry above that stated Production deployment and post-deployment smoke checks were not completed. The database migrations and their verification remain recorded in the sections above; no migrations were rerun during application deployment.
