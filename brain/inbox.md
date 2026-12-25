@@ -66,3 +66,14 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Regression:** the full rollback-only monthly plan SQL test ran successfully on Staging with the new assertions active. No synthetic test servants, templates, or schedules remained afterwards; the existing eligibility rule row count was unchanged.
 - **Advisor follow-up:** RLS-initplan performance warning on the eligibility table read policy; separate remediation not included in the approved migration. Auth leaked-password protection also remains disabled.
 - **Next step:** Preview refresh and functional QA are still separate from this migration approval. PR #347 remains Draft and unmerged; Production remains untouched.
+
+
+## 2026-12-25 — Service-specific eligibility Production database rollout
+
+- Source: user approval to apply both Production migrations; exact main-based release PR #348; Supabase Production/Staging ledgers and post-migration SQL verification.
+- Code status: PR #348 merged into main at aafbced8c4e614407514bb78d6002f13ef5ccc49. Post-merge Production branch validation and Phase 1 CI passed on that exact commit.
+- Database status: both service-eligibility migrations applied and verified in Production; Staging and Production both record canonical versions 20261224134234 and 20261225020117. Full crosswalk and execution-time ledger reconciliation are in brain/production_migration_ledger.md.
+- Data API security: owner confirmed gms_internal and net are excluded from exposed schemas. The new eligibility table has RLS; only authenticated read is granted; authenticated direct write and anon read are denied. Private setter/public wrapper grants and monthly scheduling guards passed verification.
+- Production deployment: not performed. It remains a separate approval gate for one intentional deployment tied to the exact main commit above.
+- Current status: Production database rollout complete; Production application deployment pending owner authorization.
+- Next step: obtain separate explicit Production deployment approval, then deploy exactly once for aafbced8c4e614407514bb78d6002f13ef5ccc49 and perform focused post-deployment smoke verification.
