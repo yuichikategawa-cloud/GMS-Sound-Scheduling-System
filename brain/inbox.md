@@ -152,3 +152,10 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Post-merge checks:** Staging QA, Production branch validation, Vercel protected Preview OIDC smoke test and Phase 1 push validation were launched for the merge commit. Their then-current status was pending/in progress.
 - **Not performed:** no Preview deployment or Production change/deployment. Preview needs separate explicit owner approval.
 - **Next step:** verify push-triggered CI for exact develop SHA; then request the separate Preview deployment authorization before deploying or refreshing Preview.
+
+## 2026-12-25 — Post-merge develop CI complete for availability index
+
+- **Source:** GitHub Actions runs on exact develop commit `efd71f98045b046c682e78979a4b825d3f0dbd4e`.
+- **Result:** all push workflows passed: Staging QA (51824373235), Production branch validation (51824373265), protected Preview OIDC smoke test (51824373314), and Phase 1 full validation (51824373289). Exact-SHA frontend, Deno, SQL staging, source regression, Deno test and build checks passed.
+- **Boundary:** protected Preview OIDC is a CI smoke test, not an application Preview deployment. No Preview or Production deployment was performed.
+- **Next step:** get separate explicit approval for Preview deployment, deploy the exact validated `develop` SHA, and carry out authenticated QA plus a repeat Performance trace to measure the actual improvement.
