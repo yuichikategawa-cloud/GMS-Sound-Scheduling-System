@@ -94,3 +94,15 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Source:** owner confirmed after manual testing that Production login and workflow checks are okay.
 - **Status:** the Production application deployment and owner-reported interactive verification are complete.
 - **Next step:** none for this release. Do not create another deployment for the same release.
+
+## 2026-12-25 — Availability UI Production release completed
+
+- **Source:** owner-approved PR #352 merge and separate approval for one Production deployment.
+- **Release:** `main` commit `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`; Vercel deployment `dpl_6T7p7uC4E7GwLWsXdgW38b5xnPpy`, READY.
+- **Feature:** visible bulk availability preview rows and independent recurring-restriction pagination.
+- **CI:** all four required main-based candidate workflows passed on exact candidate head; post-merge Production branch validation and Phase 1 validation also passed on exact merge commit.
+- **Database:** no migrations or database changes.
+- **Preview policy:** `develop` remains the single standing Staging-backed Preview branch. No temporary release-branch Preview deployment or duplicated Staging variables were required.
+- **Post-deployment:** root, manifest, and app/Availability/pagination/major lazy-loaded JS/CSS assets returned HTTP 200; Vercel runtime-error scan clean in the sampled window.
+- **Human follow-up:** the owner may perform a focused Production UI check of bulk availability preview and recurring restriction pagination. No authenticated session was used by the agent.
+- **Status:** deployment complete. Do not create a second Production deployment for this release.
