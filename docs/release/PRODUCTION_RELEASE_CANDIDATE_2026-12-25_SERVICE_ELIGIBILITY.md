@@ -90,7 +90,7 @@ The Staging advisor scan reports an RLS initplan performance warning for the new
 ## Validation and deployment gates
 
 1. Run all required workflows on the exact candidate PR head. Reuse #347's green exact-head and post-merge CI only as source evidence; candidate CI must pass on its own SHA.
-2. Build a Preview from the exact release candidate SHA using branch-scoped Staging environment variables. The owner confirmed the merged `develop` Preview at `0d83a7b89360b91cf385c1897661ba173bca7a18`; that QA does not substitute for authenticated QA against this `main)-based release candidate because `main` and `develop` contain other deliberate application differences.
+2. Build a Preview from the exact release candidate SHA using branch-scoped Staging environment variables. The owner confirmed the merged `develop` Preview at `0d83a7b89360b91cf385c1897661ba173bca7a18`; that QA does not substitute for authenticated QA against this `main`-based release candidate because `main` and `develop` contain other deliberate application differences.
 3. Obtain explicit owner approval to merge this exact candidate to `main`.
 4. Obtain separate explicit approval for the two listed Production migrations, then apply one at a time with per-migration catalog/ACL/RLS/behavior checkpoints and stop-on-mismatch controls.
 5. Obtain separate explicit Production deployment approval for the exact approved commit. Deploy only one intentional Production deployment tied to that commit, then perform post-release smoke verification.
