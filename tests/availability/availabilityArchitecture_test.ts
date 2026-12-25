@@ -89,7 +89,7 @@ Deno.test("Availability overview presents date records, recurring restrictions, 
     workspace.includes("No recurring restrictions saved.") &&
     workspace.includes("No serving preferences saved."),
     "Each category must have its own accurate empty state.");
-  assert(workspace.includes("visibleRules.map(rule=>") && workspace.includes("visiblePreferences.map(rule=>"),
+  assert(workspace.includes("paginatedRecurringRules.map(rule=>") && workspace.includes("visiblePreferences.map(rule=>"),
     "Saved recurring restrictions and preferences must be rendered from their existing loaded data.");
   assert(styles.includes(".availability-overview-counts") &&
     styles.includes("@media (max-width: 600px)"),
@@ -224,3 +224,45 @@ Deno.test("bulk availability servant checkboxes keep a fixed non-shrinking mobil
     assert(inputRule.includes(dimension), "Mobile servant checkboxes must retain " + dimension + ".");
   }
 });
+
+Deno.test("Bulk availability preview renders every affected record as a visible row", async () => {
+  const [workspace, styles] = await Promise.all([
+    readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"),
+    readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
+  ]);
+  assert(workspace.includes('{previewRows.map((r,i)=><div key={i}>') &&
+    workspace.includes('fmtDate(r.service_date)') &&
+    workspace.includes('Confirm and save {previewRows.length} records'),
+    "Every generated person/date/status record must render directly in the preview with the existing confirmation action.");
+  assert(!workspace.includes("groupAvailabilityPreviewRows(previewRows)") &&
+    !workspace.includes('className="bulk-preview-group"'),
+    "The preview must not depend on collapsed detail groups that can hide generated rows.");
+  assert(styles.includes(".bulk-preview-list{") &&
+    styles.includes("max-height:min(42vh,320px)") &&
+    styles.includes("overflow-y:auto;") &&
+    styles.includes(".bulk-preview-list>div{"),
+    "The visible preview rows must use the scrollable, styled preview list.");
+});
+
+Deno.test("Recurring restrictions use independent pagination matching date-specific records", async () => {
+  const [workspace, styles] = await Promise.all([
+    readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"),
+    readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
+  ]);
+  assert(workspace.includes("const [recurringPage,setRecurringPage]=useState(1);") &&
+    workspace.includes("const recurringPageSize=10;") &&
+    workspace.includes("const recurringPageCount=Math.max(1,Math.ceil(visibleRules.length/recurringPageSize));") &&
+    workspace.includes("const paginatedRecurringRules=visibleRules.slice("),
+    "Recurring restrictions must page independently in groups of ten.");
+  assert(workspace.includes('label="Recurring restrictions pages"') &&
+    workspace.includes("page={currentRecurringPage}") &&
+    workspace.includes("pageCount={recurringPageCount}") &&
+    workspace.includes("paginatedRecurringRules.map(rule=>"),
+    "The recurring section must use the shared pagination controls and render only its current page.");
+  assert((workspace.match(/setRecurringPage\(1\)/g) ?? []).length === 3,
+    "Changing either overview filter or clearing filters must reset recurring pagination to the first page.");
+  assert(styles.includes(".availability-record-pagination") &&
+    styles.includes(":root[data-theme=\"dark\"] .availability-record-pagination"),
+    "Recurring pagination must reuse the existing responsive and dark-theme date-record pagination styling.");
+});
+
