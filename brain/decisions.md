@@ -106,3 +106,13 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Boundaries:** no Preview deploy/refresh, PR merge, Production migration, or Production deployment was performed. Each remains a separate approval gate.
 - **Follow-up note:** Supabase flagged an RLS-initplan performance warning on the existing eligibility table authenticated-read policy. Remediate separately; it was not changed by this migration.
 - **Source:** user approval and Supabase Staging verification, 2026-12-25.
+
+
+## 2026-12-25 — Durable Production migration ledger and canonical version alignment
+
+- Decision: keep a durable, append-only Production migration ledger in brain/production_migration_ledger.md, and update it after each approved Production migration.
+- Required record: repository migration filename and canonical version, source commit and file SHA, Staging and Production ledger versions/names, actual execution result, schema/security verification, and any migration-history reconciliation.
+- Verification rule: after using a migration tool, inspect the remote migration ledger. Do not infer that the repository version was recorded from a successful SQL application result.
+- Version mismatch rule: if a tool records an execution-time version rather than the canonical repository filename version, preserve that actual version in the audit record, verify the exact SQL is recorded, and reconcile only the exact matching ledger row with guarded uniqueness checks. Never rerun the schema migration solely to correct migration history. Stop on ambiguity or a pre-existing canonical version.
+- Approval boundary: approval to apply Production migrations does not approve a Production application deployment. The exact deployment commit and one intentional deployment still require separate explicit approval.
+- Source: user's explicit request to keep the Production migration ledger in the brain; verified Production migration execution and Supabase ledger reconciliation, 2026-12-25.
