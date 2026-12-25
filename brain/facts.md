@@ -1053,3 +1053,15 @@ This section supersedes the earlier statement above that representative write-mu
 - **Still not performed:** Staging-backed Preview deployment/refresh, Preview functional QA, merge to `develop`, Production migration, and Production deployment. These remain separate approval gates.
 - **Next step:** obtain/confirm the separate Preview deployment approval and perform end-to-end QA for recurring service restrictions and automatic special-service assignment before asking for PR merge approval.
 - **Source:** user approval; repository migration and rollback-only SQL test; Supabase Staging migration ledger, function definitions, post-rollback queries, and issues scan, 2026-12-25.
+
+
+## 2026-12-25 — Service-specific eligibility Production migrations completed
+
+- Status: confirmed from the exact merged release commit, Supabase Production/Staging migration ledgers, and post-migration database checks.
+- Code release: PR #348 squash-merged to main at aafbced8c4e614407514bb78d6002f13ef5ccc49. PR #347's feature had previously been merged to develop; the owner confirmed the release Preview was good.
+- Production migrations: 20261224134234_gms_servant_location_role_service_eligibility and 20261225020117_gms_recurring_only_service_eligibility both applied and verified. The exact cross-environment ledger, source file SHAs, and execution-time-to-canonical version reconciliation are recorded in brain/production_migration_ledger.md.
+- Production state: both projects are ACTIVE_HEALTHY; Production has both canonical migration versions. Eligibility table row count is 0; no rules were prepopulated.
+- Security/behavior: RLS and authenticated-read policy enabled; authenticated SELECT only on the table; authenticated direct write and anon read denied; setter RPC execute limited to authenticated; recurring-template allow-list and special/off-template exemption verified in the monthly-plan function.
+- Data API: owner confirmed gms_internal and net are excluded from Production's exposed schemas.
+- Not completed: Production application deployment. It still requires separate explicit approval for exactly one deployment tied to the main commit above.
+- Source: user migration approval; GitHub PR #348 and exact-commit CI; Supabase migration ledgers and read-only SQL checks, 2026-12-25.
