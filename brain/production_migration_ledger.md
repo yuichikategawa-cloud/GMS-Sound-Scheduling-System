@@ -1,0 +1,74 @@
+
+# Production Migration Ledger
+
+_Last updated: 2026-12-25 (Asia/Jakarta)_
+
+## Purpose and operating rules
+
+This file is the durable, append-only record of Production database migrations for GMS releases. Keep it alongside the agent brain so future work can verify what was applied without relying on chat history.
+
+- Record the repository migration filename/version, exact source commit, Staging version/name, Production version/name, execution result, verification evidence, and any ledger reconciliation.
+- Verify live remote migration ledgers after every migration. A successful SQL result alone does not prove the expected migration version was recorded.
+- The 14-digit version in the repository migration filename is the canonical version. Preserve the actual version returned by the tool as an audit note if it differs.
+- Never rerun a schema migration merely to correct migration history. If a connected tool assigns an execution-time version, verify the recorded SQL and reconcile only the matching ledger version using a guarded, single-row operation after owner authorization. Stop if the source row is ambiguous or the canonical version already exists.
+- Keep Production schema migration approval separate from Production application deployment approval.
+
+## 2026-12-25 — Service-specific servant role eligibility
+
+### Release identity
+
+- Feature PR: #347, merged into develop.
+- Production release PR: #348, squash-merged into main.
+- Production release commit: aafbced8c4e614407514bb78d6002f13ef5ccc49.
+- Production release manifest: docs/release/PRODUCTION_RELEASE_CANDIDATE_2026-12-25_SERVICE_ELIGIBILITY.md.
+- Production project: zqpmzvhudxprzdfijrtu.
+- Staging project: uurgomjrsvzfmcpsnitu.
+- Owner approval: explicit approval to apply both listed migrations to Production, received 2026-12-25.
+- Production deployment: not performed; remains a separate explicit approval gate.
+
+### Canonical migration crosswalk
+
+| Order | Repository migration | Source file SHA | Staging ledger version/name | Production ledger version/name | Result |
+|---:|---|---|---|---|---|
+| 1 | 20261224134234_gms_servant_location_role_service_eligibility.sql | f9af25bf082e118d902fb435b963262c6aef5926 | 20261224134234 / 20261224134234_gms_servant_location_role_service_eligibility | 20261224134234 / 20261224134234_gms_servant_location_role_service_eligibility | Applied and verified |
+| 2 | 20261225020117_gms_recurring_only_service_eligibility.sql | b85e3cc4b7e8d3100fe7598215fb1d14bd58cc73 | 20261225020117 / gms_recurring_only_service_eligibility | 20261225020117 / 20261225020117_gms_recurring_only_service_eligibility | Applied and verified |
+
+### Execution-time ledger reconciliation
+
+The connected Supabase apply_migration action assigned execution-time versions rather than the repository's canonical filename versions. The SQL was applied successfully and the exact rows were then reconciled in supabase_migrations.schema_migrations using guarded transactions that changed only the version field:
+
+| Migration | Temporary execution-time version | Final canonical version | Guard |
+|---|---|---|---|
+| Order 1 | 20261225052046 | 20261224134234 | Exactly one row matched both temporary version and migration name; canonical version was absent; exactly one row updated |
+| Order 2 | 20261225052940 | 20261225020117 | Exactly one row matched both temporary version and migration name; canonical version was absent; exactly one row updated |
+
+The recorded SQL statement was retained in the migration ledger. No schema migration was rerun or rolled back to fix either version mismatch. Final list_migrations output confirmed both canonical versions in Production. The Production latest migration after this release is 20261225020117. The pre-existing Production migration 20261224055714 was not replayed.
+
+### Production verification
+
+- Both Production and Staging reported ACTIVE_HEALTHY.
+- Eligibility table exists with primary key (servant_id, location_id, role), lookup index, RLS enabled, and the authenticated-read policy.
+- Table access: authenticated SELECT allowed; authenticated INSERT denied; anon SELECT denied.
+- Private setter is SECURITY DEFINER with an empty search path; public wrapper is SECURITY INVOKER. Execute is allowed to authenticated and denied to anon for both.
+- Monthly-plan function contains the service allow-list enforcement, recurring-template check, and special-service exclusion.
+- Setter validates only active recurring service templates.
+- Special/off-template services remain exempt from this saved recurring-service allow-list; other scheduling constraints remain in place.
+- Eligibility table row count is 0 after migration; no user-specific rules were inserted by the migrations.
+- Eligibility table has no triggers.
+- The owner confirmed the Production Data API exposed-schema list excludes both gms_internal and net.
+- Read-only Production baseline immediately before migration: 45 servants, 3 locations, 21 service templates, 129 schedules. No application schedule data was modified by these migrations.
+- Post-merge CI passed on the exact Production release commit; exact run IDs are recorded in the release audit and conversation.
+
+### Existing advisor findings — not introduced or changed by this release
+
+- Info: gms_internal.assignment_operation_context has RLS enabled with no policies.
+- Info: public.serving_push_queue has RLS enabled with no policies.
+- Warning: pg_net extension is installed in public.
+- Warning: leaked-password protection is disabled.
+- Staging previously reported an RLS-initplan performance warning on the eligibility table's authenticated-read policy. Any remediation is a separate scoped task and is not included in this release.
+
+### Remaining release gate
+
+- Completed: main merge, Production migration 1, Production migration 2, canonical ledger verification, object/security/function verification.
+- Not completed: Production Vercel deployment and post-deployment smoke checks.
+- Required next approval: explicit owner approval for one intentional Production deployment tied to commit aafbced8c4e614407514bb78d6002f13ef5ccc49. Do not deploy based solely on migration approval.
