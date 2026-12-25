@@ -143,3 +143,12 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Verification:** all four exact-head workflows passed at `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6`: Monthly Smart Scheduler validation (51823585216), Staging QA validation (51823585191), Production branch validation (51823585183), Phase 1 validation (51823585223).
 - **Current status:** implementation and automated CI complete. Draft PR #354 is open against `develop`, base SHA `267cb2e1acc337996683be4067528fbe9833b748`. Merge not approved/performed; no Preview deploy or Production change/deployment.
 - **Next step:** owner code review and explicit approval to merge into `develop`. Preview deployment remains separately gated.
+
+## 2026-12-25 — Availability index merged; post-merge CI and Preview approval remain
+
+- **Source:** owner merge approval and verified GitHub PR #354 merge.
+- **Merged:** PR #354 squash-merged into `develop` as `efd71f98045b046c682e78979a4b825d3f0dbd4e`. The original feature head `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6` passed all four pre-merge workflows.
+- **Branch state:** `develop` points to the merge commit; `main` remains unchanged; completed feature branch no longer appears in the live branch listing.
+- **Post-merge checks:** Staging QA, Production branch validation, Vercel protected Preview OIDC smoke test and Phase 1 push validation were launched for the merge commit. Their then-current status was pending/in progress.
+- **Not performed:** no Preview deployment or Production change/deployment. Preview needs separate explicit owner approval.
+- **Next step:** verify push-triggered CI for exact develop SHA; then request the separate Preview deployment authorization before deploying or refreshing Preview.
