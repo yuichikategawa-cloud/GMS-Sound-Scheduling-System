@@ -1166,3 +1166,12 @@ This section supersedes the earlier statement above that representative write-mu
 - **Scope:** 7 files changed (two CI workflow files, MonthlySmartScheduler component, monthly optimizer, monthly serving-team service, shared availability resolver, and focused availability equivalence tests). No database/migration, runtime setting, environment or Production change.
 - **Status boundary:** implementation is complete on the feature branch and required exact-head CI passed. PR #354 remains Draft/open and unmerged. Preview deployment, authenticated Preview QA, merge into `develop`, and Production release are not performed or authorized by this implementation approval.
 - **Source:** owner approval, PR #354 and exact-head GitHub Actions results, 2026-12-25.
+
+## 2026-12-25 — Monthly availability index merged into develop
+
+- **Owner approval:** user explicitly approved the merge of PR #354 into `develop`.
+- **Merge:** PR #354 was changed from Draft to ready and squash-merged successfully. Merge commit: `efd71f98045b046c682e78979a4b825d3f0dbd4e`. The PR's reviewed head was `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6`; its base was `267cb2e1acc337996683be4067528fbe9833b748`.
+- **Branch verification:** `develop` now points to `efd71f98045b046c682e78979a4b825d3f0dbd4e`. `main` remains at `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`. GitHub's branch listing no longer contains the completed feature branch `perf/monthly-availability-index-2026-12-25`.
+- **Post-merge CI:** push-triggered Staging QA, Production branch validation, Vercel protected Preview OIDC smoke test and Phase 1 validation were launched on the merge SHA. At the time of this entry, these runs were still pending/in progress; their result must be recorded separately after completion.
+- **Release boundary:** no Preview deployment was requested or performed and no Production code, database, migration, configuration or deployment was changed. Preview deployment requires separate explicit owner approval.
+- **Source:** GitHub PR #354 merge result, live branch heads and branch listing, 2026-12-25.
