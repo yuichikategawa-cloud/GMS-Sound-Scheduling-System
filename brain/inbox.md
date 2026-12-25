@@ -106,3 +106,14 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Post-deployment:** root, manifest, and app/Availability/pagination/major lazy-loaded JS/CSS assets returned HTTP 200; Vercel runtime-error scan clean in the sampled window.
 - **Human follow-up:** the owner may perform a focused Production UI check of bulk availability preview and recurring restriction pagination. No authenticated session was used by the agent.
 - **Status:** deployment complete. Do not create a second Production deployment for this release.
+
+## 2026-12-25 — Production monthly preview performance investigation
+
+- **User-confirmed environment:** Production. Do not profile only the `develop` Preview and present that as the Production result; Staging/Production data differs.
+- **Current production app SHA:** `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`.
+- **Finding:** the Generate button runs synchronous browser-side slot generation + baseline optimizer + shared-team grouping/application + optional second optimizer pass. It does not call AI or the database. Post-preview rendering also calculates manual candidate dropdowns.
+- **Data snapshot:** 129 schedules, 204 assignments, 45 servants (43 active), 20 active templates, 3 locations, 285 explicit availability rows, 28 recurring rules, 0 active preferences and 0 pending requests (read-only Production aggregate query, 2026-12-25).
+- **Unproven bottleneck candidates:** repeated constrained-first candidate rescans; repeated commitment/availability/preference scans; repeated workload scoring; a second optimizer pass after team seeding; manual-candidate option precomputation after preview; all-schedule/all-assignment dashboard load as future scale risk. These are hypotheses until timed.
+- **Next step:** measure stage-by-stage wall-clock time and input sizes on Production-sized inputs before changing code. Keep metrics aggregate/count-based; avoid logging servant names or personal availability details.
+- **No code/rule/data/config/deployment changes were made.**
+- **Approval boundary:** implementation is not approved. Present the timing evidence and a rule-preserving implementation plan for explicit owner approval before changing the optimizer or UI.
