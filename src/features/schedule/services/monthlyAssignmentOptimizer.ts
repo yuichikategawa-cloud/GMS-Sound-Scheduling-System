@@ -1072,9 +1072,10 @@ export function optimizeMonthlyAssignments(
           month,
         ),
       }))
-      .sort((first, second) =>
-        first.score - second.score || first.servant.id.localeCompare(second.servant.id)
-      )[0].servant;
+      .sort((first, second) => {
+        if (first.score !== second.score) return first.score - second.score;
+        return first.servant.id.localeCompare(second.servant.id);
+      })[0].servant;
 
     const commitment: AssignmentCommitment = {
       slot_key: chosen.position.slot.key,
