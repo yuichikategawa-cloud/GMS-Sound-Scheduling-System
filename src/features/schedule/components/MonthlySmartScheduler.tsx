@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ChevronDown, Clock3, Info, WandSparkles } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
+import { buildAvailabilityStatusIndex } from "../../../shared/scheduling/availabilityStatus.ts";
 import type { Location, Role, ScheduleView, Servant, ServiceTemplate } from "../../../types";
 import type { AvailabilityRecord, ServingPreferenceRecord, ServingRequestRecord } from "../../../shared/contracts/scheduling.ts";
 import { buildMonthlyScheduleSlots } from "../services/monthlyScheduleGeneration";
@@ -450,6 +451,7 @@ export default function MonthlySmartScheduler({
   const candidateOptionsByRole = useMemo(() => {
     const map = new Map<string, Servant[]>();
     if (!preview) return map;
+    const availabilityIndex = buildAvailabilityStatusIndex(availability);
     const preexistingConflictKeys = new Set(
       preview.result.unfilledPositions
         .filter((position) => position.reason === "preexisting_conflict")
@@ -472,7 +474,7 @@ export default function MonthlySmartScheduler({
           autoAssignmentExcludedServantIds: historicalRoster.autoAssignmentExcludedServantIds,
           includeAssistant,
           dataErrors: inputErrors,
-        }, slot, role));
+        }, slot, role, availabilityIndex));
       }
     }
     return map;
