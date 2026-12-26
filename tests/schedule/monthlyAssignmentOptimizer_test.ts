@@ -1196,3 +1196,102 @@ Deno.test("monthly soft limit warns on the fourth unique day including later dat
     throw new Error("Expected a warning showing four unique December serving days against a limit of two.");
   }
 });
+
+function createIncrementalCandidateRecalculationBaselineInput(): MonthlyAssignmentOptimizerInput {
+  const sequenceServant = createServant("sequence-servant");
+  const workloadServant: Servant = {
+    ...createServant("workload-servant"),
+    monthly_serving_day_soft_limit: 1,
+  };
+  const monitorTwo: Servant = {
+    ...createServant("monitor-two"),
+    qualified_roles: ["Monitor"] as Role[],
+  };
+  const monitorFour: Servant = {
+    ...createServant("monitor-four"),
+    qualified_roles: ["Monitor"] as Role[],
+  };
+
+  const serviceTwo = createSlot(
+    "2026-11-08",
+    "Holiday Service - Service 2",
+    "09:00",
+    "11:00",
+    [{ role: "Monitor", servant_id: monitorTwo.id }],
+  );
+  serviceTwo.assignments[0].preview_team = true;
+
+  const serviceFour = createSlot(
+    "2026-11-08",
+    "Holiday Service - Service 4",
+    "13:00",
+    "15:00",
+    [{ role: "Monitor", servant_id: monitorFour.id }],
+  );
+
+  const pendingService = createSlot(
+    "2026-11-22",
+    "Holiday Service - Service 6",
+    "09:00",
+    "11:00",
+  );
+  pendingService.blocked_reason = "pending_request";
+
+  const sequenceOne = createSchedule(
+    "baseline-sequence-one",
+    "2026-11-08",
+    "loc-as",
+    "Holiday Service - Service 1",
+    "07:00",
+    "09:00",
+    [{ role: "FOH", servant_id: sequenceServant.id }],
+  );
+  const sequenceThree = createSchedule(
+    "baseline-sequence-three",
+    "2026-11-08",
+    "loc-as",
+    "Holiday Service - Service 3",
+    "11:00",
+    "13:00",
+    [{ role: "FOH", servant_id: sequenceServant.id }],
+  );
+  const workloadSchedules = ["01", "02", "03", "04", "05"].map((day, index) =>
+    createSchedule(
+      "baseline-workload-" + index,
+      "2026-11-" + day,
+      "loc-as",
+      "Legacy Service " + (index + 1),
+      "08:00",
+      "10:00",
+      [{ role: "FOH", servant_id: workloadServant.id }],
+    )
+  );
+
+  const input = baseInput(
+    [serviceTwo, serviceFour, pendingService],
+    [sequenceServant, workloadServant, monitorTwo, monitorFour],
+  );
+  input.schedules = [sequenceOne, sequenceThree, ...workloadSchedules];
+  input.availability = [
+    {
+      servant_id: workloadServant.id,
+      service_date: "2026-11-08",
+      status: "unavailable",
+      is_recurring: true,
+      service_scope_mode: "only",
+      service_names: ["Holiday Service - Service 2"],
+    },
+    {
+      servant_id: monitorTwo.id,
+      service_date: "2026-11-08",
+      status: "prefer_not",
+    },
+  ];
+  return input;
+}
+
+Deno.test("monthly optimizer captures the pre-optimization full-result baseline", () => {
+  const result = optimizeMonthlyAssignments(createIncrementalCandidateRecalculationBaselineInput());
+  if (!result.ok) throw new Error("Expected the baseline fixture to produce a reviewable result.");
+  console.log("MONTHLY_OPTIMIZER_INCREMENTAL_BASELINE=" + JSON.stringify(result));
+});
