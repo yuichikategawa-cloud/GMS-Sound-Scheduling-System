@@ -42,7 +42,7 @@ Deno.test("Schedule feature owns its workspace, actions, and presentation module
   assert(sources[3].includes("setSelected(listedUpcoming.map(s=>s.id))") &&
     sources[3].includes("const services=listedUpcoming.filter(s=>s.location_id===group.id)") &&
     sources[3].includes("current+60") &&
-    sources[3].includes("Showing {listedUpcoming.length} of {upcoming.length} upcoming services."),
+    sources[3].includes("Showing {listedUpcoming.length} of {filteredUpcoming.length}"),
     "Bulk Assignment Center must expose incremental pagination and keep row selection aligned with the visible service set.");
   assert(sources[6].includes("admin_publish_schedules_grouped") && sources[6].includes("admin_bulk_assignments_grouped"),
     "Schedule persistence must keep the existing admin publication and bulk-assignment RPC contracts.");
@@ -401,8 +401,9 @@ Deno.test("My Next panel church rail and mobile title hierarchy remain explicit"
 Deno.test("Manual Assignment servant search finds saved and staged assignments across all roles", () => {
   const schedules = [
     { id: "foh-service", assignments: [{ role: "FOH", servant_id: "david" }] },
-    { id: "monitor-service", assignments: [{ role: "Monitor", servant_id: "other" }] },
+    { id: "monitor-service", assignments: [{ role: "Monitor", servant_id: "david" }] },
     { id: "assistant-service", assignments: [{ role: "Assistant", servant_id: "david" }] },
+    { id: "other-service", assignments: [{ role: "Monitor", servant_id: "other" }] },
     { id: "staged-service", assignments: [{ role: "FOH", servant_id: "other" }] },
   ];
   const servants = [
@@ -411,7 +412,7 @@ Deno.test("Manual Assignment servant search finds saved and staged assignments a
   ];
   const draft = { "staged-service": { FOH: "david" } };
   const matches = filterManualAssignmentSchedulesByServantName(schedules, servants, draft, "  dAvId LiF  ");
-  assert(matches.map(schedule => schedule.id).join(",") === "foh-service,assistant-service,staged-service",
+  assert(matches.map(schedule => schedule.id).join(",") === "foh-service,monitor-service,assistant-service,staged-service",
     "Search must match case-insensitively across FOH, Monitor and Assistant and use the staged value when edited.");
   assert(filterManualAssignmentSchedulesByServantName(schedules, servants, draft, "").length === schedules.length,
     "An empty search must preserve the complete upcoming service list.");
@@ -419,7 +420,14 @@ Deno.test("Manual Assignment servant search finds saved and staged assignments a
     "A non-matching servant name must return no services.");
 });
 
-Deno.test("Manual Assignment row save treats only the service-eligibility override warning as non-blocking", () => {
+Deno.test("Manual Assignment row save treats only the service-eligibility override warning as non-blocking", async () => {
+  const panels = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url));
+  const start = panels.indexOf("const handleRowSave=async(schedule:ScheduleView)=>{");
+  const end = panels.indexOf("const handleRowPublish=", start);
+  const handler = panels.slice(start, end);
+  assert(handler.includes("requiresManualAssignmentWarningAcknowledgement(caution)") &&
+    handler.includes("if(blocking.length||(requiresAcknowledgement&&!acceptWorkload))"),
+    "The row Save handler must bypass review only for the assignment-scoped service warning while retaining hard blockers and acknowledgement for other warnings.");
   assert(!requiresManualAssignmentWarningAcknowledgement([MANUAL_SERVICE_ELIGIBILITY_OVERRIDE_WARNING]),
     "The assignment-scoped saved-service eligibility override alone must permit direct row Save.");
   assert(requiresManualAssignmentWarningAcknowledgement(["Prefers not to serve on this date"]),
