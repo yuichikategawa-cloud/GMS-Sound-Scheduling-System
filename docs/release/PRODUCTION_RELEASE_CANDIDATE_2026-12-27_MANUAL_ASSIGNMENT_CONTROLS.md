@@ -47,7 +47,7 @@ No other `develop`-only paths are imported. The main-only Production migration h
 - PR #357 exact develop head `64fb90a9e31e2ae1eac006e2ef048991947c3650` passed all five required PR workflows: Phase 1 full validation, Staging QA, Production branch validation, Monthly Smart Scheduler validation, and Modularity visual guardrails.
 - Post-merge checks passed on the exact `develop` merge commit: Phase 1 full validation (Deno/frontend/rollback-only Staging SQL), Staging QA, Production branch validation, and protected Preview OIDC smoke test.
 - Preview build is READY; homepage, manifest, main assets, Schedule workspace assets, and the lazy-loaded `ScheduleManagementPanels` bundle returned HTTP 200. The deployed JavaScript contains the servant search label and assignment-only override warning; the CSS bundle contains search and mobile styles.
-- Authenticated interactive QA: owner has been asked to exercise direct save, retained warnings/hard blockers, David Lifen search, results beyond 60 rows, and mobile layout. No itemized authenticated QA result is recorded in this manifest yet; this remains a release gate before Production merge approval.
+- Authenticated interactive QA: **owner-confirmed pass on 2026-12-27 (Asia/Jakarta)** for all six Preview checks: direct row Save when service eligibility is the only warning; acknowledgement for additional warnings; hard blockers remain enforced; David Lifen search across all three roles; results beyond the first 60 services; and usable mobile layout. This is owner-reported human QA, not independently reproduced by the agent.
 - Candidate-specific GitHub checks must pass on the exact candidate head before merge review.
 
 ## Recovery and rollout
