@@ -428,7 +428,7 @@
 
 .bulk-matrix th:last-child{background:#f8f9fc}
 
-@media(max-width:760px){.bulk-matrix-toolbar{gap:10px;align-items:stretch}.bulk-matrix-heading-copy small{max-width:55ch}.bulk-matrix-toolbar-actions{width:100%;justify-content:stretch}.bulk-matrix-search{flex-basis:100%;min-width:100%;max-width:none}.bulk-matrix-selection-actions{width:100%;justify-content:flex-start}}
+@media(max-width:760px){.bulk-matrix-toolbar{gap:10px;align-items:stretch;flex-direction:column}.bulk-matrix-heading-copy small{max-width:55ch}.bulk-matrix-toolbar-actions{width:100%;justify-content:flex-start}.bulk-matrix-search{flex-basis:100%;min-width:100%;max-width:none}.bulk-matrix-selection-actions{width:100%;justify-content:flex-start}}
 
 .bulk-assignment-cell > select{
   width: 100%;
