@@ -1196,3 +1196,254 @@ Deno.test("monthly soft limit warns on the fourth unique day including later dat
     throw new Error("Expected a warning showing four unique December serving days against a limit of two.");
   }
 });
+
+function createIncrementalCandidateRecalculationBaselineInput(): MonthlyAssignmentOptimizerInput {
+  const sequenceServant = createServant("sequence-servant");
+  const workloadServant: Servant = {
+    ...createServant("workload-servant"),
+    monthly_serving_day_soft_limit: 1,
+  };
+  const monitorTwo: Servant = {
+    ...createServant("monitor-two"),
+    qualified_roles: ["Monitor"] as Role[],
+  };
+  const monitorFour: Servant = {
+    ...createServant("monitor-four"),
+    qualified_roles: ["Monitor"] as Role[],
+  };
+
+  const serviceTwo = createSlot(
+    "2026-11-08",
+    "Holiday Service - Service 2",
+    "09:00",
+    "11:00",
+    [{ role: "Monitor", servant_id: monitorTwo.id }],
+  );
+  serviceTwo.assignments[0].preview_team = true;
+
+  const serviceFour = createSlot(
+    "2026-11-08",
+    "Holiday Service - Service 4",
+    "13:00",
+    "15:00",
+    [{ role: "Monitor", servant_id: monitorFour.id }],
+  );
+
+  const pendingService = createSlot(
+    "2026-11-22",
+    "Holiday Service - Service 6",
+    "09:00",
+    "11:00",
+  );
+  pendingService.blocked_reason = "pending_request";
+
+  const sequenceOne = createSchedule(
+    "baseline-sequence-one",
+    "2026-11-08",
+    "loc-as",
+    "Holiday Service - Service 1",
+    "07:00",
+    "09:00",
+    [{ role: "FOH", servant_id: sequenceServant.id }],
+  );
+  const sequenceThree = createSchedule(
+    "baseline-sequence-three",
+    "2026-11-08",
+    "loc-as",
+    "Holiday Service - Service 3",
+    "11:00",
+    "13:00",
+    [{ role: "FOH", servant_id: sequenceServant.id }],
+  );
+  const workloadSchedules = ["01", "02", "03", "04", "05"].map((day, index) =>
+    createSchedule(
+      "baseline-workload-" + index,
+      "2026-11-" + day,
+      "loc-as",
+      "Legacy Service " + (index + 1),
+      "08:00",
+      "10:00",
+      [{ role: "FOH", servant_id: workloadServant.id }],
+    )
+  );
+
+  const input = baseInput(
+    [serviceTwo, serviceFour, pendingService],
+    [sequenceServant, workloadServant, monitorTwo, monitorFour],
+  );
+  input.schedules = [sequenceOne, sequenceThree, ...workloadSchedules];
+  input.availability = [
+    {
+      servant_id: workloadServant.id,
+      service_date: "2026-11-08",
+      status: "unavailable",
+      is_recurring: true,
+      service_scope_mode: "only",
+      service_names: ["Holiday Service - Service 2"],
+    },
+    {
+      servant_id: monitorTwo.id,
+      service_date: "2026-11-08",
+      status: "prefer_not",
+    },
+  ];
+  return input;
+}
+
+Deno.test("monthly optimizer captures the pre-optimization full-result baseline", () => {
+  const result = optimizeMonthlyAssignments(createIncrementalCandidateRecalculationBaselineInput());
+  if (!result.ok) throw new Error("Expected the baseline fixture to produce a reviewable result.");
+  assertEqual(result, {
+    ok: true,
+    assignments: [
+      {
+        schedule_key: "2026-11-08|loc-as|Holiday Service - Service 2",
+        schedule_id: null,
+        service_date: "2026-11-08",
+        location_id: "loc-as",
+        service_name: "Holiday Service - Service 2",
+        start_time: "09:00",
+        end_time: "11:00",
+        role: "Monitor",
+        servant_id: "monitor-two",
+        servant_name: "MONITOR-TWO",
+        preview_team: true,
+      },
+      {
+        schedule_key: "2026-11-08|loc-as|Holiday Service - Service 2",
+        schedule_id: null,
+        service_date: "2026-11-08",
+        location_id: "loc-as",
+        service_name: "Holiday Service - Service 2",
+        start_time: "09:00",
+        end_time: "11:00",
+        role: "FOH",
+        servant_id: "sequence-servant",
+        servant_name: "SEQUENCE-SERVANT",
+      },
+      {
+        schedule_key: "2026-11-08|loc-as|Holiday Service - Service 4",
+        schedule_id: null,
+        service_date: "2026-11-08",
+        location_id: "loc-as",
+        service_name: "Holiday Service - Service 4",
+        start_time: "13:00",
+        end_time: "15:00",
+        role: "FOH",
+        servant_id: "sequence-servant",
+        servant_name: "SEQUENCE-SERVANT",
+      },
+    ],
+    unfilledPositions: [
+      {
+        schedule_key: "2026-11-22|loc-as|Holiday Service - Service 6",
+        schedule_id: null,
+        service_date: "2026-11-22",
+        location_id: "loc-as",
+        service_name: "Holiday Service - Service 6",
+        role: "FOH",
+        required: true,
+        reason: "pending_request",
+        blocked_candidate_count: 0,
+      },
+      {
+        schedule_key: "2026-11-22|loc-as|Holiday Service - Service 6",
+        schedule_id: null,
+        service_date: "2026-11-22",
+        location_id: "loc-as",
+        service_name: "Holiday Service - Service 6",
+        role: "Monitor",
+        required: true,
+        reason: "pending_request",
+        blocked_candidate_count: 0,
+      },
+    ],
+    workloads: [
+      {
+        servant_id: "workload-servant",
+        servant_name: "WORKLOAD-SERVANT",
+        existing_assignments: 5,
+        generated_assignments: 0,
+        total_assignments: 5,
+        serving_days: 5,
+        eligible_opportunities: 6,
+        utilization: 0.8333333333333334,
+        monthly_serving_day_soft_limit: 1,
+        recent_60_day_assignments: 0,
+        recent_60_day_days: 0,
+        historical_assignments: 0,
+        historical_serving_days: 0,
+        role_counts: { FOH: 5, Monitor: 0, Assistant: 0 },
+        prefer_not_assignments: 0,
+      },
+      {
+        servant_id: "sequence-servant",
+        servant_name: "SEQUENCE-SERVANT",
+        existing_assignments: 2,
+        generated_assignments: 2,
+        total_assignments: 4,
+        serving_days: 1,
+        eligible_opportunities: 3,
+        utilization: 1.3333333333333333,
+        monthly_serving_day_soft_limit: null,
+        recent_60_day_assignments: 0,
+        recent_60_day_days: 0,
+        historical_assignments: 0,
+        historical_serving_days: 0,
+        role_counts: { FOH: 4, Monitor: 0, Assistant: 0 },
+        prefer_not_assignments: 0,
+      },
+      {
+        servant_id: "monitor-four",
+        servant_name: "MONITOR-FOUR",
+        existing_assignments: 1,
+        generated_assignments: 0,
+        total_assignments: 1,
+        serving_days: 1,
+        eligible_opportunities: 1,
+        utilization: 1,
+        monthly_serving_day_soft_limit: null,
+        recent_60_day_assignments: 0,
+        recent_60_day_days: 0,
+        historical_assignments: 0,
+        historical_serving_days: 0,
+        role_counts: { FOH: 0, Monitor: 1, Assistant: 0 },
+        prefer_not_assignments: 0,
+      },
+      {
+        servant_id: "monitor-two",
+        servant_name: "MONITOR-TWO",
+        existing_assignments: 0,
+        generated_assignments: 1,
+        total_assignments: 1,
+        serving_days: 1,
+        eligible_opportunities: 1,
+        utilization: 1,
+        monthly_serving_day_soft_limit: null,
+        recent_60_day_assignments: 0,
+        recent_60_day_days: 0,
+        historical_assignments: 0,
+        historical_serving_days: 0,
+        role_counts: { FOH: 0, Monitor: 1, Assistant: 0 },
+        prefer_not_assignments: 1,
+      },
+    ],
+    warnings: [
+      "WORKLOAD-SERVANT is assigned on 5 unique days in November 2026, exceeding the admin soft limit of 1. This is a warning only and does not block assignments.",
+    ],
+    preferNotWarnings: [
+      "MONITOR-TWO prefers not to serve on 2026-11-08 (Holiday Service - Service 2).",
+    ],
+    lockedAssignmentCount: 1,
+    generatedAssignmentCount: 3,
+    requiredPositionCount: 6,
+    filledRequiredPositionCount: 4,
+    unfilledRequiredPositionCount: 2,
+    generatedAssistantCount: 0,
+    unfilledOptionalAssistantCount: 0,
+    skippedServiceCount: 1,
+    frozenScheduleKeys: ["2026-11-22|loc-as|Holiday Service - Service 6"],
+    declinedAssignmentCount: 0,
+  }, "The complete optimizer result must stay identical to the pre-optimization baseline.");
+
+});
