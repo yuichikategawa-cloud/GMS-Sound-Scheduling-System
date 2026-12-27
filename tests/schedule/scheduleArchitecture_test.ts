@@ -1,5 +1,11 @@
 /// <reference lib="deno.ns" />
 
+import {
+  filterManualAssignmentSchedulesByServantName,
+  MANUAL_SERVICE_ELIGIBILITY_OVERRIDE_WARNING,
+  requiresManualAssignmentWarningAcknowledgement,
+} from "../../src/features/schedule/services/manualAssignmentFilters.ts";
+
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
@@ -28,8 +34,12 @@ Deno.test("Schedule feature owns its workspace, actions, and presentation module
       paths[index] + " must not depend on the App composition root.");
   }
 
-  assert(sources[3].includes("const listedUpcoming = upcoming.slice(0, visibleLimit);") &&
-    sources[3].includes("setSelected(listedUpcoming.map(s=>s.id))") &&
+  assert(sources[3].includes("const filteredUpcoming = filterManualAssignmentSchedulesByServantName(upcoming,servants,draft,servantSearch);") &&
+    sources[3].includes("const listedUpcoming = filteredUpcoming.slice(0, visibleLimit);") &&
+    sources[3].includes("Search assigned servant") &&
+    sources[3].includes("filteredUpcoming.length,current+60"),
+    "Manual servant search must filter the complete upcoming list before pagination.");
+  assert(sources[3].includes("setSelected(listedUpcoming.map(s=>s.id))") &&
     sources[3].includes("const services=listedUpcoming.filter(s=>s.location_id===group.id)") &&
     sources[3].includes("current+60") &&
     sources[3].includes("Showing {listedUpcoming.length} of {upcoming.length} upcoming services."),
@@ -385,4 +395,37 @@ Deno.test("My Next panel church rail and mobile title hierarchy remain explicit"
     panelCss.includes(".my-next-date{font-size:22px!important"),
     "My Next panel must retain its church identity rail and mobile heading/date hierarchy.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card'), "My Next surface remains in the Personal Schedule theme stylesheet.");
+});
+
+
+Deno.test("Manual Assignment servant search finds saved and staged assignments across all roles", () => {
+  const schedules = [
+    { id: "foh-service", assignments: [{ role: "FOH", servant_id: "david" }] },
+    { id: "monitor-service", assignments: [{ role: "Monitor", servant_id: "other" }] },
+    { id: "assistant-service", assignments: [{ role: "Assistant", servant_id: "david" }] },
+    { id: "staged-service", assignments: [{ role: "FOH", servant_id: "other" }] },
+  ];
+  const servants = [
+    { id: "david", full_name: "David Lifen" },
+    { id: "other", full_name: "Meidy Safitri" },
+  ];
+  const draft = { "staged-service": { FOH: "david" } };
+  const matches = filterManualAssignmentSchedulesByServantName(schedules, servants, draft, "  dAvId LiF  ");
+  assert(matches.map(schedule => schedule.id).join(",") === "foh-service,assistant-service,staged-service",
+    "Search must match case-insensitively across FOH, Monitor and Assistant and use the staged value when edited.");
+  assert(filterManualAssignmentSchedulesByServantName(schedules, servants, draft, "").length === schedules.length,
+    "An empty search must preserve the complete upcoming service list.");
+  assert(filterManualAssignmentSchedulesByServantName(schedules, servants, draft, "not a servant").length === 0,
+    "A non-matching servant name must return no services.");
+});
+
+Deno.test("Manual Assignment row save treats only the service-eligibility override warning as non-blocking", () => {
+  assert(!requiresManualAssignmentWarningAcknowledgement([MANUAL_SERVICE_ELIGIBILITY_OVERRIDE_WARNING]),
+    "The assignment-scoped saved-service eligibility override alone must permit direct row Save.");
+  assert(requiresManualAssignmentWarningAcknowledgement(["Prefers not to serve on this date"]),
+    "Other warnings must continue to require the existing review acknowledgement.");
+  assert(requiresManualAssignmentWarningAcknowledgement([
+    MANUAL_SERVICE_ELIGIBILITY_OVERRIDE_WARNING,
+    "High workload: 6 serving days in the previous 30 days",
+  ]), "The service override must not bypass acknowledgement for an additional workload warning.");
 });
