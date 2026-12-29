@@ -329,12 +329,13 @@ Deno.test("Schedule calendar filters reset when the authenticated account or rol
 });
 
 Deno.test("Servant-facing mobile schedule typography is prominent and readable", async () => {
-  const [styles, roleTypography, upcomingTypography, nextServiceStyles, myDaysStyles] = await Promise.all([
+  const [styles, roleTypography, upcomingTypography, nextServiceStyles, myDaysStyles, tokens] = await Promise.all([
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-DailyServiceRoleTypography.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-MyNextServiceCards.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalMyDaysCardResponsive.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/styles/tokens.css", import.meta.url)),
   ]);
 
   assert(styles.includes("@media(max-width:600px)") &&
@@ -343,7 +344,8 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
     nextServiceStyles.includes(".my-next-service>b{font-size:19px!important") &&
     upcomingTypography.includes(".my-upcoming-info b{font-size:18px!important") &&
     upcomingTypography.includes(".my-upcoming-info span,.my-upcoming-info small{font-size:14px!important") &&
-    roleTypography.includes(".daily-service-role>b{font-size:15px!important"),
+    tokens.includes("--type-role-title-compact: 15px") &&
+    roleTypography.includes(".daily-service-role>b{font-size:var(--type-role-title-compact);line-height:1.4"),
     "Mobile servant schedule summaries, upcoming assignments, and calendar assignee names must use the larger phone typography.");
 });
 
