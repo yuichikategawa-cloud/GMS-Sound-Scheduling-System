@@ -220,7 +220,7 @@ Deno.test("CSS structure scanner ignores braces inside comments and strings", ()
 
 
 Deno.test("GMS typography stays on the shared font families and heading scale", async () => {
-  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests, availability, servants] = await Promise.all([
+  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests, availability, servants, offline] = await Promise.all([
     Deno.readTextFile("src/styles/tokens.css"),
     Deno.readTextFile("src/styles/base.css"),
     Deno.readTextFile("src/styles/shared-components.css"),
@@ -232,6 +232,7 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
     Deno.readTextFile("src/features/requests/components/RequestsInbox.css"),
     Deno.readTextFile("src/features/availability/components/AvailabilityWorkspace.css"),
     Deno.readTextFile("src/features/servants/components/ServantInformationPanel.css"),
+    Deno.readTextFile("public/offline.html"),
   ]);
 
   for (const token of [
@@ -257,6 +258,8 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
   assert(availability.includes(".availability-overview-heading h2{margin:0 0 4px;font-size:var(--type-panel-title)"), "Availability overview heading must use the panel-title token.");
   assert(availability.includes(".availability-form-panel h3{font-size:var(--type-section-title)"), "Availability form section headings must use the section-title token.");
   assert(servants.includes(".servant-directory-heading h3{margin:0 0 5px;font-size:var(--type-section-title)}"), "Servant directory section headings must use the section-title token.");
+  assert(availability.includes("font-size:var(--type-button)") && availability.includes("font-size:var(--type-compact)"), "Availability mode and quick-navigation controls must use the shared control type scale.");
+  assert(offline.includes('font-family:"DM Sans",system-ui') && offline.includes('font-family:Manrope,"DM Sans",system-ui') && !offline.includes("font-family:Inter"), "The standalone offline screen must retain the GMS typeface stack.");
 
   const cssFiles = await collectCssFiles("src");
   const unexpectedFamilies: string[] = [];
@@ -294,6 +297,7 @@ Deno.test("GMS motion primitives share easing and honor reduced-motion preferenc
   assert(tokens.includes("--motion-duration-fast: 140ms"), "Shared fast-motion duration token is missing.");
   assert(tokens.includes("--motion-duration-panel: 180ms"), "Shared panel-motion duration token is missing.");
   assert(tokens.includes("--motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1)"), "Shared easing token is missing.");
+  assert(shared.includes("var(--motion-ease-standard)") && scheduleTabs.includes("var(--motion-ease-standard)"), "Shared buttons and Schedule tabs must use the same easing token.");
   assert(base.includes("@media(prefers-reduced-motion:reduce)"), "Global reduced-motion fallback is missing.");
   assert(main.includes("<MotionConfig reducedMotion=\"user\""), "MotionConfig must respect the user's reduced-motion preference.");
   assert(main.includes("<LazyMotion features={loadMotionFeatures}"), "Motion features must load lazily.");

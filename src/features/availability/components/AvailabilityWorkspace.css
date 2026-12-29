@@ -160,7 +160,7 @@
 /* Bulk availability and recurring restriction cards */
 .availability-mode-switch{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px;padding:5px;background:#f4f5fb;border:1px solid var(--line);border-radius:11px;width:fit-content;max-width:100%}
 
-.availability-mode-switch button{border:0;background:transparent;color:var(--text-subtle);border-radius:8px;padding:9px 13px;font-size:12px;font-weight:750}
+.availability-mode-switch button{border:0;background:transparent;color:var(--text-subtle);border-radius:8px;padding:9px 13px;font-size:var(--type-button);font-weight:750}
 
 .availability-mode-switch button.active{background:#fff;color:var(--brand);box-shadow:0 1px 5px #18223014}
 
@@ -1388,7 +1388,7 @@
 .availability-nav-group{display:grid;align-content:start;gap:7px;min-width:0;padding:9px 10px;border:1px solid var(--line,#e3e7f0);border-radius:12px;background:var(--panel,#fff)}
 .availability-nav-group-label{color:var(--muted,#667085);font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
 .availability-nav-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.availability-quick-nav button{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border:1px solid var(--border,#e3e7f0);border-radius:999px;background:var(--panel,#fff);color:var(--text,#263248);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.availability-quick-nav button{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border:1px solid var(--border,#e3e7f0);border-radius:999px;background:var(--panel,#fff);color:var(--text,#263248);font:inherit;font-size:var(--type-compact);font-weight:700;cursor:pointer}
 .availability-quick-nav button:hover,.availability-quick-nav button:focus-visible{border-color:var(--accent,#7256ae);color:var(--accent,#7256ae)}
 .availability-quick-nav button.active{border-color:var(--accent,#5145e8);background:#f0efff;color:var(--accent,#5145e8)}
 .availability-section-panel{display:grid;gap:18px;min-width:0}
