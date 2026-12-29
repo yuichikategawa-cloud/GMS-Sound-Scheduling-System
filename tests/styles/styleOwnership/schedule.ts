@@ -1083,26 +1083,29 @@ Deno.test("Daily Service card responsive layout has a dedicated Schedule stylesh
   assertBalancedCss(responsiveCss, "ScheduleWorkspace-DailyServiceCardsResponsive.css");
 });
 
-Deno.test("Daily service-card heading typography has a dedicated Schedule stylesheet", async () => {
-  const [typographyCss, workspaceCss, foundationCss, scheduleComponent] = await Promise.all([
+Deno.test("Daily service-card heading typography uses the shared Schedule type scale", async () => {
+  const [typographyCss, workspaceCss, foundationCss, scheduleComponent, tokens] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCards.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    readRepoFile("src/styles/tokens.css"),
   ]);
   for (const selector of [
     ".daily-service-card-heading>div>b{",
     ".daily-service-card-heading>div>span{",
-    ".daily-service-card-heading>small{font-size:10px;}",
+    ".daily-service-card-heading>small{font-size:var(--type-micro)}",
     ":root[data-theme=\"dark\"] .daily-service-card-heading>div>b{",
     ".daily-service-card.category-vss .daily-service-card-heading>div>b",
     ".daily-service-card.category-regular .daily-service-card-heading>div>span",
-    "@media(max-width:760px){",
-    "@media(max-width:520px){",
     "@media(max-width:600px){",
   ]) {
     assert(typographyCss.includes(selector), "Daily service-card typography stylesheet must own " + selector);
   }
+  assert(typographyCss.includes("font-size:var(--type-card-title)"), "Daily service card titles must use the shared card-title token.");
+  assert(typographyCss.includes("font-size:var(--type-card-title-compact)"), "Daily service card titles must use the compact card-title token on phones.");
+  assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 17px"), "The shared card-title type scale must be defined.");
+  assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:18px!important"), "Daily service card typography must not keep competing legacy font-size overrides.");
   assert(!workspaceCss.includes("daily-service-card-heading"), "Daily service-card heading typography must not remain in ScheduleWorkspace.css.");
   assert(foundationCss.includes(".daily-service-card-heading>div>b{font-size:13px"), "The base Daily Service card foundation remains in its existing stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
@@ -1111,7 +1114,6 @@ Deno.test("Daily service-card heading typography has a dedicated Schedule styles
   assert(workspaceIndex >= 0 && typographyIndex > workspaceIndex && nextServiceIndex > typographyIndex, "Daily service-card typography must load after the main Schedule cascade and before unrelated personal card styles.");
   assertBalancedCss(typographyCss, "ScheduleWorkspace-DailyServiceCardTypography.css");
 });
-
 
 Deno.test("Monthly church date headers have a dedicated presentation stylesheet", async () => {
   const [headerCss, workspaceCss, scheduleComponent] = await Promise.all([
@@ -1318,33 +1320,30 @@ Deno.test("Bulk Assignment church-group mobile cascade removes superseded flex d
   assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
 });
 
-Deno.test("Daily Service role typography has a dedicated Schedule stylesheet", async () => {
-  const [roleCss, workspaceCss, scheduleComponent] = await Promise.all([
+Deno.test("Daily Service role typography uses the shared type scale", async () => {
+  const [roleCss, workspaceCss, scheduleComponent, tokens] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceRoleTypography.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    readRepoFile("src/styles/tokens.css"),
   ]);
   for (const declaration of [
     ".daily-service-role{padding:9px 10px;}",
-    ".daily-service-role>span{font-size:10px;}",
-    ".daily-service-role>b{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}",
-    "@media(max-width:760px){.daily-service-role>b{font-size:12px;}}",
-    ".daily-service-role>span{\n  font-size:11px;\n  line-height:1.25;\n}",
-    ".daily-service-role>b{\n  font-size:14px;\n  line-height:1.35;\n}",
-    "@media(max-width:520px){\n  .daily-service-role>b{font-size:13px}\n}",
-    "@media(max-width:600px){\n  .daily-service-role{padding:10px!important;gap:5px}\n  .daily-service-role>span{font-size:11px!important;line-height:1.25}\n  .daily-service-role>b{font-size:15px!important;line-height:1.4}\n}",
+    ".daily-service-role>span{font-size:var(--type-compact);line-height:1.25}",
+    ".daily-service-role>b{font-size:var(--type-body);line-height:1.35;overflow-wrap:anywhere}",
+    "@media(max-width:600px){",
+    ".daily-service-role>b{font-size:var(--type-role-title-compact);line-height:1.4}",
   ]) {
-    assert(roleCss.includes(declaration), "Daily Service role typography stylesheet must retain " + declaration.slice(0, 70));
-    assert(!workspaceCss.includes(declaration), "Extracted Daily Service role typography must not remain in ScheduleWorkspace.css.");
+    assert(roleCss.includes(declaration), "Daily Service role stylesheet must retain " + declaration.slice(0, 70));
   }
-  assert(!workspaceCss.includes(".daily-service-role"), "All Daily Service role typography refinements must have one dedicated owner.");
+  assert(tokens.includes("--type-role-title-compact: 15px"), "Mobile Daily Service role title size must use a semantic shared token.");
+  assert(!workspaceCss.includes(".daily-service-role"), "Daily Service role typography must have one dedicated owner.");
   assert(workspaceCss.includes("@media(max-width:760px){.calendar-period>h3{"), "The unrelated calendar-period heading refinement must remain in its original cascade.");
   const responsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyServiceCardsResponsive.css";');
   const roleIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyServiceRoleTypography.css";');
   assert(responsiveIndex >= 0 && roleIndex > responsiveIndex, "Daily Service role typography must load after the existing Daily Service responsive stylesheet.");
   assertBalancedCss(roleCss, "ScheduleWorkspace-DailyServiceRoleTypography.css");
 });
-
 
 Deno.test("Schedule workspace navigation tabs have a dedicated stylesheet owner", async () => {
   const [tabsCss, workspaceCss, scheduleComponent] = await Promise.all([
