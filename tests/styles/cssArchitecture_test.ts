@@ -245,6 +245,7 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
   ]) assert(tokens.includes(token), "Missing shared typography token: " + token);
 
   assert(tokens.includes("font-family: var(--font-family-body)"), "Application body text must use the shared DM Sans token.");
+  assert(shared.includes("var(--motion-ease-standard)") && scheduleTabs.includes("var(--motion-ease-standard)"), "Shared buttons and Schedule tabs must use the same easing token.");
   assert(base.includes("font-family:var(--font-family-heading)"), "Primary headings must use the shared Manrope token.");
   assert(shared.includes(".toolbar h2,.list-heading h2{font-size:var(--type-page-title)"), "Shared page headings must use the page-title token.");
   assert(shared.includes(".toolbar h2{font-size:var(--type-page-title-compact)}"), "Compact page headings must use the compact page-title token.");
@@ -297,7 +298,6 @@ Deno.test("GMS motion primitives share easing and honor reduced-motion preferenc
   assert(tokens.includes("--motion-duration-fast: 140ms"), "Shared fast-motion duration token is missing.");
   assert(tokens.includes("--motion-duration-panel: 180ms"), "Shared panel-motion duration token is missing.");
   assert(tokens.includes("--motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1)"), "Shared easing token is missing.");
-  assert(shared.includes("var(--motion-ease-standard)") && scheduleTabs.includes("var(--motion-ease-standard)"), "Shared buttons and Schedule tabs must use the same easing token.");
   assert(base.includes("@media(prefers-reduced-motion:reduce)"), "Global reduced-motion fallback is missing.");
   assert(main.includes("<MotionConfig reducedMotion=\"user\""), "MotionConfig must respect the user's reduced-motion preference.");
   assert(main.includes("<LazyMotion features={loadMotionFeatures}"), "Motion features must load lazily.");
