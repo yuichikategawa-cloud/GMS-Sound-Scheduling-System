@@ -308,7 +308,7 @@ Deno.test("Legacy Daily Overview grid selectors are removed while active card pr
   }
   assert(displayComponents.includes('className="daily-card"'), "The active Daily Overview disclosure card must remain.");
   assert(displayComponents.includes('className="daily-head"'), "The active Daily Overview header must remain.");
-  assert(displayComponents.includes('className="daily-date"'), "The active Daily Overview date label must remain.");
+  assert(displayComponents.includes('className="daily-date type-heading"'), "The active Daily Overview date label must remain.");
   assert(displayComponents.includes("daily-service-card category-"), "The active category-aware service cards must remain.");
   assert(displayComponents.includes("daily-service-role-grid"), "The active service role grid must remain.");
   assert(displayComponents.includes('className="schedule-card"'), "The individual schedule card presentation must remain.");
