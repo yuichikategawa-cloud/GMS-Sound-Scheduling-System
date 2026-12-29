@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, today, todayInJakarta } from "../../../shared/formatters";
-import { countUpcomingUniqueServingDaysForMonth } from "../../../shared/scheduling/servingDayWorkload";
+
 
 export type CalendarView = "week" | "month";
 export type AdminScheduleView = "overview" | "assignments" | "setup" | "calendar";
@@ -60,15 +60,6 @@ export function useScheduleWorkspace({
   ).size;
 
   const currentJakartaDate = todayInJakarta(now);
-  const currentMonthStartKey = `${currentJakartaDate.slice(0, 7)}-01`;
-  const currentMonthUniqueServingDays = countUpcomingUniqueServingDaysForMonth(
-    myPublishedSchedules,
-    currentJakartaDate,
-    now,
-  );
-  const currentMonthLabel = new Date(`${currentMonthStartKey}T12:00:00Z`).toLocaleDateString("en-US", {
-    month: "long", year: "numeric", timeZone: "UTC",
-  });
   const sortedNextSchedules = [...myPublishedSchedules]
     .filter(schedule => isScheduleUpcoming(schedule.service_date, schedule.start_time, now))
     .sort((a, b) => a.service_date.localeCompare(b.service_date) || a.start_time.localeCompare(b.start_time));
@@ -137,7 +128,7 @@ export function useScheduleWorkspace({
     serviceFilter, setServiceFilter,
     fromDate, setFromDate,
     toDate, setToDate,
-    myPublishedSchedules, myDaysServed, currentMonthUniqueServingDays, currentMonthLabel, nextMySchedule,
+    myPublishedSchedules, myDaysServed, currentJakartaDate, nextMySchedule,
     myUpcomingSchedules, filtered, dailyGroups, calendarSections
   };
 }

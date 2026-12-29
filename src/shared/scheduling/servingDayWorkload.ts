@@ -53,3 +53,49 @@ export function countUpcomingUniqueServingDaysForMonth(
     .map(schedule => schedule.service_date)
   ).size;
 }
+
+
+/**
+ * Builds every month from the current Jakarta month through the last month
+ * with a published schedule on or after the current Jakarta date. Intermediate
+ * months are intentionally retained, even when their serving-day count is 0.
+ */
+export function getMonthlyServingDayCarouselMonths(
+  schedules: readonly {
+    service_date: string;
+    status?: "draft" | "published";
+  }[],
+  currentJakartaDate: string,
+): string[] {
+  if (!/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(currentJakartaDate)) return [];
+
+  const firstMonth = currentJakartaDate.slice(0, 7);
+  const lastMonth = schedules.reduce((latestMonth, schedule) => {
+    if (
+      schedule.status !== "published" ||
+      !/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(schedule.service_date) ||
+      schedule.service_date < currentJakartaDate
+    ) {
+      return latestMonth;
+    }
+    const scheduleMonth = schedule.service_date.slice(0, 7);
+    return scheduleMonth > latestMonth ? scheduleMonth : latestMonth;
+  }, firstMonth);
+
+  const [firstYear, firstMonthNumber] = firstMonth.split("-").map(Number);
+  const [lastYear, lastMonthNumber] = lastMonth.split("-").map(Number);
+  const months: string[] = [];
+  let year = firstYear;
+  let month = firstMonthNumber;
+
+  while (year < lastYear || (year === lastYear && month <= lastMonthNumber)) {
+    months.push(`${year}-${String(month).padStart(2, "0")}`);
+    month += 1;
+    if (month > 12) {
+      month = 1;
+      year += 1;
+    }
+  }
+
+  return months;
+}
