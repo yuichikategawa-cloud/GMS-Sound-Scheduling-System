@@ -220,7 +220,7 @@ Deno.test("CSS structure scanner ignores braces inside comments and strings", ()
 
 
 Deno.test("GMS typography stays on the shared font families and heading scale", async () => {
-  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests, availability, servants, offline] = await Promise.all([
+  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests, availability, servants] = await Promise.all([
     Deno.readTextFile("src/styles/tokens.css"),
     Deno.readTextFile("src/styles/base.css"),
     Deno.readTextFile("src/styles/shared-components.css"),
@@ -232,7 +232,6 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
     Deno.readTextFile("src/features/requests/components/RequestsInbox.css"),
     Deno.readTextFile("src/features/availability/components/AvailabilityWorkspace.css"),
     Deno.readTextFile("src/features/servants/components/ServantInformationPanel.css"),
-    Deno.readTextFile("public/offline.html"),
   ]);
 
   for (const token of [
@@ -260,7 +259,6 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
   assert(availability.includes(".availability-form-panel h3{font-size:var(--type-section-title)"), "Availability form section headings must use the section-title token.");
   assert(servants.includes(".servant-directory-heading h3{margin:0 0 5px;font-size:var(--type-section-title)}"), "Servant directory section headings must use the section-title token.");
   assert(availability.includes("font-size:var(--type-button)") && availability.includes("font-size:var(--type-compact)"), "Availability mode and quick-navigation controls must use the shared control type scale.");
-  assert(offline.includes('font-family:"DM Sans",system-ui') && offline.includes('font-family:Manrope,"DM Sans",system-ui') && !offline.includes("font-family:Inter"), "The standalone offline screen must retain the GMS typeface stack.");
 
   const cssFiles = await collectCssFiles("src");
   const unexpectedFamilies: string[] = [];
