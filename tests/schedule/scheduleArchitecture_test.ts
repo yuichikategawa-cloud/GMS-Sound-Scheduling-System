@@ -439,3 +439,76 @@ Deno.test("Manual Assignment row save treats only the service-eligibility overri
     "High workload: 6 serving days in the previous 30 days",
   ]), "The service override must not bypass acknowledgement for an additional workload warning.");
 });
+
+
+Deno.test("personal serving-day summary uses an accessible vertical month carousel and shared motion tokens", async () => {
+  const [display, hook, workspace, carouselStyles, mobileStyles, tokens] = await Promise.all([
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/hooks/useScheduleWorkspace.ts", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-MyDaysCarousel.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalMyDaysCardResponsive.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/styles/tokens.css", import.meta.url)),
+  ]);
+
+  const summaryStart = display.indexOf("export function MyScheduleSummary(");
+  const summaryEnd = display.indexOf("\nexport function DailySummary", summaryStart);
+  const summary = display.slice(summaryStart, summaryEnd);
+  assert(summaryStart >= 0 && summaryEnd > summaryStart,
+    "The personal schedule summary must remain a bounded component.");
+  assert(display.includes("getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate)") &&
+    display.includes("countUpcomingUniqueServingDaysForMonth(") &&
+    display.includes("onTouchStart=") &&
+    display.includes("onTouchMove=") &&
+    display.includes("onTouchEnd=") &&
+    display.includes("const deltaY = start.y - touch.clientY") &&
+    display.includes("Math.abs(deltaY) < Math.abs(deltaX) * 1.2") &&
+    display.includes("moveMonth(deltaY > 0 ? 1 : -1, true)") &&
+    display.includes("Swipe up for the next month or down for the previous month.") &&
+    display.includes("my-days-slide-stage"),
+    "The personal summary must use a vertical, direction-aware touch gesture to navigate month slides.");
+
+  assert(summary.includes("my-days-swipe-indicator") &&
+    summary.includes("showMonthSwipeIndicator") &&
+    summary.includes("window.clearTimeout(indicatorHideTimer.current)") &&
+    summary.includes("window.setTimeout(() =>") &&
+    summary.includes("}, 900);") &&
+    summary.includes('event.key === "ArrowUp"') &&
+    summary.includes('event.key === "ArrowDown"') &&
+    summary.includes("tabIndex={0}") &&
+    summary.includes('aria-hidden="true"'),
+    "Transient stack dots and keyboard navigation must remain accessible and automatically hide after interaction.");
+
+  assert(summary.includes('className="my-days-desktop-controls"') &&
+    summary.includes('role="group" aria-label="Browse months"') &&
+    summary.includes('aria-label="Next month"') &&
+    summary.includes('aria-label="Previous month"') &&
+    summary.includes("disabled={activeMonthIndex >= availableMonths.length - 1}") &&
+    summary.includes("disabled={activeMonthIndex === 0}"),
+    "Desktop navigation must expose accessible next/previous controls and disable both range boundaries.");
+
+  assert(summary.includes('className="my-next-card"') &&
+    summary.includes("Your role:") &&
+    summary.includes("shortTime(item.start_time)") &&
+    summary.includes("shortTime(item.end_time)") &&
+    workspace.includes('publishedSchedules={myPublishedSchedules}') &&
+    workspace.includes("currentJakartaDate={currentJakartaDate}") &&
+    hook.includes("currentJakartaDate, nextMySchedule"),
+    "Carousel data must stay scoped to the signed-in servant without changing the My Next schedule details.");
+
+  assert(mobileStyles.includes(".my-days-card{display:grid") &&
+    mobileStyles.includes(".my-days-card strong{font-size:48px!important") &&
+    carouselStyles.includes("touch-action:pan-x") &&
+    carouselStyles.includes("grid-template-columns:auto minmax(0,1fr)") &&
+    carouselStyles.includes("overflow-wrap:break-word") &&
+    carouselStyles.includes("padding-right:20px"),
+    "The mobile summary layout must preserve readable metric sizing and prevent the right-side indicator from covering text.");
+
+  assert(carouselStyles.includes("var(--motion-duration-panel)") &&
+    carouselStyles.includes("var(--motion-ease-standard)") &&
+    carouselStyles.includes("@media(prefers-reduced-motion:reduce)") &&
+    carouselStyles.includes("animation:none") &&
+    tokens.includes("--motion-duration-fast: 140ms") &&
+    tokens.includes("--motion-duration-panel: 180ms"),
+    "Carousel transitions must use the shared GMS motion tokens and respect reduced-motion preferences.");
+});

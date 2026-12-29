@@ -30,6 +30,7 @@ import "./ScheduleWorkspace-DailyServiceCardTypography.css";
 import "./ScheduleWorkspace-MonthlyChurchDateHeader.css";
 import "./ScheduleWorkspace-MyNextServiceCards.css";
 import "./ScheduleWorkspace-PersonalMyDaysCardResponsive.css";
+import "./ScheduleWorkspace-MyDaysCarousel.css";
 import "./ScheduleWorkspace-PersonalMyNextPanel.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";
 import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";
@@ -123,7 +124,7 @@ export default function ScheduleWorkspace({
     serviceFilter, setServiceFilter,
     fromDate, setFromDate,
     toDate, setToDate,
-    currentMonthUniqueServingDays, currentMonthLabel, nextMySchedule, myUpcomingSchedules,
+    myPublishedSchedules, currentJakartaDate, nextMySchedule, myUpcomingSchedules,
     dailyGroups, calendarSections
   } = workspace;
   const clearFilters = () => {
@@ -137,7 +138,7 @@ export default function ScheduleWorkspace({
   return (
     <Suspense fallback={<div className="workspace-loading"><span className="spinner" aria-hidden="true"/>Loading schedule tools…</div>}>
     <>
-      {!isAdmin && <MyScheduleSummary currentMonthUniqueServingDays={currentMonthUniqueServingDays} currentMonthLabel={currentMonthLabel} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
+      {!isAdmin && <MyScheduleSummary publishedSchedules={myPublishedSchedules} currentJakartaDate={currentJakartaDate} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
       {!isAdmin && <MyUpcomingAssignments items={myUpcomingSchedules} servantId={myServant?.id ?? ""} onRequest={onSubmitServingRequest}/>}
       {isAdmin ? (
         <>
