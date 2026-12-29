@@ -1,7 +1,7 @@
 /* My Next panel presentation. Shared card surfaces and the My Next service rows
    remain in their existing owners; this file owns the panel hierarchy and church rail. */
 .my-next-heading{display:flex;align-items:center;gap:8px;font-size:14px;color:#30245b}
-.my-next-date{font:800 17px Manrope;margin-top:10px}
+.my-next-date{font-size:var(--type-card-title-compact);font-weight:800;margin-top:10px}
 .my-next-detail{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:5px;font-size:12px;color:var(--muted)}
 .my-next-detail b{color:var(--ink)}
 .my-next-empty{font-size:13px;color:var(--muted);margin:12px 0 2px}

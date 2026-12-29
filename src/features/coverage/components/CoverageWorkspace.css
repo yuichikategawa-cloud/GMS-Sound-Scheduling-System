@@ -1,6 +1,6 @@
 .coverage-workspace{display:grid;gap:16px;margin-top:8px}
 .coverage-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2px 0}
-.coverage-heading h2{margin:0;font-size:21px;letter-spacing:-.02em}
+.coverage-heading h2{margin:0;font-size:var(--type-page-title);letter-spacing:-.02em}
 .coverage-heading p{margin:5px 0 0;font-size:12px}
 .coverage-open-count{display:inline-flex;align-items:center;gap:6px;flex:none;padding:7px 11px;border-radius:999px;background:#fff6e8;color:#a45a10;font-size:11px;font-weight:800}
 .coverage-case-list{display:grid;gap:13px}

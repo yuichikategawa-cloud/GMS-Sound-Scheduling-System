@@ -5,7 +5,7 @@
 
 .my-schedule-label{display:block;color:#7a8497;font-size:10px;font-weight:800;letter-spacing:.08em}
 
-.my-days-card strong{display:block;font:800 34px Manrope;margin:3px 0 0;color:#30245b}
+.my-days-card strong{display:block;font-size:var(--type-metric-prominent);font-weight:800;margin:3px 0 0;color:#30245b}
 
 .my-days-card small{color:var(--muted);font-size:12px}
 

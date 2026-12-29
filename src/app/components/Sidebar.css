@@ -13,15 +13,15 @@ display:block;font-size:16px
 }
 
 .brand small{
-display:block;font-size:9px;letter-spacing:.14em;color:#9ea8c8;margin-top:3px
+display:block;font-size:var(--type-micro);letter-spacing:.14em;color:#9ea8c8;margin-top:3px
 }
 
 .nav-label{
-font-size:10px;letter-spacing:.13em;font-weight:800;color:#8490b1;padding:0 12px 10px
+font-size:var(--type-micro);letter-spacing:.13em;font-weight:800;color:#8490b1;padding:0 12px 10px
 }
 
 .nav-item{
-width:100%;border:0;background:transparent;color:#c6cde0;padding:12px;border-radius:10px;display:flex;align-items:center;gap:11px;text-align:left;margin:3px 0;font-weight:600
+width:100%;border:0;background:transparent;color:#c6cde0;padding:12px;border-radius:10px;display:flex;align-items:center;gap:11px;text-align:left;margin:3px 0;font-size:var(--type-body-small);font-weight:600
 }
 
 .nav-item.active,.nav-item:hover{
@@ -51,7 +51,7 @@ font-size:12px
 }
 
 .user-meta small{
-font-size:11px;color:#aab3cc;margin-top:2px
+font-size:var(--type-compact);color:#aab3cc;margin-top:2px
 }
 
 @media(max-width:760px){.sidebar{
@@ -81,7 +81,7 @@ font-size:15px;line-height:1.25;letter-spacing:-.02em
 }
 
 .brand small{
-font-size:8px;letter-spacing:.15em;line-height:1.45
+font-size:var(--type-micro);letter-spacing:.15em;line-height:1.45
 }
 
 .sidebar .brand-sound-identity{

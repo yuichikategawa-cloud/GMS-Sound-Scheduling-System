@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import NumberFlow from "@number-flow/react";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { findSameDaySwapGroup } from "../services/sameDaySwapGroup";
 import { Pencil, Trash2, X, ChevronDown, AlertTriangle, Info, EyeOff, Send, CheckCircle2, CalendarDays, Save, ArrowLeftRight } from "lucide-react";
@@ -32,19 +33,19 @@ export function AssignmentOverview({schedules,requests,servants,availability,pre
  const high=workload.filter(p=>p.days>=5);
  const coverage=required?Math.round(filled/required*100):100;
  return <section className="assignment-overview-card">
-  <div className="assignment-overview-heading"><div><h2>Assignment overview</h2><p className="subtle">Coverage, confirmations and scheduling health across all church locations.</p></div><div className="assignment-overview-heading-actions">{pendingCoverage>0&&<button type="button" className="btn tiny secondary" onClick={()=>onOpenRequests()}>Find cover · {pendingCoverage}</button>}<span className={`assignment-coverage-pill ${coverage<70?"needs-attention":""}`}>{coverage}% covered</span></div></div>
+  <div className="assignment-overview-heading"><div><h2>Assignment overview</h2><p className="subtle">Coverage, confirmations and scheduling health across all church locations.</p></div><div className="assignment-overview-heading-actions">{pendingCoverage>0&&<button type="button" className="btn tiny secondary" onClick={()=>onOpenRequests()}>Find cover · {pendingCoverage}</button>}<span className={`assignment-coverage-pill ${coverage<70?"needs-attention":""}`}><NumberFlow value={coverage} locales="en-US" suffix="%" /> covered</span></div></div>
   <div className="assignment-overview-stats">
-   <div><small>Upcoming services</small><b>{upcoming.length}</b></div>
-   <div><small>Required roles filled</small><b>{filled} / {required}</b></div>
-   <div><small>Unassigned required roles</small><b>{Math.max(0,required-filled)}</b></div>
-   <div><small>Servants assigned</small><b>{people.size}</b></div>
+   <div><small>Upcoming services</small><b><NumberFlow value={upcoming.length} locales="en-US" /></b></div>
+   <div><small>Required roles filled</small><b><NumberFlow value={filled} locales="en-US" /> / <NumberFlow value={required} locales="en-US" /></b></div>
+   <div><small>Unassigned required roles</small><b><NumberFlow value={Math.max(0,required-filled)} locales="en-US" /></b></div>
+   <div><small>Servants assigned</small><b><NumberFlow value={people.size} locales="en-US" /></b></div>
   </div>
   <div className="assignment-overview-locations">{groups.map(g=>{const services=upcoming.filter(s=>s.location_id===g.id);const count=services.reduce((n,s)=>n+s.assignments.filter(a=>(a.role==="FOH"||a.role==="Monitor")&&!!a.servant_id).length,0);return <div className="assignment-overview-location" key={g.id} style={{"--church-band":dailyChurchColor(g.name)} as React.CSSProperties}><span className="assignment-overview-location-name">{g.name}</span><b>{count}/{services.length*2} required roles</b></div>;})}</div>
   <div className="assignment-overview-ops">
-   <div><small>Incomplete services</small><b className={incomplete.length?"attention-number":""}>{incomplete.length}</b></div>
-   <div><small>Pending requests</small><b>{pending}</b></div>
-   <div><small>Awaiting confirmation</small><b>{awaiting}</b></div>
-   <div><small>Validation flags</small><b className={validationCount?"attention-number":""}>{validationCount}</b></div>
+   <div><small>Incomplete services</small><b className={incomplete.length?"attention-number":""}><NumberFlow value={incomplete.length} locales="en-US" /></b></div>
+   <div><small>Pending requests</small><b><NumberFlow value={pending} locales="en-US" /></b></div>
+   <div><small>Awaiting confirmation</small><b><NumberFlow value={awaiting} locales="en-US" /></b></div>
+   <div><small>Validation flags</small><b className={validationCount?"attention-number":""}><NumberFlow value={validationCount} locales="en-US" /></b></div>
   </div>
   {coverQueue.length>0&&<div className="assignment-overview-cover-queue"><b>Replacement requests</b>{coverQueue.map(request=>{const service=upcoming.find(item=>item.id===request.schedule_id);const assignment=service?.assignments.find(item=>item.id===request.assignment_id);return <div className="assignment-overview-cover-row" key={request.id}><span><strong>{assignment?.servant_name??"Servant"}</strong><small>{service?`${fmtDate(service.service_date)} · ${service.service_name} · ${assignment?.role??"Role"}`:"Schedule unavailable"}</small></span><button type="button" className="btn tiny secondary" onClick={()=>onOpenRequests(request.id)}>Find cover</button></div>;})}{pendingCoverage>coverQueue.length&&<button type="button" className="assignment-overview-more-cover" onClick={()=>onOpenRequests()}>View {pendingCoverage-coverQueue.length} more</button>}</div>}
   {(incomplete.length>0||crossChurch.length>0||unavailable.length>0)&&<div className="assignment-overview-alerts">

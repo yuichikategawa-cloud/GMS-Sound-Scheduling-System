@@ -1086,3 +1086,31 @@ This section supersedes the earlier statement above that representative write-mu
 - This is an owner-reported authenticated smoke confirmation. The agent did not use credentials, mutate application data, or create another deployment.
 - The earlier verification-boundary note above records what the agent did not independently perform; this entry records the owner's subsequent confirmation.
 - **Source:** owner confirmation in conversation, 2026-12-25.
+
+
+## 2026-12-30 — Motion, NumberFlow and application typography audit (in progress)
+
+- **Status:** implementation in progress on `feat/gms-motion-and-typography-2026-12-30`, branched from `develop` commit `64fb90a9e31e2ae1eac006e2ef048991947c3650` after explicit owner approval.
+- **Repository audit:** inspected the app design tokens, base/shared CSS, App header/sidebar/mobile navigation, and the Auth, Member Profile, Availability, Coverage, Notifications, Requests, Schedule, Servants, Statistics, and Audit feature styles/components. The global families were already predominantly DM Sans for body/control text and Manrope for primary headings; Auth signature fonts are intentionally decorative. No general need for additional font families was found.
+- **Consistency findings:** page heading sizes differed (including Requests/Coverage at 21px and Schedule subsections at 17px while shared headings were 19px/17px); schedule daily service card title/role typography contained competing repeated declarations; grouped swap history used inline font-size/font-weight styling. These were selected for tokenization/consolidation while keeping small labels, dense tables, metric numerals, and mobile navigation semantically compact.
+- **Adoption:** Motion 15.0.3 and NumberFlow 0.6.2 are pinned; tab-panel transitions use a shared 180ms easing configuration and user reduced-motion setting; NumberFlow is applied to the personal serving-day count and Assignment Overview metrics.
+- **Current limitations:** dependency lockfile synchronization, exact-branch build/tests, CSS visual QA and human Preview review remain outstanding. No Preview deployment, merge, database change or Production deployment has been performed.
+- **Source:** owner approval; read-only source/CSS audit; feature-branch implementation, 2026-12-30 (Asia/Jakarta).
+
+
+## 2026-12-29 — Motion, NumberFlow and typography implementation validated
+
+- **Status:** implementation is complete and the exact feature head `13585a950ad0d32830e78e985ead1cd535e2979a` passed all five required GitHub workflows: Phase 1 full test set (run `52583617040`), Staging QA (`52583617036`), Monthly Smart Scheduler (`52583617119`), Modularity visual/browser smoke (`52583617122`), and Production branch validation (`52583617026`). Each workflow concluded `success` on that exact SHA.
+- **Implemented:** Motion `15.0.3` and NumberFlow `0.6.2` are pinned in package and lock files; shared Motion transition and `MotionConfig reducedMotion="user"`; restrained Schedule tab transitions; NumberFlow on relevant Personal Schedule and Assignment Overview metrics.
+- **Typography audit:** shared DM Sans body/control/navigation family and Manrope heading family are tokenized. Shared app/page/panel/section/card/metric hierarchy tokens are applied across app chrome, Availability, Coverage, Requests, Schedule, Servants, Statistics, and offline fallback. Feature-local font-family and hard-coded display-font shorthands were removed from the reviewed surfaces. Auth signature remains an intentional decorative exception. Daily Service and Personal Schedule typography overrides were consolidated/tokenized.
+- **Regression coverage:** CSS architecture and style ownership tests enforce typeface ownership, semantic heading/metric tokens, common motion configuration and reduced-motion behavior; Schedule ownership expectations were updated for the explicit display-heading utility class.
+- **Scope:** no migrations, database, Supabase functions, scheduling algorithms or data changes. No Preview/Production deployment has been performed.
+- **Remaining gate:** PR #359 remains Draft/open against `develop`. Owner visual review in Preview is still pending a separate explicit Preview deployment approval; merge approval remains separate as well.
+- **Source:** exact-head GitHub Actions run results and repository diff, 2026-12-29 (Asia/Jakarta).
+
+
+## 2026-12-29 — Date correction and implementation approval boundary
+
+- **Correction:** the headings dated `2026-12-30` immediately above were entered one day ahead of the system date. Their intended record date is `2026-12-29`; preserve the original append-only entries and treat this note as the date correction.
+- **Approval boundary reaffirmed:** implementation and source validation are approved; Preview deployment, PR merge into `develop`, and any Production action remain separate approval gates.
+- **Source:** repository activity and system date, 2026-12-29 (Asia/Jakarta).

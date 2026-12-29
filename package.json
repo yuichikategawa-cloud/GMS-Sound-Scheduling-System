@@ -10,7 +10,9 @@
     "typecheck:unused": "tsc -p tsconfig.unused.json"
   },
   "dependencies": {
+    "@number-flow/react": "0.6.2",
     "@supabase/supabase-js": "^2.57.0",
+    "motion": "15.0.3",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

@@ -33,7 +33,7 @@
 .servant-health-list b{font-size:16px}
 .servant-directory-block{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}
 .servant-directory-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-.servant-directory-heading h3{margin:0 0 5px;font-size:16px}
+.servant-directory-heading h3{margin:0 0 5px;font-size:var(--type-section-title)}
 .servant-directory-heading p{margin:0;font-size:12px}
 .servant-directory-heading>b{font-size:12px;color:#667085;white-space:nowrap}
 .servant-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:9px;margin-bottom:13px}

@@ -116,3 +116,22 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - Version mismatch rule: if a tool records an execution-time version rather than the canonical repository filename version, preserve that actual version in the audit record, verify the exact SQL is recorded, and reconcile only the exact matching ledger row with guarded uniqueness checks. Never rerun the schema migration solely to correct migration history. Stop on ambiguity or a pre-existing canonical version.
 - Approval boundary: approval to apply Production migrations does not approve a Production application deployment. The exact deployment commit and one intentional deployment still require separate explicit approval.
 - Source: user's explicit request to keep the Production migration ledger in the brain; verified Production migration execution and Supabase ledger reconciliation, 2026-12-25.
+
+
+## 2026-12-30 — GMS motion and typography system
+
+- **Decision:** Adopt Motion (pinned to `motion@15.0.3`) as GMS's React animation engine and NumberFlow (pinned to `@number-flow/react@0.6.2`) for meaningful numeric changes.
+- **Motion usage:** Load DOM animation features lazily via `LazyMotion` and `motion/react-m`; configure `MotionConfig reducedMotion="user"`. Use Motion for small stateful panel/layout transitions and use the shared easing `cubic-bezier(0.22, 1, 0.36, 1)`. Keep the standard panel transition near 180ms. CSS interaction feedback should remain in the 140ms range.
+- **Accessibility and safety:** Honor OS/user reduced-motion preferences, avoid continuous decorative motion, and never delay or alter scheduling calculations, assignment validation, Save, Publish, database mutations, or other important actions to complete an animation.
+- **Numeric motion:** Use NumberFlow for meaningful dashboard counts and percentages (for example, upcoming serving days, coverage, and assignment overview counts). Do not animate arbitrary numbers or values that are not changing.
+- **Deferred library choices:** dnd-kit is deferred until a defined drag-and-drop workflow is approved; affectUI is relevant only if GMS adds a dedicated agent-activity/trace UI; Magic UI and Animate UI are not introduced as a second component system (no React 19 upgrade); Liquid Glass React is not used for core UI because the aesthetic and partial browser support add little value; Bézier Easing is not a dependency because native CSS/Motion easing is sufficient; React Bits is deferred as decorative and its licensing must be reviewed before commercial use.
+- **Typography system:** DM Sans is the global body/control/navigation font; Manrope is used for primary h1/h2 headings; the Auth welcome signature typeface remains a deliberate decorative exception. Shared type tokens define app title (23/19px), page title (20/18px), panel title (18/16px), body/secondary body (14/13px), button (12px), compact (11px), and micro (10px). Individual features may use semantic sizes for card titles, metrics, role labels and dense tables, but must not introduce another font family or arbitrary page-title scale.
+- **Implementation status:** First adoption and typography consistency work is on `feat/gms-motion-and-typography-2026-12-30`, based on `64fb90a9e31e2ae1eac006e2ef048991947c3650`. Tests, Draft PR review, Preview and visual QA remain separate milestones. No Preview deployment, merge or Production change is authorized by this decision.
+- **Source:** User's explicit approval and repository audit, 2026-12-30 (Asia/Jakarta).
+
+
+## 2026-12-29 — Date correction and implementation approval boundary
+
+- **Correction:** the headings dated `2026-12-30` immediately above were entered one day ahead of the system date. Their intended record date is `2026-12-29`; preserve the original append-only entries and treat this note as the date correction.
+- **Approval boundary reaffirmed:** implementation and source validation are approved; Preview deployment, PR merge into `develop`, and any Production action remain separate approval gates.
+- **Source:** repository activity and system date, 2026-12-29 (Asia/Jakarta).

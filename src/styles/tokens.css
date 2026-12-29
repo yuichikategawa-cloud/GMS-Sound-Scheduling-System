@@ -1,6 +1,29 @@
 /* Semantic theme tokens and compatibility aliases for the GMS design system. */
 :root {
-  font-family: 'DM Sans', system-ui, sans-serif;
+  --font-family-body: 'DM Sans', system-ui, sans-serif;
+  --font-family-heading: 'Manrope', 'DM Sans', sans-serif;
+  --type-app-title: 23px;
+  --type-app-title-compact: 19px;
+  --type-page-title: 20px;
+  --type-page-title-compact: 18px;
+  --type-panel-title: 18px;
+  --type-panel-title-compact: 16px;
+  --type-section-title: 16px;
+  --type-card-title: 18px;
+  --type-card-title-compact: 17px;
+  --type-role-title-compact: 15px;
+  --type-metric: 21px;
+  --type-metric-prominent: 25px;
+  --type-body: 14px;
+  --type-body-small: 13px;
+  --type-button: 12px;
+  --type-label: 12px;
+  --type-compact: 11px;
+  --type-micro: 10px;
+  --motion-duration-fast: 140ms;
+  --motion-duration-panel: 180ms;
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-family-body);
   color: var(--text-primary);
   background: var(--page-bg);
   font-synthesis: none;

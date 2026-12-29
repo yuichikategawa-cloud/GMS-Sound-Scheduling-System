@@ -372,10 +372,10 @@ gap:13px
 }
 
 .requests-center-heading{margin:2px 0 12px}
-.requests-center-heading h2{margin:0;font-size:21px;letter-spacing:-.02em}
+.requests-center-heading h2{margin:0;font-size:var(--type-page-title);letter-spacing:-.02em}
 .requests-center-heading p{margin:5px 0 0;font-size:12px}
 .requests-center-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:5px;border:1px solid var(--border,#e3e7f0);border-radius:12px;background:var(--panel,#fff)}
-.requests-center-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--text,#263248);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.requests-center-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--text,#263248);font:inherit;font-size:var(--type-button);font-weight:700;cursor:pointer}
 .requests-center-tabs button.selected{background:var(--navy,#183154);color:#fff}
 .requests-center-tabs button span{min-width:20px;padding:2px 6px;border-radius:999px;background:rgba(127,140,160,.16);text-align:center;font-size:10px}
 .requests-center-tabs button.selected span{background:rgba(255,255,255,.2)}
@@ -443,7 +443,7 @@ gap:13px
 .notification-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;margin:0 0 12px;padding:9px 12px;border:1px solid #d7dfeb;border-radius:10px;background:#f5f7fb;color:#34445d}
 .notification-pagination>span{min-width:0;color:#61718a;font-size:11px;font-weight:600;line-height:1.4}
 .notification-pagination>div{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:8px}
-.notification-pagination button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:6px 10px;border:1px solid #d4ddeb;border-radius:9px;background:#fff;color:#40516b;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.notification-pagination button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:6px 10px;border:1px solid #d4ddeb;border-radius:9px;background:#fff;color:#40516b;font-size:var(--type-compact);font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
 .notification-pagination button:hover:not(:disabled){border-color:#8da2c1;background:#edf2f9}
 .notification-pagination button:focus-visible{outline:3px solid #91b9ff;outline-offset:2px}
 .notification-pagination button:disabled{opacity:.42;cursor:not-allowed}
@@ -553,7 +553,7 @@ gap:13px
 
 /* Admin notification history filters. Compact segmented controls keep categories easy to scan. */
 .notification-kind-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 12px}
-.notification-kind-filters button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid #d4ddeb;border-radius:9px;background:#f5f7fb;color:#40516b;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.notification-kind-filters button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid #d4ddeb;border-radius:9px;background:#f5f7fb;color:#40516b;font:inherit;font-size:var(--type-compact);font-weight:750;cursor:pointer}
 .notification-kind-filters button span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(100,116,139,.15);font-size:10px}
 .notification-kind-filters button.selected{background:#243b5b;border-color:#243b5b;color:#fff}
 .notification-kind-filters button:focus-visible{outline:3px solid #91b9ff;outline-offset:2px}
@@ -580,3 +580,8 @@ gap:13px
 .notification-history-list>.inbox-item,.servant-inbox>.inbox-item{width:100%;min-width:0;box-sizing:border-box}
 .notification-history-list .inbox-item-body,.servant-inbox .inbox-item-body{min-width:0;flex:1 1 auto}
 .notification-history-list .inbox-item-body p,.servant-inbox .inbox-item-body p{overflow-wrap:anywhere;line-height:1.55}
+
+
+/* Past grouped-swap participants use the shared application type scale. */
+.grouped-swap-history-participants{font-size:var(--type-label);font-weight:700;line-height:1.35}
+.grouped-swap-history-exchange{font-size:var(--type-section-title);font-weight:800;color:var(--accent,#9b8cff)}

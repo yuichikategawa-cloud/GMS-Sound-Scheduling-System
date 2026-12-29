@@ -13,7 +13,7 @@
 :root[data-theme="dark"] .assignment-overview-cover-queue{background:#242039;border-color:#51456b}
 :root[data-theme="dark"] .assignment-overview-cover-row{border-color:#51456b}
 
-.assignment-overview-heading h2{font-size:17px;margin:0 0 4px}
+.assignment-overview-heading h2{font-size:var(--type-panel-title);margin:0 0 4px}
 
 .assignment-overview-heading .subtle{margin:0}
 
@@ -25,7 +25,7 @@
 
 .assignment-overview-stats small{display:block;color:#71809a;font-size:11px;margin-bottom:5px}
 
-.assignment-overview-stats b{font-size:21px;color:#17233d}
+.assignment-overview-stats b{font-size:var(--type-metric);color:#17233d}
 
 .assignment-overview-locations{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
@@ -41,7 +41,7 @@
 
 .assignment-overview-ops small{font-size:11px;color:#71809a;line-height:1.35}
 
-.assignment-overview-ops b{font-size:15px;color:#263653;flex:none}
+.assignment-overview-ops b{font-size:var(--type-role-title-compact);color:#263653;flex:none}
 
 .assignment-overview-ops .attention-number{color:#b45309}
 
