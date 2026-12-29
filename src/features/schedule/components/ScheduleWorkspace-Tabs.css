@@ -1,7 +1,7 @@
 /* Admin Schedule workspace navigation tabs and panel visibility. */
 .schedule-workspace-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;margin:4px 0 17px;background:#eef1f8;border:1px solid #e1e6f0;border-radius:13px}
 
-.schedule-workspace-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:9px 14px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65718b;font-size:var(--type-body-small);font-weight:750;cursor:pointer;transition:background var(--motion-duration-fast) ease-out,border-color var(--motion-duration-fast) ease-out,box-shadow var(--motion-duration-fast) ease-out,color var(--motion-duration-fast) ease-out,transform var(--motion-duration-fast) ease-out}
+.schedule-workspace-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:9px 14px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65718b;font-size:var(--type-body-small);font-weight:750;cursor:pointer;transition:background var(--motion-duration-fast) var(--motion-ease-standard),border-color var(--motion-duration-fast) var(--motion-ease-standard),box-shadow var(--motion-duration-fast) var(--motion-ease-standard),color var(--motion-duration-fast) var(--motion-ease-standard),transform var(--motion-duration-fast) var(--motion-ease-standard)}
 
  .schedule-workspace-tabs button:active{transform:translateY(1px)}
 

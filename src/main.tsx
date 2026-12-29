@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { LazyMotion, MotionConfig } from "motion/react";
+import { GMS_MOTION_TRANSITION } from "./shared/motion";
 import "./style.css";
 import App from "./App";
 
@@ -8,7 +9,7 @@ const loadMotionFeatures = () => import("motion/react").then(({ domAnimation }) 
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <LazyMotion features={loadMotionFeatures} strict>
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>
+    <MotionConfig reducedMotion="user" transition={GMS_MOTION_TRANSITION}>
       <React.StrictMode><App /></React.StrictMode>
     </MotionConfig>
   </LazyMotion>

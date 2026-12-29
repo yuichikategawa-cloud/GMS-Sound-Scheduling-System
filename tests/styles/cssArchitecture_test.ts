@@ -220,7 +220,7 @@ Deno.test("CSS structure scanner ignores braces inside comments and strings", ()
 
 
 Deno.test("GMS typography stays on the shared font families and heading scale", async () => {
-  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests] = await Promise.all([
+  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests, availability, servants] = await Promise.all([
     Deno.readTextFile("src/styles/tokens.css"),
     Deno.readTextFile("src/styles/base.css"),
     Deno.readTextFile("src/styles/shared-components.css"),
@@ -230,6 +230,8 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
     Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css"),
     Deno.readTextFile("src/features/coverage/components/CoverageWorkspace.css"),
     Deno.readTextFile("src/features/requests/components/RequestsInbox.css"),
+    Deno.readTextFile("src/features/availability/components/AvailabilityWorkspace.css"),
+    Deno.readTextFile("src/features/servants/components/ServantInformationPanel.css"),
   ]);
 
   for (const token of [
@@ -252,6 +254,9 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
   assert(scheduleTabs.includes("font-size:var(--type-body-small)"), "Schedule tabs must use the shared body-small token.");
   assert(coverage.includes("font-size:var(--type-page-title)"), "Coverage page heading must use the page-title token.");
   assert(requests.includes("font-size:var(--type-page-title)"), "Requests page heading must use the page-title token.");
+  assert(availability.includes(".availability-overview-heading h2{margin:0 0 4px;font-size:var(--type-panel-title)"), "Availability overview heading must use the panel-title token.");
+  assert(availability.includes(".availability-form-panel h3{font-size:var(--type-section-title)"), "Availability form section headings must use the section-title token.");
+  assert(servants.includes(".servant-directory-heading h3{margin:0 0 5px;font-size:var(--type-section-title)}"), "Servant directory section headings must use the section-title token.");
 
   const cssFiles = await collectCssFiles("src");
   const unexpectedFamilies: string[] = [];
@@ -274,7 +279,7 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
 });
 
 Deno.test("GMS motion primitives share easing and honor reduced-motion preferences", async () => {
-  const [tokens, base, main, workspace, numberSummary, overview, cardTypography, groupedSwap] = await Promise.all([
+  const [tokens, base, main, workspace, numberSummary, overview, cardTypography, groupedSwap, motionConfig] = await Promise.all([
     Deno.readTextFile("src/styles/tokens.css"),
     Deno.readTextFile("src/styles/base.css"),
     Deno.readTextFile("src/main.tsx"),
@@ -283,6 +288,7 @@ Deno.test("GMS motion primitives share easing and honor reduced-motion preferenc
     Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
     Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
     Deno.readTextFile("src/features/requests/components/GroupedSwapOffers.tsx"),
+    Deno.readTextFile("src/shared/motion.ts"),
   ]);
 
   assert(tokens.includes("--motion-duration-fast: 140ms"), "Shared fast-motion duration token is missing.");
@@ -292,7 +298,8 @@ Deno.test("GMS motion primitives share easing and honor reduced-motion preferenc
   assert(main.includes("<MotionConfig reducedMotion=\"user\""), "MotionConfig must respect the user's reduced-motion preference.");
   assert(main.includes("<LazyMotion features={loadMotionFeatures}"), "Motion features must load lazily.");
   assert(workspace.includes("<AnimatePresence mode=\"wait\""), "Schedule tab content should animate its exit and entry.");
-  assert(workspace.includes("SCHEDULE_PANEL_TRANSITION"), "Schedule tab animation must use the shared panel transition configuration.");
+  assert(workspace.includes("transition={GMS_MOTION_TRANSITION}") && main.includes("transition={GMS_MOTION_TRANSITION}"), "App-wide and Schedule transitions must share one Motion configuration.");
+  assert(motionConfig.includes("duration: 0.18") && motionConfig.includes("ease: [0.22, 1, 0.36, 1]"), "Shared Motion transition must define the approved duration and easing.");
   assert(numberSummary.includes('import NumberFlow from "@number-flow/react"'), "Personal serving-day count should use NumberFlow.");
   assert(overview.includes('import NumberFlow from "@number-flow/react"'), "Assignment overview metrics should use NumberFlow.");
   assert(!/fontSize\s*:/.test(groupedSwap) && !/fontFamily\s*:/.test(groupedSwap), "Grouped swap history must not hard-code inline typography.");

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
+import { GMS_MOTION_TRANSITION } from "../../../shared/motion";
 import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
 import "./ScheduleWorkspace-Controls.css";
 import "./ScheduleWorkspace-DailyServiceCards.css";
@@ -68,8 +69,6 @@ function ChurchServiceIcon({ size = 20 }: { size?: number }) {
     </svg>
   );
 }
-
-const SCHEDULE_PANEL_TRANSITION = { duration: 0.18, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
 
 type ScheduleWorkspaceProps = {
   workspace: ScheduleWorkspaceState;
@@ -150,7 +149,7 @@ export default function ScheduleWorkspace({
             <button type="button" role="tab" aria-selected={adminScheduleView === "calendar"} className={adminScheduleView === "calendar" ? "selected" : ""} onClick={() => setAdminScheduleView("calendar")}><CalendarDays size={16}/> View calendar</button>
           </div>
           <AnimatePresence mode="wait" initial={false}>
-            <m.div key={adminScheduleView} className="schedule-tab-panel-motion" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={SCHEDULE_PANEL_TRANSITION}>
+            <m.div key={adminScheduleView} className="schedule-tab-panel-motion" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={GMS_MOTION_TRANSITION}>
           {adminScheduleView === "overview" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule overview">
             <AssignmentOverview schedules={schedules} requests={requests} servants={servants} availability={availability} preferences={preferences} onOpenRequests={onOpenRequests}/>
           </section>}
