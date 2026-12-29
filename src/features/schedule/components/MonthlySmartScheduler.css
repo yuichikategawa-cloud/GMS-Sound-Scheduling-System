@@ -194,7 +194,7 @@
   .monthly-smart-actions .btn{width:100%}
   .monthly-smart-preview-heading{align-items:flex-start;flex-direction:column}
   .monthly-smart-secondary-metrics{display:grid;gap:6px}
-  .monthly-smart-metrics strong{font-size:21px}
+  .monthly-smart-metrics strong{font-size:var(--type-metric)}
   .monthly-smart-save-notice{font-size:10px}
 }
 

@@ -25,7 +25,7 @@
 
 .assignment-overview-stats small{display:block;color:#71809a;font-size:11px;margin-bottom:5px}
 
-.assignment-overview-stats b{font-size:21px;color:#17233d}
+.assignment-overview-stats b{font-size:var(--type-metric);color:#17233d}
 
 .assignment-overview-locations{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
@@ -41,7 +41,7 @@
 
 .assignment-overview-ops small{font-size:11px;color:#71809a;line-height:1.35}
 
-.assignment-overview-ops b{font-size:15px;color:#263653;flex:none}
+.assignment-overview-ops b{font-size:var(--type-role-title-compact);color:#263653;flex:none}
 
 .assignment-overview-ops .attention-number{color:#b45309}
 

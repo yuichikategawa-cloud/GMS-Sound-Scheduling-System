@@ -4,7 +4,7 @@ import type { ScheduleView, Servant } from "../../../types";
 import { calculateServingStatistics } from "../services/servingStatistics";
 
 function Stat({ label, value }: { label: string; value: number | string }) {
-  return <div className="stat-card"><span>{label}</span><b>{value}</b></div>;
+  return <div className="stat-card"><span>{label}</span><b className="type-heading">{value}</b></div>;
 }
 
 export default function StatisticsPanel({

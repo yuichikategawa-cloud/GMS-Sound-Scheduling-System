@@ -220,7 +220,7 @@ Deno.test("CSS structure scanner ignores braces inside comments and strings", ()
 
 
 Deno.test("GMS typography stays on the shared font families and heading scale", async () => {
-  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests, availability, servants] = await Promise.all([
+  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests, availability, servants, scheduleDisplay, statistics] = await Promise.all([
     Deno.readTextFile("src/styles/tokens.css"),
     Deno.readTextFile("src/styles/base.css"),
     Deno.readTextFile("src/styles/shared-components.css"),
@@ -232,6 +232,8 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
     Deno.readTextFile("src/features/requests/components/RequestsInbox.css"),
     Deno.readTextFile("src/features/availability/components/AvailabilityWorkspace.css"),
     Deno.readTextFile("src/features/servants/components/ServantInformationPanel.css"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    Deno.readTextFile("src/features/statistics/components/StatisticsPanel.tsx"),
   ]);
 
   for (const token of [
@@ -241,11 +243,15 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
     "--type-page-title-compact: 18px",
     "--type-panel-title: 18px",
     "--type-panel-title-compact: 16px",
+    "--type-metric: 21px",
+    "--type-metric-prominent: 25px",
   ]) assert(tokens.includes(token), "Missing shared typography token: " + token);
 
   assert(tokens.includes("font-family: var(--font-family-body)"), "Application body text must use the shared DM Sans token.");
   assert(shared.includes("var(--motion-ease-standard)") && scheduleTabs.includes("var(--motion-ease-standard)"), "Shared buttons and Schedule tabs must use the same easing token.");
-  assert(base.includes("font-family:var(--font-family-heading)"), "Primary headings must use the shared Manrope token.");
+  assert(base.includes("font-family:var(--font-family-heading)") && base.includes(".type-heading{font-family:var(--font-family-heading)}"), "Primary and semantic display headings must use the shared Manrope token.");
+  assert(scheduleDisplay.includes('className="daily-date type-heading"') && scheduleDisplay.includes("service-title type-heading"), "Schedule date and service headings must use the shared display-font utility.");
+  assert(statistics.includes('className="type-heading"'), "Prominent statistics values must use the shared display-font utility.");
   assert(shared.includes(".toolbar h2,.list-heading h2{font-size:var(--type-page-title)"), "Shared page headings must use the page-title token.");
   assert(shared.includes(".toolbar h2{font-size:var(--type-page-title-compact)}"), "Compact page headings must use the compact page-title token.");
   assert(appHeader.includes("font-size:var(--type-app-title)"), "Desktop app title must use the app-title token.");
@@ -264,9 +270,14 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
   const unexpectedFamilies: string[] = [];
   for (const path of cssFiles) {
     const source = await Deno.readTextFile(path);
-    const values = [...stripCssComments(source).matchAll(/font-family\s*:\s*([^;{}]+)/gi)]
+    const cleanSource = stripCssComments(source);
+    const values = [...cleanSource.matchAll(/font-family\s*:\s*([^;{}]+)/gi)]
       .map(match => match[1].trim())
       .filter(value => value.toLowerCase() !== "inherit");
+    const hardcodedFontShorthands = [...cleanSource.matchAll(/\bfont\s*:\s*([^;{}]+)/gi)]
+      .map(match => match[1].trim())
+      .filter(value => !/^(inherit|initial|unset|revert)\b/i.test(value) && /(Manrope|DM Sans|Inter|Roboto|Arial|sans-serif|serif)/i.test(value));
+    if (hardcodedFontShorthands.length) unexpectedFamilies.push(path + " uses hard-coded font shorthand: " + hardcodedFontShorthands.join(", "));
     if (!values.length) continue;
     const allowed =
       path === "src/styles/tokens.css" ||
