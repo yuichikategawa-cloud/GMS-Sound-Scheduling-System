@@ -13,7 +13,7 @@
 :root[data-theme="dark"] .assignment-overview-cover-queue{background:#242039;border-color:#51456b}
 :root[data-theme="dark"] .assignment-overview-cover-row{border-color:#51456b}
 
-.assignment-overview-heading h2{font-size:17px;margin:0 0 4px}
+.assignment-overview-heading h2{font-size:var(--type-panel-title);margin:0 0 4px}
 
 .assignment-overview-heading .subtle{margin:0}
 

@@ -5,7 +5,7 @@ height:100px;background:white;border-bottom:1px solid var(--line);display:flex;a
 }
 
 .topbar h1{
-font-size:23px;margin:0
+font-size:var(--type-app-title);margin:0
 }
 
 .top-actions{
@@ -23,7 +23,7 @@ height:82px;padding:0 17px;gap:10px
 
 
 @media(max-width:760px){.topbar h1{
-font-size:19px
+font-size:var(--type-app-title-compact)
 }}
 
 @media(max-width:760px){.topbar .eyebrow{

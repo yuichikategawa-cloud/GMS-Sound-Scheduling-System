@@ -372,7 +372,7 @@ gap:13px
 }
 
 .requests-center-heading{margin:2px 0 12px}
-.requests-center-heading h2{margin:0;font-size:21px;letter-spacing:-.02em}
+.requests-center-heading h2{margin:0;font-size:var(--type-page-title);letter-spacing:-.02em}
 .requests-center-heading p{margin:5px 0 0;font-size:12px}
 .requests-center-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:5px;border:1px solid var(--border,#e3e7f0);border-radius:12px;background:var(--panel,#fff)}
 .requests-center-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--text,#263248);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
@@ -580,3 +580,8 @@ gap:13px
 .notification-history-list>.inbox-item,.servant-inbox>.inbox-item{width:100%;min-width:0;box-sizing:border-box}
 .notification-history-list .inbox-item-body,.servant-inbox .inbox-item-body{min-width:0;flex:1 1 auto}
 .notification-history-list .inbox-item-body p,.servant-inbox .inbox-item-body p{overflow-wrap:anywhere;line-height:1.55}
+
+
+/* Past grouped-swap participants use the shared application type scale. */
+.grouped-swap-history-participants{font-size:var(--type-label);font-weight:700;line-height:1.35}
+.grouped-swap-history-exchange{font-size:var(--type-section-title);font-weight:800;color:var(--accent,#9b8cff)}

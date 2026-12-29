@@ -3,7 +3,7 @@
 
 .bulk-assignment-heading,.bulk-preview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 
-.bulk-assignment-heading h2,.bulk-preview-heading h3{margin:0 0 5px;font-size:18px}
+.bulk-assignment-heading h2,.bulk-preview-heading h3{margin:0 0 5px;font-size:var(--type-panel-title)}
 
 .bulk-assignment-heading .subtle{margin:0;max-width:760px}
 

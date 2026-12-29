@@ -22,7 +22,7 @@
   width:40px;height:40px;border-radius:12px;
   background:#e8efff;color:#4445ad;
 }
-.monthly-smart-title h2,.monthly-smart-preview-heading h3{margin:0;color:var(--ink,#243047);font-size:18px;line-height:1.25}
+.monthly-smart-title h2,.monthly-smart-preview-heading h3{margin:0;color:var(--ink,#243047);font-size:var(--type-panel-title);line-height:1.25}
 .monthly-smart-title p,.monthly-smart-preview-heading p{margin:4px 0 0;color:var(--muted,#65738b);font-size:12px;line-height:1.45}
 .monthly-smart-admin-only,.monthly-smart-preview-status{
   flex:none;padding:5px 9px;border:1px solid #dbe4f1;border-radius:999px;
@@ -188,7 +188,7 @@
   .monthly-smart-scheduler{padding:13px;gap:13px}
   .monthly-smart-header{align-items:flex-start;flex-direction:column}
   .monthly-smart-admin-only{align-self:flex-start}
-  .monthly-smart-title h2{font-size:16px}
+  .monthly-smart-title h2{font-size:var(--type-panel-title-compact)}
   .monthly-smart-title p{font-size:11px}
   .monthly-smart-actions{display:grid;grid-template-columns:1fr;width:100%}
   .monthly-smart-actions .btn{width:100%}

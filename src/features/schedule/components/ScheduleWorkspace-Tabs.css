@@ -1,7 +1,9 @@
 /* Admin Schedule workspace navigation tabs and panel visibility. */
 .schedule-workspace-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;margin:4px 0 17px;background:#eef1f8;border:1px solid #e1e6f0;border-radius:13px}
 
-.schedule-workspace-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:9px 14px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65718b;font-size:13px;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,color .15s}
+.schedule-workspace-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:9px 14px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65718b;font-size:var(--type-body-small);font-weight:750;cursor:pointer;transition:background var(--motion-duration-fast) ease-out,border-color var(--motion-duration-fast) ease-out,box-shadow var(--motion-duration-fast) ease-out,color var(--motion-duration-fast) ease-out,transform var(--motion-duration-fast) ease-out}
+
+ .schedule-workspace-tabs button:active{transform:translateY(1px)}
 
 .schedule-workspace-tabs button.selected{background:#fff;color:#4f46e5;border-color:#e1e5f2;box-shadow:0 2px 7px rgba(24,35,70,.07)}
 
@@ -9,7 +11,7 @@
 
 .schedule-workspace-panel[hidden]{display:none!important}
 
-@media(max-width:760px){.schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px;margin-bottom:14px}.schedule-workspace-tabs button{min-height:42px;padding:8px 5px;gap:5px;font-size:12px}.schedule-workspace-tabs button svg{width:15px;height:15px}}
+@media(max-width:760px){.schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px;margin-bottom:14px}.schedule-workspace-tabs button{min-height:42px;padding:8px 5px;gap:5px;font-size:var(--type-button)}.schedule-workspace-tabs button svg{width:15px;height:15px}}
 
 :root[data-theme="dark"] .schedule-workspace-tabs{background:#1b2437;border-color:#354059}
 :root[data-theme="dark"] .schedule-workspace-tabs button{color:#b7c1d5}

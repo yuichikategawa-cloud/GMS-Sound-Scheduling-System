@@ -1,4 +1,6 @@
 import { lazy, Suspense } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
 import "./ScheduleWorkspace-Controls.css";
 import "./ScheduleWorkspace-DailyServiceCards.css";
@@ -66,6 +68,8 @@ function ChurchServiceIcon({ size = 20 }: { size?: number }) {
     </svg>
   );
 }
+
+const SCHEDULE_PANEL_TRANSITION = { duration: 0.18, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
 
 type ScheduleWorkspaceProps = {
   workspace: ScheduleWorkspaceState;
@@ -145,6 +149,8 @@ export default function ScheduleWorkspace({
             <button type="button" role="tab" aria-selected={adminScheduleView === "setup"} className={adminScheduleView === "setup" ? "selected" : ""} onClick={() => setAdminScheduleView("setup")}><ChurchServiceIcon size={20}/> Service setup</button>
             <button type="button" role="tab" aria-selected={adminScheduleView === "calendar"} className={adminScheduleView === "calendar" ? "selected" : ""} onClick={() => setAdminScheduleView("calendar")}><CalendarDays size={16}/> View calendar</button>
           </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div key={adminScheduleView} className="schedule-tab-panel-motion" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={SCHEDULE_PANEL_TRANSITION}>
           {adminScheduleView === "overview" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule overview">
             <AssignmentOverview schedules={schedules} requests={requests} servants={servants} availability={availability} preferences={preferences} onOpenRequests={onOpenRequests}/>
           </section>}
@@ -210,6 +216,8 @@ export default function ScheduleWorkspace({
               {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview"><MonthlyChurchOverview groups={section.groups} isAdmin={isAdmin}/></div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview"><MonthlyChurchOverview groups={section.groups} isAdmin={isAdmin}/></div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Draft and unpublished schedules remain available in Assignment management.</p></div>}
             </details>
           </section>}
+            </m.div>
+          </AnimatePresence>
         </>
       ) : (
         <>

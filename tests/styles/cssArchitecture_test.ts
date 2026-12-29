@@ -217,3 +217,84 @@ Deno.test("CSS structure scanner ignores braces inside comments and strings", ()
   assert(cssStructureErrors(invalid).some(error => error.includes("Unterminated CSS string.")),
     "Unterminated CSS strings must be reported.");
 });
+
+
+Deno.test("GMS typography stays on the shared font families and heading scale", async () => {
+  const [tokens, base, shared, appHeader, sidebar, mobileNavigation, scheduleTabs, coverage, requests] = await Promise.all([
+    Deno.readTextFile("src/styles/tokens.css"),
+    Deno.readTextFile("src/styles/base.css"),
+    Deno.readTextFile("src/styles/shared-components.css"),
+    Deno.readTextFile("src/app/components/AppHeader.css"),
+    Deno.readTextFile("src/app/components/Sidebar.css"),
+    Deno.readTextFile("src/app/components/MobileNavigation.css"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css"),
+    Deno.readTextFile("src/features/coverage/components/CoverageWorkspace.css"),
+    Deno.readTextFile("src/features/requests/components/RequestsInbox.css"),
+  ]);
+
+  for (const token of [
+    "--font-family-body: 'DM Sans'",
+    "--font-family-heading: 'Manrope'",
+    "--type-page-title: 20px",
+    "--type-page-title-compact: 18px",
+    "--type-panel-title: 18px",
+    "--type-panel-title-compact: 16px",
+  ]) assert(tokens.includes(token), "Missing shared typography token: " + token);
+
+  assert(tokens.includes("font-family: var(--font-family-body)"), "Application body text must use the shared DM Sans token.");
+  assert(base.includes("font-family:var(--font-family-heading)"), "Primary headings must use the shared Manrope token.");
+  assert(shared.includes(".toolbar h2,.list-heading h2{font-size:var(--type-page-title)"), "Shared page headings must use the page-title token.");
+  assert(shared.includes(".toolbar h2{font-size:var(--type-page-title-compact)}"), "Compact page headings must use the compact page-title token.");
+  assert(appHeader.includes("font-size:var(--type-app-title)"), "Desktop app title must use the app-title token.");
+  assert(appHeader.includes("font-size:var(--type-app-title-compact)"), "Mobile app title must use the compact app-title token.");
+  assert(sidebar.includes("font-size:var(--type-body-small)"), "Desktop navigation labels must use the shared body-small token.");
+  assert(mobileNavigation.includes("font-size:var(--type-micro)"), "Mobile bottom-navigation labels must use the compact navigation token.");
+  assert(scheduleTabs.includes("font-size:var(--type-body-small)"), "Schedule tabs must use the shared body-small token.");
+  assert(coverage.includes("font-size:var(--type-page-title)"), "Coverage page heading must use the page-title token.");
+  assert(requests.includes("font-size:var(--type-page-title)"), "Requests page heading must use the page-title token.");
+
+  const cssFiles = await collectCssFiles("src");
+  const unexpectedFamilies: string[] = [];
+  for (const path of cssFiles) {
+    const source = await Deno.readTextFile(path);
+    const values = [...stripCssComments(source).matchAll(/font-family\s*:\s*([^;{}]+)/gi)]
+      .map(match => match[1].trim())
+      .filter(value => value.toLowerCase() !== "inherit");
+    if (!values.length) continue;
+    const allowed =
+      path === "src/styles/tokens.css" ||
+      path === "src/styles/base.css" ||
+      path === "src/features/auth/components/AuthScreens.css";
+    if (!allowed) unexpectedFamilies.push(path + ": " + values.join(", "));
+  }
+  assert(
+    unexpectedFamilies.length === 0,
+    "Feature styles must inherit the shared typeface; only the foundation and decorative Auth signature may define a font family:\\n" + unexpectedFamilies.join("\\n"),
+  );
+});
+
+Deno.test("GMS motion primitives share easing and honor reduced-motion preferences", async () => {
+  const [tokens, base, main, workspace, numberSummary, overview, cardTypography, groupedSwap] = await Promise.all([
+    Deno.readTextFile("src/styles/tokens.css"),
+    Deno.readTextFile("src/styles/base.css"),
+    Deno.readTextFile("src/main.tsx"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace-DailyServiceCardTypography.css"),
+    Deno.readTextFile("src/features/requests/components/GroupedSwapOffers.tsx"),
+  ]);
+
+  assert(tokens.includes("--motion-duration-fast: 140ms"), "Shared fast-motion duration token is missing.");
+  assert(tokens.includes("--motion-duration-panel: 180ms"), "Shared panel-motion duration token is missing.");
+  assert(tokens.includes("--motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1)"), "Shared easing token is missing.");
+  assert(base.includes("@media(prefers-reduced-motion:reduce)"), "Global reduced-motion fallback is missing.");
+  assert(main.includes("<MotionConfig reducedMotion=\"user\""), "MotionConfig must respect the user's reduced-motion preference.");
+  assert(main.includes("<LazyMotion features={loadMotionFeatures}"), "Motion features must load lazily.");
+  assert(workspace.includes("<AnimatePresence mode=\"wait\""), "Schedule tab content should animate its exit and entry.");
+  assert(workspace.includes("SCHEDULE_PANEL_TRANSITION"), "Schedule tab animation must use the shared panel transition configuration.");
+  assert(numberSummary.includes('import NumberFlow from "@number-flow/react"'), "Personal serving-day count should use NumberFlow.");
+  assert(overview.includes('import NumberFlow from "@number-flow/react"'), "Assignment overview metrics should use NumberFlow.");
+  assert(!/fontSize\s*:/.test(groupedSwap) && !/fontFamily\s*:/.test(groupedSwap), "Grouped swap history must not hard-code inline typography.");
+  assert(!cardTypography.includes("font-size:16px!important") && !cardTypography.includes("font-size:18px!important"), "Daily service card headings must not retain competing legacy font-size overrides.");
+});

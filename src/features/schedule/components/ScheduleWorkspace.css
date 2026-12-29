@@ -347,7 +347,7 @@
 
 .assignment-workspace-heading,.calendar-workspace-heading{align-items:center;margin:5px 0 15px}
 
-.assignment-workspace-heading h2,.calendar-workspace-heading h2{margin:0 0 4px;font-size:17px}
+.assignment-workspace-heading h2,.calendar-workspace-heading h2{margin:0 0 4px;font-size:var(--type-page-title)}
 
 .assignment-workspace-heading .subtle,.calendar-workspace-heading .subtle{margin:0}
 
