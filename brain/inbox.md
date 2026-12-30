@@ -104,3 +104,13 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **External references:** the supplied X video URLs were not accessible to the web reader, so they have not been treated as inspected evidence. Use the accessible reference sites and the user's written principles; do not claim video-specific observations.
 - **Approval gates:** do not merge to `develop` or deploy Preview/Production without separate explicit approval.
 
+
+
+## 2026-12-30 — Servant Schedule redesign verification findings
+
+- **Exact tested head:** `3bc66ed21826857d7c9648ad377ffbc8f6a7615f` (superseded by follow-up test updates; current head must be refreshed before relying on these results).
+- **Passed:** frontend build/type-check, Monthly Smart Scheduler validation, Production branch validation, and Staging SQL regression source check.
+- **Failed:** Staging QA style ownership tests (13 assertions tied to prior CSS literal values/selector formatting); Modularity browser smoke (10 mobile checks still require the legacy 48px My Days metric). Browser smoke covered 8 viewport widths from 320px to 1440px in light and dark themes and generated 24 screenshots.
+- **Correction in progress:** update only obsolete test expectations to the new tokenized hierarchy and ensure the visual guardrail validates the approved shared metric token. Re-run exact-head CI before reporting readiness.
+- **Not verified:** no successful browser visual smoke yet; no authenticated Preview visual QA. Do not merge or deploy Preview/Production.
+
