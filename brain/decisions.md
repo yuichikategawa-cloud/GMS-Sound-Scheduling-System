@@ -135,3 +135,14 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Correction:** the headings dated `2026-12-30` immediately above were entered one day ahead of the system date. Their intended record date is `2026-12-29`; preserve the original append-only entries and treat this note as the date correction.
 - **Approval boundary reaffirmed:** implementation and source validation are approved; Preview deployment, PR merge into `develop`, and any Production action remain separate approval gates.
 - **Source:** repository activity and system date, 2026-12-29 (Asia/Jakarta).
+
+
+## 2026-12-30 — Servant Schedule visual design system
+
+- **Decision:** Redesign the servant-facing Schedule summary and upcoming-assignment surfaces around a strict 4/8pt spacing scale (4/8/12/16/24/32/48px), shared semantic surface/radius/elevation tokens, DM Sans body and Manrope heading ownership, and restrained Lucide iconography.
+- **UX rules:** Prefer explicit labels, clear action mapping, immediate feedback, visible disabled states with reasons, meaningful grouping, and reduced decorative noise. Preserve existing month navigation and all scheduling/request behavior.
+- **Scope:** servant-facing Schedule page; responsive desktop and mobile. No scheduling logic, assignment algorithms, persistence, database, migrations, security, dependency, or Production changes.
+- **Implementation branch:** `feat/servant-schedule-visual-redesign`, based on `develop` at task start. Implementation/CI does not authorize merge or Preview deployment; each remains a separate owner approval gate.
+- **Specification:** `docs/design/SERVANT_SCHEDULE_DESIGN_SYSTEM.md`.
+- **Source:** user's explicit approval and design requirements, repository audit, 2026-12-30 (Asia/Jakarta).
+
