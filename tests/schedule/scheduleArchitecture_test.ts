@@ -459,7 +459,7 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
   ]);
 
   const summaryStart = display.indexOf("export function MyScheduleSummary(");
-  const summaryEnd = display.indexOf("\\nexport function DailySummary", summaryStart);
+  const summaryEnd = display.indexOf("\nexport function DailySummary", summaryStart);
   const summary = display.slice(summaryStart, summaryEnd);
   assert(summaryStart >= 0 && summaryEnd > summaryStart,
     "The personal schedule summary must remain a bounded component.");
