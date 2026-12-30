@@ -508,36 +508,20 @@ gap:13px
 :root[data-theme="dark"] .grouped-swap-side,:root[data-theme="dark"] .admin-swap-side{background:#263953;border-color:#405675;color:#f1f5fb}
 :root[data-theme="dark"] .grouped-swap-service small,:root[data-theme="dark"] .admin-swap-service small,:root[data-theme="dark"] .admin-swap-footer>small{color:#c4d1e3}
 :root[data-theme="dark"] .grouped-swap-service,:root[data-theme="dark"] .admin-swap-service{border-color:#405675}
-@media(max-width:760px){.grouped-swap-exchange,.admin-swap-exchange{grid-template-columns:minmax(0,1fr)}.grouped-swap-direction,.admin-swap-direction{transform:rotate(90deg);min-height:22px}.servant-requests-section .request-row{align-items:stretch}.servant-requests-section .request-actions{width:100%}}
+@media(max-width:760px){.grouped-swap-exchange,.admin-swap-exchange{grid-template-columns:minmax(0,1fr)}.grouped-swap-direction,.admin-swap-direction{transform:rotate(90deg);min-height:22px}.servant-requests-section .request-row{align-items:stretch}}
 
 .admin-swap-validation{display:flex;align-items:flex-start;gap:8px;margin-top:8px;padding:9px 11px;border:1px solid #e4a0a0;border-radius:9px;background:#fff0f0;color:#a12626;font-size:11px;font-weight:700;line-height:1.4}.admin-swap-validation svg{flex:0 0 15px;margin-top:1px}:root[data-theme="dark"] .admin-swap-validation{background:#45242c;border-color:#a55362;color:#ffdce1}
 
-/* Explicit administrator response state for grouped swap approvals. */
-.servant-requests-section .admin-swap-response-state{
-  display:grid;
-  flex:1 1 260px;
-  align-content:center;
-  gap:3px;
+/* Inline recipient status stays subordinate to the request status and actions. */
+.servant-requests-section .admin-swap-response-note{
   min-width:0;
-  max-width:360px;
-  padding:8px 10px;
-  border:1px solid var(--border-strong);
-  border-radius:9px;
-  background:var(--status-warning-bg);
-  color:var(--status-warning-text);
+  max-width:100%;
+  color:var(--text-secondary);
   font-size:var(--type-compact);
-  line-height:1.4;
-}
-.servant-requests-section .admin-swap-response-state strong{
-  font-size:var(--type-compact);
-  font-weight:800;
-}
-.servant-requests-section .admin-swap-response-state span{
-  font-size:var(--type-micro);
   font-weight:600;
+  line-height:1.35;
 }
-.servant-requests-section .admin-swap-response-state.admin-swap-response-declined{
-  background:var(--status-danger-bg);
+.servant-requests-section .admin-swap-response-note.admin-swap-response-declined{
   color:var(--status-danger-text);
 }
 .servant-requests-section .request-actions .btn:disabled{
@@ -545,13 +529,6 @@ gap:13px
   opacity:.48;
   filter:saturate(.45);
   box-shadow:none;
-}
-@media(max-width:760px){
-  .servant-requests-section .admin-swap-response-state{
-    width:100%;
-    max-width:none;
-    flex-basis:100%;
-  }
 }
 
 /* Compact grouped swap cards and a collapsed, space-saving history. */
@@ -578,7 +555,7 @@ gap:13px
 .servant-requests-section .admin-swap-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .servant-requests-section .request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-self:center}
 .servant-requests-section .request-actions .btn{white-space:nowrap}
-@media(max-width:760px){.servant-requests-section .people-list{max-height:70vh}.servant-requests-section .request-actions{width:100%;margin-left:0;padding-top:7px;border-top:1px solid var(--border-color)}}
+@media(max-width:760px){.servant-requests-section .people-list{max-height:70vh}}
 
 /* Keep admin swap history visually secondary to active approvals. */
 .servant-requests-section .people-list{max-height:68vh;overflow:auto;overscroll-behavior:contain}
