@@ -1,6 +1,6 @@
 # Mobile App Shell — scroll and navigation layout
 
-**Status:** Implemented on `fix/mobile-bottom-nav-content-overlap-2026-12-30`, based on `46ee9a4e8b5a17b6b2725e608b67254ee5ecbf71`; exact-head CI and browser verification are the next gates. This change does not authorize a merge or Preview/Production deployment.
+**Status:** Implemented on `fix/mobile-bottom-nav-content-overlap-2026-12-30`; exact-head CI and mobile browser verification passed on `0d93b242154ac47714934f5954c5080d514bebdc`. Merge and Preview/Production deployment remain separate owner-approval gates.
 
 ## User-visible behavior
 
