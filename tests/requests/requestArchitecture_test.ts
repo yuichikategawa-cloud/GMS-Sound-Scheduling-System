@@ -64,15 +64,16 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
   const footer = panel.slice(panel.indexOf('<div className="admin-swap-footer">'), panel.indexOf("Past swap requests"));
-  assert(footer.includes("admin-swap-response-note") && footer.includes("Awaiting recipient acceptance") &&
-    footer.includes("Recipient declined this offer") && !footer.includes("Recipient: {groupedOffer.response_status}") &&
+  assert(footer.includes("admin-swap-response-note") && footer.includes("Awaiting recipient") &&
+    footer.includes("Recipient declined") && !footer.includes("Recipient: {groupedOffer.response_status}") &&
     footer.indexOf("admin-swap-response-note") < footer.indexOf('className="request-actions"') &&
     footer.includes('(!groupedOffer || groupedOffer.response_status === "accepted")') &&
     footer.includes("disabled={!targetIsReviewable}") && footer.includes("onReview(request, false)"),
     "Grouped swap approval must remain gated by recipient acceptance, with inline feedback and a decline action.");
   assert(inboxStyles.includes(".admin-swap-response-note.admin-swap-response-declined") &&
     inboxStyles.includes("color:var(--text-secondary)") && inboxStyles.includes("color:var(--status-danger-text)") &&
-    inboxStyles.includes("width:auto;margin-left:auto;padding-top:0;border-top:0"),
+    inboxStyles.includes("width:auto;flex:0 1 auto;max-width:100%;padding:0;border:0") &&
+    footer.includes('className="admin-swap-status"') && inboxStyles.includes("font-size:var(--type-button);min-height:36px"),
     "Inline recipient status must use semantic colors and compact mobile actions.");
   assert(persistence.includes('from("serving_requests")') && persistence.includes("function createServingRequest(") && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
     "Request inserts, review writes, and guarded admin RPCs must remain in the Requests persistence service.");
