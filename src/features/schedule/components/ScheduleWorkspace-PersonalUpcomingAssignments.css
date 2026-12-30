@@ -17,7 +17,6 @@
 .my-upcoming-panel-head h3 {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-family-heading);
   font-size: var(--type-panel-title);
   font-weight: 700;
   line-height: 1.35;
