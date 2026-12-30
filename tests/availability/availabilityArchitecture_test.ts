@@ -188,8 +188,8 @@ Deno.test("All Availability delete actions use the consistent red danger treatme
 Deno.test("Availability entry mode switch stays content-sized on mobile", async () => {
   const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
   assert(styles.includes(".availability-form-panel .availability-mode-switch{") &&
-    styles.includes("width:max-content!important;") &&
-    styles.includes("display:inline-flex!important;"),
+    styles.includes("width:max-content;") &&
+    styles.includes("display:inline-flex;"),
     "Availability mode choices must remain grouped instead of stretching across the mobile form.");
   assert(styles.includes("@media(max-width:760px)") &&
     styles.includes(".availability-form-panel .availability-mode-switch button{") &&
@@ -238,3 +238,17 @@ Deno.test("Recurring restrictions use independent pagination matching date-speci
     "Recurring pagination must reuse the existing responsive and dark-theme date-record pagination styling.");
 });
 
+
+Deno.test("Availability navigation and entry mode use semantic controls and reduced motion", async () => {
+  const [workspace, styles] = await Promise.all([readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"), readRepoFile("src/features/availability/components/AvailabilityWorkspace.css")]);
+  assert(["single","person","day"].every(mode => workspace.includes('aria-pressed={entryMode==="'+mode+'"}')), "Each entry mode must expose its selected state.");
+  for (const selector of [".availability-form-panel .availability-mode-switch button", ".availability-quick-nav button"]) {
+    const rule = styles.split(selector + "{")[1]?.split("}")[0] ?? "";
+    assert(rule.includes("min-height:44px"), selector + " must retain a 44px minimum touch target.");
+  }
+  const active = styles.split(".availability-form-panel .availability-mode-switch button.active{")[1]?.split("}")[0] ?? "";
+  assert(active.includes("background:var(--surface)") && active.includes("color:var(--accent-primary)"), "Selected entry mode must use the approved solid semantic surface.");
+  assert(styles.includes("@media(prefers-reduced-motion:reduce)") && styles.includes("transition:none;transform:none"), "Reduced motion must disable control transitions and transforms.");
+  const track = styles.split(".availability-form-panel .availability-mode-switch{")[1]?.split("}")[0] ?? "";
+  assert(track.includes("width:max-content;") && track.includes("display:inline-flex;") && !track.includes("!important"), "Mode track must use natural sizing without forced overrides.");
+});
