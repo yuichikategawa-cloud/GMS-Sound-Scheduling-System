@@ -63,19 +63,23 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     "The Requests panel must show the recipient's proposed services and assignments in the exchange card before approval.");
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
+  const responseNoteIndex = panel.indexOf("admin-swap-response-note");
+  const requestActionsIndex = panel.indexOf('className="request-actions"', responseNoteIndex);
   assert(panel.includes('groupedOffer && groupedOffer.response_status !== "accepted"') &&
     panel.includes("Awaiting recipient acceptance") &&
-    panel.includes("The recipient must accept the offer before administrator approval is available.") &&
     panel.includes("Recipient declined this offer") &&
-    panel.includes('role="status"'),
-    "Grouped swaps awaiting a recipient response must show a clear, non-actionable status instead of an approval button.");
-  assert(inboxStyles.includes(".servant-requests-section .admin-swap-response-state") &&
-    inboxStyles.includes(".admin-swap-response-declined") &&
+    panel.includes('role="status"') &&
+    responseNoteIndex >= 0 && requestActionsIndex > responseNoteIndex &&
+    !panel.includes("Recipient: {groupedOffer.response_status}") &&
+    !panel.includes("The recipient must accept the offer before administrator approval is available."),
+    "Grouped-swap recipient feedback must sit inline in the request status row, before actions, without duplicate pending copy.");
+  assert(inboxStyles.includes(".servant-requests-section .admin-swap-response-note") &&
+    inboxStyles.includes(".admin-swap-response-note.admin-swap-response-declined") &&
     inboxStyles.includes(".servant-requests-section .request-actions .btn:disabled") &&
-    inboxStyles.includes("var(--status-warning-bg)") &&
-    inboxStyles.includes("var(--status-danger-bg)") &&
-    inboxStyles.includes("var(--type-compact)"),
-    "Administrator swap response states and blocked approval controls must use shared theme and typography tokens.");
+    inboxStyles.includes("color:var(--text-secondary)") &&
+    inboxStyles.includes("color:var(--status-danger-text)") &&
+    !inboxStyles.includes(".admin-swap-response-state"),
+    "Inline recipient feedback must use shared compact/theme tokens without creating a second card; blocked approval controls remain explicit.");
   assert(persistence.includes('from("serving_requests")') && persistence.includes("function createServingRequest(") && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
     "Request inserts, review writes, and guarded admin RPCs must remain in the Requests persistence service.");
 

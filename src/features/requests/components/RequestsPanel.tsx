@@ -165,17 +165,21 @@ export default function RequestsPanel({
                         <div className="admin-swap-side"><span className="admin-swap-side-label">Recipient gives · {servants.find(person => person.id === request.target_servant_id)?.full_name ?? "Unknown servant"}</span>{groupedOffer ? groupedItems.map(item=><div className={`admin-swap-service ${groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? "selected" : ""}`} key={item.id}><strong>{item.schedule?.service_name ?? "Service unavailable"}{groupedOffer.response_status === "accepted" ? groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : " · Not selected" : ""}</strong><small>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name}` : "Unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}</small></div>) : targetSchedule && targetAssignment ? <div className="admin-swap-service"><strong>{targetSchedule.service_name}</strong><small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetAssignment.servant_name} · {targetAssignment.role}</small></div> : <small role="status">Target assignment unavailable</small>}</div>
                       </div>
                       {groupedCrossChurchConflict&&<div className="admin-swap-validation" role="alert"><AlertTriangle size={15}/><span>Invalid swap: a servant already has a same-day assignment at {groupedCrossChurchConflict.location_name}. This offer cannot be approved.</span></div>}
-                      <div className="admin-swap-footer"><span className={`status-chip ${request.status}`}>{request.status}</span>{groupedOffer&&<small>Recipient: {groupedOffer.response_status}</small>}{request.details&&<small>Note: {request.details}</small>}{request.status === "pending" && <div className="request-actions">
-                        {groupedOffer && groupedOffer.response_status !== "accepted" ? (
-                          <div className={`admin-swap-response-state ${groupedOffer.response_status === "declined" ? "admin-swap-response-declined" : "admin-swap-response-pending"}`} role="status">
-                            <strong>{groupedOffer.response_status === "declined" ? "Recipient declined this offer" : "Awaiting recipient acceptance"}</strong>
-                            <span>{groupedOffer.response_status === "declined" ? "This swap cannot be approved. Decline the request to clear it from the pending queue." : "The recipient must accept the offer before administrator approval is available."}</span>
-                          </div>
-                        ) : (
-                          <button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
+                      <div className="admin-swap-footer">
+                        <span className={`status-chip ${request.status}`}>{request.status}</span>
+                        {groupedOffer && groupedOffer.response_status !== "accepted" && (
+                          <span className={`admin-swap-response-note ${groupedOffer.response_status === "declined" ? "admin-swap-response-declined" : ""}`} role="status">
+                            {groupedOffer.response_status === "declined" ? "Recipient declined this offer" : "Awaiting recipient acceptance"}
+                          </span>
                         )}
-                        <button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button>
-                      </div>}</div>
+                        {request.details&&<small>Note: {request.details}</small>}
+                        {request.status === "pending" && <div className="request-actions">
+                          {(!groupedOffer || groupedOffer.response_status === "accepted") && (
+                            <button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
+                          )}
+                          <button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button>
+                        </div>}
+                      </div>
                     </div>
                     
                   </div>
