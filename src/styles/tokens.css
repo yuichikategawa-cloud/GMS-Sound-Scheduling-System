@@ -1,28 +1,51 @@
-/* Semantic theme tokens and compatibility aliases for the GMS design system. */
+/* Semantic GMS design tokens. DM Sans owns interface text; Manrope owns display headings. */
 :root {
   --font-family-body: 'DM Sans', system-ui, sans-serif;
   --font-family-heading: 'Manrope', 'DM Sans', sans-serif;
-  --type-app-title: 23px;
-  --type-app-title-compact: 19px;
-  --type-page-title: 20px;
-  --type-page-title-compact: 18px;
+
+  /* Type scale: 10 / 12 / 13 / 14 / 16 / 18 / 20 / 24 / 28px. */
+  --type-app-title: 24px;
+  --type-app-title-compact: 20px;
+  --type-page-title: 24px;
+  --type-page-title-compact: 20px;
   --type-panel-title: 18px;
   --type-panel-title-compact: 16px;
   --type-section-title: 16px;
   --type-card-title: 18px;
-  --type-card-title-compact: 17px;
-  --type-role-title-compact: 15px;
-  --type-metric: 21px;
-  --type-metric-prominent: 25px;
+  --type-card-title-compact: 16px;
+  --type-role-title-compact: 14px;
+  --type-metric: 24px;
+  --type-metric-prominent: 28px;
   --type-body: 14px;
   --type-body-small: 13px;
-  --type-button: 12px;
+  --type-button: 13px;
   --type-label: 12px;
-  --type-compact: 11px;
+  --type-compact: 12px;
   --type-micro: 10px;
+
+  /* Strict 4/8pt spacing scale. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Shared shape and elevation variants. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+  --shadow-overlay: 0 16px 48px rgba(16, 24, 40, .18);
+  --border-width-default: 1px;
+  --focus-outline-width: 2px;
+
   --motion-duration-fast: 140ms;
   --motion-duration-panel: 180ms;
   --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
   font-family: var(--font-family-body);
   color: var(--text-primary);
   background: var(--page-bg);
@@ -30,6 +53,7 @@
   text-rendering: optimizeLegibility;
   font-optical-sizing: auto;
   font-weight: 400;
+
   --page-bg: #f4f6fa;
   --surface: #ffffff;
   --surface-muted: #f8fafc;
@@ -37,10 +61,10 @@
   --surface-contrast: #171d35;
   --surface-control: #ffffff;
   --text-primary: #182230;
-  --text-secondary: #718096;
+  --text-secondary: #66748a;
   --text-subtle: #596579;
   --border-subtle: #e5e9f0;
-  --border-strong: #dfe4ec;
+  --border-strong: #d5dce7;
   --accent-primary: #4f46e5;
   --accent-hover: #4338ca;
   --accent-soft: #eef2ff;
@@ -55,7 +79,8 @@
   --status-info-text: #1d4ed8;
   --status-info-bg: #dbeafe;
   --overlay-scrim: #11182788;
-  /* Backward-compatible names retained while feature styles migrate to semantic tokens. */
+
+  /* Backward-compatible aliases; migrate feature styles to semantic tokens. */
   --ink: var(--text-primary);
   --muted: var(--text-secondary);
   --line: var(--border-subtle);
@@ -76,11 +101,11 @@
   --text-subtle: #b9c6da;
   --border-subtle: #3a4963;
   --border-strong: #465773;
-  --accent-primary: #9b91ff;
-  --accent-hover: #a9a2ff;
+  --accent-primary: #a49bff;
+  --accent-hover: #b5aeff;
   --accent-soft: #393b72;
-  --focus-border: #9b91ff;
-  --focus-ring: rgba(155, 145, 255, 0.24);
+  --focus-border: #a49bff;
+  --focus-ring: rgba(164, 155, 255, .24);
   --status-success-text: #91e0b7;
   --status-success-bg: #173d32;
   --status-warning-text: #ffd28e;
@@ -90,7 +115,6 @@
   --status-info-text: #a4c4ff;
   --status-info-bg: #203b61;
   --overlay-scrim: #11182788;
-  /* Keep the original variable names pointing at the active theme values. */
   --ink: var(--text-primary);
   --muted: var(--text-secondary);
   --line: var(--border-subtle);
