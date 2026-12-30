@@ -41,7 +41,8 @@ Font ownership remains unchanged: DM Sans for body, labels, controls and navigat
 | App title | `--type-app-title` | 23px | 700 | 1.25 |
 | Page title | `--type-page-title` | 20px | 700 | 1.25 |
 | Panel title | `--type-panel-title` | 18px | 700 | 1.35 |
-| Section/card title | `--type-section-title` / `--type-card-title` | 16/18px | 700 | 1.35 |
+| Section title | `--type-section-title` | 16px | 700 | 1.35 |
+| Card title | `--type-card-title` / `--type-card-title-compact` | 18/17px | 700 | 1.35 |
 | Body | `--type-body` | 14px | 400–500 | 1.5 |
 | Secondary body | `--type-body-small` | 13px | 400 | 1.5 |
 | Button | `--type-button` | 12px | 600 | 1.3 |
