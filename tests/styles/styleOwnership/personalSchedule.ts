@@ -10,8 +10,8 @@ Deno.test("Personal Schedule My Days card keeps its single-column layout without
   assert(displayComponents.includes('className="my-days-card"'), "Personal Schedule must continue rendering the My Days card.");
   assert(summaryCss.includes("grid-template-columns: minmax(0, 1fr)") && summaryCss.includes("--space-3"),
     "The Personal Schedule summary must retain its single-column mobile layout and use shared spacing tokens.");
-  assert(myDaysCss.includes(".my-days-card{display:grid;grid-template-columns:1fr;align-content:center;"),
-    "The My Days card must retain its active single-column vertical alignment.");
+  assert(myDaysCss.includes("display: grid;") && myDaysCss.includes("grid-template-columns: minmax(0, 1fr)") && myDaysCss.includes("align-content: center;"),
+    "The My Days card must retain its single-column vertical alignment using the shared layout rules.");
   assert(!myDaysCss.includes(".my-days-card .my-schedule-label{grid-column:auto}"),
     "A default grid-column:auto declaration must not be retained for the one-column card.");
   assert(!myDaysCss.includes(".my-days-card strong{grid-row:auto}"),
