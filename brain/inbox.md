@@ -114,3 +114,14 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Correction in progress:** update only obsolete test expectations to the new tokenized hierarchy and ensure the visual guardrail validates the approved shared metric token. Re-run exact-head CI before reporting readiness.
 - **Not verified:** no successful browser visual smoke yet; no authenticated Preview visual QA. Do not merge or deploy Preview/Production.
 
+
+
+## 2026-12-30 — Servant Schedule reference audit completed
+
+- **Source:** user-provided website/library links, GitHub repositories, written usability principles, and uploaded dashboard screen recording; independent verification performed against accessible current pages.
+- **Documentation:** full inventory and review results recorded in `docs/design/SERVANT_SCHEDULE_REFERENCE_AUDIT.md`; design spec now links the audit; key adopt/adapt/reject decisions added to `brain/decisions.md`.
+- **Reviewed:** uploaded 9.47-second dashboard recording; current pages and representative catalogues/docs for Godly-related galleries, Neat Icons, Shotreel, Motion in Design, Modulify and its templates, WeDoFlow, Landdding, Wonderlist, The Internet Designs, CTA Gallery, AffectUI and its GitHub repository, NumberFlow, Grainient, Bencho, HorizonX, Transitions.dev and its repository, Arc UI, BoardUI, and `una/unslop-ui`.
+- **Important limits:** the original X pages were not directly readable; the uploaded recording was inspected independently. One remembered X URL and the exact URL of another earlier X reference are unresolved. The legacy `godly.website` address could not be opened; current `godly.design` and `recent.design` destinations are recorded separately. “GitHub UI examples” was mentioned without a complete recoverable URL list; only the identifiable affectUI and una/unslop-ui repositories are marked reviewed.
+- **Decision:** adopt hierarchy, spacing/type/token consistency, quiet data/status presentation, accessible interaction patterns, and systematic anti-noise review. Adapt relevant library patterns only. Reject new dependencies, wholesale templates, decorative shaders, and gratuitous motion.
+- **Current status:** reference audit documentation complete. This does not certify implementation/CI/visual QA as complete. PR #361 remains Draft; no merge, Preview, or Production deployment has occurred or is authorized.
+
