@@ -157,3 +157,10 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Documentation:** `docs/design/SERVANT_SCHEDULE_REFERENCE_AUDIT.md` (full source inventory, link corrections, review limits, and decisions); linked from `docs/design/SERVANT_SCHEDULE_DESIGN_SYSTEM.md`.
 - **Unresolved evidence:** X pages did not expose readable post content to the web reader. The uploaded recording was inspected directly; one retained X URL and the exact URL for another previously shared X reference remain unverified. The legacy `godly.website` destination is ambiguous; do not treat it as the same URL as `godly.design`.
 
+
+
+## 2026-12-30 — Preserve global typography during Schedule refinement
+
+- **Correction:** Restored the established global typography values (app title 23/19px, page title 20/18px, card compact 17px, role compact 15px, metric 21/25px, button 12px, compact 11px). The Schedule summary's 28px number now uses the dedicated `--type-schedule-metric-prominent` token.
+- **Reason:** A servant-facing Schedule refinement must not silently resize navigation, page headings, buttons, role labels, or other application features. Maintain the existing type hierarchy globally and scope the one intentional metric emphasis to Schedule.
+- **Verification:** Update shared typography and style-ownership expectations, plus the browser smoke check, to assert the scoped 28px Schedule metric at desktop and mobile sizes.
