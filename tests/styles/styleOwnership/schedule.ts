@@ -756,22 +756,18 @@ Deno.test("Personal schedule summary shell and My Next panel presentation have d
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
   ]);
-  for (const selector of [
-    ".my-schedule-summary{",
-    ".my-days-card,.my-next-card{",
-    ".my-schedule-label{",
-    ".my-days-card strong{",
-  ]) {
+  for (const selector of [".my-schedule-summary {", ".my-days-card,", ".my-next-card {", ".my-schedule-label {", ".my-days-card strong {"]) {
     assert(summaryCss.includes(selector), "Personal summary shell stylesheet must own " + selector);
   }
-  for (const selector of [".my-next-heading{", ".my-next-date{", ".my-next-detail{", ".my-next-empty{"]) {
+  for (const selector of [".my-next-heading {", ".my-next-date {", ".my-next-detail {", ".my-next-empty {"]) {
     assert(panelCss.includes(selector), "Personal My Next panel stylesheet must own " + selector);
     assert(!summaryCss.includes(selector), "My Next panel presentation must not remain in the summary foundation: " + selector);
   }
   assert(summaryCss.includes("@media (max-width: 760px)") && summaryCss.includes("grid-template-columns: minmax(0, 1fr)"), "Personal summary must retain its responsive single-column layout.");
-  assert(!workspaceCss.includes("/* Simple servant-facing personal schedule summary */"), "The extracted personal summary foundation must not remain duplicated in ScheduleWorkspace.css.");
+  assert(!workspaceCss.includes("/* Personal Schedule summary:"), "The extracted personal summary foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card') && summaryThemeCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal Schedule dark-theme surfaces must remain in their dedicated theme owner.");
   assert(displayComponent.includes('className="my-schedule-summary"') && displayComponent.includes('className="my-days-card"') && displayComponent.includes('className="my-next-card"'), "Schedule display components must continue to render the personal summary structure.");
+  assert(displayComponent.includes('className="my-next-date type-heading"') && displayComponent.includes('className="type-heading"'), "Schedule summary display headings must use the shared heading utility.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const panelStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyNextPanel.css";');
@@ -782,31 +778,20 @@ Deno.test("Personal schedule summary shell and My Next panel presentation have d
 
 
 Deno.test("Personal upcoming assignments foundation has a dedicated Schedule stylesheet", async () => {
-  const [upcomingCss, workspaceCss, upcomingThemeCss, scheduleComponent, displayComponent, upcomingAccentsCss] = await Promise.all([
+  const [upcomingCss, workspaceCss, upcomingThemeCss, scheduleComponent, displayComponent] = await Promise.all([
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignments.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
   ]);
-  for (const selector of [
-    ".my-upcoming-panel{",
-    ".my-upcoming-panel-head{",
-    ".my-upcoming-location{",
-    ".my-upcoming-list{",
-    ".my-upcoming-item{",
-    ".my-upcoming-info{",
-    ".my-upcoming-actions{",
-    ".my-upcoming-empty{",
-  ]) {
+  for (const selector of [".my-upcoming-panel {", ".my-upcoming-panel-head {", ".my-upcoming-location {", ".my-upcoming-list {", ".my-upcoming-item {", ".my-upcoming-info {", ".my-upcoming-actions {", ".my-upcoming-empty {"]) {
     assert(upcomingCss.includes(selector), "Personal upcoming assignments stylesheet must own " + selector);
   }
-  assert(upcomingCss.includes("@media(max-width:720px){.my-upcoming-item"), "Upcoming assignment cards must retain their stacked mobile layout.");
-  assert(!workspaceCss.includes(".my-upcoming-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}"), "The extracted upcoming panel base declaration must not remain duplicated; later mobile refinements remain intentionally.");
-  assert(!workspaceCss.includes(".my-upcoming-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}"), "The extracted upcoming item foundation must not remain duplicated.");
+  assert(upcomingCss.includes("@media (max-width: 760px)") && upcomingCss.includes("flex-direction: column;"), "Upcoming assignment cards must stack their metadata and actions at the compact breakpoint.");
+  assert(upcomingCss.includes("min-height: 40px;"), "Upcoming assignment actions must retain comfortable touch height on compact screens.");
+  assert(!workspaceCss.includes(".my-upcoming-panel {") && !workspaceCss.includes(".my-upcoming-item {"), "The extracted upcoming panel and item foundations must not remain duplicated in ScheduleWorkspace.css.");
   assert(upcomingThemeCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Dark-theme upcoming panel overrides must live in the dedicated theme stylesheet.");
-  assert(upcomingAccentsCss.includes(".my-upcoming-item.category-vss"), "Later category-specific upcoming assignment refinements must live in the dedicated accents stylesheet.");
   assert(displayComponent.includes('className="my-upcoming-panel"') && displayComponent.includes("my-upcoming-item category-"), "Schedule display components must continue rendering the upcoming assignments structure.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const upcomingStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
@@ -815,7 +800,6 @@ Deno.test("Personal upcoming assignments foundation has a dedicated Schedule sty
   assert(summaryStylesIndex >= 0 && upcomingStylesIndex > summaryStylesIndex && workspaceStylesIndex > upcomingStylesIndex && upcomingThemeIndex > workspaceStylesIndex, "Upcoming theme overrides must load immediately after the main workspace cascade.");
   assertBalancedCss(upcomingCss, "ScheduleWorkspace-PersonalUpcomingAssignments.css");
 });
-
 
 
 Deno.test("Personal upcoming assignment category and church-accent refinements have a dedicated Schedule stylesheet", async () => {
@@ -827,43 +811,23 @@ Deno.test("Personal upcoming assignment category and church-accent refinements h
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
-    ".my-upcoming-location{border-left:4px solid var(--church-band",
-    ".my-upcoming-location h4{display:flex;",
-    ".my-upcoming-location h4:before{content:",
-    ".my-upcoming-item{border-left:4px solid var(--church-band",
-    ':root[data-theme="dark"] .my-upcoming-location h4{',
-    ':root[data-theme="dark"] .my-upcoming-item{background:color-mix',
-    ".my-upcoming-item.category-vss{box-shadow:",
-    ".my-upcoming-item.category-regular{box-shadow:",
-    ".my-upcoming-item.category-aog{box-shadow:",
-    ".my-upcoming-item.category-vss{background:#e4f1fa}",
-    ".my-upcoming-item.category-regular{background:#e4f2e9}",
-    ".my-upcoming-item.category-aog{background:#f0e7f7}",
-    ':root[data-theme="dark"] .my-upcoming-item.category-vss{background:#203b52',
-    ':root[data-theme="dark"] .my-upcoming-item.category-regular{background:#214536',
-    ':root[data-theme="dark"] .my-upcoming-item.category-aog{background:#3b2d4d',
-    ".my-upcoming-item.category-special{background:#fff1cd",
-    ".my-upcoming-item.category-special .my-upcoming-info b{color:#704b08}",
-    ':root[data-theme="dark"] .my-upcoming-item.category-special{background:#493a20',
-    ':root[data-theme="dark"] .my-upcoming-item.category-special .my-upcoming-info b{color:#ffedbd}',
-    ':root[data-theme="dark"] .my-upcoming-location{border-left:5px',
-    ':root[data-theme="dark"] .my-upcoming-item{border-left:5px',
-    ".my-upcoming-item.category-vss{--assignment-accent:#287fb8",
-    ".my-upcoming-item.category-aog{--assignment-accent:#8062c7",
-    ".my-upcoming-item.category-regular{--assignment-accent:#39865d",
-    ".my-upcoming-item.category-special{--assignment-accent:#c18a24",
-    ':root[data-theme="dark"] .my-upcoming-item.category-vss{background:color-mix',
-    ':root[data-theme="dark"] .my-upcoming-item.category-aog{background:color-mix',
-    ':root[data-theme="dark"] .my-upcoming-item.category-regular{background:color-mix',
-    ':root[data-theme="dark"] .my-upcoming-item.category-special{background:#493a20',
-  ]) {
-    assert(accentsCss.includes(selector), "Upcoming assignment accents stylesheet must own " + selector);
-  }
-  assert(!workspaceCss.includes(".my-upcoming-location{border-left:4px solid var(--church-band,#64748b);padding-left:12px}"), "The extracted church-accent location rail must not remain in the main stylesheet.");
-  assert(!workspaceCss.includes(".my-upcoming-item.category-vss{--assignment-accent:#287fb8"), "The extracted VSS accent rule must not remain in the main stylesheet.");
-  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss{background:color-mix'), "The extracted dark VSS category treatment must not remain in the main stylesheet.");
+    ".my-upcoming-item.category-vss { --assignment-accent:",
+    ".my-upcoming-item.category-aog { --assignment-accent:",
+    ".my-upcoming-item.category-regular { --assignment-accent:",
+    ".my-upcoming-item.category-special { --assignment-accent:",
+    '.my-upcoming-item[class*="category-"]',
+    "background: color-mix(in srgb, var(--assignment-accent) 8%, var(--surface));",
+    ".my-upcoming-item.category-special { border-top: 2px solid var(--assignment-accent); }",
+    ".my-upcoming-actions .request-swap-action {",
+    ".my-upcoming-actions .request-replacement-action {",
+    ':root[data-theme="dark"] .my-upcoming-item.category-vss,',
+    "background: color-mix(in srgb, var(--assignment-accent) 20%, var(--surface))",
+  ]) assert(accentsCss.includes(selector), "Upcoming assignment accents stylesheet must own " + selector);
+  assert(!accentsCss.includes("box-shadow: inset") && !accentsCss.includes("border-left: 5px"), "Category accents must not reintroduce layered inset shadows or competing thick rails.");
+  assert(!workspaceCss.includes(".my-upcoming-item.category-vss {"), "The extracted VSS accent rule must not remain in the main stylesheet.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss,'), "The extracted dark category treatment must not remain in the main stylesheet.");
   assert(upcomingThemeCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic upcoming panel dark-theme surface styling must live in the dedicated theme stylesheet.");
-  assert(upcomingTypographyCss.includes(".my-upcoming-info b{"), "Upcoming assignment typography refinements must live in their dedicated stylesheet.");
+  assert(upcomingTypographyCss.includes(".my-upcoming-info b {"), "Upcoming assignment typography refinements must live in their dedicated stylesheet.");
   const baseStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignments.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const themeStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";');
@@ -880,28 +844,13 @@ Deno.test("Personal upcoming assignment typography and responsive refinements ha
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  for (const selector of [
-    ".my-upcoming-info b{",
-    ".my-upcoming-info span,",
-    "@media(max-width:520px){",
-    ".my-upcoming-panel{padding:17px!important}",
-    ".my-upcoming-panel-head{gap:8px}",
-    ".my-upcoming-location{margin-top:16px}",
-    ".my-upcoming-item{gap:11px;padding:14px!important}",
-    ".my-upcoming-actions .btn{min-height:40px",
-  ]) {
+  for (const selector of [".my-upcoming-info b {", ".my-upcoming-info span,", "@media (max-width: 760px)", ".my-upcoming-actions .btn {", "min-height: 40px;", "font-size: var(--type-button);", ".my-upcoming-panel-head h3 { font-size: var(--type-panel-title-compact); }"]) {
     assert(typographyCss.includes(selector), "Upcoming assignment typography stylesheet must own " + selector);
   }
-  assert(typographyCss.includes(".my-upcoming-info b{\n  font-size:17px;\n  line-height:1.35;\n}"),
-    "The canonical desktop upcoming-assignment name typography must remain 17px with its original line height.");
-  assert(!typographyCss.includes("font-size:16px;\n  line-height:1.35;") &&
-    !typographyCss.includes("@media(max-width:520px){\n  .my-upcoming-info b{font-size:15px}\n}"),
-    "Superseded 16px desktop and 15px narrow-screen name rules must not return.");
-  assert(typographyCss.includes("@media(max-width:520px){\n  .my-upcoming-info b{font-size:16px}\n}"),
-    "The canonical 16px narrow-screen name size must remain active.");
-  assert(!workspaceCss.includes(".my-upcoming-info b{"), "Desktop upcoming assignment typography must not remain in the main stylesheet.");
-  assert(!workspaceCss.includes(".my-upcoming-panel{padding:17px!important}"), "Upcoming panel mobile refinements must not remain in the main stylesheet.");
-  assert(!workspaceCss.includes(".my-upcoming-actions .btn{min-height:40px"), "Upcoming action-button mobile refinements must not remain in the main stylesheet.");
+  assert(typographyCss.includes("font-size: var(--type-body);") && typographyCss.includes("font-size: var(--type-body-small);"), "Assignment title and supporting metadata must use the shared body scale.");
+  assert(!/font-size:\s*1[567]px|!important/.test(typographyCss), "Upcoming assignment typography must not reintroduce local pixel overrides or important stacking.");
+  assert(!workspaceCss.includes(".my-upcoming-info b {"), "Upcoming assignment typography must not remain in the main stylesheet.");
+  assert(!workspaceCss.includes(".my-upcoming-actions .btn {"), "Upcoming action sizing must not remain in the main stylesheet.");
   assert(upcomingThemeCss.includes(':root[data-theme="dark"] .my-upcoming-panel'), "Generic dark-theme panel surfaces must live in the dedicated theme stylesheet.");
   const accentsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";');
   const typographyIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css";');
@@ -950,27 +899,15 @@ Deno.test("My next serving service cards have a dedicated Schedule stylesheet", 
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
   ]);
-  for (const selector of [
-    ".my-next-day-group{",
-    ".my-next-service{",
-    ".my-next-service.category-vss{",
-    ".my-next-service.category-aog{",
-    ".my-next-service.category-regular{",
-    ".my-next-service.category-special{",
-    ':root[data-theme="dark"] .my-next-service{',
-    "@media(max-width:520px){",
-    "@media (max-width: 760px) {",
-    "font-size:20px!important",
-  ]) {
+  for (const selector of [".my-next-day-group{", ".my-next-service{", ".my-next-service.category-vss{", ".my-next-service.category-aog{", ".my-next-service.category-regular{", ".my-next-service.category-special{", ':root[data-theme="dark"] .my-next-service{', "@media(max-width:520px){", "@media(max-width:600px){", "font-size:20px!important"]) {
     assert(serviceCss.includes(selector), "My next service stylesheet must own " + selector);
   }
-  assert(!workspaceCss.includes(".my-next-service"), "My next service card rules must not remain in the shared workspace stylesheet.");
-  assert(!workspaceCss.includes(".my-next-day-group"), "My next day grouping rules must not remain in the shared workspace stylesheet.");
+  assert(!workspaceCss.includes(".my-next-service") && !workspaceCss.includes(".my-next-day-group"), "My next service card rules must not remain in the shared workspace stylesheet.");
   assert(displayComponent.includes('className="my-next-day-group"') && displayComponent.includes("my-next-service category-"), "Schedule display must continue rendering the My Next service card structure.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const serviceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
   assert(workspaceIndex >= 0 && serviceIndex > workspaceIndex, "My Next service card refinements must load after the shared Schedule workspace cascade.");
-  assert(serviceCss.indexOf("font-size:13px") < serviceCss.indexOf("font-size:16px") && serviceCss.indexOf("font-size:16px") < serviceCss.indexOf("font-size:17px") && serviceCss.indexOf("font-size:17px") < serviceCss.indexOf("font-size:20px!important"), "Original service title typography override order must be preserved.");
+  assert(serviceCss.indexOf("font-size:13px") < serviceCss.indexOf("font-size:16px") && serviceCss.indexOf("font-size:16px") < serviceCss.indexOf("font-size:17px") && serviceCss.indexOf("font-size:17px") < serviceCss.indexOf("font-size:20px!important"), "Existing service title typography overrides must retain their source order.");
   assertBalancedCss(serviceCss, "ScheduleWorkspace-MyNextServiceCards.css");
 });
 
@@ -983,34 +920,15 @@ Deno.test("Personal My Days summary-card layout and responsive typography have a
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  for (const selector of [
-    ".my-days-card{display:grid;grid-template-columns:1fr",
-    ".my-days-card strong{margin:0;font-size:34px",
-    ".my-days-card small{line-height:1.45}",
-    "@media(max-width:600px){",
-    ".my-days-card{padding:18px!important;gap:5px!important;min-height:132px}",
-    ".my-days-card strong{font-size:48px!important",
-    ".my-days-card small{font-size:14px!important",
-    ':root[data-theme="dark"] .my-days-card small{',
-    ':root[data-theme="dark"] .my-days-card strong{',
-  ]) {
+  for (const selector of [".my-days-card {", "grid-template-columns: minmax(0, 1fr);", ".my-days-card strong {", "font-size: var(--type-schedule-metric-prominent);", ".my-days-card small {", "@media (max-width: 760px)"]) {
     assert(myDaysCss.includes(selector), "My Days stylesheet must own " + selector);
   }
-  assert(summaryCss.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}.my-days-card{align-items:center}}"),
-    "The Personal Schedule summary must retain its single-column mobile layout and vertical card alignment.");
-  assert(!summaryCss.includes("grid-template-columns:auto 1fr") &&
-    !summaryCss.includes(".my-schedule-label{grid-column:1/-1}") &&
-    !summaryCss.includes(".my-days-card strong{grid-row:2/4;font-size:30px}"),
-    "The superseded My Days two-column, label-span, and number-positioning rules must not remain in the summary foundation.");
-  assert(myDaysCss.split("grid-template-columns:1fr").length - 1 === 1,
-    "The one-column My Days grid must be defined once in its base rule, not repeated in the mobile override.");
-  assert(!myDaysCss.includes(".my-days-card strong{grid-row:auto;font-size:30px}"),
-    "The superseded 30px mobile number size must not compete with the later 48px important value.");
-  assert(myDaysCss.includes("font-size: var(--type-schedule-metric-prominent)") && !myDaysCss.includes("48px"),
-    "The shared metric token must be authoritative across viewports.");
-  assert(!workspaceCss.includes(".my-days-card{display:grid;grid-template-columns:1fr"), "My Days layout refinements must not remain in ScheduleWorkspace.css.");
-  assert(!workspaceCss.includes(".my-days-card strong{font-size:48px!important"), "My Days mobile number typography must not remain in ScheduleWorkspace.css.");
-  assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-days-card'), "My Days dark surface ownership remains in the Personal Schedule theme stylesheet.");
+  assert(summaryCss.includes("@media (max-width: 760px)") && summaryCss.includes("grid-template-columns: minmax(0, 1fr)"), "The Personal Schedule summary must retain its single-column mobile layout.");
+  assert(!summaryCss.includes("grid-template-columns:auto 1fr") && !summaryCss.includes("font-size:30px"), "Superseded My Days positioning and 30px metric rules must not remain.");
+  assert(myDaysCss.split("grid-template-columns: minmax(0, 1fr)").length - 1 === 1, "The one-column My Days grid must be defined once in its base rule.");
+  assert(!myDaysCss.includes("48px") && !myDaysCss.includes("!important"), "The Schedule metric must not use a viewport-specific 48px override or important stacking.");
+  assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-days-card strong') && summaryThemeCss.includes("color: var(--text-primary);"), "My Days dark text contrast must remain in the dedicated theme stylesheet.");
+  assert(!workspaceCss.includes(".my-days-card {") && !workspaceCss.includes(".my-days-card strong {"), "My Days layout refinements must not remain in ScheduleWorkspace.css.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const nextServiceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
   const myDaysIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyDaysCardResponsive.css";');
@@ -1028,27 +946,15 @@ Deno.test("Personal My Next panel hierarchy and church identity rail have a dedi
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  for (const selector of [
-    ".my-next-heading{",
-    ".my-next-date{",
-    ".my-next-detail{",
-    ".my-next-detail > .church-identity-label{",
-    ".my-next-empty{",
-    ':root[data-theme="dark"] .my-next-heading',
-    ':root[data-theme="dark"] .my-next-card .my-next-date',
-    ".my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }",
-    "@media(max-width:600px){",
-    ".my-next-heading { font-size: var(--type-panel-title); ",
-  ]) {
+  for (const selector of [".my-next-heading {", ".my-next-date {", ".my-next-detail {", ".my-next-detail > .church-identity-label {", ".my-next-empty {", ".my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }", "@media (max-width: 760px)", ".my-next-heading { font-size: var(--type-panel-title-compact); }"]) {
     assert(panelCss.includes(selector), "My Next panel stylesheet must own " + selector);
   }
-  assert(!panelCss.includes(".my-next-card{border-top-width:5px}"),
-    "The My Next church rail width must be defined in the single canonical border declaration.");
-  for (const selector of [".my-next-heading{", ".my-next-date{", ".my-next-detail{", ".my-next-empty{"]) {
+  assert(!panelCss.includes("border-top-width: 5px") && !panelCss.includes("!important"), "The My Next church identity rail must have one canonical 4px treatment.");
+  for (const selector of [".my-next-heading {", ".my-next-date {", ".my-next-detail {", ".my-next-empty {"]) {
     assert(!workspaceCss.includes(selector), "My Next panel selector must not remain in ScheduleWorkspace.css: " + selector);
     assert(!summaryCss.includes(selector), "My Next panel selector must not remain in PersonalScheduleSummary.css: " + selector);
   }
-  assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card'), "My Next light/dark surface ownership remains in the Personal Schedule theme stylesheet.");
+  assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card') && summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card .my-next-date'), "My Next light/dark surfaces and text remain in the Personal Schedule theme stylesheet.");
   assert(summaryCss.includes(".my-days-card,") && summaryCss.includes("background: var(--surface)") && summaryCss.includes("border-radius: var(--radius-panel)"), "The shared summary-card shell remains in PersonalScheduleSummary.css.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const serviceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
@@ -1093,20 +999,11 @@ Deno.test("Daily service-card heading typography uses the shared Schedule type s
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/styles/tokens.css"),
   ]);
-  for (const selector of [
-    ".daily-service-card-heading>div>b{",
-    ".daily-service-card-heading>div>span{",
-    ".daily-service-card-heading>small{font-size:var(--type-micro)}",
-    ":root[data-theme=\"dark\"] .daily-service-card-heading>div>b{",
-    ".daily-service-card.category-vss .daily-service-card-heading>div>b",
-    ".daily-service-card.category-regular .daily-service-card-heading>div>span",
-    "@media(max-width:600px){",
-  ]) {
+  for (const selector of [".daily-service-card-heading>div>b{", ".daily-service-card-heading>div>span{", ".daily-service-card-heading>small{font-size:var(--type-micro)}", ':root[data-theme="dark"] .daily-service-card-heading>div>b{', ".daily-service-card.category-vss .daily-service-card-heading>div>b", ".daily-service-card.category-regular .daily-service-card-heading>div>span", "@media(max-width:600px){"]) {
     assert(typographyCss.includes(selector), "Daily service-card typography stylesheet must own " + selector);
   }
-  assert(typographyCss.includes("font-size:var(--type-card-title)"), "Daily service card titles must use the shared card-title token.");
-  assert(typographyCss.includes("font-size:var(--type-card-title-compact)"), "Daily service card titles must use the compact card-title token on phones.");
-  assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 16px"), "The shared card-title type scale must be defined.");
+  assert(typographyCss.includes("font-size:var(--type-card-title)") && typographyCss.includes("font-size:var(--type-card-title-compact)"), "Daily service card titles must use the shared card-title tokens.");
+  assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 17px"), "The established shared card-title type scale must be preserved.");
   assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:18px!important"), "Daily service card typography must not keep competing legacy font-size overrides.");
   assert(!workspaceCss.includes("daily-service-card-heading"), "Daily service-card heading typography must not remain in ScheduleWorkspace.css.");
   assert(foundationCss.includes(".daily-service-card-heading>div>b{font-size:13px"), "The base Daily Service card foundation remains in its existing stylesheet.");
@@ -1116,6 +1013,7 @@ Deno.test("Daily service-card heading typography uses the shared Schedule type s
   assert(workspaceIndex >= 0 && typographyIndex > workspaceIndex && nextServiceIndex > typographyIndex, "Daily service-card typography must load after the main Schedule cascade and before unrelated personal card styles.");
   assertBalancedCss(typographyCss, "ScheduleWorkspace-DailyServiceCardTypography.css");
 });
+
 
 Deno.test("Monthly church date headers have a dedicated presentation stylesheet", async () => {
   const [headerCss, workspaceCss, scheduleComponent] = await Promise.all([
@@ -1224,21 +1122,13 @@ Deno.test("Personal Schedule summary dark-theme surfaces have a dedicated styles
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  for (const selector of [
-    ':root[data-theme="dark"] .my-next-card',
-    ':root[data-theme="dark"] .my-days-card',
-    ':root[data-theme="dark"] .my-schedule-summary>div',
-    "background:#1b2437!important",
-    "background:#202f46!important",
-    "border-color:#40516d!important",
-  ]) assert(themeCss.includes(selector), "Personal Schedule theme stylesheet must own " + selector);
-  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-next-card'), "Personal My Next dark surface must not remain in ScheduleWorkspace.css.");
-  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal My Days dark surface must not remain in ScheduleWorkspace.css.");
-  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-schedule-summary>div'), "Personal summary dark surface must not remain in ScheduleWorkspace.css.");
-
-  assert(workspaceCss.includes(':root[data-theme="dark"] .church-bulk-actions'), "Shared church bulk action theme ownership remains in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .calendar-workspace-heading'), "Shared calendar heading theme ownership remains in ScheduleWorkspace.css.");
-  assert(summaryCss.includes(".my-schedule-summary{"), "Personal Schedule summary layout remains in its foundation stylesheet.");
+  for (const selector of [':root[data-theme="dark"] .my-next-card,', ':root[data-theme="dark"] .my-days-card {', ':root[data-theme="dark"] .my-days-card strong,', ':root[data-theme="dark"] .my-next-card .my-next-date']) {
+    assert(themeCss.includes(selector), "Personal Schedule theme stylesheet must own " + selector);
+  }
+  assert(themeCss.includes("background: var(--surface);") && themeCss.includes("border-color: var(--border-subtle);") && themeCss.includes("color: var(--text-primary);") && themeCss.includes("box-shadow: var(--shadow-card);"), "Dark summary surfaces must use the shared semantic surface, border, text and elevation tokens.");
+  assert(!themeCss.includes("#1b2437") && !themeCss.includes("#202f46") && !themeCss.includes("#40516d"), "Personal Schedule dark surfaces must not use feature-local hex overrides.");
+  assert(!workspaceCss.includes(':root[data-theme="dark"] .my-next-card') && !workspaceCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal summary dark surfaces must not remain in ScheduleWorkspace.css.");
+  assert(summaryCss.includes("background: var(--surface)") && summaryCss.includes("border-radius: var(--radius-panel)"), "The summary shell must use the shared card surface and radius tokens.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const themeIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummaryTheme.css";');
   const swapFoundationIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-SwapDialogFoundation.css";');
@@ -1254,16 +1144,12 @@ Deno.test("Personal Schedule summary mobile spacing has a dedicated responsive s
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummary.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  assert(responsiveCss.includes("@media(max-width:600px){") && responsiveCss.includes(".my-schedule-summary{gap:14px;margin-bottom:20px}"),
-    "Personal Schedule summary mobile spacing must be owned by its responsive stylesheet.");
-  assert(!workspaceCss.includes(".my-schedule-summary{gap:14px;margin-bottom:20px}"),
-    "The shared workspace stylesheet must not retain Personal Schedule summary mobile spacing.");
-  assert(summaryCss.includes(".my-schedule-summary{display:grid;") && summaryCss.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}"),
-    "The base Personal Schedule summary layout and its single-column mobile behavior must remain intact.");
+  assert(responsiveCss.includes("@media (max-width: 760px)") && responsiveCss.includes("gap: var(--space-3)") && responsiveCss.includes("margin-bottom: var(--space-4)"), "Personal Schedule summary mobile spacing must use the shared responsive tokens.");
+  assert(!workspaceCss.includes(".my-schedule-summary { gap:"), "The shared workspace stylesheet must not retain Personal Schedule summary mobile spacing.");
+  assert(summaryCss.includes(".my-schedule-summary {") && summaryCss.includes("grid-template-columns: minmax(0, 1fr)") && summaryCss.includes("@media (max-width: 760px)"), "The base Personal Schedule summary layout and its single-column mobile behavior must remain intact.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const responsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummaryResponsive.css";');
-  assert(workspaceIndex >= 0 && responsiveIndex > workspaceIndex,
-    "Personal Schedule summary responsive refinements must load after the shared workspace cascade.");
+  assert(workspaceIndex >= 0 && responsiveIndex > workspaceIndex, "Personal Schedule summary responsive refinements must load after the shared workspace cascade.");
   assertBalancedCss(responsiveCss, "ScheduleWorkspace-PersonalScheduleSummaryResponsive.css");
 });
 
@@ -1804,32 +1690,13 @@ Deno.test("Personal upcoming dark theme keeps only canonical shared surfaces", a
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-
-  assert(
-    !darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202c42!important;\n  border-color:#394660!important;\n}'),
-    "The duplicate no-color #202c42 upcoming-item surface block must not remain.",
-  );
-  assert(
-    darkThemeCss.split(':root[data-theme="dark"] .my-upcoming-item{').length - 1 === 1,
-    "Upcoming item dark styling must be consolidated into one canonical rule.",
-  );
-  assert(
-    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item {') && darkThemeCss.includes('background: var(--surface);') && darkThemeCss.includes('border-color: var(--border-subtle);'),
-    "The canonical dark upcoming-item rule must preserve the final fallback palette and shadow.",
-  );
-  assert(
-    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-info b,') && darkThemeCss.includes('color: var(--text-primary);'),
-    "Upcoming headings must retain their final dark-theme contrast.",
-  );
-  assert(
-    accentCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss,') && accentCss.includes('background: color-mix(in srgb, var(--assignment-accent) 20%, var(--surface));'),
-    "The later church-accent surface must remain authoritative.",
-  );
-  assert(
-    workspaceSource.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";') <
-      workspaceSource.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";'),
-    "The church-accent stylesheet must load after the shared upcoming dark-theme rules.",
-  );
+  assert(!darkThemeCss.includes("#202c42") && !darkThemeCss.includes("#394660"), "The obsolete hard-coded dark upcoming-item surface must not remain.");
+  const itemRules = [...darkThemeCss.matchAll(/:root\[data-theme="dark"\]\s+\.my-upcoming-item\s*\{/g)];
+  assert(itemRules.length === 1, "Upcoming item dark styling must be consolidated into one canonical generic rule.");
+  assert(darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item {') && darkThemeCss.includes("background: var(--surface);") && darkThemeCss.includes("border-color: var(--border-subtle);"), "The canonical dark upcoming-item rule must preserve the shared semantic surface and border.");
+  assert(darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-info b,') && darkThemeCss.includes("color: var(--text-primary);"), "Upcoming headings must retain their final dark-theme contrast.");
+  assert(accentCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss,') && accentCss.includes("background: color-mix(in srgb, var(--assignment-accent) 20%, var(--surface))"), "The later church-accent surface must remain authoritative.");
+  assert(workspaceSource.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css";') < workspaceSource.indexOf('import "./ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css";'), "The church-accent stylesheet must load after the shared upcoming dark-theme rules.");
   assertBalancedCss(darkThemeCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css");
   assertBalancedCss(accentCss, "ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css");
 });
