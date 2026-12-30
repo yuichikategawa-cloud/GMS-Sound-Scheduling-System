@@ -12,7 +12,6 @@
 .my-next-date {
   margin-top: var(--space-3);
   color: var(--text-primary);
-  font-family: var(--font-family-heading);
   font-size: var(--type-metric);
   font-weight: 750;
   line-height: 1.2;
