@@ -6,19 +6,25 @@ import {
 } from "../../src/features/servants/services/servantManagement.ts";
 
 Deno.test("monthly serving-day soft limit enforces the Production maximum of ten", async () => {
+  const tables: string[] = [];
   const writes: unknown[] = [];
+  const filters: unknown[] = [];
   const client = {
-    from: () => ({
-      update: (payload: unknown) => ({
-        eq: () => {
-          writes.push(payload);
-          return Promise.resolve({ data: null, error: null });
-        },
-      }),
-    }),
+    from: (table: string) => {
+      tables.push(table);
+      return {
+        update: (payload: unknown) => ({
+          eq: (column: string, value: string) => {
+            writes.push(payload);
+            filters.push({ column, value });
+            return Promise.resolve({ data: null, error: null });
+          },
+        }),
+      };
+    },
   } as unknown as ServantManagementClient;
 
-  for (const invalid of [0, 1.5, 11, 31]) {
+  for (const invalid of [0, 1.5, 11, 31, Number.NaN]) {
     let thrown: unknown;
     try {
       setServantMonthlyServingDaySoftLimit(client, "servant-id", invalid);
@@ -30,14 +36,24 @@ Deno.test("monthly serving-day soft limit enforces the Production maximum of ten
     }
   }
 
-  await setServantMonthlyServingDaySoftLimit(client, "servant-id", 10);
-  await setServantMonthlyServingDaySoftLimit(client, "servant-id", null);
+  if (tables.length || writes.length || filters.length) {
+    throw new Error("Invalid limits must not initiate database requests.");
+  }
+
+  for (const limit of [1, 10, null] as const) {
+    await setServantMonthlyServingDaySoftLimit(client, "servant-id", limit);
+  }
 
   if (JSON.stringify(writes) !== JSON.stringify([
+    { monthly_serving_day_soft_limit: 1 },
     { monthly_serving_day_soft_limit: 10 },
     { monthly_serving_day_soft_limit: null },
   ])) {
-    throw new Error("The maximum valid limit and NULL/unlimited value must remain writable.");
+    throw new Error("Minimum, maximum and NULL/unlimited values must remain writable.");
+  }
+  if (JSON.stringify(tables) !== JSON.stringify(["servants", "servants", "servants"]) ||
+      JSON.stringify(filters) !== JSON.stringify(Array.from({ length: 3 }, () => ({ column: "id", value: "servant-id" })))) {
+    throw new Error("Soft-limit updates must target only the selected servant.");
   }
 });
 
