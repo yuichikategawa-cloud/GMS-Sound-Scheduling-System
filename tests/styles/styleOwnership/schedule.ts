@@ -847,7 +847,7 @@ Deno.test("Personal upcoming assignment typography and responsive refinements ha
   for (const selector of [".my-upcoming-info b {", ".my-upcoming-info span,", "@media (max-width: 760px)", ".my-upcoming-actions .btn {", "min-height: 40px;", "font-size: var(--type-button);", ".my-upcoming-panel-head h3 { font-size: var(--type-panel-title-compact); }"]) {
     assert(typographyCss.includes(selector), "Upcoming assignment typography stylesheet must own " + selector);
   }
-  assert(typographyCss.includes("font-size: var(--type-body);") && typographyCss.includes("font-size: var(--type-body-small);"), "Assignment title and supporting metadata must use the shared body scale.");
+  assert(typographyCss.includes("font-size: var(--type-card-title);") && typographyCss.includes("font-size: var(--type-card-title-compact);") && typographyCss.includes("font-size: var(--type-body-small);"), "Assignment titles must use the shared card-title scale and supporting metadata the shared body-small scale.");
   assert(!/font-size:\s*1[567]px|!important/.test(typographyCss), "Upcoming assignment typography must not reintroduce local pixel overrides or important stacking.");
   assert(!workspaceCss.includes(".my-upcoming-info b {"), "Upcoming assignment typography must not remain in the main stylesheet.");
   assert(!workspaceCss.includes(".my-upcoming-actions .btn {"), "Upcoming action sizing must not remain in the main stylesheet.");
