@@ -1,5 +1,5 @@
 /* Type scale and interaction sizing are inherited from shared semantic tokens. */
-.my-upcoming-info b { font-size: var(--type-body); line-height: 1.4; }
+.my-upcoming-info b { font-size: var(--type-card-title); line-height: 1.35; }
 .my-upcoming-info span,
 .my-upcoming-info small { font-size: var(--type-body-small); line-height: 1.5; }
 .my-upcoming-actions .btn {
@@ -8,6 +8,7 @@
   font-size: var(--type-button);
 }
 @media (max-width: 760px) {
+  .my-upcoming-info b { font-size: var(--type-card-title-compact); }
   .my-upcoming-panel-head h3 { font-size: var(--type-panel-title-compact); }
   .my-upcoming-location h4 { font-size: var(--type-section-title); }
 }
