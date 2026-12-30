@@ -71,8 +71,11 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     "Grouped swaps awaiting a recipient response must show a clear, non-actionable status instead of an approval button.");
   assert(inboxStyles.includes(".servant-requests-section .admin-swap-response-state") &&
     inboxStyles.includes(".admin-swap-response-declined") &&
-    inboxStyles.includes(".servant-requests-section .request-actions .btn:disabled"),
-    "Administrator swap response states and blocked approval controls must have explicit theme-aware styling.");
+    inboxStyles.includes(".servant-requests-section .request-actions .btn:disabled") &&
+    inboxStyles.includes("var(--status-warning-bg)") &&
+    inboxStyles.includes("var(--status-danger-bg)") &&
+    inboxStyles.includes("var(--type-compact)"),
+    "Administrator swap response states and blocked approval controls must use shared theme and typography tokens.");
   assert(persistence.includes('from("serving_requests")') && persistence.includes("function createServingRequest(") && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
     "Request inserts, review writes, and guarded admin RPCs must remain in the Requests persistence service.");
 
