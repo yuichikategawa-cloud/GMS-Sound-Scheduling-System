@@ -26,7 +26,7 @@
   margin: var(--space-2) 0 0;
   color: var(--text-primary);
   font-family: var(--font-family-heading);
-  font-size: var(--type-metric-prominent);
+  font-size: var(--type-schedule-metric-prominent);
   font-weight: 750;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
