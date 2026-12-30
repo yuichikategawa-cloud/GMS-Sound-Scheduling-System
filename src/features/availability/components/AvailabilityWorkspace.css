@@ -160,7 +160,7 @@
 /* Bulk availability and recurring restriction cards */
 .availability-form-panel .availability-mode-switch{display:inline-flex;flex:0 0 auto;align-items:center;align-self:flex-start;flex-wrap:wrap;gap:var(--space-1);margin:0 0 var(--space-4);padding:var(--space-1);background:var(--surface-muted);border:1px solid var(--border-subtle);border-radius:var(--radius-card);width:max-content;max-width:100%;min-width:0;box-sizing:border-box}
 .availability-form-panel .availability-mode-switch button{flex:0 0 auto;min-height:44px;max-width:100%;border:1px solid transparent;background:transparent;color:var(--text-secondary);border-radius:var(--radius-control);padding:var(--space-2) var(--space-3);font-size:var(--type-button);font-weight:600;white-space:nowrap;cursor:pointer}
-.availability-form-panel .availability-mode-switch button.active{background:var(--accent-soft);color:var(--accent-primary)}
+.availability-form-panel .availability-mode-switch button.active{background:var(--surface);border-color:var(--border-subtle);color:var(--accent-primary);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
 
 /* Clear separation for a servant's linked profile in Serving preferences & eligibility. */
 .serving-preferences-panel .availability-self-name{
