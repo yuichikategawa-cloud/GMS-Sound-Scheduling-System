@@ -219,3 +219,10 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Scope preserved:** only the approved availability lookup index and its tests/CI wiring were merged. No scheduling priorities, scoring weights, hard constraints, team rules, manual override scope or assignment preservation behavior were changed.
 - **Separate gates remain:** this merge approval does not authorize Preview deployment or Production promotion/deployment. Do not refresh/deploy Preview without explicit approval.
 - **Source:** user's merge approval and verified GitHub PR/branch state, 2026-12-25.
+
+## 2026-12-30 — Owner-approved compact request footer reference
+
+- **Decision:** owner visually approved the corrected PR #365 Preview as a reference for similar request cards. Preserve compact hierarchy: status 11px, action 12px/600, 8px spacing, minimum 44px action target, restrained semantic danger secondary action, semantic light/dark colors and natural wrapping. Preserve request callbacks and approval eligibility.
+- **Release compatibility:** release lacked develop typography/spacing tokens; use matching fallback values where needed rather than stacking overrides or importing unrelated design changes. Verify token availability and computed styles before claiming visual QA.
+- **Evidence:** approved head `b119a1e2aceb9289e39ec3a488ff0d38bf8cdd06`, Preview `dpl_9FamHVTKcLTS9RXUDEyZcxNCicS8` READY, four exact-head CI workflows passed. Owner approved design and merge; squash merge into main `ba6b6035d1579959951dda86b915c57d57a6744c`; all three changed file blobs verified identical. Both post-merge workflows passed (52781039643 and 52781039482). Independent full viewport/theme browser QA remains unverified. VAPID Preview configuration remains unresolved.
+- **Gate:** no Production deployment or database modification authorized. Reconcile emergency release styling into develop through separately reviewed work; do not overwrite newer design-system ownership.
