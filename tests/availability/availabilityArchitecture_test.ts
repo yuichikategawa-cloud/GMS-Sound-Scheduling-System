@@ -241,7 +241,14 @@ Deno.test("Recurring restrictions use independent pagination matching date-speci
 
 Deno.test("Availability navigation and entry mode use semantic controls and reduced motion", async () => {
   const [workspace, styles] = await Promise.all([readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"), readRepoFile("src/features/availability/components/AvailabilityWorkspace.css")]);
-  assert(["single","person","day"].every(mode => workspace.includes('aria-pressed={entryMode==="'+mode+'"}')));
-  assert(styles.includes("min-height:44px") && styles.includes("background:var(--accent-soft)") && styles.includes("@media(prefers-reduced-motion:reduce)") && styles.includes("transition:none;transform:none"));
-  assert(!styles.includes("width:max-content!important;") && !styles.includes("display:inline-flex!important;"));
+  assert(["single","person","day"].every(mode => workspace.includes('aria-pressed={entryMode==="'+mode+'"}')), "Each entry mode must expose its selected state.");
+  for (const selector of [".availability-form-panel .availability-mode-switch button", ".availability-quick-nav button"]) {
+    const rule = styles.split(selector + "{")[1]?.split("}")[0] ?? "";
+    assert(rule.includes("min-height:44px"), selector + " must retain a 44px minimum touch target.");
+  }
+  const active = styles.split(".availability-form-panel .availability-mode-switch button.active{")[1]?.split("}")[0] ?? "";
+  assert(active.includes("background:var(--surface)") && active.includes("color:var(--accent-primary)"), "Selected entry mode must use the approved solid semantic surface.");
+  assert(styles.includes("@media(prefers-reduced-motion:reduce)") && styles.includes("transition:none;transform:none"), "Reduced motion must disable control transitions and transforms.");
+  const track = styles.split(".availability-form-panel .availability-mode-switch{")[1]?.split("}")[0] ?? "";
+  assert(track.includes("width:max-content;") && track.includes("display:inline-flex;") && !track.includes("!important"), "Mode track must use natural sizing without forced overrides.");
 });
