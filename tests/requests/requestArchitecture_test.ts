@@ -63,11 +63,14 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     "The Requests panel must show the recipient's proposed services and assignments in the exchange card before approval.");
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
+  const footer = panel.slice(panel.indexOf('<div className="admin-swap-footer">'), panel.indexOf("Past swap requests"));
+  assert(footer.includes('className="admin-swap-status"') && footer.includes("onReview(request, false)") && footer.includes(">Decline</button>") && footer.includes('(!groupedOffer || groupedOffer.response_status === "accepted")') && footer.includes("disabled={!targetIsReviewable}"), "Approved compact footer must preserve independent decline and guarded approval.");
+  assert(inboxStyles.includes("font-size:var(--type-button);min-height:44px") && inboxStyles.includes(".admin-swap-footer .request-actions .btn.secondary{color:var(--status-danger-text)") && inboxStyles.includes(".admin-swap-status{display:flex;align-items:center;gap:var(--space-2)"), "Approved footer must retain shared typography, spacing, semantic danger and touch target.");
   const responseNoteIndex = panel.indexOf("admin-swap-response-note");
   const requestActionsIndex = panel.indexOf('className="request-actions"', responseNoteIndex);
   assert(panel.includes('groupedOffer && groupedOffer.response_status !== "accepted"') &&
-    panel.includes("Awaiting recipient acceptance") &&
-    panel.includes("Recipient declined this offer") &&
+    panel.includes("Awaiting recipient") &&
+    panel.includes("Recipient declined") &&
     panel.includes('role="status"') &&
     responseNoteIndex >= 0 && requestActionsIndex > responseNoteIndex &&
     !panel.includes("Recipient: {groupedOffer.response_status}") &&
