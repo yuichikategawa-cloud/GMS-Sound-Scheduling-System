@@ -264,7 +264,10 @@ Deno.test("GMS typography stays on the shared font families and heading scale", 
   assert(availability.includes(".availability-overview-heading h2{margin:0 0 4px;font-size:var(--type-panel-title)"), "Availability overview heading must use the panel-title token.");
   assert(availability.includes(".availability-form-panel h3{font-size:var(--type-section-title)"), "Availability form section headings must use the section-title token.");
   assert(servants.includes(".servant-directory-heading h3{margin:0 0 5px;font-size:var(--type-section-title)}"), "Servant directory section headings must use the section-title token.");
-  assert(availability.includes("font-size:var(--type-button)") && availability.includes("font-size:var(--type-compact)"), "Availability mode and quick-navigation controls must use the shared control type scale.");
+  for (const selector of [".availability-form-panel .availability-mode-switch button", ".availability-quick-nav button"]) {
+    const rule = availability.split(selector + "{")[1]?.split("}")[0] ?? "";
+    assert(rule.includes("font-size:var(--type-button)") && !/font-size:\s*\d+px/.test(rule), selector + " must use the shared button type token.");
+  }
 
   const cssFiles = await collectCssFiles("src");
   const unexpectedFamilies: string[] = [];

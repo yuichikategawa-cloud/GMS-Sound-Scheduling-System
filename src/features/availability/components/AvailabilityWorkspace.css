@@ -1359,7 +1359,7 @@
 .availability-quick-nav button.active{border-color:var(--accent-primary);background:var(--accent-soft);color:var(--accent-primary)}
 .availability-quick-nav button:hover,.availability-form-panel .availability-mode-switch button:hover{border-color:var(--accent-primary);color:var(--accent-primary)}
 .availability-quick-nav button:focus-visible,.availability-form-panel .availability-mode-switch button:focus-visible{outline:2px solid var(--focus-border);outline-offset:2px}
-.availability-quick-nav button,.availability-form-panel .availability-mode-switch button{transition:background-color 150ms ease-out,color 150ms ease-out,border-color 150ms ease-out,transform 100ms ease-out}
+.availability-quick-nav button,.availability-form-panel .availability-mode-switch button{transition:background-color var(--motion-duration-fast) var(--motion-ease-standard),color var(--motion-duration-fast) var(--motion-ease-standard),border-color var(--motion-duration-fast) var(--motion-ease-standard),transform 100ms var(--motion-ease-standard)}
 .availability-quick-nav button:active,.availability-form-panel .availability-mode-switch button:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.availability-quick-nav button,.availability-form-panel .availability-mode-switch button{transition:none;transform:none}}
 .availability-section-panel{display:grid;gap:18px;min-width:0}
