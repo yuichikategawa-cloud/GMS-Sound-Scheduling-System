@@ -200,9 +200,9 @@ try {
           if (metrics.dangerActionBackground !== "rgb(72, 45, 56)") failures.push(prefix + ": Schedule destructive row actions must retain their dark danger palette");
         }
         if (screen === "schedule-bulk" && metrics.monthlyDateFontSize !== "18px") failures.push(prefix + ": Monthly church date header must retain its 18px hierarchy");
-        if (screen === "schedule-personal" && viewport.width <= 600) {
-          if (metrics.personalSummaryColumns.split(" ").length !== 1) failures.push(prefix + ": Personal Schedule summary must stack into one mobile column");
-          if (metrics.myDaysNumberFontSize !== "48px") failures.push(prefix + ": My Days number must retain its 48px mobile emphasis");
+        if (screen === "schedule-personal") {
+          if (metrics.myDaysNumberFontSize !== "28px") failures.push(prefix + ": My Days number must use the dedicated 28px Schedule metric token at every viewport");
+          if (viewport.width <= 600 && metrics.personalSummaryColumns.split(" ").length !== 1) failures.push(prefix + ": Personal Schedule summary must stack into one mobile column");
         }
         if (screen === "servants") {
           if (!metrics.serviceEligibilityCard) {

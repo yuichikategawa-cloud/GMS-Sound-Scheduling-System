@@ -1,12 +1,48 @@
-/* Simple servant-facing personal schedule summary */
-.my-schedule-summary{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,2fr);gap:13px;margin:0 0 18px}
-
-.my-days-card,.my-next-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 4px 16px #17243a06;min-width:0}
-
-.my-schedule-label{display:block;color:#7a8497;font-size:10px;font-weight:800;letter-spacing:.08em}
-
-.my-days-card strong{display:block;font-size:var(--type-metric-prominent);font-weight:800;margin:3px 0 0;color:#30245b}
-
-.my-days-card small{color:var(--muted);font-size:12px}
-
-@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}.my-days-card{align-items:center}}
+/* Personal Schedule summary: one shared surface language, two purposeful columns. */
+.my-schedule-summary {
+  display: grid;
+  grid-template-columns: minmax(240px, .8fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  margin: 0 0 var(--space-6);
+}
+.my-days-card,
+.my-next-card {
+  min-width: 0;
+  padding: var(--space-6);
+  border: var(--border-width-default) solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.my-schedule-label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.my-days-card strong {
+  display: block;
+  margin: var(--space-2) 0 0;
+  color: var(--text-primary);
+  font-size: var(--type-schedule-metric-prominent);
+  font-weight: 750;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.my-days-card small {
+  color: var(--text-secondary);
+  font-size: var(--type-body-small);
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .my-schedule-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .my-days-card,
+  .my-next-card {
+    padding: var(--space-4);
+  }
+}

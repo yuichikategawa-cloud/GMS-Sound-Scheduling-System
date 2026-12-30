@@ -339,15 +339,19 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
   ]);
 
   assert(styles.includes("@media(max-width:600px)") &&
-    myDaysStyles.includes(".my-days-card strong{font-size:48px!important") &&
-    myDaysStyles.includes(".my-days-card small{font-size:14px!important") &&
-    nextServiceStyles.includes(".my-next-service>b{font-size:19px!important") &&
-    upcomingTypography.includes(".my-upcoming-info b{font-size:18px!important") &&
-    upcomingTypography.includes(".my-upcoming-info span,.my-upcoming-info small{font-size:14px!important") &&
+    myDaysStyles.includes("font-size: var(--type-schedule-metric-prominent)") &&
+    tokens.includes("--type-schedule-metric-prominent: 28px") &&
+    nextServiceStyles.includes("font-size:20px!important") &&
+    upcomingTypography.includes("font-size: var(--type-card-title);") &&
+    upcomingTypography.includes("font-size: var(--type-card-title-compact);") &&
+    upcomingTypography.includes("font-size: var(--type-body-small);") &&
+    tokens.includes("--type-card-title: 18px") &&
+    tokens.includes("--type-card-title-compact: 17px") &&
     tokens.includes("--type-role-title-compact: 15px") &&
     roleTypography.includes(".daily-service-role>b{font-size:var(--type-role-title-compact);line-height:1.4"),
-    "Mobile servant schedule summaries, upcoming assignments, and calendar assignee names must use the larger phone typography.");
+    "Servant Schedule metrics, assignment titles, service names and role labels must use the shared type scale, with a feature-scoped 28px summary metric.");
 });
+
 
 Deno.test("Calendar date headers stay distinct and next-service titles are prominent at every breakpoint", async () => {
   const [styles, nextServiceStyles, monthlyHeaderStyles] = await Promise.all([
@@ -387,15 +391,18 @@ Deno.test("Calendar date headers have clear visual hierarchy in both themes", as
 
 
 Deno.test("My Next panel church rail and mobile title hierarchy remain explicit", async () => {
-  const [panelCss, summaryThemeCss] = await Promise.all([
+  const [panelCss, summaryThemeCss, tokens] = await Promise.all([
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalMyNextPanel.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css", import.meta.url)),
+    Deno.readTextFile(new URL("../../src/styles/tokens.css", import.meta.url)),
   ]);
-  assert(panelCss.includes(".my-next-card{border-top:5px solid var(--church-band,#64748b)") &&
-    panelCss.includes(':root[data-theme="dark"] .my-next-card{border-top-color:var(--church-band)!important}') &&
-    panelCss.includes(".my-next-heading b{font-size:18px!important") &&
-    panelCss.includes(".my-next-date{font-size:22px!important"),
-    "My Next panel must retain its church identity rail and mobile heading/date hierarchy.");
+  assert(panelCss.includes(".my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }") &&
+    panelCss.includes("@media (max-width: 760px)") &&
+    panelCss.includes(".my-next-heading { font-size: var(--type-panel-title-compact); }") &&
+    panelCss.includes(".my-next-date { font-size: var(--type-metric); }") &&
+    tokens.includes("--type-panel-title-compact: 16px") &&
+    tokens.includes("--type-metric: 21px"),
+    "My Next panel must retain its restrained church identity rail and responsive shared-token heading/date hierarchy.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card'), "My Next surface remains in the Personal Schedule theme stylesheet.");
 });
 
@@ -458,9 +465,7 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
     "The personal schedule summary must remain a bounded component.");
   assert(display.includes("getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate)") &&
     display.includes("countUpcomingUniqueServingDaysForMonth(") &&
-    display.includes("onTouchStart=") &&
-    display.includes("onTouchMove=") &&
-    display.includes("onTouchEnd=") &&
+    display.includes("onTouchStart=") && display.includes("onTouchMove=") && display.includes("onTouchEnd=") &&
     display.includes("const deltaY = start.y - touch.clientY") &&
     display.includes("Math.abs(deltaY) < Math.abs(deltaX) * 1.2") &&
     display.includes("moveMonth(deltaY > 0 ? 1 : -1, true)") &&
@@ -468,47 +473,41 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
     display.includes("my-days-slide-stage"),
     "The personal summary must use a vertical, direction-aware touch gesture to navigate month slides.");
 
-  assert(summary.includes("my-days-swipe-indicator") &&
-    summary.includes("showMonthSwipeIndicator") &&
-    summary.includes("window.clearTimeout(indicatorHideTimer.current)") &&
-    summary.includes("window.setTimeout(() =>") &&
-    summary.includes("}, 900);") &&
-    summary.includes('event.key === "ArrowUp"') &&
-    summary.includes('event.key === "ArrowDown"') &&
-    summary.includes("tabIndex={0}") &&
+  assert(summary.includes("my-days-swipe-indicator") && summary.includes("showMonthSwipeIndicator") &&
+    summary.includes("window.clearTimeout(indicatorHideTimer.current)") && summary.includes("window.setTimeout(() =>") &&
+    summary.includes("}, 900);") && summary.includes('event.key === "ArrowUp"') &&
+    summary.includes('event.key === "ArrowDown"') && summary.includes("tabIndex={0}") &&
     summary.includes('aria-hidden="true"'),
     "Transient stack dots and keyboard navigation must remain accessible and automatically hide after interaction.");
 
   assert(summary.includes('className="my-days-desktop-controls"') &&
     summary.includes('role="group" aria-label="Browse months"') &&
-    summary.includes('aria-label="Next month"') &&
-    summary.includes('aria-label="Previous month"') &&
+    summary.includes('aria-label="Next month"') && summary.includes('aria-label="Previous month"') &&
     summary.includes("disabled={activeMonthIndex >= availableMonths.length - 1}") &&
     summary.includes("disabled={activeMonthIndex === 0}"),
     "Desktop navigation must expose accessible next/previous controls and disable both range boundaries.");
 
-  assert(summary.includes('className="my-next-card"') &&
-    summary.includes("Your role:") &&
-    summary.includes("shortTime(item.start_time)") &&
-    summary.includes("shortTime(item.end_time)") &&
+  assert(summary.includes('className="my-next-card"') && summary.includes("Your role:") &&
+    summary.includes("shortTime(item.start_time)") && summary.includes("shortTime(item.end_time)") &&
     workspace.includes('publishedSchedules={myPublishedSchedules}') &&
-    workspace.includes("currentJakartaDate={currentJakartaDate}") &&
-    hook.includes("currentJakartaDate, nextMySchedule"),
+    workspace.includes("currentJakartaDate={currentJakartaDate}") && hook.includes("currentJakartaDate, nextMySchedule"),
     "Carousel data must stay scoped to the signed-in servant without changing the My Next schedule details.");
 
-  assert(mobileStyles.includes(".my-days-card{display:grid") &&
-    mobileStyles.includes(".my-days-card strong{font-size:48px!important") &&
-    carouselStyles.includes("touch-action:pan-x") &&
-    carouselStyles.includes("grid-template-columns:auto minmax(0,1fr)") &&
-    carouselStyles.includes("overflow-wrap:break-word") &&
-    carouselStyles.includes("padding-right:20px"),
-    "The mobile summary layout must preserve readable metric sizing and prevent the right-side indicator from covering text.");
+  assert(mobileStyles.includes(".my-days-card {") &&
+    mobileStyles.includes("font-size: var(--type-schedule-metric-prominent)") &&
+    carouselStyles.includes("touch-action: pan-x;") &&
+    carouselStyles.includes("grid-template-columns: auto minmax(0, 1fr);") &&
+    carouselStyles.includes("overflow-wrap: break-word;") &&
+    carouselStyles.includes("padding-right: var(--space-6);") &&
+    tokens.includes("--type-schedule-metric-prominent: 28px") && tokens.includes("--space-6: 24px"),
+    "The mobile summary must retain its tokenized 28px metric and 24px text-clearance gutter so the right-side indicator cannot cover the label.");
 
   assert(carouselStyles.includes("var(--motion-duration-panel)") &&
     carouselStyles.includes("var(--motion-ease-standard)") &&
-    carouselStyles.includes("@media(prefers-reduced-motion:reduce)") &&
-    carouselStyles.includes("animation:none") &&
-    tokens.includes("--motion-duration-fast: 140ms") &&
-    tokens.includes("--motion-duration-panel: 180ms"),
+    carouselStyles.includes("@media (prefers-reduced-motion: reduce)") &&
+    carouselStyles.includes("animation: none") &&
+    tokens.includes("--motion-duration-fast: 140ms") && tokens.includes("--motion-duration-panel: 180ms"),
     "Carousel transitions must use the shared GMS motion tokens and respect reduced-motion preferences.");
 });
+
+

@@ -1,4 +1,4 @@
-/* Personal Schedule summary mobile spacing refinements. Loaded after the shared workspace cascade. */
-@media(max-width:600px){
-  .my-schedule-summary{gap:14px;margin-bottom:20px}
+/* Compact summary layout follows the same spacing rhythm as desktop. */
+@media (max-width: 760px) {
+  .my-schedule-summary { gap: var(--space-3); margin-bottom: var(--space-4); }
 }

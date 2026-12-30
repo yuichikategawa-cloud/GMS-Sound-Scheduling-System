@@ -1114,3 +1114,23 @@ This section supersedes the earlier statement above that representative write-mu
 - **Correction:** the headings dated `2026-12-30` immediately above were entered one day ahead of the system date. Their intended record date is `2026-12-29`; preserve the original append-only entries and treat this note as the date correction.
 - **Approval boundary reaffirmed:** implementation and source validation are approved; Preview deployment, PR merge into `develop`, and any Production action remain separate approval gates.
 - **Source:** repository activity and system date, 2026-12-29 (Asia/Jakarta).
+
+
+## 2026-12-30 — Servant Schedule design audit baseline and implementation
+
+- **Verified baseline:** the personal Schedule summary and upcoming assignment styling was distributed across multiple CSS owners, with competing spacing (e.g. 13/14/16/18px), radii (14/15px), mobile-specific metric override (48px), repeated category fills/borders, and hard-coded dark-theme colors. Relevant files include `ScheduleWorkspace-PersonalScheduleSummary.css`, `ScheduleWorkspace-PersonalMyNextPanel.css`, `ScheduleWorkspace-PersonalUpcomingAssignments.css`, `ScheduleWorkspace-PersonalUpcomingAssignmentsTypography.css`, `ScheduleWorkspace-PersonalUpcomingAssignmentsAccents.css`, `ScheduleWorkspace-PersonalMyDaysCardResponsive.css`, and associated theme styles.
+- **Verified implementation:** shared design tokens and the servant Schedule style owners were updated on `feat/servant-schedule-visual-redesign`; the My Days mobile metric now uses the shared semantic metric token, dark theme inherits semantic surfaces, and the upcoming assignment count is explicit and accessible.
+- **Source:** exact repository baseline inspection and GitHub commit results, 2026-12-30 (Asia/Jakarta).
+- **Verification status:** implementation is in branch; exact-head CI and rendered browser verification remain outstanding. No Preview deployment, merge, database change, or Production change has been performed.
+
+
+
+## 2026-12-30 — Schedule redesign final verification update
+
+- **Verified head:** `9241194f7b4379a57385584880fbc8f18df2c52f` on `feat/servant-schedule-visual-redesign`; PR #361 remains open and Draft, base `develop`.
+- **Decision:** retain the shared GMS type scale and existing global light/dark color values. Add only the feature-scoped `--type-schedule-metric-prominent: 28px` plus shared 4/8pt spacing, radius, elevation and focus tokens. Personal upcoming assignment titles use `--type-card-title` (18px desktop, 17px compact), supporting metadata uses `--type-body-small`, and My Next uses shared 18/16px heading and 21px date tokens. The 4px church rail remains a single restrained identity cue.
+- **Architecture:** use shared `.type-heading` utility for display headings; no feature-local font-family declarations. Schedule CSS retains semantic token ownership and responsive 760px stacking. Assignment/scheduling business logic is unchanged.
+- **CI:** exact-head workflows all passed — Production branch build; Staging QA (Deno tests, frontend, SQL source checks); Modularity visual guardrails/browser smoke; Phase 1 full validation (Deno, frontend, SQL staging); and Monthly Smart Scheduler validation. The isolated staging AI Worker deployment step was skipped by workflow configuration; no Preview or Production deployment was performed.
+- **Visual QA:** inspected exact-head 1440x900 and 390x844 Schedule screenshots in light and dark themes. The automated browser suite also passed its 8 viewport widths (320, 360, 375, 390, 430, 768, 1024, 1440) across both themes, with 24 screenshots. Summary metric, card hierarchy, assignment titles, labels and touch actions remain readable.
+- **Separate observation:** the shared fixed mobile bottom navigation visually overlays scrolling content on both Schedule and Availability screens. This is app-shell behaviour, not a Schedule-specific CSS defect; recorded as a separate cross-app follow-up rather than expanded in this feature PR.
+- **Approval boundary:** PR remains Draft; no merge, Preview deployment, Production deployment, database change, migration, new dependency, or schedule logic change. Merge and Preview remain separate explicit approval gates.

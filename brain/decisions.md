@@ -135,3 +135,43 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Correction:** the headings dated `2026-12-30` immediately above were entered one day ahead of the system date. Their intended record date is `2026-12-29`; preserve the original append-only entries and treat this note as the date correction.
 - **Approval boundary reaffirmed:** implementation and source validation are approved; Preview deployment, PR merge into `develop`, and any Production action remain separate approval gates.
 - **Source:** repository activity and system date, 2026-12-29 (Asia/Jakarta).
+
+
+## 2026-12-30 — Servant Schedule visual design system
+
+- **Decision:** Redesign the servant-facing Schedule summary and upcoming-assignment surfaces around a strict 4/8pt spacing scale (4/8/12/16/24/32/48px), shared semantic surface/radius/elevation tokens, DM Sans body and Manrope heading ownership, and restrained Lucide iconography.
+- **UX rules:** Prefer explicit labels, clear action mapping, immediate feedback, visible disabled states with reasons, meaningful grouping, and reduced decorative noise. Preserve existing month navigation and all scheduling/request behavior.
+- **Scope:** servant-facing Schedule page; responsive desktop and mobile. No scheduling logic, assignment algorithms, persistence, database, migrations, security, dependency, or Production changes.
+- **Implementation branch:** `feat/servant-schedule-visual-redesign`, based on `develop` at task start. Implementation/CI does not authorize merge or Preview deployment; each remains a separate owner approval gate.
+- **Specification:** `docs/design/SERVANT_SCHEDULE_DESIGN_SYSTEM.md`.
+- **Source:** user's explicit approval and design requirements, repository audit, 2026-12-30 (Asia/Jakarta).
+
+
+
+## 2026-12-30 — Servant Schedule reference audit
+
+- **Decision:** Use the uploaded “Unslopping a vibecoded dashboard” recording, BoardUI, Arc UI, The Internet Designs, and the `una/unslop-ui` checklist as high-priority evidence for hierarchy, data density, primitives, and visual-noise review. Use AffectUI only for relevant status/approval patterns, and Bencho/Transitions.dev/NumberFlow only for restrained, purposeful interaction references.
+- **Adapt:** Take structure and interaction patterns, not wholesale source code or third-party design systems. Keep the current GMS font ownership, Lucide icon family, semantic tokens, existing motion stack, and 4/8pt rhythm.
+- **Reject:** decorative shader backgrounds, gradients/glows without meaning, marketing-style urgency, gratuitous animation, competing icon families, wholesale templates, and new dependencies without a specific measured benefit.
+- **Scope:** reference audit only; no scheduling behavior or production changes. No dependency was installed and no third-party code or paid asset was copied.
+- **Documentation:** `docs/design/SERVANT_SCHEDULE_REFERENCE_AUDIT.md` (full source inventory, link corrections, review limits, and decisions); linked from `docs/design/SERVANT_SCHEDULE_DESIGN_SYSTEM.md`.
+- **Unresolved evidence:** X pages did not expose readable post content to the web reader. The uploaded recording was inspected directly; one retained X URL and the exact URL for another previously shared X reference remain unverified. The legacy `godly.website` destination is ambiguous; do not treat it as the same URL as `godly.design`.
+
+
+
+## 2026-12-30 — Preserve global typography during Schedule refinement
+
+- **Correction:** Restored the established global typography values (app title 23/19px, page title 20/18px, card compact 17px, role compact 15px, metric 21/25px, button 12px, compact 11px). The Schedule summary's 28px number now uses the dedicated `--type-schedule-metric-prominent` token.
+- **Reason:** A servant-facing Schedule refinement must not silently resize navigation, page headings, buttons, role labels, or other application features. Maintain the existing type hierarchy globally and scope the one intentional metric emphasis to Schedule.
+- **Verification:** Update shared typography and style-ownership expectations, plus the browser smoke check, to assert the scoped 28px Schedule metric at desktop and mobile sizes.
+
+
+## 2026-12-30 — Schedule redesign final verification update
+
+- **Verified head:** `9241194f7b4379a57385584880fbc8f18df2c52f` on `feat/servant-schedule-visual-redesign`; PR #361 remains open and Draft, base `develop`.
+- **Decision:** retain the shared GMS type scale and existing global light/dark color values. Add only the feature-scoped `--type-schedule-metric-prominent: 28px` plus shared 4/8pt spacing, radius, elevation and focus tokens. Personal upcoming assignment titles use `--type-card-title` (18px desktop, 17px compact), supporting metadata uses `--type-body-small`, and My Next uses shared 18/16px heading and 21px date tokens. The 4px church rail remains a single restrained identity cue.
+- **Architecture:** use shared `.type-heading` utility for display headings; no feature-local font-family declarations. Schedule CSS retains semantic token ownership and responsive 760px stacking. Assignment/scheduling business logic is unchanged.
+- **CI:** exact-head workflows all passed — Production branch build; Staging QA (Deno tests, frontend, SQL source checks); Modularity visual guardrails/browser smoke; Phase 1 full validation (Deno, frontend, SQL staging); and Monthly Smart Scheduler validation. The isolated staging AI Worker deployment step was skipped by workflow configuration; no Preview or Production deployment was performed.
+- **Visual QA:** inspected exact-head 1440x900 and 390x844 Schedule screenshots in light and dark themes. The automated browser suite also passed its 8 viewport widths (320, 360, 375, 390, 430, 768, 1024, 1440) across both themes, with 24 screenshots. Summary metric, card hierarchy, assignment titles, labels and touch actions remain readable.
+- **Separate observation:** the shared fixed mobile bottom navigation visually overlays scrolling content on both Schedule and Availability screens. This is app-shell behaviour, not a Schedule-specific CSS defect; recorded as a separate cross-app follow-up rather than expanded in this feature PR.
+- **Approval boundary:** PR remains Draft; no merge, Preview deployment, Production deployment, database change, migration, new dependency, or schedule logic change. Merge and Preview remain separate explicit approval gates.

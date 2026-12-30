@@ -94,3 +94,54 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Source:** owner confirmed after manual testing that Production login and workflow checks are okay.
 - **Status:** the Production application deployment and owner-reported interactive verification are complete.
 - **Next step:** none for this release. Do not create another deployment for the same release.
+
+
+## 2026-12-30 — Servant Schedule visual redesign
+
+- **Status:** UI implementation is in progress on `feat/servant-schedule-visual-redesign`.
+- **Changed scope:** shared design tokens; personal summary, My Next, My Days carousel, upcoming assignments and dark-theme styles; accessible assignment count; focused style ownership expectation; design specification at `docs/design/SERVANT_SCHEDULE_DESIGN_SYSTEM.md`.
+- **Next:** inspect exact diff, run focused Schedule/style ownership tests and frontend build, run exact-head required CI, and perform browser visual checks if an authorized browser/Preview is available.
+- **External references:** the supplied X video URLs were not accessible to the web reader, so they have not been treated as inspected evidence. Use the accessible reference sites and the user's written principles; do not claim video-specific observations.
+- **Approval gates:** do not merge to `develop` or deploy Preview/Production without separate explicit approval.
+
+
+
+## 2026-12-30 — Servant Schedule redesign verification findings
+
+- **Exact tested head:** `3bc66ed21826857d7c9648ad377ffbc8f6a7615f` (superseded by follow-up test updates; current head must be refreshed before relying on these results).
+- **Passed:** frontend build/type-check, Monthly Smart Scheduler validation, Production branch validation, and Staging SQL regression source check.
+- **Failed:** Staging QA style ownership tests (13 assertions tied to prior CSS literal values/selector formatting); Modularity browser smoke (10 mobile checks still require the legacy 48px My Days metric). Browser smoke covered 8 viewport widths from 320px to 1440px in light and dark themes and generated 24 screenshots.
+- **Correction in progress:** update only obsolete test expectations to the new tokenized hierarchy and ensure the visual guardrail validates the approved shared metric token. Re-run exact-head CI before reporting readiness.
+- **Not verified:** no successful browser visual smoke yet; no authenticated Preview visual QA. Do not merge or deploy Preview/Production.
+
+
+
+## 2026-12-30 — Servant Schedule reference audit completed
+
+- **Source:** user-provided website/library links, GitHub repositories, written usability principles, and uploaded dashboard screen recording; independent verification performed against accessible current pages.
+- **Documentation:** full inventory and review results recorded in `docs/design/SERVANT_SCHEDULE_REFERENCE_AUDIT.md`; design spec now links the audit; key adopt/adapt/reject decisions added to `brain/decisions.md`.
+- **Reviewed:** uploaded 9.47-second dashboard recording; current pages and representative catalogues/docs for Godly-related galleries, Neat Icons, Shotreel, Motion in Design, Modulify and its templates, WeDoFlow, Landdding, Wonderlist, The Internet Designs, CTA Gallery, AffectUI and its GitHub repository, NumberFlow, Grainient, Bencho, HorizonX, Transitions.dev and its repository, Arc UI, BoardUI, and `una/unslop-ui`.
+- **Important limits:** the original X pages were not directly readable; the uploaded recording was inspected independently. One remembered X URL and the exact URL of another earlier X reference are unresolved. The legacy `godly.website` address could not be opened; current `godly.design` and `recent.design` destinations are recorded separately. “GitHub UI examples” was mentioned without a complete recoverable URL list; only the identifiable affectUI and una/unslop-ui repositories are marked reviewed.
+- **Decision:** adopt hierarchy, spacing/type/token consistency, quiet data/status presentation, accessible interaction patterns, and systematic anti-noise review. Adapt relevant library patterns only. Reject new dependencies, wholesale templates, decorative shaders, and gratuitous motion.
+- **Current status:** reference audit documentation complete. This does not certify implementation/CI/visual QA as complete. PR #361 remains Draft; no merge, Preview, or Production deployment has occurred or is authorized.
+
+
+
+## 2026-12-30 — Latest CI review and typography-scope correction
+
+- **Exact CI head reviewed:** `75e81b14ac9941e6c501a13af12b9ace4f26fc4e`.
+- **Passing:** frontend build, monthly Smart Scheduler validation, Production branch validation, and Staging SQL regression source checks.
+- **Failures found:** style-ownership test syntax error caused by over-escaped dark-theme selector strings; global typography architecture test caught changed pre-existing type token values; browser visual smoke still expected the superseded 48px mobile metric. Screenshot artifact inspected in light/dark at desktop and 390px mobile. Schedule summary is legible, but global token changes were broader than the requested feature.
+- **Correction:** restored original global type token values and introduced feature-scoped `--type-schedule-metric-prominent: 28px`; My Days CSS now uses only this scoped token. Browser guardrail checks 28px at every viewport and retains the one-column mobile layout check. Repair style-test selector quoting and update ownership tests to the scoped token.
+- **Next:** rerun exact-head CI, inspect any remaining style-ownership assertions, and examine the new screenshot artifact. Do not merge or deploy Preview/Production.
+
+
+## 2026-12-30 — Schedule redesign final verification update
+
+- **Verified head:** `9241194f7b4379a57385584880fbc8f18df2c52f` on `feat/servant-schedule-visual-redesign`; PR #361 remains open and Draft, base `develop`.
+- **Decision:** retain the shared GMS type scale and existing global light/dark color values. Add only the feature-scoped `--type-schedule-metric-prominent: 28px` plus shared 4/8pt spacing, radius, elevation and focus tokens. Personal upcoming assignment titles use `--type-card-title` (18px desktop, 17px compact), supporting metadata uses `--type-body-small`, and My Next uses shared 18/16px heading and 21px date tokens. The 4px church rail remains a single restrained identity cue.
+- **Architecture:** use shared `.type-heading` utility for display headings; no feature-local font-family declarations. Schedule CSS retains semantic token ownership and responsive 760px stacking. Assignment/scheduling business logic is unchanged.
+- **CI:** exact-head workflows all passed — Production branch build; Staging QA (Deno tests, frontend, SQL source checks); Modularity visual guardrails/browser smoke; Phase 1 full validation (Deno, frontend, SQL staging); and Monthly Smart Scheduler validation. The isolated staging AI Worker deployment step was skipped by workflow configuration; no Preview or Production deployment was performed.
+- **Visual QA:** inspected exact-head 1440x900 and 390x844 Schedule screenshots in light and dark themes. The automated browser suite also passed its 8 viewport widths (320, 360, 375, 390, 430, 768, 1024, 1440) across both themes, with 24 screenshots. Summary metric, card hierarchy, assignment titles, labels and touch actions remain readable.
+- **Separate observation:** the shared fixed mobile bottom navigation visually overlays scrolling content on both Schedule and Availability screens. This is app-shell behaviour, not a Schedule-specific CSS defect; recorded as a separate cross-app follow-up rather than expanded in this feature PR.
+- **Approval boundary:** PR remains Draft; no merge, Preview deployment, Production deployment, database change, migration, new dependency, or schedule logic change. Merge and Preview remain separate explicit approval gates.
