@@ -158,19 +158,9 @@
 }
 
 /* Bulk availability and recurring restriction cards */
-.availability-mode-switch{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px;padding:5px;background:#f4f5fb;border:1px solid var(--line);border-radius:11px;width:fit-content;max-width:100%}
-
-.availability-mode-switch button{border:0;background:transparent;color:var(--text-subtle);border-radius:8px;padding:9px 13px;font-size:var(--type-button);font-weight:750}
-
-.availability-mode-switch button.active{background:#fff;color:var(--brand);box-shadow:0 1px 5px #18223014}
-
-@media(max-width:760px) {
-.availability-mode-switch{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-
-@media(max-width:760px) {
-.availability-mode-switch button{min-height:42px;padding:9px 7px}
-}
+.availability-form-panel .availability-mode-switch{display:inline-flex;flex:0 0 auto;align-items:center;align-self:flex-start;flex-wrap:wrap;gap:var(--space-1);margin:0 0 var(--space-4);padding:var(--space-1);background:var(--surface-muted);border:1px solid var(--border-subtle);border-radius:var(--radius-card);width:max-content;max-width:100%;min-width:0;box-sizing:border-box}
+.availability-form-panel .availability-mode-switch button{flex:0 0 auto;min-height:44px;max-width:100%;border:1px solid transparent;background:transparent;color:var(--text-secondary);border-radius:var(--radius-control);padding:var(--space-2) var(--space-3);font-size:var(--type-button);font-weight:600;white-space:nowrap;cursor:pointer}
+.availability-form-panel .availability-mode-switch button.active{background:var(--accent-soft);color:var(--accent-primary)}
 
 /* Clear separation for a servant's linked profile in Serving preferences & eligibility. */
 .serving-preferences-panel .availability-self-name{
@@ -450,7 +440,7 @@
 
 /* Availability mode switch: preserve one card width and horizontal geometry
    while the form height naturally follows the selected mode's fields. */
-.availability-form-panel .availability-mode-switch,.availability-form-panel .bulk-availability-form,.availability-form-panel .bulk-form-grid{
+.availability-form-panel .bulk-availability-form,.availability-form-panel .bulk-form-grid{
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -484,13 +474,11 @@
   background:#1b2437!important;
   border-color:#354059!important;
   color:#e8edf7!important;
-}:root[data-theme="dark"] .bulk-form-grid,:root[data-theme="dark"] .recurring-rule-form,:root[data-theme="dark"] .availability-mode-switch{
+}:root[data-theme="dark"] .bulk-form-grid,:root[data-theme="dark"] .recurring-rule-form{
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7!important;
 }
-:root[data-theme="dark"] .availability-mode-switch button{color:#b9c4d8}
-:root[data-theme="dark"] .availability-mode-switch button.active{background:#393b72!important;color:#fff!important}
 :root[data-theme="dark"] .availability-status.available{background:var(--status-success-bg);color:var(--status-success-text)}
 :root[data-theme="dark"] .availability-status.unavailable{background:#492727;color:#ffb8b2}
 :root[data-theme="dark"] .availability-status.prefer_not{background:var(--status-warning-bg);color:var(--status-warning-text)}:root[data-theme="dark"] .availability-form-panel{
@@ -909,10 +897,6 @@
   margin:0 0 18px;
   line-height:1.35;
 }
-.availability-form-panel .availability-mode-switch{
-  margin-top:2px;
-  margin-bottom:18px;
-}
 @media(max-width:760px){
   .availability-form-panel{
     padding:16px;
@@ -921,9 +905,6 @@
   .toolbar + .availability-form-panel{margin-top:16px}
   .availability-form-panel + .availability-form-panel{margin-top:20px}
   .availability-form-panel h3{margin-bottom:16px}
-  .availability-form-panel .availability-mode-switch{
-    margin-bottom:16px;
-  }
 }
 
 /* Dark mode uses the same semantic surfaces as the rest of the design system.
@@ -940,7 +921,6 @@
   border-color:var(--border-subtle)!important;
   color:var(--text-primary)!important;
 }
-:root[data-theme="dark"] .availability-form-panel .availability-mode-switch,
 :root[data-theme="dark"] .availability-form-panel .availability-self-name,
 :root[data-theme="dark"] .availability-form-panel .bulk-servant-picker{
   background:var(--surface-muted)!important;
@@ -953,13 +933,6 @@
   background:transparent!important;
   border-color:transparent!important;
   box-shadow:none!important;
-}
-:root[data-theme="dark"] .availability-form-panel .availability-mode-switch button{
-  color:var(--text-secondary)!important;
-}
-:root[data-theme="dark"] .availability-form-panel .availability-mode-switch button.active{
-  background:var(--accent-soft)!important;
-  color:var(--accent-primary)!important;
 }
 :root[data-theme="dark"] .availability-form-panel input:not([type="checkbox"]),
 :root[data-theme="dark"] .availability-form-panel select,
@@ -1178,12 +1151,6 @@
   .availability-workspace .saved-rule-row > .icon-btn {
     flex: 0 0 auto;
   }
-  .availability-workspace .availability-mode-switch,
-  .availability-workspace .availability-mode-switch button {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
 }
 
 
@@ -1383,23 +1350,23 @@
 }
 :root[data-theme="dark"] .rule-custom-weekly b,
 :root[data-theme="dark"] .rule-custom-weekdays small{color:var(--text-secondary)}
-.availability-quick-nav{margin:0 0 14px}
-.availability-nav-groups{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
-.availability-nav-group{display:grid;align-content:start;gap:7px;min-width:0;padding:9px 10px;border:1px solid var(--line,#e3e7f0);border-radius:12px;background:var(--panel,#fff)}
-.availability-nav-group-label{color:var(--muted,#667085);font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
-.availability-nav-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.availability-quick-nav button{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border:1px solid var(--border,#e3e7f0);border-radius:999px;background:var(--panel,#fff);color:var(--text,#263248);font:inherit;font-size:var(--type-compact);font-weight:700;cursor:pointer}
-.availability-quick-nav button:hover,.availability-quick-nav button:focus-visible{border-color:var(--accent,#7256ae);color:var(--accent,#7256ae)}
-.availability-quick-nav button.active{border-color:var(--accent,#5145e8);background:#f0efff;color:var(--accent,#5145e8)}
+.availability-quick-nav{margin:0 0 var(--space-4)}
+.availability-nav-groups{display:flex;align-items:stretch;gap:var(--space-2);flex-wrap:wrap}
+.availability-nav-group{display:grid;align-content:start;gap:var(--space-2);min-width:0;padding:var(--space-2) var(--space-3);border:1px solid var(--border-subtle);border-radius:var(--radius-card);background:var(--surface)}
+.availability-nav-group-label{color:var(--text-secondary);font-size:var(--type-micro);font-weight:700}
+.availability-nav-pills{display:flex;align-items:center;gap:var(--space-1);flex-wrap:wrap}
+.availability-quick-nav button{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--space-3);border:1px solid var(--border-subtle);border-radius:var(--radius-control);background:var(--surface-control);color:var(--text-secondary);font:inherit;font-size:var(--type-button);font-weight:600;cursor:pointer}
+.availability-quick-nav button.active{border-color:var(--accent-primary);background:var(--accent-soft);color:var(--accent-primary)}
+.availability-quick-nav button:hover,.availability-form-panel .availability-mode-switch button:hover{border-color:var(--accent-primary);color:var(--accent-primary)}
+.availability-quick-nav button:focus-visible,.availability-form-panel .availability-mode-switch button:focus-visible{outline:2px solid var(--focus-border);outline-offset:2px}
+.availability-quick-nav button,.availability-form-panel .availability-mode-switch button{transition:background-color 150ms ease-out,color 150ms ease-out,border-color 150ms ease-out,transform 100ms ease-out}
+.availability-quick-nav button:active,.availability-form-panel .availability-mode-switch button:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.availability-quick-nav button,.availability-form-panel .availability-mode-switch button{transition:none;transform:none}}
 .availability-section-panel{display:grid;gap:18px;min-width:0}
 .availability-section-panel>[hidden]{display:none!important}
 .availability-section-panel>.availability-form-panel,.availability-section-panel>.availability-overview,.availability-section-panel>.availability-filter{margin-bottom:0}
 #availability-entry,#availability-overview,#availability-recurring,#availability-preferences,#availability-deadline{scroll-margin-top:20px}
-:root[data-theme="dark"] .availability-nav-group{background:var(--panel,#1b263a);border-color:#40516d}
-:root[data-theme="dark"] .availability-nav-group-label{color:var(--text-secondary,#bdcbe0)}
-:root[data-theme="dark"] .availability-quick-nav button{background:var(--panel,#1b263a);border-color:#40516d;color:#e6edf7}
-:root[data-theme="dark"] .availability-quick-nav button.active{background:#303867;border-color:#8177ff;color:#ffffff}
-@media(max-width:760px){.availability-nav-groups,.availability-nav-group{width:100%}.availability-nav-pills{align-items:stretch}.availability-quick-nav button{min-height:40px}}
+@media(max-width:760px){.availability-nav-groups,.availability-nav-group{width:100%}.availability-nav-pills{align-items:stretch}}
 
 
 .serving-preferences-collapsible>summary{
@@ -1621,40 +1588,6 @@
 .bulk-form-grid.is-day .bulk-servant-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bulk-form-grid.is-day .bulk-servant-picker-heading>b{font-size:13px}
 @media(max-width:640px){.bulk-form-grid.is-day{grid-template-columns:minmax(0,1fr)}.bulk-form-grid.is-day>.bulk-from-date,.bulk-form-grid.is-day>.bulk-to-date,.bulk-form-grid.is-day>.bulk-status,.bulk-form-grid.is-day>.bulk-apply-to{grid-column:1/-1}.bulk-form-grid.is-day .bulk-servant-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-
-/* Keep availability entry modes compact on phones instead of stretching
-   two choices across the entire form width. The admin three-mode switch
-   remains content-sized as well, wrapping only when the viewport requires it. */
-.availability-form-panel .availability-mode-switch{
-  display:inline-flex!important;
-  flex:0 0 auto;
-  align-items:center;
-  justify-content:flex-start;
-  flex-wrap:wrap;
-  align-self:flex-start;
-  width:max-content!important;
-  max-width:100%;
-  box-sizing:border-box;
-}
-.availability-form-panel .availability-mode-switch button{
-  flex:0 0 auto;
-  white-space:nowrap;
-}
-@media(max-width:760px){
-  .availability-form-panel .availability-mode-switch{
-    display:inline-flex!important;
-    width:max-content!important;
-    max-width:100%;
-    gap:5px;
-    padding:4px;
-  }
-  .availability-form-panel .availability-mode-switch button{
-    min-height:42px;
-    padding:9px 14px;
-    white-space:nowrap;
-  }
-}
 
 
 /* Recurring restriction service scope controls */
