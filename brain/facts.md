@@ -1134,3 +1134,11 @@ This section supersedes the earlier statement above that representative write-mu
 - **Visual QA:** inspected exact-head 1440x900 and 390x844 Schedule screenshots in light and dark themes. The automated browser suite also passed its 8 viewport widths (320, 360, 375, 390, 430, 768, 1024, 1440) across both themes, with 24 screenshots. Summary metric, card hierarchy, assignment titles, labels and touch actions remain readable.
 - **Separate observation:** the shared fixed mobile bottom navigation visually overlays scrolling content on both Schedule and Availability screens. This is app-shell behaviour, not a Schedule-specific CSS defect; recorded as a separate cross-app follow-up rather than expanded in this feature PR.
 - **Approval boundary:** PR remains Draft; no merge, Preview deployment, Production deployment, database change, migration, new dependency, or schedule logic change. Merge and Preview remain separate explicit approval gates.
+
+
+## 2026-12-30 — Approved Schedule redesign and mobile shell merges; Requests/Inbox next slice
+
+- **Verified:** PR #363 was squash-merged to `develop` as `212923cf9ebf2078ffe4b9ca35779b5703e94a4e`; post-merge push runs 52717975604, 52717975279, 52717975348, 52717975310 all succeeded.
+- **Verified:** PR #361 exact approved head `96b95af548199477ab5a0fd95f6f552a2cbbe3b8` passed all five PR workflows (52699644515, 52699644637, 52699644606, 52699644628, 52699644506), then was squash-merged into `develop` as `3c475e6278fda9c03504b94b8f3db5efeaf497b5`. The four push workflows (52727783055, 52727782805, 52727782976, 52727782863) succeeded. Both merged feature branches were confirmed absent. No new Preview or Production deployment was initiated by these merges.
+- **Scope:** the user directed continuation of the prioritized UI improvements. Next isolated Requests/Inbox refinement addresses existing exchange, filters, pagination, history and heading styling; see `docs/design/REQUESTS_INBOX_DESIGN_SYSTEM.md`. Exact candidate CI and visual QA remain separate verification milestones; new PR merge and all deployments remain separate approvals.
+- **Source:** GitHub API branch, PR, and exact SHA workflow evidence, 2026-12-30 (Asia/Jakarta).
