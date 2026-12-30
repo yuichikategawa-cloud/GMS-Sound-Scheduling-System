@@ -38,17 +38,18 @@ Font ownership remains unchanged: DM Sans for body, labels, controls and navigat
 
 | Role | Token | Size | Weight | Line-height |
 |---|---|---:|---:|---:|
-| App title | `--type-app-title` | 24px | 700 | 1.25 |
-| Page title | `--type-page-title` | 24px | 700 | 1.25 |
+| App title | `--type-app-title` | 23px | 700 | 1.25 |
+| Page title | `--type-page-title` | 20px | 700 | 1.25 |
 | Panel title | `--type-panel-title` | 18px | 700 | 1.35 |
 | Section/card title | `--type-section-title` / `--type-card-title` | 16/18px | 700 | 1.35 |
 | Body | `--type-body` | 14px | 400–500 | 1.5 |
 | Secondary body | `--type-body-small` | 13px | 400 | 1.5 |
-| Button | `--type-button` | 13px | 600 | 1.3 |
+| Button | `--type-button` | 12px | 600 | 1.3 |
 | Label | `--type-label` | 12px | 600–700 | 1.3 |
-| Metric | `--type-metric` / `--type-metric-prominent` | 24/28px | 700–750 | 1.15 |
+| Metric | `--type-metric` / `--type-metric-prominent` | 21/25px | 700–750 | 1.15 |
+| Schedule summary metric | `--type-schedule-metric-prominent` | 28px | 750 | 1.15 |
 
-Metrics use tabular numerals. Avoid all-caps tracking for ordinary labels; reserve modest tracking for short overline labels.
+Metrics use tabular numerals. The 28px Schedule summary emphasis is feature-scoped so it does not alter established typography across other GMS menus and pages. Keep global app/page/control type tokens at their pre-existing sizes. Avoid all-caps tracking for ordinary labels; reserve modest tracking for short overline labels.
 
 ## Surface, radius and elevation
 
