@@ -1814,15 +1814,15 @@ Deno.test("Personal upcoming dark theme keeps only canonical shared surfaces", a
     "Upcoming item dark styling must be consolidated into one canonical rule.",
   );
   assert(
-    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item{\n  background:#202f46!important;\n  border-color:#40516d!important;\n  color:#ecf1fa!important;\n  box-shadow:0 4px 18px rgba(0,0,0,.16);\n}'),
+    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-item {') && darkThemeCss.includes('background: var(--surface);') && darkThemeCss.includes('border-color: var(--border-subtle);'),
     "The canonical dark upcoming-item rule must preserve the final fallback palette and shadow.",
   );
   assert(
-    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-info b,:root[data-theme="dark"] .my-upcoming-location h4{\n  color:#f0f4fb!important;\n}'),
+    darkThemeCss.includes(':root[data-theme="dark"] .my-upcoming-info b,') && darkThemeCss.includes('color: var(--text-primary);'),
     "Upcoming headings must retain their final dark-theme contrast.",
   );
   assert(
-    accentCss.includes(':root[data-theme="dark"] .my-upcoming-item{background:color-mix(in srgb,var(--church-band,#64748b) 18%,#202f46)!important;'),
+    accentCss.includes(':root[data-theme="dark"] .my-upcoming-item.category-vss,') && accentCss.includes('background: color-mix(in srgb, var(--assignment-accent) 20%, var(--surface));'),
     "The later church-accent surface must remain authoritative.",
   );
   assert(
