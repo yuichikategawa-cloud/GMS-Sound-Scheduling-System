@@ -175,3 +175,47 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Visual QA:** inspected exact-head 1440x900 and 390x844 Schedule screenshots in light and dark themes. The automated browser suite also passed its 8 viewport widths (320, 360, 375, 390, 430, 768, 1024, 1440) across both themes, with 24 screenshots. Summary metric, card hierarchy, assignment titles, labels and touch actions remain readable.
 - **Separate observation:** the shared fixed mobile bottom navigation visually overlays scrolling content on both Schedule and Availability screens. This is app-shell behaviour, not a Schedule-specific CSS defect; recorded as a separate cross-app follow-up rather than expanded in this feature PR.
 - **Approval boundary:** PR remains Draft; no merge, Preview deployment, Production deployment, database change, migration, new dependency, or schedule logic change. Merge and Preview remain separate explicit approval gates.
+
+
+<!-- Reconciliation of PR #353: the following original dated records are preserved verbatim as historical snapshots; status and pending gates reflect their original dates, not current state. Later records and verified current repository state take precedence. -->
+## 2026-12-25 — Use develop as the single standing Preview branch
+
+- **Owner decision:** use `develop` as the one permanent Preview/QA branch, connected to Staging-only Preview environment variables.
+- Temporary `release/*` branches are release snapshots for exact-SHA CI and review, not standing Preview branches.
+- Do not copy the four Staging Preview variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_GMS_AI_WORKER_URL`) to each temporary release branch.
+- Reuse the existing verified `develop` Preview for feature-level functional QA; the exact main-based release candidate must independently pass its own candidate CI.
+- Keep manual Preview deployments intentional and Git auto deployments disabled.
+- **Source:** explicit owner approval in conversation, and release PR #352 / manifest, 2026-12-25.
+
+## 2026-12-25 — One intentional Production deployment for Availability UI release
+
+- **Decision/authorization:** owner explicitly approved one Production deployment tied to `main` commit `d41dd2f839bbf6f152d4ce1bd914fcba1bbeacd9`.
+- **Result:** one Vercel Production deployment `dpl_6T7p7uC4E7GwLWsXdgW38b5xnPpy` reached READY and received the Production aliases.
+- This approval and execution did not authorize a database migration, environment/configuration change, or repeat deployment.
+- **Source:** owner approval, PR #352 and Vercel deployment verification, 2026-12-25.
+
+## 2026-12-25 — Preserve monthly scheduling semantics during performance work
+
+- **Owner instruction:** The monthly preview is slow on Production. Explore performance improvements without compromising agreed scheduling rules. Ask the owner when behavior or trade-offs are not explicit; do not make assumptions.
+- **Guardrail:** performance optimization must not silently change hard eligibility/conflict constraints, required-versus-optional role behavior, constrained-first position ordering, candidate tie-breakers, workload scoring weights, Prefer Not handling/acknowledgement, monthly soft-limit warning semantics, serving-team defaults/exceptions, special-service allow-list exemption, assignment-scoped admin override, or preservation/freeze behavior.
+- **Preferred order:** (1) measure stage durations and input sizes; (2) optimize repeated data access using verified equivalence; (3) consider dependency-aware recalculation only with unchanged allocation results; (4) consider Web Worker/progress UI to preserve browser responsiveness.
+- **Do not implement yet:** source inspection has identified likely repeated scans, but no timing evidence proves which hotspot dominates. No implementation or algorithm change is authorized by this record.
+- **Validation requirement:** compare old and proposed allocation results on deterministic fixtures covering all current hard constraints, soft scoring, team grouping, existing assignments and special/override cases. Treat any unexplained output difference as a regression requiring owner review.
+- **Source:** explicit owner instruction, Production performance investigation and source-level analysis, 2026-12-25.
+
+## 2026-12-25 — Approve first measured monthly-preview optimization
+
+- **Decision:** the user approved only the first measured optimization: create and reuse an availability index keyed by servant ID and service date.
+- **Required invariant:** preserve the existing linear resolver's output exactly for the same source records and service scope. Preserve source ordering, recurring all/only/except scope behavior, explicit date precedence, exact-service exceptions, Prefer Not, and unknown/missing availability behavior.
+- **Implementation limit:** do not change candidate ordering, role priority, workload weights, hard blockers, daily/consecutive-day/overlap/cross-church constraints, team grouping defaults/exceptions, special-service allow-list exemption, manual override scope, or preservation of existing/published/pending-request assignments.
+- **Verification:** keep the linear lookup as reference; add deterministic equivalence tests; run monthly scheduler, Staging QA, Production branch validation, and Phase 1 exact-head CI. Any unexplained output difference is a regression.
+- **Status:** implementation is on Draft PR #354 at exact head `1b1b1ea5f2783ee8f598a3357214bffe502a8ec6`, targeting `develop` base `267cb2e1acc337996683be4067528fbe9833b748`; all four exact-head workflows passed. This approval does not authorize PR merge, Preview deployment, or Production deployment.
+- **Next decision gate:** owner review and explicit merge approval. Preview deployment and Production release remain separate gates.
+- **Source:** user's explicit implementation approval and PR #354 exact-head CI, 2026-12-25.
+
+## 2026-12-25 — Merge of monthly availability index approved and completed
+
+- **Decision/action:** the user approved merging PR #354 into `develop`; the PR was squash-merged at `efd71f98045b046c682e78979a4b825d3f0dbd4e`.
+- **Scope preserved:** only the approved availability lookup index and its tests/CI wiring were merged. No scheduling priorities, scoring weights, hard constraints, team rules, manual override scope or assignment preservation behavior were changed.
+- **Separate gates remain:** this merge approval does not authorize Preview deployment or Production promotion/deployment. Do not refresh/deploy Preview without explicit approval.
+- **Source:** user's merge approval and verified GitHub PR/branch state, 2026-12-25.
