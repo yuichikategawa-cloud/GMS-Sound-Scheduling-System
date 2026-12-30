@@ -62,6 +62,7 @@ const markup = [
   '<div class="servant-record-list"><article class="servant-record"><div class="servant-record-heading"><button class="servant-record-summary"><span class="servant-avatar">VQ</span><span class="servant-record-name"><b>Visual QA Servant</b><small>Linked account · GMS Alam Sutera</small></span></button><button class="btn secondary servant-link-trigger">Linked</button></div><div class="servant-record-detail"><div><h4>Personal information</h4><p>Email: qa@example.test</p></div><div><h4>CG information</h4><p>Young Adult</p></div><div><h4>Leadership &amp; account</h4><p>Visual QA Admin</p></div><details class="servant-monthly-serving-limit"><summary class="servant-monthly-serving-limit-summary">Monthly workload</summary><div class="servant-monthly-serving-limit-content"><p>Monthly serving-day soft limit.</p></div></details><details class="servant-role-qualification"><summary class="servant-role-qualification-heading">Church-specific sound role qualifications</summary><div class="servant-role-qualification-content">FOH · Monitor · Assistant</div></details><details class="servant-role-service-eligibility" open><summary class="servant-role-service-eligibility-heading"><div><span class="servant-role-qualification-eyebrow">SMART SCHEDULING</span><h4>Service-specific role eligibility</h4><p>Limit a role to exact services at each church.</p></div><span class="servant-role-service-eligibility-count">Rules not verified</span></summary><div class="servant-role-service-eligibility-content"><p class="servant-service-eligibility-load-error">Existing service rules could not be verified.</p></div></details></div></article></div></section></div></section>',
   '<section class="visual-screen" data-screen="requests" aria-label="Requests and Inbox visual fixture"><div class="requests-panel"><div class="requests-center-heading"><h2>Requests &amp; Inbox</h2><p class="subtle">Review serving requests and notifications.</p></div><div class="requests-center-tabs"><button class="selected">Requests</button><button>Inbox</button><button>History</button></div>',
   '<section class="requests-content-card"><div class="list-heading"><h3>Servant requests</h3><span>2 pending</span></div><article class="request-row"><div class="request-main"><b>Sunday Service 2 · Swap request</b><small>Visual QA Servant · 29 November 2026</small></div><div class="request-actions"><button class="btn secondary tiny">Decline</button><button class="btn primary tiny">Accept</button></div></article></section>',
+  '<section class="requests-content-card servant-requests-section"><div class="list-heading requests-content-heading"><h3>Swap requests</h3><span>2 pending</span></div><div class="people-list"><article class="request-row"><div class="request-main"><b>Mike Satoshi · Swap request</b><div class="admin-swap-exchange"><div class="admin-swap-side"><b>Requester gives · Breakfast With God</b><small>GMS Alam Sutera · 5 January 2027</small></div><div class="admin-swap-side"><b>Recipient gives · Breakfast With God</b><small>GMS Karawaci · 5 January 2027</small></div></div></div><div class="admin-swap-footer"><span class="status-chip pending">pending</span><span class="admin-swap-response-note" role="status">Awaiting recipient acceptance</span><div class="request-actions"><button class="btn tiny secondary">Decline request</button></div></div></article><article class="request-row"><div class="request-main"><b>Alex Wong · Swap request</b><div class="admin-swap-exchange"><div class="admin-swap-side"><b>Requester gives · Sunday Service</b><small>GMS Alam Sutera · 12 January 2027</small></div><div class="admin-swap-side"><b>Recipient gives · Sunday Service</b><small>GMS Karawaci · 12 January 2027</small></div></div></div><div class="admin-swap-footer"><span class="status-chip pending">pending</span><span class="admin-swap-response-note admin-swap-response-declined" role="status">Recipient declined this offer</span><div class="request-actions"><button class="btn tiny secondary">Decline request</button></div></div></article></div></section>',
   '<section class="servant-inbox"><div class="inbox-intro"><div><h2>Inbox</h2><p class="subtle">Updates about your serving schedule.</p></div><span class="inbox-unread-count">2 unread</span></div><div class="inbox-list">',
   '<article class="inbox-item"><div class="inbox-item-icon">↔</div><div class="inbox-item-body"><div class="inbox-item-title"><b>Grouped swap offer</b><span class="inbox-status pending">Pending</span></div><p>Review the complete swap bundle for Sunday, 29 November.</p><small>Just now</small></div></article>',
   '<article class="inbox-item"><div class="inbox-item-icon">✓</div><div class="inbox-item-body"><div class="inbox-item-title"><b>Schedule published</b><span class="inbox-status approved">Published</span></div><p>Your serving assignment is confirmed for the next weekend.</p><small>Yesterday</small></div></article></div></section></div></section>',
@@ -146,6 +147,34 @@ try {
                 monthlyBottomMargin: monthlyStyle.marginBottom,
               };
             })(),
+            adminSwapResponse: (() => {
+              const section = active?.querySelector(".servant-requests-section");
+              const footer = section?.querySelector(".admin-swap-footer");
+              const pending = footer?.querySelector(".status-chip.pending");
+              const note = footer?.querySelector(".admin-swap-response-note");
+              const button = footer?.querySelector(".request-actions button");
+              const declined = section?.querySelector(".admin-swap-response-declined");
+              if (!section || !footer || !pending || !note || !button || !declined) return null;
+              const noteStyle = getComputedStyle(note);
+              const noteRect = note.getBoundingClientRect();
+              const pendingRect = pending.getBoundingClientRect();
+              const buttonRect = button.getBoundingClientRect();
+              const footerRect = footer.getBoundingClientRect();
+              return {
+                text: note.textContent.trim(),
+                fontSize: noteStyle.fontSize,
+                color: noteStyle.color,
+                background: noteStyle.backgroundColor,
+                borderWidths: [noteStyle.borderTopWidth, noteStyle.borderRightWidth, noteStyle.borderBottomWidth, noteStyle.borderLeftWidth],
+                padding: [noteStyle.paddingTop, noteStyle.paddingRight, noteStyle.paddingBottom, noteStyle.paddingLeft],
+                pendingTop: pendingRect.top,
+                noteTop: noteRect.top,
+                buttonRight: buttonRect.right,
+                footerRight: footerRect.right,
+                declinedColor: getComputedStyle(declined).color,
+                pendingColor: noteStyle.color,
+              };
+            })(),
           };
         });
         const prefix = screen + "/" + theme + "/" + viewport.name;
@@ -191,6 +220,25 @@ try {
             }
             if (card.topMargin !== card.monthlyTopMargin || card.topMargin !== card.monthlyBottomMargin) {
               failures.push(prefix + ": Service-specific eligibility spacing must match the adjacent monthly workload card margins");
+            }
+          }
+        }
+        if (screen === "requests") {
+          const response = metrics.adminSwapResponse;
+          if (!response) {
+            failures.push(prefix + ": admin grouped-swap pending/declined response fixtures must render");
+          } else {
+            if (response.text !== "Awaiting recipient acceptance") failures.push(prefix + ": pending response copy must remain concise and clear");
+            if (response.fontSize !== "11px") failures.push(prefix + ": recipient response must use the shared compact type token");
+            if (response.background !== "rgba(0, 0, 0, 0)" || response.borderWidths.some((value) => value !== "0px") || response.padding.some((value) => value !== "0px")) {
+              failures.push(prefix + ": recipient response must remain plain inline text without a card surface, border or padding");
+            }
+            if (response.declinedColor === response.pendingColor) failures.push(prefix + ": declined recipient state must retain its distinct semantic danger text color");
+            if (viewport.width > 760 && Math.abs(response.pendingTop - response.noteTop) > 5) {
+              failures.push(prefix + ": recipient response must align beside the Pending status on desktop");
+            }
+            if (response.buttonRight > response.footerRight + 1 || response.buttonRight < response.footerRight - 10) {
+              failures.push(prefix + ": Decline request must stay right-aligned within the request footer");
             }
           }
         }
