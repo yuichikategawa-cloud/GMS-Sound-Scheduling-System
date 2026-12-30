@@ -27,7 +27,9 @@ jobs:
         with:
           node-version: 22
       - name: Check browser smoke script syntax
-        run: node --check tests/browser/modularityVisualSmoke.cjs
+        run: |
+          node --check tests/browser/modularityVisualSmoke.cjs
+          node --check tests/browser/mobileShellScrollSmoke.cjs
 
       - name: Install isolated Playwright runtime
         shell: bash
@@ -42,6 +44,13 @@ jobs:
           export PLAYWRIGHT_MODULE_PATH="$RUNNER_TEMP/gms-modularity-playwright/node_modules/playwright"
           export VISUAL_ARTIFACT_DIR="$RUNNER_TEMP/gms-modularity-visual-evidence"
           node tests/browser/modularityVisualSmoke.cjs
+      - name: Run mobile app-shell scroll regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT_MODULE_PATH="$RUNNER_TEMP/gms-modularity-playwright/node_modules/playwright"
+          export VISUAL_ARTIFACT_DIR="$RUNNER_TEMP/gms-modularity-visual-evidence"
+          node tests/browser/mobileShellScrollSmoke.cjs
       - name: Upload browser screenshots as review evidence
         if: always()
         uses: actions/upload-artifact@v4

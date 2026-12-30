@@ -25,6 +25,7 @@ import Sidebar from "./app/components/Sidebar";
 import MobileNavigation from "./app/components/MobileNavigation";
 import AppHeader from "./app/components/AppHeader";
 import AppLayout from "./app/components/AppLayout";
+import { lockAppScroll } from "./shared/appScrollLock";
 import type { AuthMode } from "./features/auth/components/AuthScreen";
 
 
@@ -333,7 +334,7 @@ export default function App() {
 
   useEffect(()=>{
     const overlayOpen=!!modal||!!swapDraft||!!actionDialog;
-    if(overlayOpen){const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous;};}
+    if(overlayOpen) return lockAppScroll();
   },[modal,swapDraft,actionDialog]);
 
   useEffect(() => {

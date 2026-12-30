@@ -23,9 +23,9 @@ export default function AppLayout({
       {sidebar}
       <div className="main-area">
         {header}
-        <main className="content">{children}</main>
+        <main className="content" tabIndex={0}>{children}</main>
+        {mobileNavigation}
       </div>
-      {mobileNavigation}
       {overlays}
     </div>
   );

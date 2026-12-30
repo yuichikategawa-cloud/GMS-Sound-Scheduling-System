@@ -1,5 +1,6 @@
 import "./MobileNavigation.css";
 import { useEffect, useRef } from "react";
+import { lockAppScroll } from "../../shared/appScrollLock";
 import {
   BarChart3,
   CalendarDays,
@@ -52,6 +53,7 @@ export default function MobileNavigation({
 
   useEffect(() => {
     if (!open) return;
+    const releaseScrollLock = lockAppScroll();
     const menu = menuRef.current;
     const trigger = triggerRef.current;
     const focusable = () => menu?.querySelectorAll<HTMLElement>("button:not(:disabled)");
@@ -79,6 +81,7 @@ export default function MobileNavigation({
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => {
+      releaseScrollLock();
       document.removeEventListener("keydown", handleKeyDown);
       if (trigger?.isConnected) trigger.focus();
     };

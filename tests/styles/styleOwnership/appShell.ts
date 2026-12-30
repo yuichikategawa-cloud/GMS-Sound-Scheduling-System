@@ -45,7 +45,7 @@ Deno.test("App shell, sidebar, header and mobile navigation own their presentati
     layout, globalCss, shellCss,
     sidebarComponent, sidebarCss,
     headerComponent, headerCss,
-    mobileComponent, mobileCss,
+    mobileComponent, mobileCss, app, servantPanel, scrollLock,
   ] = await Promise.all([
     readRepoFile("src/app/components/AppLayout.tsx"),
     readGlobalStyles(),
@@ -56,8 +56,18 @@ Deno.test("App shell, sidebar, header and mobile navigation own their presentati
     readRepoFile("src/app/components/AppHeader.css"),
     readRepoFile("src/app/components/MobileNavigation.tsx"),
     readRepoFile("src/app/components/MobileNavigation.css"),
+    readRepoFile("src/App.tsx"),
+    readRepoFile("src/features/servants/components/ServantInformationPanel.tsx"),
+    readRepoFile("src/shared/appScrollLock.ts"),
   ]);
   assert(layout.includes('import "./AppShell.css";'), "AppLayout must import its shell frame stylesheet.");
+  const contentEnd = layout.indexOf("</main>");
+  const navigationIndex = layout.indexOf("{mobileNavigation}");
+  const mainAreaEnd = layout.indexOf("</div>", contentEnd);
+  assert(contentEnd >= 0 && navigationIndex > contentEnd && navigationIndex < mainAreaEnd,
+    "Mobile navigation must be in the main-area flow after the scrollable content, not a fixed shell sibling.");
+  assert(layout.includes('<main className="content" tabIndex={0}>{children}</main>'),
+    "The scrollable main content must remain keyboard-focusable.");
   assert(sidebarComponent.includes('import "./Sidebar.css";'), "Sidebar must import its feature stylesheet.");
   assert(headerComponent.includes('import "./AppHeader.css";'), "AppHeader must import its feature stylesheet.");
   assert(mobileComponent.includes('import "./MobileNavigation.css";'), "MobileNavigation must import its feature stylesheet.");
@@ -106,8 +116,24 @@ Deno.test("App shell, sidebar, header and mobile navigation own their presentati
   assert(mobileCss.includes("color:#ffb8c0!important;"), "The effective dark sign-out color must be retained.");
   assert(headerCss.includes("background:#182238!important;"), "The effective dark topbar surface must be retained.");
   assert(shellCss.split("margin-left:0").length - 1 === 1, "The mobile shell offset must have one consolidated rule.");
-  assert(shellCss.includes("padding:22px 15px calc(92px + env(safe-area-inset-bottom))"), "The content's mobile padding must preserve bottom-navigation safe-area clearance.");
-  assert(!shellCss.includes("padding:22px 15px 45px"), "The superseded mobile content padding must be removed.");
+  assert(shellCss.includes("height:100dvh;") && shellCss.includes("display:flex;") &&
+    shellCss.includes("overflow-y:auto;") && shellCss.includes("overscroll-behavior-y:contain;"),
+    "Mobile app shell must reserve a viewport-height row for navigation and scroll content within its own region.");
+  assert(shellCss.includes("padding:22px 15px 24px;") &&
+    !shellCss.includes("calc(92px + env(safe-area-inset-bottom))"),
+    "Scrollable content must use normal bottom spacing rather than padding intended to compensate for an overlapping fixed bar.");
+  assert(mobileCss.includes("position:relative;z-index:30;flex:0 0 auto;width:100%;") &&
+    !mobileCss.includes("position:fixed;z-index:30;left:0;right:0;bottom:0;"),
+    "The mobile bottom navigation must participate in layout flow and reserve its own height.");
+  assert(app.includes('import { lockAppScroll } from "./shared/appScrollLock";') &&
+    app.includes("if(overlayOpen) return lockAppScroll();"),
+    "App-level dialogs must lock both document and scrollable content.");
+  assert(servantPanel.includes('import { lockAppScroll } from "../../../shared/appScrollLock";') &&
+    servantPanel.includes("const releaseScrollLock = lockAppScroll();"),
+    "The servant account-link dialog must use the shared app scroll lock.");
+  assert(scrollLock.includes('document.querySelector<HTMLElement>(".app-shell .content")') &&
+    scrollLock.includes("activeLocks += 1") && scrollLock.includes("activeLocks -= 1"),
+    "The shared scroll lock must reference-count overlapping dialogs and lock the inner content scroller.");
   for (const selector of [".sidebar", ".nav-item", ".topbar", ".mobile-bottom-nav", ".mobile-more-menu"]) {
     assert(!shellCss.includes(selector), "AppShell.css must not retain component-owned selector " + selector);
   }
@@ -134,8 +160,8 @@ Deno.test("App Shell owns its app-level offline status banner", async () => {
     "App must continue to render the offline status message.");
   assert(layout.includes('import "./AppShell.css";'),
     "AppLayout must load the stylesheet that owns the app-level banner.");
-  assert(layout.includes('<main className="content">{children}</main>'),
-    "The offline status banner must remain inside the App Shell content region.");
+  assert(layout.includes('<main className="content" tabIndex={0}>{children}</main>'),
+    "The offline status banner must remain inside the keyboard-focusable App Shell content region.");
   assert(appShellCss.includes(".offline-status-banner{"),
     "AppShell.css must own the offline status banner base layout.");
   assert(appShellCss.includes(".offline-status-banner svg{"),
