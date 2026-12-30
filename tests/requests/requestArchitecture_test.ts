@@ -92,6 +92,35 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
   }
 });
 
+Deno.test("Requests and Inbox reuse the exchange, history and pagination presentation", async () => {
+  const [panel, inbox, offers, pagination, css] = await Promise.all([
+    readRepoFile("src/features/requests/components/RequestsPanel.tsx"),
+    readRepoFile("src/features/requests/components/ServantInbox.tsx"),
+    readRepoFile("src/features/requests/components/GroupedSwapOffers.tsx"),
+    readRepoFile("src/shared/components/PaginationControls.tsx"),
+    readRepoFile("src/features/requests/components/RequestsInbox.css"),
+  ]);
+  assert(panel.includes('className="notification-kind-filters"') && inbox.includes('className="servant-inbox-filters"') &&
+    panel.includes("aria-pressed={notificationFilter===filter}") && inbox.includes("aria-pressed={historyFilter===filter}"),
+    "Both notification category navigations must retain accessible selected state.");
+  for (const component of [panel, inbox]) {
+    assert(component.includes('<PaginationControls className="notification-pagination notification-pagination-top"'),
+      "Both histories must keep the shared pagination component.");
+  }
+  assert(pagination.includes('className="pagination-actions"') && pagination.includes('className="pagination-jump"') &&
+    css.includes(".notification-pagination .pagination-actions") && css.includes(".notification-pagination .pagination-jump input") &&
+    !css.includes(".notification-page-indicator"),
+    "History pagination CSS must target the current shared controls, not obsolete indicator markup.");
+  assert(offers.includes('className="grouped-swap-offer"') && offers.includes('className="grouped-swap-side"') &&
+    panel.includes('className="admin-swap-side"') && css.includes(".grouped-swap-side,.admin-swap-side"),
+    "The servant and admin exchange sides must share the same stylesheet rule.");
+  assert((css.match(/\.grouped-swap-offer\s*\{/g) ?? []).length === 1,
+    "Grouped swap offers must have one base card rule, not competing overrides.");
+  assert(offers.includes('<summary>Past offers <span className="grouped-swap-history-count">') &&
+    offers.includes('className="grouped-swap-history-participants"') && !offers.includes("style={{"),
+    "History summary and participant presentation must remain in the feature stylesheet.");
+});
+
 Deno.test("Assignment confirmation is owned by the server-side D-1 workflow", async () => {
   const [app, scheduleWorkspace, scheduleDisplay, historicalH7Migration, d1Migration, hardeningMigration] = await Promise.all([
     readRepoFile("src/App.tsx"),
