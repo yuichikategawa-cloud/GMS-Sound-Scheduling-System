@@ -16,8 +16,8 @@ Deno.test("Personal Schedule My Days card keeps its single-column layout without
     "A default grid-column:auto declaration must not be retained for the one-column card.");
   assert(!myDaysCss.includes(".my-days-card strong{grid-row:auto}"),
     "A default grid-row:auto declaration must not be retained for the one-column card.");
-  assert(myDaysCss.includes("font-size: var(--type-metric-prominent)") && !myDaysCss.includes("48px"),
-    "The My Days metric must use the shared semantic metric token without a viewport-specific override.");
+  assert(myDaysCss.includes("font-size: var(--type-schedule-metric-prominent)") && !myDaysCss.includes("48px"),
+    "The My Days metric must use its Schedule-scoped semantic token without a viewport-specific override.");
   assert(summaryCss.includes("--type-label") && !myDaysCss.includes("!important"),
     "The My Days label must inherit the shared semantic label scale without override stacking.");
   assertBalancedCss(summaryCss, "ScheduleWorkspace-PersonalScheduleSummary.css");
