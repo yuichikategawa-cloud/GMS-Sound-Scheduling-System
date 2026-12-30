@@ -125,3 +125,12 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Decision:** adopt hierarchy, spacing/type/token consistency, quiet data/status presentation, accessible interaction patterns, and systematic anti-noise review. Adapt relevant library patterns only. Reject new dependencies, wholesale templates, decorative shaders, and gratuitous motion.
 - **Current status:** reference audit documentation complete. This does not certify implementation/CI/visual QA as complete. PR #361 remains Draft; no merge, Preview, or Production deployment has occurred or is authorized.
 
+
+
+## 2026-12-30 — Latest CI review and typography-scope correction
+
+- **Exact CI head reviewed:** `75e81b14ac9941e6c501a13af12b9ace4f26fc4e`.
+- **Passing:** frontend build, monthly Smart Scheduler validation, Production branch validation, and Staging SQL regression source checks.
+- **Failures found:** style-ownership test syntax error caused by over-escaped dark-theme selector strings; global typography architecture test caught changed pre-existing type token values; browser visual smoke still expected the superseded 48px mobile metric. Screenshot artifact inspected in light/dark at desktop and 390px mobile. Schedule summary is legible, but global token changes were broader than the requested feature.
+- **Correction:** restored original global type token values and introduced feature-scoped `--type-schedule-metric-prominent: 28px`; My Days CSS now uses only this scoped token. Browser guardrail checks 28px at every viewport and retains the one-column mobile layout check. Repair style-test selector quoting and update ownership tests to the scoped token.
+- **Next:** rerun exact-head CI, inspect any remaining style-ownership assertions, and examine the new screenshot artifact. Do not merge or deploy Preview/Production.
