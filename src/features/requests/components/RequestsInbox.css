@@ -521,8 +521,9 @@ gap:13px
 .grouped-swap-direction,.admin-swap-direction{display:grid;place-items:center;color:var(--accent-primary)}
 .admin-swap-exchange{margin:var(--space-2) 0}
 .admin-swap-service.selected{border-top-color:var(--status-success-text)}
-.admin-swap-footer{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
-.admin-swap-footer>small{font-size:var(--type-compact);color:var(--text-secondary)}
+.admin-swap-footer{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;min-width:0;border-top:1px solid var(--border-subtle);padding-top:var(--space-2)}
+.admin-swap-status{display:flex;align-items:center;gap:var(--space-2);flex:1 1 auto;min-width:0;flex-wrap:wrap}
+.admin-swap-footer>small{flex:0 0 100%;font-size:var(--type-compact);color:var(--text-secondary)}
 .grouped-swap-exchange-hint{margin:0;font-size:var(--type-body-small);line-height:1.5;color:var(--text-subtle)}
 .grouped-swap-actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .grouped-swap-actions button {
@@ -605,8 +606,11 @@ gap:13px
 .servant-requests-section .people-list{max-height:620px;overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 4px 0}
 .servant-requests-section .request-row{align-items:stretch;display:block}
 .servant-requests-section .request-main{display:grid;gap:9px}
-.servant-requests-section .request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-self:center}
+.servant-requests-section .request-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-left:auto;align-self:center}
 .servant-requests-section .request-actions .btn{white-space:nowrap}
+.servant-requests-section .admin-swap-footer .request-actions{width:auto;flex:0 1 auto;max-width:100%;padding:0;border:0}
+.servant-requests-section .admin-swap-footer .request-actions .btn{flex:0 0 auto;font-size:var(--type-button);min-height:44px;font-weight:600;line-height:1.25}
+.servant-requests-section .admin-swap-footer .request-actions .btn.secondary{color:var(--status-danger-text);border-color:var(--border-strong);background:var(--surface-control)}
 @media(max-width:760px){.servant-requests-section .people-list{max-height:70vh}}
 
 /* Keep admin swap history visually secondary to active approvals. */
