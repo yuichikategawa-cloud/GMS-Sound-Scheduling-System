@@ -1,0 +1,49 @@
+name: Clean Supabase database replay
+
+on:
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - "supabase/**"
+      - "scripts/replay-supabase-clean-db.sh"
+      - ".github/workflows/clean-supabase-database-replay.yml"
+  push:
+    branches:
+      - develop
+    paths:
+      - "supabase/**"
+      - "scripts/replay-supabase-clean-db.sh"
+      - ".github/workflows/clean-supabase-database-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gms-clean-supabase-replay-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    name: Replay migrations on a disposable local database
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Replay the full database history from a clean state
+        env:
+          LOCAL_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: ./scripts/replay-supabase-clean-db.sh
