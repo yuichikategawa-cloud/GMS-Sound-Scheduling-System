@@ -94,3 +94,13 @@ Do not delete entries. Add a date, source, status, and next step to each new ite
 - **Source:** owner confirmed after manual testing that Production login and workflow checks are okay.
 - **Status:** the Production application deployment and owner-reported interactive verification are complete.
 - **Next step:** none for this release. Do not create another deployment for the same release.
+
+
+## 2026-12-30 — Servant Schedule visual redesign
+
+- **Status:** UI implementation is in progress on `feat/servant-schedule-visual-redesign`.
+- **Changed scope:** shared design tokens; personal summary, My Next, My Days carousel, upcoming assignments and dark-theme styles; accessible assignment count; focused style ownership expectation; design specification at `docs/design/SERVANT_SCHEDULE_DESIGN_SYSTEM.md`.
+- **Next:** inspect exact diff, run focused Schedule/style ownership tests and frontend build, run exact-head required CI, and perform browser visual checks if an authorized browser/Preview is available.
+- **External references:** the supplied X video URLs were not accessible to the web reader, so they have not been treated as inspected evidence. Use the accessible reference sites and the user's written principles; do not claim video-specific observations.
+- **Approval gates:** do not merge to `develop` or deploy Preview/Production without separate explicit approval.
+
