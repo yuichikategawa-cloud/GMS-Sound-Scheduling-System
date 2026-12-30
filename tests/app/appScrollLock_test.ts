@@ -1,4 +1,4 @@
-import { lockAppScroll } from "../../src/app/appScrollLock.ts";
+import { lockAppScroll } from "../../src/shared/appScrollLock.ts";
 
 Deno.test("app scroll locks are reference-counted and restore original overflow styles", () => {
   const root = globalThis as unknown as Record<string, unknown>;

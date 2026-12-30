@@ -1,6 +1,6 @@
 import "./MobileNavigation.css";
 import { useEffect, useRef } from "react";
-import { lockAppScroll } from "../appScrollLock";
+import { lockAppScroll } from "../../shared/appScrollLock";
 import {
   BarChart3,
   CalendarDays,

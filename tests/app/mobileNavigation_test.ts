@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 
 const component = await Deno.readTextFile("src/app/components/MobileNavigation.tsx");
-const scrollLock = await Deno.readTextFile("src/app/appScrollLock.ts");
+const scrollLock = await Deno.readTextFile("src/shared/appScrollLock.ts");
 
 Deno.test("mobile More navigation supports dialog semantics, Escape and keyboard focus containment", () => {
   for (const fragment of [
@@ -21,7 +21,7 @@ Deno.test("mobile More navigation supports dialog semantics, Escape and keyboard
 
 
 Deno.test("mobile More sheet locks the underlying app content while open", () => {
-  if (!component.includes('import { lockAppScroll } from "../appScrollLock";') ||
+  if (!component.includes('import { lockAppScroll } from "../../shared/appScrollLock";') ||
     !component.includes("const releaseScrollLock = lockAppScroll();") ||
     !scrollLock.includes('document.querySelector<HTMLElement>(".app-shell .content")')) {
     throw new Error("The More sheet must lock the underlying mobile content scroller while its modal is open.");

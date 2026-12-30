@@ -25,7 +25,7 @@ import Sidebar from "./app/components/Sidebar";
 import MobileNavigation from "./app/components/MobileNavigation";
 import AppHeader from "./app/components/AppHeader";
 import AppLayout from "./app/components/AppLayout";
-import { lockAppScroll } from "./app/appScrollLock";
+import { lockAppScroll } from "./shared/appScrollLock";
 import type { AuthMode } from "./features/auth/components/AuthScreen";
 
 

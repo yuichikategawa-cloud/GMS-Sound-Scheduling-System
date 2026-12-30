@@ -58,7 +58,7 @@ Deno.test("App shell, sidebar, header and mobile navigation own their presentati
     readRepoFile("src/app/components/MobileNavigation.css"),
     readRepoFile("src/App.tsx"),
     readRepoFile("src/features/servants/components/ServantInformationPanel.tsx"),
-    readRepoFile("src/app/appScrollLock.ts"),
+    readRepoFile("src/shared/appScrollLock.ts"),
   ]);
   assert(layout.includes('import "./AppShell.css";'), "AppLayout must import its shell frame stylesheet.");
   const contentEnd = layout.indexOf("</main>");
@@ -125,10 +125,10 @@ Deno.test("App shell, sidebar, header and mobile navigation own their presentati
   assert(mobileCss.includes("position:relative;z-index:30;flex:0 0 auto;width:100%;") &&
     !mobileCss.includes("position:fixed;z-index:30;left:0;right:0;bottom:0;"),
     "The mobile bottom navigation must participate in layout flow and reserve its own height.");
-  assert(app.includes('import { lockAppScroll } from "./app/appScrollLock";') &&
+  assert(app.includes('import { lockAppScroll } from "./shared/appScrollLock";') &&
     app.includes("if(overlayOpen) return lockAppScroll();"),
     "App-level dialogs must lock both document and scrollable content.");
-  assert(servantPanel.includes('import { lockAppScroll } from "../../../app/appScrollLock";') &&
+  assert(servantPanel.includes('import { lockAppScroll } from "../../../shared/appScrollLock";') &&
     servantPanel.includes("const releaseScrollLock = lockAppScroll();"),
     "The servant account-link dialog must use the shared app scroll lock.");
   assert(scrollLock.includes('document.querySelector<HTMLElement>(".app-shell .content")') &&
