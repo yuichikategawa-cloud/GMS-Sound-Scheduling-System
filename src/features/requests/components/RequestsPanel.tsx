@@ -185,7 +185,21 @@ export default function RequestsPanel({
                       </div>
                       {groupedCrossChurchConflict&&<div className="admin-swap-validation" role="alert"><AlertTriangle size={15}/><span>Invalid swap: a servant already has a same-day assignment at {groupedCrossChurchConflict.location_name}. This offer cannot be approved.</span></div>}
                       {request.status === "pending" && !swapServicesUpcoming && <div className="admin-swap-validation admin-swap-expired-note" role="status"><AlertTriangle size={15}/><span>Approval is unavailable because one or more source or recipient services have already started or are unavailable. You can still decline this request.</span></div>}
-                      <div className="admin-swap-footer"><span className={`status-chip ${request.status}`}>{request.status}</span>{groupedOffer&&<small>Recipient: {groupedOffer.response_status}</small>}{request.details&&<small>Note: {request.details}</small>}{request.status === "pending" && <div className="request-actions"><button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button><button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button></div>}</div>
+                      <div className="admin-swap-footer">
+                        <span className={`status-chip ${request.status}`}>{request.status}</span>
+                        {groupedOffer && groupedOffer.response_status !== "accepted" && (
+                          <span className={`admin-swap-response-note ${groupedOffer.response_status === "declined" ? "admin-swap-response-declined" : ""}`} role="status">
+                            {groupedOffer.response_status === "declined" ? "Recipient declined this offer" : "Awaiting recipient acceptance"}
+                          </span>
+                        )}
+                        {request.details&&<small>Note: {request.details}</small>}
+                        {request.status === "pending" && <div className="request-actions">
+                          {(!groupedOffer || groupedOffer.response_status === "accepted") && (
+                            <button type="button" className="btn tiny primary" disabled={!targetIsReviewable} onClick={() => onReview(request, true)}>{groupedOffer ? "Approve accepted swap" : "Approve swap"}</button>
+                          )}
+                          <button type="button" className="btn tiny secondary" onClick={() => onReview(request, false)}>Decline request</button>
+                        </div>}
+                      </div>
                     </div>
                     
                   </div>
