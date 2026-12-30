@@ -3,8 +3,8 @@
 /* Availability-owned base form styles extracted from shared-components.css.
    Scoped layout, responsive, and dark-mode refinements remain below. */
 .bulk-availability-form{display:flex;flex-direction:column;gap:14px}
-.bulk-form-grid>label,.recurring-rule-form>label,.rule-inline label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:750;color:var(--text-subtle);min-width:0}
-.bulk-form-grid input:not([type=checkbox]),.bulk-form-grid select,.recurring-rule-form input,.recurring-rule-form select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;border:1px solid var(--border-strong);border-radius:9px;padding:10px 12px;background:#fff;color:#293448;font-size:13px;min-height:42px}
+.bulk-form-grid>label,.recurring-rule-form>label,.rule-inline label{display:flex;flex-direction:column;gap:var(--space-2);font-size:var(--type-label);font-weight:600;color:var(--text-secondary);min-width:0}
+.bulk-form-grid input:not([type=checkbox]),.bulk-form-grid select,.recurring-rule-form input,.recurring-rule-form select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;border:1px solid var(--border-strong);border-radius:var(--radius-control);padding:var(--space-2) var(--space-3);background:var(--surface-control);color:var(--text-primary);font-size:var(--type-body);min-height:44px}
 .bulk-form-grid .wide{grid-column:1/-1}
 .bulk-servant-picker{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
 .bulk-servant-picker>b,.bulk-weekdays>b{font-size:11px;color:var(--text-subtle)}
@@ -21,8 +21,8 @@
 .bulk-form-grid input[type=date],.recurring-rule-form input[type=date],.availability-form input[type=date],.availability-filter input[type=date]{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px 12px;font-size:16px;-webkit-appearance:none;appearance:none;text-align:left}
 .bulk-form-grid input[type=date]::-webkit-date-and-time-value,.recurring-rule-form input[type=date]::-webkit-date-and-time-value,.availability-form input[type=date]::-webkit-date-and-time-value,.availability-filter input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;width:100%}
 .serving-preference-form{display:grid;gap:13px}
-.serving-preference-form>label,.preference-weekday-picker,.preference-service-picker{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:750;color:var(--text-subtle);min-width:0}
-.serving-preference-form input:not([type=checkbox]),.serving-preference-form select{width:100%;min-width:0;min-height:44px;border:1px solid var(--border-strong);border-radius:9px;padding:10px 12px;background:#fff;color:#293448;font-size:13px}
+.serving-preference-form>label,.preference-weekday-picker,.preference-service-picker{display:flex;flex-direction:column;gap:var(--space-2);font-size:var(--type-label);font-weight:600;color:var(--text-secondary);min-width:0}
+.serving-preference-form input:not([type=checkbox]),.serving-preference-form select{width:100%;min-width:0;min-height:44px;border:1px solid var(--border-strong);border-radius:var(--radius-control);padding:var(--space-2) var(--space-3);background:var(--surface-control);color:var(--text-primary);font-size:var(--type-body)}
 .preference-weekday-picker>div{display:flex;flex-wrap:wrap;gap:7px}
 .preference-weekday-picker label,.preference-service-picker label{display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfcff;color:#394357;font-size:12px;font-weight:650}
 .preference-weekday-picker input,.preference-service-picker input{accent-color:var(--brand)}
@@ -44,7 +44,7 @@
 
 /* Shared primitives and controls remain in src/styles/*.css. */
 
-.availability-form-panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.availability-form-panel{background:var(--surface);border:1px solid var(--border-subtle);border-radius:var(--radius-panel);padding:var(--space-4);margin-bottom:18px}
 
 .availability-form-panel h3{font-size:var(--type-section-title);margin:0 0 14px}
 
@@ -52,15 +52,15 @@
 
 .availability-form{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.5fr auto;gap:10px;align-items:end}
 
-.availability-form label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:750;color:var(--text-subtle)}
+.availability-form label{display:flex;flex-direction:column;gap:var(--space-2);font-size:var(--type-label);font-weight:600;color:var(--text-secondary)}
 
-.availability-form input,.availability-form select,.availability-filter input{min-width:0;width:100%;border:1px solid var(--border-strong);border-radius:8px;padding:10px;color:#293448;background:#fff;font-size:13px}
+.availability-form input,.availability-form select,.availability-filter input{min-width:0;width:100%;border:1px solid var(--border-strong);border-radius:var(--radius-control);padding:var(--space-2) var(--space-3);color:var(--text-primary);background:var(--surface-control);font-size:var(--type-body);min-height:44px}
 
 .availability-note{margin-top:12px;font-size:12px}
 
 .availability-filter{display:flex;align-items:end;gap:15px}
 
-.availability-filter label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:750;color:var(--text-subtle);max-width:240px}
+.availability-filter label{display:flex;flex-direction:column;gap:var(--space-2);font-size:var(--type-label);font-weight:600;color:var(--text-secondary);max-width:240px}
 
 .availability-row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid #f0f1f4}
 
@@ -888,7 +888,7 @@
   box-sizing:border-box;
   width:100%;
   min-width:0;
-  padding:20px;
+  padding:var(--space-4);
   margin:0 0 24px;
 }
 .toolbar + .availability-form-panel{margin-top:20px}
@@ -899,7 +899,7 @@
 }
 @media(max-width:760px){
   .availability-form-panel{
-    padding:16px;
+    padding:var(--space-4);
     margin-bottom:20px;
   }
   .toolbar + .availability-form-panel{margin-top:16px}
@@ -1683,7 +1683,7 @@
   display:block!important;
   visibility:visible!important;
   opacity:1!important;
-  min-height:42px!important;
+  min-height:44px!important;
   cursor:pointer;
 }
 .recurring-rule-form select option{
