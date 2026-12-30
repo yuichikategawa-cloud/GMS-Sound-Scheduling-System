@@ -6,7 +6,7 @@ display:none
 
 @media(max-width:760px){.mobile-bottom-nav{
 display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;
-    position:fixed;z-index:30;left:0;right:0;bottom:0;
+    position:relative;z-index:30;flex:0 0 auto;width:100%;
     padding:8px 8px calc(8px + env(safe-area-inset-bottom));
     background:rgba(255,255,255,.97);backdrop-filter:blur(14px);
     border-top:1px solid #e3e7f0;box-shadow:0 -5px 22px rgba(23,32,56,.08)

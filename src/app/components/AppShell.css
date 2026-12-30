@@ -13,12 +13,29 @@ max-width:1320px;padding:30px 36px 60px;margin:0 auto
 }
 
 @media(max-width:760px){
+.app-shell{
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+
 .main-area{
-margin-left:0
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-height:0;
+  margin-left:0;
 }
 
 .content{
-padding:22px 15px calc(92px + env(safe-area-inset-bottom))
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:22px 15px 24px;
 }
 }
 
