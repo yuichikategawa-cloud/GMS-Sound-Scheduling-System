@@ -63,6 +63,16 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     "The Requests panel must show the recipient's proposed services and assignments in the exchange card before approval.");
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
+  assert(panel.includes('groupedOffer && groupedOffer.response_status !== "accepted"') &&
+    panel.includes("Awaiting recipient acceptance") &&
+    panel.includes("The recipient must accept the offer before administrator approval is available.") &&
+    panel.includes("Recipient declined this offer") &&
+    panel.includes('role="status"'),
+    "Grouped swaps awaiting a recipient response must show a clear, non-actionable status instead of an approval button.");
+  assert(inboxStyles.includes(".servant-requests-section .admin-swap-response-state") &&
+    inboxStyles.includes(".admin-swap-response-declined") &&
+    inboxStyles.includes(".servant-requests-section .request-actions .btn:disabled"),
+    "Administrator swap response states and blocked approval controls must have explicit theme-aware styling.");
   assert(persistence.includes('from("serving_requests")') && persistence.includes("function createServingRequest(") && persistence.includes("admin_execute_servant_swap") && persistence.includes("admin_resolve_replacement"),
     "Request inserts, review writes, and guarded admin RPCs must remain in the Requests persistence service.");
 
