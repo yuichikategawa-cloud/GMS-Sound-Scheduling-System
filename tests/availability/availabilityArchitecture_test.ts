@@ -252,3 +252,13 @@ Deno.test("Availability navigation and entry mode use semantic controls and redu
   const track = styles.split(".availability-form-panel .availability-mode-switch{")[1]?.split("}")[0] ?? "";
   assert(track.includes("width:max-content;") && track.includes("display:inline-flex;") && !track.includes("!important"), "Mode track must use natural sizing without forced overrides.");
 });
+
+Deno.test("Availability form focus uses shared motion without layout movement", async () => {
+  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  const selector = '.availability-workspace :is(.availability-form-panel,.availability-filter) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea)';
+  const transition = styles.split(selector + "{")[1]?.split("}")[0] ?? "";
+  const focus = styles.split(selector + ":focus{")[1]?.split("}")[0] ?? "";
+  assert(transition.includes("border-color var(--motion-duration-fast) var(--motion-ease-standard)") && transition.includes("box-shadow var(--motion-duration-fast) var(--motion-ease-standard)") && !transition.includes("transform"), "Focus transitions must use shared motion without moving fields.");
+  assert(focus.includes("outline:2px solid var(--focus-border)") && focus.includes("var(--focus-ring)"), "Focus must remain visible with shared semantic colors.");
+  assert(styles.includes("@media(prefers-reduced-motion:reduce){\n  " + selector + "{transition:none}"), "Reduced motion must disable form focus transitions.");
+});

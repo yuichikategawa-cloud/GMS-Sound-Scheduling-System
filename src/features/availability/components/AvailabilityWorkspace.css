@@ -1545,20 +1545,26 @@
   width:100%;
   max-width:100%;
   min-width:0;
-  min-height:42px;
+  min-height:44px;
   border:1px solid var(--border-strong);
-  border-radius:9px;
-  padding:9px 12px;
+  border-radius:var(--radius-control);
+  padding:var(--space-2) var(--space-3);
   background:var(--surface-control);
   color:var(--text-primary);
   font:inherit;
-  font-size:13px;
+  font-size:var(--type-body);
 }
 .availability-workspace .availability-filter select{cursor:pointer}
-.availability-workspace .availability-filter input:focus-visible,
-.availability-workspace .availability-filter select:focus-visible{
-  outline:3px solid var(--focus-ring);
+.availability-workspace :is(.availability-form-panel,.availability-filter) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  transition:border-color var(--motion-duration-fast) var(--motion-ease-standard),box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.availability-workspace :is(.availability-form-panel,.availability-filter) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea):focus{
+  outline:2px solid var(--focus-border);
   outline-offset:1px;
+  box-shadow:0 0 0 3px var(--focus-ring);
+}
+@media(prefers-reduced-motion:reduce){
+  .availability-workspace :is(.availability-form-panel,.availability-filter) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){transition:none}
 }
 @media(max-width:600px){
   .availability-workspace .availability-filter{
