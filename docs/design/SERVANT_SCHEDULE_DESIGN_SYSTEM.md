@@ -1,6 +1,8 @@
 # Servant Schedule UI — design audit and specification
 
-**Status:** Implemented on `feat/servant-schedule-visual-redesign`; pending exact-head CI, browser verification, Preview approval, and owner QA.
+**Status:** Implemented on `feat/servant-schedule-visual-redesign`; reference audit completed; pending exact-head CI, browser verification, Preview approval, and owner QA.
+
+**Reference audit:** See [`SERVANT_SCHEDULE_REFERENCE_AUDIT.md`](./SERVANT_SCHEDULE_REFERENCE_AUDIT.md) for the full inventory, review status, current URL corrections, and adopt/adapt/reject decisions. The uploaded dashboard video was inspected directly. Some X pages and one legacy gallery URL remain inaccessible or ambiguous; the audit records those limits.
 
 ## Design intent
 
