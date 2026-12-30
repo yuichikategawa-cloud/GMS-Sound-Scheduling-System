@@ -8,18 +8,18 @@ Deno.test("Personal Schedule My Days card keeps its single-column layout without
   ]);
 
   assert(displayComponents.includes('className="my-days-card"'), "Personal Schedule must continue rendering the My Days card.");
-  assert(summaryCss.includes("@media(max-width:600px){.my-schedule-summary{grid-template-columns:1fr}"),
-    "The Personal Schedule summary must retain its active single-column mobile layout.");
+  assert(summaryCss.includes("grid-template-columns: minmax(0, 1fr)") && summaryCss.includes("--space-3"),
+    "The Personal Schedule summary must retain its single-column mobile layout and use shared spacing tokens.");
   assert(myDaysCss.includes(".my-days-card{display:grid;grid-template-columns:1fr;align-content:center;"),
     "The My Days card must retain its active single-column vertical alignment.");
   assert(!myDaysCss.includes(".my-days-card .my-schedule-label{grid-column:auto}"),
     "A default grid-column:auto declaration must not be retained for the one-column card.");
   assert(!myDaysCss.includes(".my-days-card strong{grid-row:auto}"),
     "A default grid-row:auto declaration must not be retained for the one-column card.");
-  assert(myDaysCss.includes(".my-days-card strong{font-size:48px!important;line-height:1!important;font-weight:900!important}"),
-    "The active mobile number hierarchy must remain unchanged.");
-  assert(myDaysCss.includes(".my-days-card .my-schedule-label{font-size:12px!important;"),
-    "The active mobile label typography must remain unchanged.");
+  assert(myDaysCss.includes("font-size: var(--type-metric-prominent)") && !myDaysCss.includes("48px"),
+    "The My Days metric must use the shared semantic metric token without a viewport-specific override.");
+  assert(summaryCss.includes("--type-label") && !myDaysCss.includes("!important"),
+    "The My Days label must inherit the shared semantic label scale without override stacking.");
   assertBalancedCss(summaryCss, "ScheduleWorkspace-PersonalScheduleSummary.css");
   assertBalancedCss(myDaysCss, "ScheduleWorkspace-PersonalMyDaysCardResponsive.css");
 });
