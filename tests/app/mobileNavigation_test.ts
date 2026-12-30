@@ -53,12 +53,12 @@ Deno.test("app scroll locks are reference-counted and restore original overflow 
     }
 
     releaseSecond();
-    if (body.style.overflow !== "auto" || content.style.overflowY !== "scroll") {
+    if (String(body.style.overflow) !== "auto" || String(content.style.overflowY) !== "scroll") {
       throw new Error("The final release must restore the exact original inline overflow styles.");
     }
 
     releaseSecond();
-    if (body.style.overflow !== "auto" || content.style.overflowY !== "scroll") {
+    if (String(body.style.overflow) !== "auto" || String(content.style.overflowY) !== "scroll") {
       throw new Error("A release callback must be idempotent.");
     }
   } finally {
