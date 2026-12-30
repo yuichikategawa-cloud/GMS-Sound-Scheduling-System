@@ -146,3 +146,14 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Specification:** `docs/design/SERVANT_SCHEDULE_DESIGN_SYSTEM.md`.
 - **Source:** user's explicit approval and design requirements, repository audit, 2026-12-30 (Asia/Jakarta).
 
+
+
+## 2026-12-30 — Servant Schedule reference audit
+
+- **Decision:** Use the uploaded “Unslopping a vibecoded dashboard” recording, BoardUI, Arc UI, The Internet Designs, and the `una/unslop-ui` checklist as high-priority evidence for hierarchy, data density, primitives, and visual-noise review. Use AffectUI only for relevant status/approval patterns, and Bencho/Transitions.dev/NumberFlow only for restrained, purposeful interaction references.
+- **Adapt:** Take structure and interaction patterns, not wholesale source code or third-party design systems. Keep the current GMS font ownership, Lucide icon family, semantic tokens, existing motion stack, and 4/8pt rhythm.
+- **Reject:** decorative shader backgrounds, gradients/glows without meaning, marketing-style urgency, gratuitous animation, competing icon families, wholesale templates, and new dependencies without a specific measured benefit.
+- **Scope:** reference audit only; no scheduling behavior or production changes. No dependency was installed and no third-party code or paid asset was copied.
+- **Documentation:** `docs/design/SERVANT_SCHEDULE_REFERENCE_AUDIT.md` (full source inventory, link corrections, review limits, and decisions); linked from `docs/design/SERVANT_SCHEDULE_DESIGN_SYSTEM.md`.
+- **Unresolved evidence:** X pages did not expose readable post content to the web reader. The uploaded recording was inspected directly; one retained X URL and the exact URL for another previously shared X reference remain unverified. The legacy `godly.website` destination is ambiguous; do not treat it as the same URL as `godly.design`.
+
