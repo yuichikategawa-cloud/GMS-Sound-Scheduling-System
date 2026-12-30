@@ -512,6 +512,48 @@ gap:13px
 
 .admin-swap-validation{display:flex;align-items:flex-start;gap:8px;margin-top:8px;padding:9px 11px;border:1px solid #e4a0a0;border-radius:9px;background:#fff0f0;color:#a12626;font-size:11px;font-weight:700;line-height:1.4}.admin-swap-validation svg{flex:0 0 15px;margin-top:1px}:root[data-theme="dark"] .admin-swap-validation{background:#45242c;border-color:#a55362;color:#ffdce1}
 
+/* Explicit administrator response state for grouped swap approvals. */
+.servant-requests-section .admin-swap-response-state{
+  display:grid;
+  flex:1 1 260px;
+  align-content:center;
+  gap:3px;
+  min-width:0;
+  max-width:360px;
+  padding:8px 10px;
+  border:1px solid var(--border-strong);
+  border-radius:9px;
+  background:var(--status-warning-bg);
+  color:var(--status-warning-text);
+  font-size:var(--type-compact);
+  line-height:1.4;
+}
+.servant-requests-section .admin-swap-response-state strong{
+  font-size:var(--type-compact);
+  font-weight:800;
+}
+.servant-requests-section .admin-swap-response-state span{
+  font-size:var(--type-micro);
+  font-weight:600;
+}
+.servant-requests-section .admin-swap-response-state.admin-swap-response-declined{
+  background:var(--status-danger-bg);
+  color:var(--status-danger-text);
+}
+.servant-requests-section .request-actions .btn:disabled{
+  cursor:not-allowed;
+  opacity:.48;
+  filter:saturate(.45);
+  box-shadow:none;
+}
+@media(max-width:760px){
+  .servant-requests-section .admin-swap-response-state{
+    width:100%;
+    max-width:none;
+    flex-basis:100%;
+  }
+}
+
 /* Compact grouped swap cards and a collapsed, space-saving history. */
 .grouped-swap-offer{padding:12px;gap:9px}
 .grouped-swap-exchange{gap:7px}
