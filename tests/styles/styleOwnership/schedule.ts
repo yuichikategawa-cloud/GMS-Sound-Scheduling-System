@@ -1006,7 +1006,7 @@ Deno.test("Personal My Days summary-card layout and responsive typography have a
     "The one-column My Days grid must be defined once in its base rule, not repeated in the mobile override.");
   assert(!myDaysCss.includes(".my-days-card strong{grid-row:auto;font-size:30px}"),
     "The superseded 30px mobile number size must not compete with the later 48px important value.");
-  assert(myDaysCss.includes("font-size: var(--type-metric-prominent)") && !myDaysCss.includes("48px"),
+  assert(myDaysCss.includes("font-size: var(--type-schedule-metric-prominent)") && !myDaysCss.includes("48px"),
     "The shared metric token must be authoritative across viewports.");
   assert(!workspaceCss.includes(".my-days-card{display:grid;grid-template-columns:1fr"), "My Days layout refinements must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".my-days-card strong{font-size:48px!important"), "My Days mobile number typography must not remain in ScheduleWorkspace.css.");
@@ -1034,8 +1034,8 @@ Deno.test("Personal My Next panel hierarchy and church identity rail have a dedi
     ".my-next-detail{",
     ".my-next-detail > .church-identity-label{",
     ".my-next-empty{",
-    ":root[data-theme=\\"dark\\"] .my-next-heading",
-    ":root[data-theme=\\"dark\\"] .my-next-card .my-next-date",
+    ':root[data-theme="dark"] .my-next-heading',
+    ':root[data-theme="dark"] .my-next-card .my-next-date',
     ".my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }",
     "@media(max-width:600px){",
     ".my-next-heading { font-size: var(--type-panel-title); ",
