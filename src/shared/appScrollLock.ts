@@ -1,3 +1,5 @@
+/// <reference lib="dom" />
+
 let activeLocks = 0;
 let lockedBody: HTMLElement | null = null;
 let lockedContent: HTMLElement | null = null;

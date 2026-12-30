@@ -32,8 +32,8 @@ Deno.test("mobile More sheet locks the underlying app content while open", () =>
 Deno.test("app scroll locks are reference-counted and restore original overflow styles", () => {
   const root = globalThis as unknown as Record<string, unknown>;
   const originalDescriptor = Object.getOwnPropertyDescriptor(root, "document");
-  const body = { style: { overflow: "auto" } };
-  const content = { style: { overflowY: "scroll" } };
+  const body = { style: { overflow: "auto" as string } };
+  const content = { style: { overflowY: "scroll" as string } };
   const fakeDocument = {
     body,
     querySelector: (selector: string) => selector === ".app-shell .content" ? content : null,
