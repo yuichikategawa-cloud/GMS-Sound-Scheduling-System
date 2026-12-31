@@ -123,6 +123,41 @@ try {
       }
       await page.locator("html").evaluate(node=>delete node.dataset.largeText);
       await page.locator("#timeline-qa").evaluate(node=>node.remove());
+      // Published servant calendar: verify actual CSS geometry, not source strings.
+      await page.locator("body").evaluate(body => {
+        const fixture = document.createElement("section");
+        fixture.id = "published-qa";
+        fixture.style.cssText = "position:fixed;inset:0;overflow:auto;padding:12px;background:var(--surface);z-index:9999";
+        const role = name => '<div class="daily-service-role"><span class="serving-role-label">'+name+'</span><b>Long Servant Name</b></div>';
+        fixture.innerHTML = '<section class="published-calendar"><div class="published-filter"><div class="published-filter-fields"><label class="search-field">Servant name<input></label><label>Church<select><option>All locations</option></select></label><label>Service<select><option>All services</option></select></label><label>From<input type="date"></label><label>To<input type="date"></label></div></div><section class="monthly-church-content published-timeline has-assistant"><div class="daily-service-cards">'+[true,false].map(assistant=>'<article class="daily-service-card category-regular"><div class="calendar-timeline-time"><span>09:00</span><span>11:00</span></div><div class="calendar-timeline-marker"></div><div class="calendar-timeline-content"><div class="daily-service-card-heading"><div><b>Sunday Service</b></div></div><div class="daily-service-role-grid roles-3">'+role("FOH")+role("Monitor")+(assistant?role("Assistant"):"")+'</div></div></article>').join("")+'</div></section></section>';
+        body.append(fixture);
+      });
+      for (const large of [false,true]) {
+        await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
+        const result = await page.locator("#published-qa").evaluate(node=>{
+          const timeline=node.querySelector(".published-timeline");
+          const grids=[...node.querySelectorAll(".daily-service-role-grid")];
+          const columns=grid=>getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+          const desktop=timeline.clientWidth>=680&&!document.documentElement.dataset.largeText.includes("true");
+          const aligned=[0,1].every(i=>Math.abs(grids[0].children[i].getBoundingClientRect().left-grids[1].children[i].getBoundingClientRect().left)<1);
+          const heights=[...node.querySelectorAll("input,select")].map(el=>el.getBoundingClientRect().height);
+          const three=columns(grids[0]);
+          timeline.classList.remove("has-assistant");
+          grids.forEach(grid=>grid.classList.replace("roles-3","roles-2"));
+          grids[0].lastElementChild.remove();
+          const two=columns(grids[0]);
+          timeline.classList.add("has-assistant");
+          grids.forEach(grid=>grid.classList.replace("roles-2","roles-3"));
+          const assistant=document.createElement("div");assistant.className="daily-service-role";assistant.innerHTML="<span>Assistant</span><b>Long Servant Name</b>";grids[0].append(assistant);
+          return {desktop,aligned,three,two,minHeight:Math.min(...heights),overflow:node.scrollWidth>node.clientWidth+1};
+        });
+        const prefix="published timeline "+theme+" "+viewport.name+" large="+large;
+        if(result.overflow||!result.aligned||result.minHeight<44||result.three!==(result.desktop?3:1)||result.two!==(result.desktop?2:1)) failures.push(prefix+": "+JSON.stringify(result));
+        checks++;
+      }
+      await page.locator("html").evaluate(node=>delete node.dataset.largeText);
+      if(viewport.name==="390x844"||viewport.name==="1440x900") await page.locator("#published-qa").screenshot({path:path.join(artifactDir,"published-"+theme+"-"+viewport.name+".png"),animations:"disabled"});
+      await page.locator("#published-qa").evaluate(node=>node.remove());
       for (const screen of screens) {
         await page.locator(".visual-screen").evaluateAll((nodes, active) => {
           for (const node of nodes) node.dataset.active = String(node.dataset.screen === active);
