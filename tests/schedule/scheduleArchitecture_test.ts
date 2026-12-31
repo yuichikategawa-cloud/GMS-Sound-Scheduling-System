@@ -186,14 +186,15 @@ Deno.test("Weekly and monthly calendar periods group services by church without 
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
   ]);
-  assert(workspace.includes('calendarView==="week" ?') && workspace.includes('calendarView === "week" ? <>'),
-    "Admin and servant calendars must each provide weekly and monthly branches.");
-  assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 3 &&
-    workspace.includes('<MonthlyChurchOverview groups={selectedWeek.groups} isAdmin={false}/>'),
-    "Both calendar modes must retain the shared church overview, with one selected servant week.");
+  assert(workspace.includes('calendarView==="week" ?') && !workspace.includes('servant-calendar-switch'),
+    "Admin retains weekly and monthly modes; servant calendar uses unified navigation.");
+  assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 2 &&
+    workspace.includes('<MonthlyChurchOverview groups={selectedWeek.groups} isAdmin={false} preferredLocationId={publishedChurch}'),
+    "Admin and servant calendars retain the shared church overview and servant church preference.");
   assert(workspace.includes('aria-label="Select week"') && workspace.includes('aria-pressed={section.key===selectedWeek?.key}') &&
-    workspace.includes('aria-label="Previous week"') && workspace.includes('aria-label="Next week"'),
-    "Servant week selection must expose accessible controls and selected state.");
+    workspace.includes('aria-label="Previous month"') && workspace.includes('aria-label="Next month"') &&
+    workspace.includes('monthWeeks.map(section=>') && !workspace.includes('<h3>{weekRange(selectedWeek.key)}</h3>'),
+    "Servant navigation must be month-scoped and avoid repeating the selected week.");
   assert((workspace.match(/className="calendar-period-accordion"/g) ?? []).length === 1,
     "Only the unchanged admin calendar may retain weekly accordions.");
   assert(!workspace.includes("section.groups.map(group => <DailySummary"),
