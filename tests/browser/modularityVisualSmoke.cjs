@@ -131,9 +131,23 @@ try {
         fixture.id = "published-qa";
         fixture.style.cssText = "position:fixed;inset:0;overflow:auto;padding:12px;background:var(--surface);z-index:9999";
         const role = name => '<div class="daily-service-role"><span class="serving-role-label">'+name+'</span><b>Long Servant Name</b></div>';
-        fixture.innerHTML = '<section class="published-calendar"><div class="published-filter"><div class="published-filter-fields"><label class="search-field">Servant name<input></label><label>Church<select><option>All locations</option></select></label><label>Service<select><option>All services</option></select></label><label>From<input type="date"></label><label>To<input type="date"></label></div></div><section class="monthly-church-content published-timeline has-assistant"><div class="daily-service-cards">'+[true,false].map(assistant=>'<article class="daily-service-card category-regular"><div class="calendar-timeline-time"><span>09:00</span><span>11:00</span></div><div class="calendar-timeline-marker"></div><div class="calendar-timeline-content"><div class="daily-service-card-heading"><div><b>Sunday Service</b></div></div><div class="daily-service-role-grid roles-3">'+role("FOH")+role("Monitor")+(assistant?role("Assistant"):"")+'</div></div></article>').join("")+'</div></section></section>';
+        fixture.innerHTML = '<section class="published-calendar"><div class="published-filter"><div class="published-filter-fields"><label class="search-field">Servant name<input></label><label>Church<select><option>All locations</option></select></label><label>Service<select><option>All services</option></select></label><label>From<span class="published-date-control" data-empty="true"><span class="published-date-placeholder" aria-hidden="true">Any date</span><input type="date"></span></label><label>To<span class="published-date-control" data-empty="true"><span class="published-date-placeholder" aria-hidden="true">Any date</span><input type="date"></span></label></div></div><section class="monthly-church-content published-timeline has-assistant"><div class="daily-service-cards">'+[true,false].map(assistant=>'<article class="daily-service-card category-regular"><div class="calendar-timeline-time"><span>09:00</span><span>11:00</span></div><div class="calendar-timeline-marker"></div><div class="calendar-timeline-content"><div class="daily-service-card-heading"><div><b>Sunday Service</b></div></div><div class="daily-service-role-grid roles-3">'+role("FOH")+role("Monitor")+(assistant?role("Assistant"):"")+'</div></div></article>').join("")+'</div></section></section>';
         body.append(fixture);
       });
+      const dateField = page.locator("#published-qa .published-date-control").first();
+      const dateInput = dateField.locator("input");
+      const datePlaceholder = dateField.locator(".published-date-placeholder");
+      if (!(await datePlaceholder.isVisible()) || await dateInput.inputValue() !== "") failures.push("published empty date must display Any date without setting a value");
+      await dateInput.focus();
+      if (await datePlaceholder.isVisible()) failures.push("published date placeholder must hide on focus");
+      await dateInput.fill("2027-01-15");
+      await dateField.evaluate(node=>node.dataset.empty="false");
+      await dateInput.blur();
+      if (await datePlaceholder.isVisible() || await dateInput.inputValue() !== "2027-01-15") failures.push("published selected date must remain visible");
+      await dateInput.fill("");
+      await dateField.evaluate(node=>node.dataset.empty="true");
+      await dateInput.blur();
+      checks++;
       for (const large of [false,true]) {
         await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
         const result = await page.locator("#published-qa").evaluate(node=>{
