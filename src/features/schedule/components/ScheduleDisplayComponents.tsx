@@ -32,6 +32,16 @@ export function MyScheduleSummary({
     [publishedSchedules, currentJakartaDate],
   );
   const availableMonths = monthKeys.length > 0 ? monthKeys : [currentMonthKey];
+  const [reduceMotion,setReduceMotion] = useState(() => document.documentElement.dataset.reduceMotion === "true" || window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduceMotion(media.matches || document.documentElement.dataset.reduceMotion === "true");
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-reduce-motion"]});
+    media.addEventListener("change",sync);
+    sync();
+    return () => { observer.disconnect(); media.removeEventListener("change",sync); };
+  },[]);
   const [activeMonthKey, setActiveMonthKey] = useState(currentMonthKey);
   const [slideDirection, setSlideDirection] = useState<"forward" | "backward">("forward");
   const activeMonthIndex = Math.max(0, availableMonths.indexOf(activeMonthKey));
@@ -91,7 +101,7 @@ export function MyScheduleSummary({
     <div className="my-days-carousel-body">
       <div className="my-days-slide-stage">
         <div key={displayedMonthKey} className={`my-days-slide my-days-slide-${slideDirection}`}>
-          <div className="my-days-metric"><strong className="type-heading" aria-live="polite"><NumberFlow value={servingDaysCount} locales="en-US" /></strong><span>days</span></div>
+          <div className="my-days-metric"><strong className="type-heading" aria-live="polite"><NumberFlow value={servingDaysCount} locales="en-US" animated={!reduceMotion} /></strong><span>days</span></div>
           <small aria-live="polite">{displayedMonthLabel}</small>
         </div>
       </div>

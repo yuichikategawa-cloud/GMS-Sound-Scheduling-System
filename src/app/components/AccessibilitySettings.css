@@ -12,3 +12,6 @@
 :root[data-enhanced-contrast="true"] { --text-secondary:#344054; --text-subtle:#344054; --border-strong:#64748b; --border-subtle:#64748b; }
 :root[data-theme="dark"][data-enhanced-contrast="true"] { --text-secondary:#e2e8f0; --text-subtle:#e2e8f0; --border-strong:#a0aec0; --border-subtle:#a0aec0; }
 :root[data-reduce-motion="true"] { --motion-duration-fast:0ms; --motion-duration-panel:0ms; }
+
+:root[data-reduce-motion="true"] .my-days-slide { animation:none; }
+:root[data-reduce-motion="true"] .my-days-position-dot { transition:none; }

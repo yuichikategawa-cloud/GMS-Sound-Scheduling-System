@@ -3,26 +3,26 @@
   --font-family-body: 'DM Sans', system-ui, sans-serif;
   --font-family-heading: 'Manrope', 'DM Sans', sans-serif;
 
-  /* Shared GMS type scale; preserve established app-wide values. */
-  --type-app-title: 23px;
-  --type-app-title-compact: 19px;
-  --type-page-title: 20px;
-  --type-page-title-compact: 18px;
-  --type-panel-title: 18px;
-  --type-panel-title-compact: 16px;
-  --type-section-title: 16px;
+  /* Shared GMS type scale; inclusive balanced default. */
+  --type-app-title: 24px;
+  --type-app-title-compact: 22px;
+  --type-page-title: 22px;
+  --type-page-title-compact: 20px;
+  --type-panel-title: 20px;
+  --type-panel-title-compact: 18px;
+  --type-section-title: 18px;
   --type-card-title: 18px;
-  --type-card-title-compact: 17px;
-  --type-role-title-compact: 15px;
+  --type-card-title-compact: 18px;
+  --type-role-title-compact: 16px;
   --type-metric: 21px;
   --type-metric-prominent: 25px;
-  --type-schedule-metric-prominent: 28px;
-  --type-body: 14px;
-  --type-body-small: 13px;
-  --type-button: 12px;
-  --type-label: 12px;
-  --type-compact: 11px;
-  --type-micro: 10px;
+  --type-schedule-metric-prominent: 32px;
+  --type-body: 16px;
+  --type-body-small: 14px;
+  --type-button: 14px;
+  --type-label: 14px;
+  --type-compact: 12px;
+  --type-micro: 12px;
 
   /* Strict 4/8pt spacing scale. */
   --space-1: 4px;
@@ -62,7 +62,7 @@
   --surface-contrast: #171d35;
   --surface-control: #ffffff;
   --text-primary: #182230;
-  --text-secondary: #718096;
+  --text-secondary: #596579;
   --text-subtle: #596579;
   --border-subtle: #e5e9f0;
   --border-strong: #dfe4ec;

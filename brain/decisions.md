@@ -276,3 +276,5 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - Accessibility settings initial implementation: native modal accessible from desktop header and mobile More, independent browser-local preferences, shared token overrides for larger text and contrast, reduced-motion token overrides. This is a first pass, not full compliance: audit hardcoded font sizes, non-token motion including NumberFlow, focus restoration, responsive reflow, and default balanced scale before release.
 
 - Owner requested neutral personalization icon for accessibility preferences. Use Lucide SlidersHorizontal and visible Display preferences wording on desktop/mobile and dialog; preserve accessible names and all preference functionality. No new dependency.
+
+- Inclusive balanced default token scale implemented: app24/page22/panel20/section18/card18/body16/secondary14/button14/label14/schedule metric32, compact variants adjusted, light secondary text darkened. NumberFlow observes device and OS reduced motion; carousel CSS disables motion for explicit preference. Legacy fixed sizes and full responsive/contrast audit remain pending; no compliance claim.

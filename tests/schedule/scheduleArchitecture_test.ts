@@ -340,7 +340,7 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
 
   assert(styles.includes("@media(max-width:600px)") &&
     myDaysStyles.includes("font-size: var(--type-schedule-metric-prominent)") &&
-    tokens.includes("--type-schedule-metric-prominent: 28px") &&
+    tokens.includes("--type-schedule-metric-prominent: 32px") &&
     nextServiceStyles.includes("font-size: var(--type-card-title)") &&
     upcomingTypography.includes("font-size: var(--type-card-title);") &&
     upcomingTypography.includes("font-size: var(--type-card-title-compact);") &&
@@ -349,7 +349,7 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
     tokens.includes("--type-card-title-compact: 17px") &&
     tokens.includes("--type-role-title-compact: 15px") &&
     roleTypography.includes(".daily-service-role>b{font-size:var(--type-role-title-compact);line-height:1.4"),
-    "Servant Schedule metrics, assignment titles, service names and role labels must use the shared type scale, with a feature-scoped 28px summary metric.");
+    "Servant Schedule metrics, assignment titles, service names and role labels must use the shared type scale, with a feature-scoped 32px summary metric.");
 });
 
 
@@ -494,8 +494,8 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
     carouselStyles.includes("grid-template-rows:44px 44px") && carouselStyles.includes("inset:6px") &&
     carouselStyles.includes("width:3px; height:3px") && carouselStyles.includes("height:12px") &&
     carouselStyles.includes("overflow-wrap:break-word;") &&
-    tokens.includes("--type-schedule-metric-prominent: 28px") && tokens.includes("--space-6: 24px"),
-    "The summary must retain its 28px metric, compact capsule, 44px controls and nonoverlapping bounded position indicator.");
+    tokens.includes("--type-schedule-metric-prominent: 32px") && tokens.includes("--space-6: 24px"),
+    "The summary must retain its 32px metric, compact capsule, 44px controls and nonoverlapping bounded position indicator.");
 
   assert(carouselStyles.includes("var(--motion-duration-panel)") &&
     carouselStyles.includes("var(--motion-ease-standard)") &&
