@@ -10,3 +10,7 @@
 .accessibility-actions button { min-height:44px; }
 :root[data-reduce-motion="true"] .my-days-slide { animation:none; }
 :root[data-reduce-motion="true"] .my-days-position-dot { transition:none; }
+
+.display-preferences-trigger { min-width:44px; min-height:44px; }
+.accessibility-settings :is(button,input):focus-visible,.display-preferences-trigger:focus-visible { outline:var(--focus-outline-width) solid var(--focus-border); outline-offset:var(--space-1); }
+.accessibility-option span { overflow-wrap:anywhere; }
