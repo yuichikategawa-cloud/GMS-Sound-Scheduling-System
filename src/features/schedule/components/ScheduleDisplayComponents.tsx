@@ -193,10 +193,10 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
 }
 
 
-export function MonthlyChurchOverview({groups,isAdmin=true}:{groups:Array<{date:string;items:ScheduleView[]}>;isAdmin?:boolean}){
+export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,onLocationChange}:{groups:Array<{date:string;items:ScheduleView[]}>;isAdmin?:boolean;preferredLocationId?:string;onLocationChange?:(id:string)=>void}){
  const locations=[...new Map(groups.flatMap(group=>group.items.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}]))).values()];
  const [activeLocationId,setActiveLocationId]=useState(locations[0]?.id??"");
- const activeLocation=locations.find(location=>location.id===activeLocationId)??locations[0];
+ const activeLocation=locations.find(location=>location.id===(preferredLocationId||activeLocationId))??locations[0];
  const churchItems=activeLocation?groups.flatMap(group=>group.items.filter(item=>item.location_id===activeLocation.id).map(item=>({...item,service_date:group.date}))).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time)):[];
  const dateGroups=[...new Map(churchItems.map(item=>[item.service_date,{date:item.service_date,items:churchItems.filter(candidate=>candidate.service_date===item.service_date)}])).values()];
  return <section className="monthly-church-overview" aria-label="Monthly schedule grouped by church">
@@ -204,7 +204,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true}:{groups:Array<{date:
    {locations.map(location=>{
     const items=groups.flatMap(group=>group.items).filter(item=>item.location_id===location.id);
     const dates=new Set(items.map(item=>item.service_date)).size;
-    return <button type="button" role="tab" aria-selected={activeLocation?.id===location.id} className={activeLocation?.id===location.id?"selected":""} key={location.id} onClick={()=>setActiveLocationId(location.id)}>
+    return <button type="button" role="tab" aria-selected={activeLocation?.id===location.id} className={activeLocation?.id===location.id?"selected":""} key={location.id} onClick={()=>{setActiveLocationId(location.id);onLocationChange?.(location.id);}}>
      <b>{location.name}</b><span>{items.length} services · {dates} dates</span>
     </button>;
    })}
