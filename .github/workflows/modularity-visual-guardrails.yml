@@ -36,13 +36,21 @@ jobs:
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/gms-modularity-playwright" --no-audit --no-fund playwright
-          "$RUNNER_TEMP/gms-modularity-playwright/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/gms-modularity-playwright/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Run feature CSS browser smoke matrix
         shell: bash
         run: |
           set -euo pipefail
           export PLAYWRIGHT_MODULE_PATH="$RUNNER_TEMP/gms-modularity-playwright/node_modules/playwright"
           export VISUAL_ARTIFACT_DIR="$RUNNER_TEMP/gms-modularity-visual-evidence"
+          node tests/browser/modularityVisualSmoke.cjs
+      - name: Run WebKit feature CSS browser smoke matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT_MODULE_PATH="$RUNNER_TEMP/gms-modularity-playwright/node_modules/playwright"
+          export VISUAL_BROWSER_ENGINE=webkit
+          export VISUAL_ARTIFACT_DIR="$RUNNER_TEMP/gms-modularity-visual-evidence/webkit"
           node tests/browser/modularityVisualSmoke.cjs
       - name: Run mobile app-shell scroll regression
         shell: bash
