@@ -1,3 +1,4 @@
+import ChapelIcon from "../../../shared/components/ChapelIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
@@ -122,7 +123,7 @@ export function MyScheduleSummary({
     <small className="my-days-description">Unique upcoming serving dates</small>
   </div>
   <div className="my-next-card" style={first?{"--church-band":dailyChurchColor(first.location_name)} as React.CSSProperties:undefined}><div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
-   {first?<><div className="my-next-date type-heading">{fmtDate(first.service_date)}</div>{[...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=><div className="my-next-day-group" key={location.id}><b className="church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>{location.name}</b>{upcoming.filter(item=>item.location_id===location.id).map(item=>{const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)} · Your role: <strong>{role??"Assigned"}</strong></span></div>;})}</div>)}</>:<p className="my-next-empty">No upcoming published assignment.</p>}
+   {first?<><div className="my-next-date type-heading">{fmtDate(first.service_date)}</div>{[...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=><div className="my-next-day-group" key={location.id}><b className="church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}><ChapelIcon size={16}/>{location.name}</b>{upcoming.filter(item=>item.location_id===location.id).map(item=>{const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}><div className="my-next-service-copy"><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span></div><span className="my-next-role">Your role: <strong>{role??"Assigned"}</strong></span></div>;})}</div>)}</>:<p className="my-next-empty">No upcoming published assignment.</p>}
   </div>
  </section>;
 }

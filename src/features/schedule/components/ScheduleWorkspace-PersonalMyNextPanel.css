@@ -43,7 +43,7 @@
   font-size: var(--type-body);
   line-height: 1.5;
 }
-.my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }
+.my-next-card { border-left: 4px solid var(--church-band, var(--border-strong)); }
 @media (max-width: 760px) {
   .my-next-heading { font-size: var(--type-panel-title-compact); }
   .my-next-date { font-size: var(--type-metric); }

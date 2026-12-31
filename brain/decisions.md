@@ -268,3 +268,5 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - Church icon audit located original local ChurchServiceIcon in ScheduleWorkspace.tsx, with explicit architecture test. Consolidated Service setup to the owner-approved Option 2 shared ChapelIcon already used in Availability; updated exact regression assertion. Existing MapPin in ActionDialog remains pending semantic audit. No navigation behavior changes or deployment.
 
 - SS-01 owner approved refined Option B v3: previous/up, next/down, 32×76 visible capsule within 44×88 control group, individual 44px targets, 16px chevrons, 3×12/3×3 position dots, bounded five-dot window, shared 28px metric. Swipe confined to navigation region to allow normal page scrolling elsewhere; verify real touch behavior and reduced motion in browser. Same active PR to respect single active branch; no deployment or scheduling changes.
+
+- SS-02 refinement: next-serving service rows use shared typography, spacing, semantic surfaces, aligned role metadata and Chapel icon for church identity; retain next-date grouping and role text. Browser verification pending.
