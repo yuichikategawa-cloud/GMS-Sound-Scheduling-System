@@ -1,14 +1,14 @@
 /* Personal Schedule summary: one shared surface language, two purposeful columns. */
 .my-schedule-summary {
   display: grid;
-  grid-template-columns: minmax(240px, .8fr) minmax(0, 2fr);
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1.8fr);
   gap: var(--space-4);
   margin: 0 0 var(--space-6);
 }
 .my-days-card,
 .my-next-card {
   min-width: 0;
-  padding: var(--space-6);
+  padding: var(--space-4);
   border: var(--border-width-default) solid var(--border-subtle);
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -19,7 +19,7 @@
   color: var(--text-secondary);
   font-size: var(--type-label);
   font-weight: 700;
-  letter-spacing: .04em;
+  letter-spacing: normal;
 }
 .my-days-card strong {
   display: block;
