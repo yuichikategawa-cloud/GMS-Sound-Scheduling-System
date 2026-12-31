@@ -1,3 +1,4 @@
+import ServingRoleIcon from "./ServingRoleIcon";
 import ChapelIcon from "./ChapelIcon";
 import { CalendarDays, X } from "lucide-react";
 import "./ActionDialog.css";
@@ -72,7 +73,7 @@ export default function ActionDialog({
                 <div className="action-dialog-service-row" key={`${service.name}-${service.startTime}-${index}`}>
                   <div className="action-dialog-service-main">
                     <strong>{service.name}</strong>
-                    <span className="action-dialog-role">{service.role}</span>
+                    <span className="action-dialog-role serving-role-label"><ServingRoleIcon role={service.role}/>{service.role}</span>
                   </div>
                   <span className="action-dialog-service-time">{service.startTime}–{service.endTime}</span>
                 </div>
