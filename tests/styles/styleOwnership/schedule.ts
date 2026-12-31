@@ -1004,7 +1004,7 @@ Deno.test("Daily service-card heading typography uses the shared Schedule type s
   }
   assert(typographyCss.includes("font-size:var(--type-card-title)") && typographyCss.includes("font-size:var(--type-card-title-compact)"), "Daily service card titles must use the shared card-title tokens.");
   assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 18px"), "The established shared card-title type scale must be preserved.");
-  assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:var(--type-card-title)"), "Daily service card typography must not keep competing legacy font-size overrides.");
+  assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:19px!important"), "Daily service card typography must not keep competing legacy font-size overrides.");
   assert(!workspaceCss.includes("daily-service-card-heading"), "Daily service-card heading typography must not remain in ScheduleWorkspace.css.");
   assert(foundationCss.includes(".daily-service-card-heading>div>b{font-size:13px"), "The base Daily Service card foundation remains in its existing stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
