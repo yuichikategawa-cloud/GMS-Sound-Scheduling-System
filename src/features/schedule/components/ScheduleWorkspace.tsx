@@ -138,8 +138,9 @@ export default function ScheduleWorkspace({
   const weekRange = (key: string) => {
     const start = new Date(`${key}T12:00:00Z`);
     const end = new Date(start); end.setUTCDate(start.getUTCDate() + 6);
-    const format = (date: Date) => date.toLocaleDateString("en-GB", {day:"numeric",month:"short",timeZone:"UTC"});
-    return start.getUTCMonth()===end.getUTCMonth() ? `${start.getUTCDate()}–${end.getUTCDate()}` : `${format(start)}–${format(end)}`;
+    const monthLabel = (date: Date) => date.toLocaleDateString("en-GB", {month:"short",timeZone:"UTC"});
+    const full = (date: Date) => date.toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+    return {days:`${start.getUTCDate()}–${end.getUTCDate()}`, months:start.getUTCMonth()===end.getUTCMonth()?monthLabel(start):`${monthLabel(start)}–${monthLabel(end)}`, label:`${full(start)} to ${full(end)}`};
   };
   const clearFilters = () => {
     setPersonFilter("");
@@ -256,7 +257,7 @@ export default function ScheduleWorkspace({
             </div>
               {monthWeeks.length === 0 ? <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div> : <>
                 <div className="published-week-selector" role="group" aria-label="Select week" style={{gridTemplateColumns:`repeat(${monthWeeks.length},minmax(0,1fr))`}}>
-                  {monthWeeks.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key)}</b></button>)}
+                  {monthWeeks.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} aria-label={weekRange(section.key).label} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key).days}</b><small>{weekRange(section.key).months}</small></button>)}
                 </div>
                 {selectedWeek && <p className="published-week-count" aria-live="polite">{selectedWeek.groups.reduce((total,group)=>total+group.items.length,0)} services this week</p>}
                 {selectedWeek && <div className="daily-overview"><MonthlyChurchOverview groups={selectedWeek.groups} isAdmin={false} preferredLocationId={publishedChurch} onLocationChange={setPublishedChurch}/></div>}
