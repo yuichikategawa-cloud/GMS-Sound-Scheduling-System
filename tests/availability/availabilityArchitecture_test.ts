@@ -262,3 +262,11 @@ Deno.test("Availability form focus uses shared motion without layout movement", 
   assert(focus.includes("outline:2px solid var(--focus-border)") && focus.includes("var(--focus-ring)"), "Focus must remain visible with shared semantic colors.");
   assert(styles.includes("@media(prefers-reduced-motion:reduce){\n  " + selector + "{transition:none}"), "Reduced motion must disable form focus transitions.");
 });
+
+Deno.test("Availability record hierarchy uses shared semantic tokens", async () => {
+  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  assert(styles.includes(".availability-date{font-size:var(--type-body-small);font-weight:600;color:var(--text-secondary)"), "Dates should use secondary typography.");
+  assert(styles.includes(".availability-person b{font-size:var(--type-body);font-weight:600}"), "Names should use shared body typography.");
+  assert(styles.includes(".availability-status.prefer_not{color:var(--status-warning-text);background:var(--status-warning-bg)}"), "Prefer not should use semantic warning colors.");
+  assert(!styles.includes(".availability-status.unavailable{background:#492727"), "Dark status should inherit semantic danger colors.");
+});

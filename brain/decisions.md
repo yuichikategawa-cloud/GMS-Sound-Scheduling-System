@@ -237,3 +237,9 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 ## 2026-12-30 — AV-03 refined form focus approved
 
 - Owner approved option B: shared fast (140ms) easing for border and focus-ring feedback, no translation, scaling or layout movement. Keep focus visible with reduced motion; native controls and checkbox interactions remain intact. PR #373 implements scoped CSS and regression coverage; computed visual QA and CI pending. No deployment or database modification authorized.
+
+
+## 2026-12-31 — Preview isolation and AV-04 record hierarchy
+
+- Owner approved default Preview isolation to Staging and explicitly declined a replacement deployment. Vercel accepted Preview-only Staging URL, active legacy anon key and develop AI Worker URL. VAPID remains unresolved; existing deployments retain their original configuration. Do not mutate data using the old Preview. Production settings and database records remain untouched.
+- Future Preview builds must reject a non-Staging database destination; build guard and verification remain pending. AV-04 first pass uses shared record spacing, typography and semantic status colors; preserve existing row structure and action callbacks. Visual example is illustrative; browser verification remains pending.
