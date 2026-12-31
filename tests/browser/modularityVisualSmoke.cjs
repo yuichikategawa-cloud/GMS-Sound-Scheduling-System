@@ -2,7 +2,9 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
+const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
+const browserEngine = process.env.VISUAL_BROWSER_ENGINE || "chromium";
+if (!["chromium", "webkit"].includes(browserEngine)) throw new Error("Unsupported visual browser engine: " + browserEngine);
 const root = process.cwd();
 const artifactDir = process.env.VISUAL_ARTIFACT_DIR || path.join(root, ".artifacts", "modularity-visual");
 fs.mkdirSync(artifactDir, { recursive: true });
@@ -84,7 +86,7 @@ const viewports = [
 ];
 const themes = ["light", "dark"];
 async function main() {
-const browser = await chromium.launch({ headless: true });
+const browser = await (browserEngine === "webkit" ? webkit : chromium).launch({ headless: true });
 let checks = 0;
 const failures = [];
 
