@@ -53,8 +53,8 @@ export default function ActionDialog({
         {dialog.summary && (
           <section className="action-dialog-summary" aria-label="Replacement request summary">
             <div className="action-dialog-summary-head">
-              <span>Request summary</span>
-              <span className="action-dialog-summary-count">{dialog.summary.services.length} services</span>
+              <span>Your services</span>
+              <span className="action-dialog-summary-count">{dialog.summary.services.length} {dialog.summary.services.length === 1 ? "service" : "services"}</span>
             </div>
             <div className="action-dialog-summary-meta">
               <div className="action-dialog-summary-meta-item">
@@ -67,7 +67,6 @@ export default function ActionDialog({
               </div>
             </div>
             <div className="action-dialog-summary-divider" />
-            <h3>Services included</h3>
             <div className="action-dialog-service-list">
               {dialog.summary.services.map((service, index) => (
                 <div className="action-dialog-service-row" key={`${service.name}-${service.startTime}-${index}`}>
@@ -79,7 +78,7 @@ export default function ActionDialog({
                 </div>
               ))}
             </div>
-            <p className="action-dialog-summary-footnote">All {dialog.summary.services.length} services will be included in this request.</p>
+            {dialog.summary.services.length > 1 && <p className="action-dialog-summary-footnote">All {dialog.summary.services.length} services will be included in this request.</p>}
           </section>
         )}
         {dialog.summary && <p className="action-dialog-input-hint">{dialog.summary.explanation}</p>}
