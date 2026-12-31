@@ -258,3 +258,10 @@ Deno.test("Bulk preview totals and conflict disclosure remain complete", async (
  assert(workspace.includes("Review all {previewConflicts.length} conflicts") && workspace.includes("previewConflicts.map"), "Conflict disclosure must expose all conflicts.");
  assert(styles.includes("@container(max-width:480px)") && styles.includes("container-type:inline-size"), "Narrow preview panels must adapt independently of viewport width.");
 });
+
+Deno.test("Recurring and preference records share compact responsive hierarchy", async()=>{
+ const workspace=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+ const css=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+ assert(workspace.includes("availability-rule-record")&&workspace.includes("<Repeat size={14}")&&workspace.includes("<CalendarRange size={14}")&&workspace.includes("<ChapelIcon size={16}"),"Approved semantic icons and shared rule layout must remain.");
+ assert(css.includes("grid-template-columns:minmax(0,1fr) 44px")&&css.includes("min-height:44px"),"Mobile rules must retain action target.");
+});

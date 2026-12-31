@@ -1780,3 +1780,22 @@
     padding-right:12px !important;
   }
 }
+
+/* AV-06: shared compact rule hierarchy; isolated from removal request rows. */
+.availability-rule-record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.3fr) 44px;align-items:center;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--border-subtle);min-width:0;color:var(--text-primary)}
+.availability-rule-record:last-child{border-bottom:0}
+.availability-rule-record>div{min-width:0;display:grid;gap:var(--space-1);overflow-wrap:anywhere}
+.availability-rule-identity>b{font-size:var(--type-body);font-weight:600}
+.availability-rule-identity>.availability-status{justify-self:start}
+.availability-rule-pattern>span,.availability-rule-period>span{display:flex;align-items:flex-start;gap:var(--space-2);font-size:var(--type-body-small)}
+.availability-rule-record svg{flex-shrink:0}
+.availability-rule-pattern>span>svg,.availability-rule-period>span>svg{color:var(--text-secondary)}
+.availability-rule-record small,.availability-rule-period{font-size:var(--type-body-small);color:var(--text-secondary)}
+.availability-rule-period summary{cursor:pointer;min-height:44px;align-content:center;font-size:var(--type-label)}
+.availability-rule-record>.availability-delete-button{grid-column:4;grid-row:1;min-width:44px;min-height:44px}
+@media(max-width:760px){
+ .availability-rule-record{grid-template-columns:minmax(0,1fr) 44px;gap:var(--space-1) var(--space-2)}
+ .availability-rule-record>div{grid-column:1}
+ .availability-rule-record>.availability-delete-button{grid-column:2;grid-row:1/4;align-self:start}
+ .availability-rule-record>.availability-rule-identity{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2)}
+}
