@@ -21,10 +21,10 @@ type AppHeaderProps = {
 };
 
 const PAGE_TITLES: Record<SidebarTab, string> = {
-  schedule: "Serving schedule",
-  servantInfo: "Servant Information",
-  availability: "Availability management",
-  statistics: "Serving statistics",
+  schedule: "Schedule",
+  servantInfo: "Servants",
+  availability: "Availability",
+  statistics: "Statistics",
   audit: "Audit log",
   profile: "My profile",
   inbox: "Inbox",
@@ -44,7 +44,6 @@ export default function AppHeader({
   return (
     <header className="topbar">
       <div>
-        <div className="eyebrow">GMS • SOUND SERVING</div>
         <h1>{PAGE_TITLES[activeTab]}</h1>
       </div>
       <div className="top-actions">
@@ -66,7 +65,7 @@ export default function AppHeader({
         >
           {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
         </button>
-        <button className="icon-btn" onClick={onRefresh} title="Refresh">
+        <button className="icon-btn" onClick={onRefresh} title="Refresh" aria-label="Refresh">
           <RefreshCw size={17} />
         </button>
       </div>
