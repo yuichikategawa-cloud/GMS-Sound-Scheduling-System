@@ -296,3 +296,10 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - SS-05 follow-up: Display preferences desktop trigger 44px minimum, explicit keyboard focus indicators, mobile More trigger focused before opening native dialog for restoration, Escape routed through controlled close, long preference copy wraps. Actual keyboard/mobile verification pending.
 
 - SS-06: extracted shared ServingRoleIcon component, standardized Chapel stroke at 1.75 and decorative SVG focusability, reused Chapel for Church in action dialog. Verified source admin guards on daily and per-service coverage. No changes to callbacks or permissions.
+
+
+## 2026-12-31 — Owner-approved published calendar and assignment metadata refinement
+
+- Upcoming assignments Option A: remove redundant Your role label, retain role icon and text, separate time and role with semantic border and spacing; preserve request actions and cutoff rules.
+- Published schedules Option C: servant-only focused week selector, compact date ranges, service counts, previous/next controls and existing unified daily timeline; retain monthly view, filters, export and admin calendar. First implementation uses wrapping week controls; visual fidelity, keyboard navigation and responsive checks remain pending.
+- Owner authorized one new Staging-isolated Preview after both refinements and verification. No Production or database changes. Do not deploy until exact-head CI passes; do not duplicate an existing deployment.
