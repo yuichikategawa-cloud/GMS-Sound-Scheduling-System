@@ -249,3 +249,8 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 
 - Across GMS, inline delete/remove/decline actions use restrained semantic danger text or icons, transparent default background and subtle danger tint on hover. Reversible archive and cancel remain neutral; solid danger is reserved for final irreversible confirmation. Use shared theme tokens, minimum 44px targets, visible keyboard focus, shared fast 140ms transitions and reduced-motion support. Preserve permissions, callbacks and existing confirmation semantics.
 - AV-04 applies the standard to the shared Availability delete class; retains existing mobile full-width labeled action until layout verification. No new deployment, merge or database change. Broader cross-feature audit and computed browser QA pending.
+
+
+## 2026-12-31 — AV-05 scalable bulk preview
+
+- Owner approved grouped expandable summary with content-sized nonwrapping desktop status columns and stacked mobile summaries. Use task-first density, shared semantic tokens and native disclosure; group by date or servant according to entry mode. All generated records and all conflicts must remain inspectable; original save callback and conflict gate unchanged. First implementation uses native details and CSS subgrid; summary metrics and conflict filters from illustrative concept remain follow-ups. Verify CI, large fixtures and computed responsive styles before release.

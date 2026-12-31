@@ -68,7 +68,7 @@ Deno.test("Availability owns its component and dark-mode rules", async () => {
   assert(availabilityCss.includes("@media(max-width:760px)"), "The existing mobile form breakpoint must be preserved.");
   assert(availabilityCss.includes("@media(max-width:600px)"), "The existing filter breakpoint must be preserved.");
   assert(availabilityCss.includes("@media(max-width:430px)"), "Availability must retain its compact-phone servant-list layout.");
-  assert(availabilityCss.includes(':root[data-theme="dark"] .availability-status.available'), "Availability must own its dark success status.");
+  assert(availabilityCss.includes(".availability-status.available{color:var(--status-success-text);background:var(--status-success-bg)}"), "Availability must own its theme-aware semantic success status.");
   assert(availabilityCss.includes(':root[data-theme="dark"] .availability-filter .clear-btn'), "Availability must own its dark filter action.");
   assert(availabilityCss.includes(':root[data-theme="dark"] .availability-form input'), "Availability must own its dark form-control styling.");
   assert(availabilityCss.includes(':root[data-theme="dark"] .serving-preference-form'), "Availability must own its dark preference form styling.");

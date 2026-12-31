@@ -152,23 +152,10 @@ Deno.test("Serving eligibility is admin-only and is removed from the servant Ava
     "Servant accounts must not receive visible preference records in the overview model.");
 });
 
-Deno.test("Bulk availability preview surfaces retain readable dark-mode contrast", async () => {
-  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
-  for (const selector of [
-    ".bulk-preview-card{",
-    ".bulk-preview-head>b",
-    ".bulk-preview-head>span",
-    ".bulk-preview-list>div",
-    ".bulk-preview-list>div>b",
-    ".bulk-preview-list>div>span",
-    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-card',
-    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-list>div',
-    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-list>div>span',
-  ]) {
-    assert(styles.includes(selector), "Bulk availability preview must explicitly style " + selector + ".");
-  }
+Deno.test("Bulk availability preview uses shared semantic theme tokens", async () => {
+  const styles=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  for(const token of ["var(--surface-muted)","var(--text-primary)","var(--status-success-text)","var(--status-danger-text)","var(--status-warning-text)"]) assert(styles.slice(styles.indexOf(".bulk-preview-card{"),styles.indexOf("/* Shared restrained destructive action")).includes(token), "Preview must use "+token);
 });
-
 
 Deno.test("All Availability delete actions use the consistent red danger treatment", async () => {
   const [workspace, styles] = await Promise.all([
@@ -201,23 +188,12 @@ Deno.test("Availability entry mode switch stays content-sized on mobile", async 
     "Mobile mode labels must remain on one line with touch-sized controls.");
 });
 
-Deno.test("Bulk availability preview renders every affected record as a visible row", async () => {
-  const [workspace, styles] = await Promise.all([
-    readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"),
-    readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
-  ]);
-  assert(workspace.includes('{previewRows.map((r,i)=><div key={i}>') &&
-    workspace.includes('fmtDate(r.service_date)') &&
-    workspace.includes('Confirm and save {previewRows.length} records'),
-    "Every generated person/date/status record must render directly in the preview with the existing confirmation action.");
-  assert(!workspace.includes("groupAvailabilityPreviewRows(previewRows)") &&
-    !workspace.includes('className="bulk-preview-group"'),
-    "The preview must not depend on collapsed detail groups that can hide generated rows.");
-  assert(styles.includes(".bulk-preview-list{") &&
-    styles.includes("max-height:min(42vh,320px)") &&
-    styles.includes("overflow-y:auto;") &&
-    styles.includes(".bulk-preview-list>div{"),
-    "The visible preview rows must use the scrollable, styled preview list.");
+Deno.test("Bulk preview groups preserve all records and conflicts", async () => {
+ const workspace=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+ const styles=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+ assert(workspace.includes("for(const row of previewRows??[])") && workspace.includes("group.push(row)") && workspace.includes("rows.map((r,i)=>") && workspace.includes('className="bulk-preview-group"'), "Every generated record must be inspectable in its group.");
+ assert(workspace.includes("previewConflicts.map") && !workspace.includes("previewConflicts.slice") && workspace.includes("disabled={previewConflicts.length>0} onClick={savePreview}") && workspace.includes("Confirm and save {previewRows.length} records"), "All conflicts and original save gate must remain.");
+ assert(styles.includes("max-height:min(42vh,320px)") && styles.includes("white-space:nowrap") && styles.includes(".bulk-preview-mobile-label{display:inline}"), "Preview must remain scrollable with responsive status labels.");
 });
 
 Deno.test("Recurring restrictions use independent pagination matching date-specific records", async () => {
