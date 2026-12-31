@@ -844,7 +844,7 @@ Deno.test("Personal upcoming assignment typography and responsive refinements ha
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  for (const selector of [".my-upcoming-info b {", ".my-upcoming-info span,", "@media (max-width: 760px)", ".my-upcoming-actions .btn {", "min-height: 40px;", "font-size: var(--type-button);", ".my-upcoming-panel-head h3 { font-size: var(--type-panel-title-compact); }"]) {
+  for (const selector of [".my-upcoming-info b {", ".my-upcoming-info span,", "@media (max-width: 760px)", ".my-upcoming-actions .btn {", "min-height: 44px;", "font-size: var(--type-button);", ".my-upcoming-panel-head h3 { font-size: var(--type-panel-title-compact); }"]) {
     assert(typographyCss.includes(selector), "Upcoming assignment typography stylesheet must own " + selector);
   }
   assert(typographyCss.includes("font-size: var(--type-card-title);") && typographyCss.includes("font-size: var(--type-card-title-compact);") && typographyCss.includes("font-size: var(--type-body-small);"), "Assignment titles must use the shared card-title scale and supporting metadata the shared body-small scale.");
@@ -1003,7 +1003,7 @@ Deno.test("Daily service-card heading typography uses the shared Schedule type s
     assert(typographyCss.includes(selector), "Daily service-card typography stylesheet must own " + selector);
   }
   assert(typographyCss.includes("font-size:var(--type-card-title)") && typographyCss.includes("font-size:var(--type-card-title-compact)"), "Daily service card titles must use the shared card-title tokens.");
-  assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 17px"), "The established shared card-title type scale must be preserved.");
+  assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 18px"), "The established shared card-title type scale must be preserved.");
   assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:18px!important"), "Daily service card typography must not keep competing legacy font-size overrides.");
   assert(!workspaceCss.includes("daily-service-card-heading"), "Daily service-card heading typography must not remain in ScheduleWorkspace.css.");
   assert(foundationCss.includes(".daily-service-card-heading>div>b{font-size:13px"), "The base Daily Service card foundation remains in its existing stylesheet.");
@@ -1224,7 +1224,7 @@ Deno.test("Daily Service role typography uses the shared type scale", async () =
   ]) {
     assert(roleCss.includes(declaration), "Daily Service role stylesheet must retain " + declaration.slice(0, 70));
   }
-  assert(tokens.includes("--type-role-title-compact: 15px"), "Mobile Daily Service role title size must use a semantic shared token.");
+  assert(tokens.includes("--type-role-title-compact: 16px"), "Mobile Daily Service role title size must use a semantic shared token.");
   assert(!workspaceCss.includes(".daily-service-role"), "Daily Service role typography must have one dedicated owner.");
   assert(workspaceCss.includes("@media(max-width:760px){.calendar-period>h3{"), "The unrelated calendar-period heading refinement must remain in its original cascade.");
   const responsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyServiceCardsResponsive.css";');

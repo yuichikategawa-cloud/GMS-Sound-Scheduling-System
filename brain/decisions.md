@@ -280,3 +280,5 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - Inclusive balanced default token scale implemented: app24/page22/panel20/section18/card18/body16/secondary14/button14/label14/schedule metric32, compact variants adjusted, light secondary text darkened. NumberFlow observes device and OS reduced motion; carousel CSS disables motion for explicit preference. Legacy fixed sizes and full responsive/contrast audit remain pending; no compliance claim.
 
 - Reconcile source and computed-style typography assertions with approved inclusive scale; preserve all browser matrix, overflow, alignment and ownership checks. Previous visual run produced 24 screenshots but failed old size expectations; fresh verification required.
+
+- SS-03 initial implementation: separate date and service title, Chapel church identity, explicit role emphasis, 44px request actions, wrapping desktop/mobile layout and readable cutoff note. Remove repeated trailing assignment layout overrides from workspace CSS. Preserve request callbacks, cutoff, eligibility and confirmation wording. Visual QA pending.
