@@ -243,8 +243,8 @@ export default function ScheduleWorkspace({
               <label className="search-field"><span>Servant name</span><input value={personFilter} onChange={event => setPersonFilter(event.target.value)} placeholder="Search across all roles"/></label>
               <label><span>Church location</span><select value={locationFilter} onChange={event => setLocationFilter(event.target.value)}><option value="">All locations</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
               <label><span>Service</span><select value={serviceFilter} onChange={event => setServiceFilter(event.target.value)}><option value="">All services</option>{[...new Set(schedules.map(schedule => schedule.service_name))].sort().map(name => <option key={name}>{name}</option>)}</select></label>
-            <label><span>From</span><input type="date" value={fromDate} onChange={event => setFromDate(event.target.value)}/></label>
-                <label><span>To</span><input type="date" value={toDate} onChange={event => setToDate(event.target.value)}/></label>
+            <label><span>From</span><span className="published-date-control" data-empty={!fromDate}><span className="published-date-placeholder" aria-hidden="true">Any date</span><input type="date" value={fromDate} onChange={event => setFromDate(event.target.value)}/></span></label>
+                <label><span>To</span><span className="published-date-control" data-empty={!toDate}><span className="published-date-placeholder" aria-hidden="true">Any date</span><input type="date" value={toDate} onChange={event => setToDate(event.target.value)}/></span></label>
               </div>
               <div className="published-filter-actions"><span>{hasPublishedFilters?"Filters active":"No active filters"}</span><button type="button" className="btn secondary" disabled={!hasPublishedFilters} onClick={clearFilters}>Reset filters</button><button type="button" className="btn secondary" onClick={()=>setPublishedFilterOpen(false)}>Done</button></div>
             </div>
