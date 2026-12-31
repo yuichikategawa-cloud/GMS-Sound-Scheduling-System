@@ -60,4 +60,16 @@
 .calendar-timeline-content .daily-service-role:not(.missing) { background:transparent; border:0; padding:var(--space-1) 0!important; }
 .calendar-timeline-content .daily-service-role>span { font-size:var(--type-body-small); font-weight:500; text-transform:none; letter-spacing:0; }
 .calendar-timeline-content .daily-service-role:not(.missing)>b { color:var(--text-primary); }
-@media(max-width:360px){ .calendar-timeline-content .daily-service-role-grid { grid-template-columns:minmax(0,1fr); } }
+.calendar-timeline-content .daily-service-role-grid { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:760px; gap:var(--space-3); }
+.calendar-timeline-content .daily-service-role-grid.roles-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.calendar-timeline-content .daily-service-role-grid.roles-3 .daily-service-role:last-child { grid-column:auto; }
+@media(max-width:600px){
+  .daily-service-cards > .daily-service-card:has(> .calendar-timeline-time) { grid-template-columns:12px minmax(0,1fr); }
+  .calendar-timeline-time { grid-column:2; display:flex; flex-wrap:wrap; gap:var(--space-1); }
+  .calendar-timeline-time>span+span::before { content:"– "; }
+  .calendar-timeline-marker { grid-column:1; grid-row:1 / span 2; }
+  .calendar-timeline-content { grid-column:2; }
+  .calendar-timeline-content .daily-service-role-grid,.calendar-timeline-content .daily-service-role-grid.roles-3 { grid-template-columns:minmax(0,1fr); gap:var(--space-1); }
+  .calendar-timeline-content .daily-service-role { display:grid; grid-template-columns:minmax(0,5.5rem) minmax(0,1fr); align-items:start; gap:var(--space-2); }
+}
+
