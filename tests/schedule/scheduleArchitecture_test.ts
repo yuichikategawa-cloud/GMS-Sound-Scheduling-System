@@ -186,10 +186,16 @@ Deno.test("Weekly and monthly calendar periods group services by church without 
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
   ]);
-  assert((workspace.match(/calendarView==="week" \?/g) ?? []).length === 2,
-    "Admin and servant calendars must each provide a weekly branch and a monthly branch.");
-  assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 4,
-    "Admin and servant calendars must both use church tabs in their weekly and monthly periods.");
+  assert(workspace.includes('calendarView==="week" ?') && workspace.includes('calendarView === "week" ? <>'),
+    "Admin and servant calendars must each provide weekly and monthly branches.");
+  assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 3 &&
+    workspace.includes('<MonthlyChurchOverview groups={selectedWeek.groups} isAdmin={false}/>'),
+    "Both calendar modes must retain the shared church overview, with one selected servant week.");
+  assert(workspace.includes('aria-label="Select week"') && workspace.includes('aria-pressed={section.key===selectedWeek?.key}') &&
+    workspace.includes('aria-label="Previous week"') && workspace.includes('aria-label="Next week"'),
+    "Servant week selection must expose accessible controls and selected state.");
+  assert((workspace.match(/className="calendar-period-accordion"/g) ?? []).length === 1,
+    "Only the unchanged admin calendar may retain weekly accordions.");
   assert(!workspace.includes("section.groups.map(group => <DailySummary"),
     "Weekly and monthly periods must not introduce nested day-level collapsibles.");
   assert(!workspace.includes('const DailySummary = lazy('),
@@ -510,4 +516,13 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
 Deno.test("Upcoming assignments keeps policy available without a persistent explanatory paragraph", async () => {
  const source = await Deno.readTextFile("src/features/schedule/components/ScheduleDisplayComponents.tsx");
  if (!source.includes("<h3>Upcoming assignments</h3>") || !source.includes('<details className="my-upcoming-policy">') || !source.includes('aria-label="Assignment information"') || !source.includes("Assignments are automatically confirmed one calendar day before service.") || !source.includes("Request window closed · Deadline:")) throw new Error("Upcoming assignment heading, accessible policy disclosure and cutoff information must be preserved.");
+});
+
+Deno.test("Upcoming assignment metadata preserves role and request actions", async () => {
+  const display = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url));
+  const upcoming = display.slice(display.indexOf("export function MyUpcomingAssignments"), display.indexOf("export function MyScheduleSummary"));
+  assert(upcoming.includes('className="my-upcoming-metadata"') && upcoming.includes('<ServingRoleIcon role={own?.role}/>') && !upcoming.includes("Your role:"),
+    "Upcoming metadata must retain role icon and text without redundant wording.");
+  assert(upcoming.includes('onRequest(s,"swap")') && upcoming.includes('onRequest(s,"replacement")') && upcoming.includes('disabled={!requestWindowOpen(s)}'),
+    "Request callbacks and cutoff enforcement must remain intact.");
 });
