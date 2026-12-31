@@ -171,7 +171,7 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
       const roles:Role[]=showAssistant?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
       return <article className={`daily-service-card category-${category}`} key={item.id} style={{"--church-band":dailyChurchColor(activeLocation.name)} as React.CSSProperties}>
        <div className="calendar-timeline-time"><span>{shortTime(item.start_time)}</span><span>{shortTime(item.end_time)}</span></div><div className="calendar-timeline-marker" aria-hidden="true"/><div className="calendar-timeline-content"><div className="daily-service-card-heading">
-        <div><b>{item.service_name}</b><em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em></div>
+        <div><b>{item.service_name}</b>{item.service_name.trim().toLowerCase()!==category&&<em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em>}</div>
         {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
        </div>
        <div className={`daily-service-role-grid roles-${roles.length}`}>
@@ -199,13 +199,13 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
  const activeLocation=locations.find(location=>location.id===(preferredLocationId||activeLocationId))??locations[0];
  const churchItems=activeLocation?groups.flatMap(group=>group.items.filter(item=>item.location_id===activeLocation.id).map(item=>({...item,service_date:group.date}))).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time)):[];
  const dateGroups=[...new Map(churchItems.map(item=>[item.service_date,{date:item.service_date,items:churchItems.filter(candidate=>candidate.service_date===item.service_date)}])).values()];
- return <section className="monthly-church-overview" aria-label="Monthly schedule grouped by church">
+ return <section className={`monthly-church-overview${isAdmin?"":" published-church-overview"}`} aria-label="Monthly schedule grouped by church">
   <nav className="monthly-church-tabs" role="tablist" aria-label="Church locations">
    {locations.map(location=>{
     const items=groups.flatMap(group=>group.items).filter(item=>item.location_id===location.id);
     const dates=new Set(items.map(item=>item.service_date)).size;
     return <button type="button" role="tab" aria-selected={activeLocation?.id===location.id} className={activeLocation?.id===location.id?"selected":""} key={location.id} onClick={()=>{setActiveLocationId(location.id);onLocationChange?.(location.id);}}>
-     <b>{location.name}</b><span>{items.length} services · {dates} dates</span>
+     <b>{isAdmin?location.name:location.name.replace(/^GMS\s+/i,"")}</b>{isAdmin&&<span>{items.length} services · {dates} dates</span>}
     </button>;
    })}
   </nav>
@@ -220,7 +220,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
       const roles:Role[]=showAssistant?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
       return <article className={`daily-service-card category-${category}`} key={item.id} style={{"--church-band":dailyChurchColor(activeLocation.name)} as React.CSSProperties}>
        <div className="calendar-timeline-time"><span>{shortTime(item.start_time)}</span><span>{shortTime(item.end_time)}</span></div><div className="calendar-timeline-marker" aria-hidden="true"/><div className="calendar-timeline-content"><div className="daily-service-card-heading">
-        <div><b>{item.service_name}</b><em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em></div>
+        <div><b>{item.service_name}</b>{item.service_name.trim().toLowerCase()!==category&&<em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em>}</div>
         {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
        </div>
        <div className={`daily-service-role-grid roles-${roles.length}`}>
