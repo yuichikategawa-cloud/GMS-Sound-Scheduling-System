@@ -71,3 +71,21 @@
   .calendar-timeline-content .daily-service-role { display:grid; grid-template-columns:minmax(0,5.5rem) minmax(0,1fr); align-items:start; gap:var(--space-2); }
 }
 
+
+/* Published servant timeline: one column template per selected church/week. */
+.published-timeline { container-type:inline-size; }
+.published-timeline .calendar-timeline-content { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-2); min-width:0; }
+.published-timeline .daily-service-card-heading { margin:0; min-width:0; }
+.published-timeline .calendar-timeline-content .daily-service-role-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-2); min-width:0; max-width:none; }
+.published-timeline .daily-service-role-grid .daily-service-role { grid-column:auto; min-width:0; }
+@container (min-width:680px) {
+ .published-timeline .calendar-timeline-content { grid-template-columns:minmax(0,1fr) minmax(0,2.6fr); align-items:start; gap:var(--space-3); }
+ .published-timeline.has-assistant .calendar-timeline-content { grid-template-columns:minmax(0,1fr) minmax(0,3.9fr); }
+ .published-timeline .calendar-timeline-content .daily-service-role-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); }
+ .published-timeline.has-assistant .calendar-timeline-content .daily-service-role-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@container (max-width:679px) {
+ .published-timeline .daily-service-role-grid .daily-service-role { display:grid; grid-template-columns:minmax(0,88px) minmax(0,1fr); align-items:start; gap:var(--space-2); }
+}
+:root[data-large-text="true"] .published-timeline .calendar-timeline-content { grid-template-columns:minmax(0,1fr); }
+:root[data-large-text="true"] .published-timeline .calendar-timeline-content .daily-service-role-grid { grid-template-columns:minmax(0,1fr); }
