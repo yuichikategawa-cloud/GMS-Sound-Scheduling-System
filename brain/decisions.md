@@ -254,3 +254,5 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 ## 2026-12-31 — AV-05 scalable bulk preview
 
 - Owner approved grouped expandable summary with content-sized nonwrapping desktop status columns and stacked mobile summaries. Use task-first density, shared semantic tokens and native disclosure; group by date or servant according to entry mode. All generated records and all conflicts must remain inspectable; original save callback and conflict gate unchanged. First implementation uses native details and CSS subgrid; summary metrics and conflict filters from illustrative concept remain follow-ups. Verify CI, large fixtures and computed responsive styles before release.
+
+- AV-05 refinement: actual bulk preview generates one selected status per batch; mixed-status mockup was illustrative only. Keep counts derived from rows, add distinct servant/date totals, bounded expandable complete conflict review and container-aware responsive summary. Prior exact-head five CI workflows passed; new head verification pending. No changes to bulk generation or saving.

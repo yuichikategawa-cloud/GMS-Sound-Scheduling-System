@@ -250,3 +250,11 @@ Deno.test("Availability record hierarchy uses shared semantic tokens", async () 
   assert(styles.includes(".availability-status.prefer_not{color:var(--status-warning-text);background:var(--status-warning-bg)}"), "Prefer not should use semantic warning colors.");
   assert(!styles.includes(".availability-status.unavailable{background:#492727"), "Dark status should inherit semantic danger colors.");
 });
+
+Deno.test("Bulk preview totals and conflict disclosure remain complete", async () => {
+ const workspace=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+ const styles=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+ assert(workspace.includes("new Set(previewRows.map(r=>r.servant_id)).size") && workspace.includes("new Set(previewRows.map(r=>r.service_date)).size"), "Summary counts must derive from actual generated rows.");
+ assert(workspace.includes("Review all {previewConflicts.length} conflicts") && workspace.includes("previewConflicts.map"), "Conflict disclosure must expose all conflicts.");
+ assert(styles.includes("@container(max-width:480px)") && styles.includes("container-type:inline-size"), "Narrow preview panels must adapt independently of viewport width.");
+});
