@@ -10,3 +10,6 @@
 .my-next-role { display:grid; gap:var(--space-1); text-align:right; overflow-wrap:anywhere; }
 .my-next-role strong { color:var(--text-primary); font-size:var(--type-card-title); }
 @media (max-width: 360px) { .my-next-service { grid-template-columns:minmax(0,1fr); } .my-next-role { text-align:left; } }
+
+.my-next-metadata { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); min-width:0; }
+.my-next-metadata .my-next-role { display:inline-flex; align-items:center; padding-inline-start:var(--space-2); border-inline-start:1px solid var(--border-subtle); text-align:start; }
