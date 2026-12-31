@@ -33,8 +33,6 @@ export function MyScheduleSummary({
   const availableMonths = monthKeys.length > 0 ? monthKeys : [currentMonthKey];
   const [activeMonthKey, setActiveMonthKey] = useState(currentMonthKey);
   const [slideDirection, setSlideDirection] = useState<"forward" | "backward">("forward");
-  const [showMonthSwipeIndicator, setShowMonthSwipeIndicator] = useState(false);
-  const indicatorHideTimer = useRef<number | null>(null);
   const activeMonthIndex = Math.max(0, availableMonths.indexOf(activeMonthKey));
   const displayedMonthKey = availableMonths[activeMonthIndex] ?? currentMonthKey;
   const displayedMonthLabel = useMemo(
@@ -62,138 +60,66 @@ export function MyScheduleSummary({
     }
   }, [availableMonths, activeMonthKey, currentMonthKey]);
 
-  useEffect(() => () => {
-    if (indicatorHideTimer.current !== null) window.clearTimeout(indicatorHideTimer.current);
-  }, []);
-
-  const hideMonthSwipeIndicator = () => {
-    if (indicatorHideTimer.current !== null) {
-      window.clearTimeout(indicatorHideTimer.current);
-      indicatorHideTimer.current = null;
-    }
-    setShowMonthSwipeIndicator(false);
-  };
-
-  const moveMonth = (direction: -1 | 1, showSwipeDots = false) => {
+  const moveMonth = (direction: -1 | 1) => {
     const nextMonth = availableMonths[activeMonthIndex + direction];
-    if (!nextMonth) return false;
+    if (!nextMonth) return;
     setSlideDirection(direction > 0 ? "forward" : "backward");
     setActiveMonthKey(nextMonth);
-    if (showSwipeDots) {
-      setShowMonthSwipeIndicator(true);
-      if (indicatorHideTimer.current !== null) window.clearTimeout(indicatorHideTimer.current);
-      indicatorHideTimer.current = window.setTimeout(() => {
-        setShowMonthSwipeIndicator(false);
-        indicatorHideTimer.current = null;
-      }, 900);
-    } else {
-      hideMonthSwipeIndicator();
-    }
-    return true;
   };
+  const indicatorStart = Math.max(0, Math.min(activeMonthIndex - 2, availableMonths.length - 5));
+  const indicatorMonths = availableMonths.slice(indicatorStart, indicatorStart + 5);
 
   return <section className="my-schedule-summary">
   <div
     className="my-days-card"
-    onTouchStart={event => {
-      const touch = event.changedTouches[0];
-      swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
-    }}
-    onTouchMove={event => {
-      const start = swipeStart.current;
-      const touch = event.touches[0];
-      if (!start || !touch) return;
-      const deltaY = Math.abs(start.y - touch.clientY);
-      const deltaX = Math.abs(start.x - touch.clientX);
-      if (deltaY > 14 && deltaY > deltaX * 1.2 && availableMonths.length > 1) {
-        if (indicatorHideTimer.current !== null) {
-          window.clearTimeout(indicatorHideTimer.current);
-          indicatorHideTimer.current = null;
-        }
-        setShowMonthSwipeIndicator(true);
-      }
-    }}
     onKeyDown={event => {
-      if (event.key === "ArrowUp") {
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
-        if (!moveMonth(1)) hideMonthSwipeIndicator();
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault();
-        if (!moveMonth(-1)) hideMonthSwipeIndicator();
+        moveMonth(event.key === "ArrowDown" ? 1 : -1);
       }
     }}
     tabIndex={0}
-    onTouchEnd={event => {
-      const touch = event.changedTouches[0];
-      const start = swipeStart.current;
-      swipeStart.current = null;
-      if (!start || !touch) {
-        hideMonthSwipeIndicator();
-        return;
-      }
-      const deltaY = start.y - touch.clientY;
-      const deltaX = start.x - touch.clientX;
-      if (Math.abs(deltaY) < 45 || Math.abs(deltaY) < Math.abs(deltaX) * 1.2) {
-        hideMonthSwipeIndicator();
-        return;
-      }
-      if (!moveMonth(deltaY > 0 ? 1 : -1, true)) hideMonthSwipeIndicator();
-    }}
-    onTouchCancel={() => {
-      swipeStart.current = null;
-      hideMonthSwipeIndicator();
-    }}
     role="group"
     aria-roledescription="carousel"
     aria-label={`Upcoming serving days for ${displayedMonthLabel}. Swipe up for the next month or down for the previous month.`}
   >
     <div className="my-days-card-heading">
-      <span className="my-schedule-label">UPCOMING SERVING DAYS</span>
-      {availableMonths.length > 1 && (
-        <div className="my-days-desktop-controls" role="group" aria-label="Browse months">
-          <span>BROWSE MONTHS</span>
-          <button
-            type="button"
-            aria-label="Next month"
-            title="Next month"
-            disabled={activeMonthIndex >= availableMonths.length - 1}
-            onClick={() => moveMonth(1)}
-          >
-            <ChevronUp size={15} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Previous month"
-            title="Previous month"
-            disabled={activeMonthIndex === 0}
-            onClick={() => moveMonth(-1)}
-          >
-            <ChevronDown size={15} aria-hidden="true" />
-          </button>
+      <CalendarDays size={16} aria-hidden="true" />
+      <span className="my-schedule-label">Upcoming serving days</span>
+    </div>
+    <div className="my-days-carousel-body">
+      <div className="my-days-slide-stage">
+        <div key={displayedMonthKey} className={`my-days-slide my-days-slide-${slideDirection}`}>
+          <div className="my-days-metric"><strong className="type-heading" aria-live="polite"><NumberFlow value={servingDaysCount} locales="en-US" /></strong><span>days</span></div>
+          <small aria-live="polite">{displayedMonthLabel}</small>
         </div>
-      )}
-    </div>
-    {availableMonths.length > 1 && (
-      <div
-        className={`my-days-swipe-indicator${showMonthSwipeIndicator ? " visible" : ""}`}
-        aria-hidden="true"
-      >
-        {availableMonths.map((monthKey, index) => (
-          <span
-            key={monthKey}
-            className={`my-days-swipe-dot${index === activeMonthIndex ? " active" : ""}`}
-          />
-        ))}
       </div>
-    )}
-    <div className="my-days-slide-stage">
-      <div key={displayedMonthKey} className={`my-days-slide my-days-slide-${slideDirection}`}>
-        <strong className="type-heading" aria-live="polite">
-          <NumberFlow value={servingDaysCount} locales="en-US" />
-        </strong>
-        <small>Unique upcoming serving days in {displayedMonthLabel}</small>
-      </div>
+      {availableMonths.length > 1 && <div className="my-days-navigation"
+        onTouchStart={event => {
+          const touch = event.changedTouches[0];
+          swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+        }}
+        onTouchEnd={event => {
+          const touch = event.changedTouches[0];
+          const start = swipeStart.current;
+          swipeStart.current = null;
+          if (!start || !touch) return;
+          const deltaY = start.y - touch.clientY;
+          const deltaX = start.x - touch.clientX;
+          if (Math.abs(deltaY) < 45 || Math.abs(deltaY) < Math.abs(deltaX) * 1.2) return;
+          moveMonth(deltaY > 0 ? 1 : -1);
+        }}
+        onTouchCancel={() => { swipeStart.current = null; }}>
+        <div className="my-days-position" aria-hidden="true">
+          {indicatorMonths.map(monthKey => <span key={monthKey} className={`my-days-position-dot${monthKey === displayedMonthKey ? " active" : ""}`} />)}
+        </div>
+        <div className="my-days-month-controls" role="group" aria-label="Browse months">
+          <button type="button" aria-label="Previous month" title="Previous month" disabled={activeMonthIndex === 0} onClick={() => moveMonth(-1)}><ChevronUp size={16} aria-hidden="true" /></button>
+          <button type="button" aria-label="Next month" title="Next month" disabled={activeMonthIndex >= availableMonths.length - 1} onClick={() => moveMonth(1)}><ChevronDown size={16} aria-hidden="true" /></button>
+        </div>
+      </div>}
     </div>
+    <small className="my-days-description">Unique upcoming serving dates</small>
   </div>
   <div className="my-next-card" style={first?{"--church-band":dailyChurchColor(first.location_name)} as React.CSSProperties:undefined}><div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
    {first?<><div className="my-next-date type-heading">{fmtDate(first.service_date)}</div>{[...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=><div className="my-next-day-group" key={location.id}><b className="church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}>{location.name}</b>{upcoming.filter(item=>item.location_id===location.id).map(item=>{const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}><b>{item.service_name}</b><span>{shortTime(item.start_time)}–{shortTime(item.end_time)} · Your role: <strong>{role??"Assigned"}</strong></span></div>;})}</div>)}</>:<p className="my-next-empty">No upcoming published assignment.</p>}

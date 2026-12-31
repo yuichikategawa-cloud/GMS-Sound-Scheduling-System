@@ -1,128 +1,28 @@
-/* Month browsing: clear controls on desktop, native vertical swipe on touch devices. */
-.my-days-card { position: relative; touch-action: pan-x; }
-.my-days-card-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.my-days-slide-stage {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-width: 0;
-  padding-right: var(--space-6);
-  overflow: hidden;
-}
-.my-days-slide {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-items: center;
-  column-gap: var(--space-3);
-  width: 100%;
-  min-width: 0;
-}
-.my-days-slide strong {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  margin: 0;
-}
-.my-days-slide small {
-  grid-column: 2;
-  grid-row: 1;
-  display: block;
-  width: 100%;
-  min-width: 0;
-  color: var(--text-secondary);
-  font-size: var(--type-body-small);
-  line-height: 1.5;
-  overflow-wrap: break-word;
-}
-.my-days-swipe-indicator {
-  position: absolute;
-  top: 50%;
-  right: var(--space-3);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-50%);
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard), visibility 0s linear var(--motion-duration-fast);
-}
-.my-days-swipe-indicator.visible {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard), visibility 0s;
-}
-.my-days-swipe-dot {
-  width: var(--space-1);
-  height: var(--space-1);
-  flex: 0 0 var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--text-secondary);
-  opacity: .55;
-}
-.my-days-swipe-dot.active { background: var(--accent-primary); opacity: 1; }
-.my-days-slide-forward { animation: my-days-slide-up-in var(--motion-duration-panel) var(--motion-ease-standard) both; }
-.my-days-slide-backward { animation: my-days-slide-down-in var(--motion-duration-panel) var(--motion-ease-standard) both; }
-@keyframes my-days-slide-up-in {
-  from { opacity: 0; transform: translate3d(0, var(--space-3), 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes my-days-slide-down-in {
-  from { opacity: 0; transform: translate3d(0, calc(-1 * var(--space-3)), 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-.my-days-desktop-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 0 0 auto;
-}
-.my-days-desktop-controls > span {
-  margin-right: var(--space-1);
-  color: var(--text-secondary);
-  font-size: var(--type-micro);
-  font-weight: 700;
-  letter-spacing: .04em;
-  white-space: nowrap;
-}
-.my-days-desktop-controls button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), color var(--motion-duration-fast) var(--motion-ease-standard);
-}
-.my-days-desktop-controls button:hover:not(:disabled) {
-  border-color: var(--focus-border);
-  background: var(--accent-soft);
-  color: var(--accent-primary);
-}
-.my-days-desktop-controls button:focus-visible {
-  outline: var(--focus-outline-width) solid var(--focus-border);
-  outline-offset: var(--space-1);
-}
-.my-days-desktop-controls button:disabled { opacity: .35; cursor: not-allowed; }
-@media (max-width: 760px) {
-  .my-days-slide-stage { padding-right: var(--space-6); }
-  .my-days-slide small { font-size: var(--type-body); }
-  .my-days-desktop-controls { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .my-days-swipe-indicator,
-  .my-days-desktop-controls button { transition: none; }
-  .my-days-slide-forward,
-  .my-days-slide-backward { animation: none; }
+/* SS-01: compact visible capsule, full-size controls, bounded month position. */
+.my-days-card { position: relative; touch-action: auto; }
+.my-days-card-heading { display:flex; align-items:center; gap:var(--space-2); min-width:0; color:var(--text-secondary); }
+.my-days-card-heading svg { flex-shrink:0; }
+.my-days-carousel-body { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); min-width:0; }
+.my-days-slide-stage { flex:1; min-width:0; overflow:hidden; }
+.my-days-slide { display:grid; gap:var(--space-2); min-width:0; }
+.my-days-metric { display:flex; align-items:baseline; gap:var(--space-2); }
+.my-days-metric span,.my-days-description { color:var(--text-secondary); font-size:var(--type-body-small); }
+.my-days-slide small { color:var(--text-primary); font-size:var(--type-section-title); font-weight:600; overflow-wrap:break-word; }
+.my-days-navigation { display:flex; align-items:center; gap:var(--space-2); flex:none; touch-action:pan-x; }
+.my-days-position { display:flex; flex-direction:column; align-items:center; gap:var(--space-1); }
+.my-days-position-dot { width:3px; height:3px; border-radius:var(--radius-pill); background:var(--text-secondary); opacity:.55; transition:height var(--motion-duration-fast) var(--motion-ease-standard),background-color var(--motion-duration-fast) var(--motion-ease-standard); }
+.my-days-position-dot.active { height:12px; background:var(--accent-primary); opacity:1; }
+.my-days-month-controls { position:relative; isolation:isolate; display:grid; grid-template-rows:44px 44px; width:44px; }
+.my-days-month-controls::before { content:""; position:absolute; z-index:-1; inset:6px; border-radius:var(--radius-pill); background:var(--surface-muted); pointer-events:none; }
+.my-days-month-controls button { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-pill); background:transparent; color:var(--text-secondary); cursor:pointer; transition:background-color var(--motion-duration-fast) var(--motion-ease-standard),color var(--motion-duration-fast) var(--motion-ease-standard); }
+.my-days-month-controls button:hover:not(:disabled),.my-days-month-controls button:active:not(:disabled) { background:var(--accent-soft); color:var(--accent-primary); }
+.my-days-month-controls button:focus-visible,.my-days-card:focus-visible { outline:var(--focus-outline-width) solid var(--focus-border); outline-offset:var(--space-1); }
+.my-days-month-controls button:disabled { opacity:.35; cursor:not-allowed; }
+.my-days-slide-forward { animation:my-days-slide-up-in var(--motion-duration-panel) var(--motion-ease-standard) both; }
+.my-days-slide-backward { animation:my-days-slide-down-in var(--motion-duration-panel) var(--motion-ease-standard) both; }
+@keyframes my-days-slide-up-in { from { opacity:0; transform:translate3d(0,var(--space-3),0); } to { opacity:1; transform:translate3d(0,0,0); } }
+@keyframes my-days-slide-down-in { from { opacity:0; transform:translate3d(0,calc(-1 * var(--space-3)),0); } to { opacity:1; transform:translate3d(0,0,0); } }
+@media(prefers-reduced-motion: reduce) {
+ .my-days-position-dot,.my-days-month-controls button { transition:none; }
+ .my-days-slide-forward,.my-days-slide-backward { animation: none; }
 }

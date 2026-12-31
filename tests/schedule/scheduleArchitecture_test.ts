@@ -465,27 +465,22 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
     "The personal schedule summary must remain a bounded component.");
   assert(display.includes("getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate)") &&
     display.includes("countUpcomingUniqueServingDaysForMonth(") &&
-    display.includes("onTouchStart=") && display.includes("onTouchMove=") && display.includes("onTouchEnd=") &&
+    display.includes("onTouchStart=") && display.includes("onTouchEnd=") &&
     display.includes("const deltaY = start.y - touch.clientY") &&
     display.includes("Math.abs(deltaY) < Math.abs(deltaX) * 1.2") &&
-    display.includes("moveMonth(deltaY > 0 ? 1 : -1, true)") &&
+    display.includes("moveMonth(deltaY > 0 ? 1 : -1)") &&
     display.includes("Swipe up for the next month or down for the previous month.") &&
     display.includes("my-days-slide-stage"),
     "The personal summary must use a vertical, direction-aware touch gesture to navigate month slides.");
 
-  assert(summary.includes("my-days-swipe-indicator") && summary.includes("showMonthSwipeIndicator") &&
-    summary.includes("window.clearTimeout(indicatorHideTimer.current)") && summary.includes("window.setTimeout(() =>") &&
-    summary.includes("}, 900);") && summary.includes('event.key === "ArrowUp"') &&
-    summary.includes('event.key === "ArrowDown"') && summary.includes("tabIndex={0}") &&
-    summary.includes('aria-hidden="true"'),
-    "Transient stack dots and keyboard navigation must remain accessible and automatically hide after interaction.");
-
-  assert(summary.includes('className="my-days-desktop-controls"') &&
+  assert(summary.includes("my-days-position") && summary.includes("indicatorStart + 5") &&
+    summary.includes('event.key === "ArrowDown" ? 1 : -1') && summary.includes("tabIndex={0}"),
+    "Month position must be bounded and keyboard direction chronological.");
+  assert(summary.includes('className="my-days-month-controls"') &&
     summary.includes('role="group" aria-label="Browse months"') &&
-    summary.includes('aria-label="Next month"') && summary.includes('aria-label="Previous month"') &&
-    summary.includes("disabled={activeMonthIndex >= availableMonths.length - 1}") &&
-    summary.includes("disabled={activeMonthIndex === 0}"),
-    "Desktop navigation must expose accessible next/previous controls and disable both range boundaries.");
+    summary.includes('aria-label="Previous month" title="Previous month" disabled={activeMonthIndex === 0} onClick={() => moveMonth(-1)}><ChevronUp size={16}') &&
+    summary.includes('aria-label="Next month" title="Next month" disabled={activeMonthIndex >= availableMonths.length - 1} onClick={() => moveMonth(1)}><ChevronDown size={16}'),
+    "Visible controls must use chronological direction and disable range boundaries.");
 
   assert(summary.includes('className="my-next-card"') && summary.includes("Your role:") &&
     summary.includes("shortTime(item.start_time)") && summary.includes("shortTime(item.end_time)") &&
@@ -495,12 +490,12 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
 
   assert(mobileStyles.includes(".my-days-card {") &&
     mobileStyles.includes("font-size: var(--type-schedule-metric-prominent)") &&
-    carouselStyles.includes("touch-action: pan-x;") &&
-    carouselStyles.includes("grid-template-columns: auto minmax(0, 1fr);") &&
-    carouselStyles.includes("overflow-wrap: break-word;") &&
-    carouselStyles.includes("padding-right: var(--space-6);") &&
+    carouselStyles.includes("touch-action:pan-x;") && carouselStyles.includes("touch-action: auto;") &&
+    carouselStyles.includes("grid-template-rows:44px 44px") && carouselStyles.includes("inset:6px") &&
+    carouselStyles.includes("width:3px; height:3px") && carouselStyles.includes("height:12px") &&
+    carouselStyles.includes("overflow-wrap:break-word;") &&
     tokens.includes("--type-schedule-metric-prominent: 28px") && tokens.includes("--space-6: 24px"),
-    "The mobile summary must retain its tokenized 28px metric and 24px text-clearance gutter so the right-side indicator cannot cover the label.");
+    "The summary must retain its 28px metric, compact capsule, 44px controls and nonoverlapping bounded position indicator.");
 
   assert(carouselStyles.includes("var(--motion-duration-panel)") &&
     carouselStyles.includes("var(--motion-ease-standard)") &&
