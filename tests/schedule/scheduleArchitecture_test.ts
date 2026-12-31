@@ -527,3 +527,30 @@ Deno.test("Upcoming assignment metadata preserves role and request actions", asy
   assert(upcoming.includes('onRequest(s,"swap")') && upcoming.includes('onRequest(s,"replacement")') && upcoming.includes('disabled={!requestWindowOpen(s)}'),
     "Request callbacks and cutoff enforcement must remain intact.");
 });
+
+
+Deno.test("Published calendar retains consistent week labels and accessible navigation", async () => {
+  const [workspace, controls, display, header] = await Promise.all([
+    Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    Deno.readTextFile("src/app/components/AppHeader.tsx"),
+  ]);
+  assert(workspace.includes("<b>{weekRange(section.key).days}</b><small>{weekRange(section.key).months}</small>") &&
+    workspace.includes("aria-label={weekRange(section.key).label}") &&
+    workspace.includes("aria-pressed={section.key===selectedWeek?.key}"),
+    "All week choices must share date and month anatomy with full accessible labels.");
+  assert(workspace.includes('aria-label="Previous month"') && workspace.includes('aria-label="Next month"') &&
+    workspace.includes("Filter schedule, filters active") && workspace.includes("hidden={!publishedFilterOpen}"),
+    "Calendar navigation and filter disclosure must remain accessible.");
+  assert(controls.includes("grid-template-columns:44px minmax(0,1fr) 44px") &&
+    controls.includes("var(--motion-duration-fast)") && controls.includes("var(--motion-ease-standard)") &&
+    controls.includes("prefers-reduced-motion:no-preference"),
+    "Month controls must retain balanced alignment and shared motion preferences.");
+  assert(display.includes("published-church-overview") && display.includes("preferredLocationId||activeLocationId") &&
+    display.includes("{isAdmin&&<span>{items.length} services"),
+    "Servant church navigation must retain selection and reserve tab counts for admins.");
+  assert(header.includes('schedule: "Schedule"') && !header.includes("GMS • SOUND SERVING") &&
+    header.includes('aria-label="Display preferences"'),
+    "Shared header must remain concise without removing display preferences.");
+});
