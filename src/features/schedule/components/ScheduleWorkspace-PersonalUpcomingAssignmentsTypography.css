@@ -31,16 +31,16 @@
 }
 
 /* Compact heading with an accessible, in-flow policy disclosure. */
-.my-upcoming-panel-head { flex-wrap:wrap; align-items:flex-start; }
-.my-upcoming-heading-copy { flex:1 1 0; min-width:0; }
-.my-upcoming-policy { flex:0 0 44px; min-width:0; }
-.my-upcoming-policy[open] { flex:1 0 100%; display:grid; justify-items:end; gap:var(--space-2); }
+.my-upcoming-panel-head { position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:0; align-items:start; }
+.my-upcoming-heading-copy { min-width:0; padding-inline-end:56px; min-height:44px; }
+.my-upcoming-policy { min-width:0; }
+.my-upcoming-policy[open] { margin-block-start:var(--space-3); }
 .my-upcoming-policy[open] .my-upcoming-policy-copy { width:100%; box-sizing:border-box; }
-.my-upcoming-policy > summary { display:grid; place-items:center; list-style:none; width:44px; height:44px; flex:none; cursor:pointer; color:var(--text-secondary); border-radius:var(--radius-control); }
+.my-upcoming-policy > summary { position:absolute; inset-block-start:0; inset-inline-end:0; display:grid; place-items:center; list-style:none; width:44px; height:44px; cursor:pointer; color:var(--text-secondary); border-radius:var(--radius-control); }
 .my-upcoming-policy > summary::-webkit-details-marker { display:none; }
 .my-upcoming-policy > summary:focus-visible { outline:2px solid var(--focus-border); outline-offset:2px; }
 .my-upcoming-policy[open] > summary { background:var(--surface-muted); color:var(--text-primary); }
-.my-upcoming-policy-copy { flex:1 0 100%; min-width:0; padding:var(--space-3); border:1px solid var(--border-subtle); border-radius:var(--radius-control); background:var(--surface-muted); color:var(--text-primary); font-size:var(--type-body-small); line-height:1.5; }
+.my-upcoming-policy-copy { min-width:0; padding:var(--space-3); border:1px solid var(--border-subtle); border-radius:var(--radius-control); background:var(--surface-muted); color:var(--text-primary); font-size:var(--type-body-small); line-height:1.5; }
 .my-upcoming-policy-copy p { margin:var(--space-1) 0 0; }
 
 .my-upcoming-metadata { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); }
