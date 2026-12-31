@@ -1,5 +1,6 @@
 import "./AppHeader.css";
 import {
+  Accessibility,
   Moon,
   RefreshCw,
   ShieldCheck,
@@ -15,6 +16,7 @@ type AppHeaderProps = {
   theme: "light" | "dark";
   onInstallApp: () => void;
   onToggleTheme: () => void;
+  onOpenAccessibility: () => void;
   onRefresh: () => void;
 };
 
@@ -36,6 +38,7 @@ export default function AppHeader({
   theme,
   onInstallApp,
   onToggleTheme,
+  onOpenAccessibility,
   onRefresh
 }: AppHeaderProps) {
   return (
@@ -53,6 +56,7 @@ export default function AppHeader({
             <Smartphone size={15} /> Install app
           </button>
         )}
+        <button className="icon-btn" onClick={onOpenAccessibility} aria-label="Accessibility settings" title="Accessibility settings"><Accessibility size={20}/></button>
         <button
           className="icon-btn theme-toggle"
           onClick={onToggleTheme}

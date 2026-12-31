@@ -1,3 +1,4 @@
+import AccessibilitySettings from "./app/components/AccessibilitySettings";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import "./App.css";
@@ -157,6 +158,7 @@ export default function App() {
     try { return window.localStorage.getItem("gms-sound-theme")==="dark"?"dark":"light"; }
     catch { return "light"; }
   });
+  const [accessibilityOpen,setAccessibilityOpen] = useState(false);
   const [modal,setModal] = useState<"schedule"|"person"|null>(null);
   const [editing,setEditing] = useState<ScheduleView|null>(null);
   const [authMode,setAuthMode] = useState<AuthMode>("login");
@@ -699,6 +701,7 @@ export default function App() {
       theme={theme}
       onInstallApp={installGmsApp}
       onToggleTheme={toggleTheme}
+      onOpenAccessibility={()=>setAccessibilityOpen(true)}
       onRefresh={loadData}
     />}
       mobileNavigation={<MobileNavigation
@@ -712,11 +715,13 @@ export default function App() {
       onToggleMenu={() => setMobileNav(value => !value)}
       onCloseMenu={() => setMobileNav(false)}
       onToggleTheme={toggleTheme}
+      onOpenAccessibility={()=>setAccessibilityOpen(true)}
       onInstallApp={() => { void installGmsApp(); }}
       onSignOut={signOut}
     />}
       overlays={
         <>
+          <AccessibilitySettings open={accessibilityOpen} onClose={()=>setAccessibilityOpen(false)} />
           {actionDialog&&<ActionDialog dialog={actionDialog} inputValue={actionDialogInput} onInputChange={setActionDialogInput} onClose={closeActionDialog}/> }
           <Suspense fallback={<div className="dialog-loading"><GmsLoader label="Loading dialog…"/></div>}>
     {modal==="schedule"&&<ScheduleModal locations={locations} servants={servants.filter(s=>s.active)} availability={availability} preferences={servingPreferences} schedules={schedules} editing={editing} onClose={()=>{setScheduleError("");setModal(null);setEditing(null);}} onSave={scheduleActions.saveSchedule} onSwapAssignments={scheduleActions.swapSameDayAssignments} error={scheduleError}/>}

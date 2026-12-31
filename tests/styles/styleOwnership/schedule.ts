@@ -767,7 +767,7 @@ Deno.test("Personal schedule summary shell and My Next panel presentation have d
   assert(!workspaceCss.includes("/* Personal Schedule summary:"), "The extracted personal summary foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card') && summaryThemeCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal Schedule dark-theme surfaces must remain in their dedicated theme owner.");
   assert(displayComponent.includes('className="my-schedule-summary"') && displayComponent.includes('className="my-days-card"') && displayComponent.includes('className="my-next-card"'), "Schedule display components must continue to render the personal summary structure.");
-  assert(displayComponent.includes('className="my-next-date type-heading"') && displayComponent.includes('className="type-heading"'), "Schedule summary display headings must use the shared heading utility.");
+  assert(displayComponent.includes('className="my-next-date-copy"><b className="type-heading"') && displayComponent.includes('className="type-heading"'), "Schedule summary display headings must use the shared heading utility.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const panelStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyNextPanel.css";');
