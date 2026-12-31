@@ -516,7 +516,7 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
 
 Deno.test("Upcoming assignments keeps policy available without a persistent explanatory paragraph", async () => {
  const source = await Deno.readTextFile("src/features/schedule/components/ScheduleDisplayComponents.tsx");
- if (!source.includes("<h3>Upcoming assignments</h3>") || !source.includes('<details className="my-upcoming-policy">') || !source.includes('aria-label="Assignment information"') || !source.includes("Assignments auto-confirm one calendar day before service.") || !source.includes("Swap and replacement requests close three days before service at 11:59 PM WIB.") || !source.includes("Request window closed · Deadline:")) throw new Error("Upcoming assignment heading, accessible policy disclosure and cutoff information must be preserved.");
+ if (!source.includes("<h3>Upcoming assignments</h3>") || !source.includes('<details className="my-upcoming-policy">') || !source.includes('aria-label="Assignment information"') || !source.includes("Assignments are automatically confirmed one calendar day before service.") || !source.includes("Swap and replacement requests close three days before service at 11:59 PM WIB.") || !source.includes("Request window closed · Deadline:")) throw new Error("Upcoming assignment heading, accessible policy disclosure and cutoff information must be preserved.");
 });
 
 Deno.test("Upcoming assignment metadata preserves role and request actions", async () => {
