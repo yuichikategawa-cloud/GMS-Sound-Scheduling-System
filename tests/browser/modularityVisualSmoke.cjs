@@ -112,7 +112,7 @@ try {
           const tile=node.querySelector(".calendar-date-tile strong");
           const time=card.querySelector(".calendar-timeline-time");
           const content=card.querySelector(".calendar-timeline-content");
-          return {overflow:node.scrollWidth>node.clientWidth+1,cardOverflow:card.scrollWidth>card.clientWidth+1,background:getComputedStyle(card).backgroundColor,tile:getComputedStyle(tile).fontSize,ordered:time.getBoundingClientRect().right<=content.getBoundingClientRect().left};
+          return {overflow:node.scrollWidth>node.clientWidth+1,cardOverflow:card.scrollWidth>card.clientWidth+1,background:getComputedStyle(card).backgroundColor,tile:getComputedStyle(tile).fontSize,ordered:matchMedia('(max-width:600px)').matches ? time.getBoundingClientRect().bottom<=content.getBoundingClientRect().top && Math.abs(time.getBoundingClientRect().left-content.getBoundingClientRect().left)<=1 : time.getBoundingClientRect().right<=content.getBoundingClientRect().left};
         });
         const prefix="timeline "+theme+" "+viewport.name+" large="+large;
         if(result.overflow||result.cardOverflow) failures.push(prefix+": horizontal overflow");
