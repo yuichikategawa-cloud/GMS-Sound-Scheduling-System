@@ -22,7 +22,7 @@
 .my-days-slide-backward { animation:my-days-slide-down-in var(--motion-duration-panel) var(--motion-ease-standard) both; }
 @keyframes my-days-slide-up-in { from { opacity:0; transform:translate3d(0,var(--space-3),0); } to { opacity:1; transform:translate3d(0,0,0); } }
 @keyframes my-days-slide-down-in { from { opacity:0; transform:translate3d(0,calc(-1 * var(--space-3)),0); } to { opacity:1; transform:translate3d(0,0,0); } }
-@media(prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
  .my-days-position-dot,.my-days-month-controls button { transition:none; }
  .my-days-slide-forward,.my-days-slide-backward { animation: none; }
 }
