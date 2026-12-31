@@ -6,3 +6,7 @@
   .daily-service-role{padding:10px!important;gap:5px}
   .daily-service-role>b{font-size:var(--type-role-title-compact);line-height:1.4}
 }
+
+/* Shared role icon vocabulary for calendar and personal schedule. */
+.serving-role-label { display:inline-flex; align-items:center; gap:var(--space-1); max-width:100%; flex-wrap:wrap; }
+.serving-role-icon { flex:none; color:var(--text-secondary); }
