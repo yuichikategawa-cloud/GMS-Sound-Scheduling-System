@@ -209,7 +209,7 @@ Deno.test("Weekly and monthly calendar periods group services by church without 
 
 Deno.test("Service setup uses the requested church-building icon and concise description", async () => {
   const workspace = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url));
-  assert(workspace.includes("function ChurchServiceIcon(") && workspace.includes("<ChurchServiceIcon size={20}/> Service setup"),
+  assert(workspace.includes('import ChapelIcon from "../../../shared/components/ChapelIcon";') && workspace.includes("<ChapelIcon size={20}/> Service setup"),
     "Service setup must use the recognizable church-building icon from the approved reference.");
   assert(!workspace.includes("This workspace is separate from servant assignment planning."),
     "The redundant underlined explanatory sentence must be removed.");
