@@ -1448,17 +1448,17 @@ Deno.test("Schedule daily subtitle dark theme retains only its final text color 
 
 Deno.test("Special service cards use one canonical light and dark category palette", async () => {
   const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  const lightRuleCount = workspaceCss.match(/^\.daily-service-card\.category-special\{/gm)?.length ?? 0;
-  const darkRuleCount = workspaceCss.match(/:root\[data-theme="dark"\] \.daily-service-card\.category-special\{/g)?.length ?? 0;
+  const lightRuleCount = workspaceCss.match(/^\.daily-service-card\.category-special:not\(:has\(> \.calendar-timeline-time\)\)\{/gm)?.length ?? 0;
+  const darkRuleCount = workspaceCss.match(/:root\[data-theme="dark"\] \.daily-service-card\.category-special:not\(:has\(> \.calendar-timeline-time\)\)\{/g)?.length ?? 0;
 
   assert(lightRuleCount === 1, "Special service cards must have one canonical light-theme category palette.");
   assert(
-    workspaceCss.includes(".daily-service-card.category-special{background:#fff4d8!important;border:1px solid #e5c77e!important;border-left:5px solid #c18a24!important;}"),
+    workspaceCss.includes(".daily-service-card.category-special:not(:has(> .calendar-timeline-time)){background:#fff4d8!important;border:1px solid #e5c77e!important;border-left:5px solid #c18a24!important;}"),
     "The canonical light special-service card palette must remain unchanged.",
   );
   assert(darkRuleCount === 1, "Special service cards must have one canonical dark-theme category palette.");
   assert(
-    workspaceCss.includes(':root[data-theme="dark"] .daily-service-card.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}'),
+    workspaceCss.includes(':root[data-theme="dark"] .daily-service-card.category-special:not(:has(> .calendar-timeline-time)){background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}'),
     "The canonical dark special-service card palette must remain unchanged.",
   );
   assert(
