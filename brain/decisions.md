@@ -243,3 +243,9 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 
 - Owner approved default Preview isolation to Staging and explicitly declined a replacement deployment. Vercel accepted Preview-only Staging URL, active legacy anon key and develop AI Worker URL. VAPID remains unresolved; existing deployments retain their original configuration. Do not mutate data using the old Preview. Production settings and database records remain untouched.
 - Future Preview builds must reject a non-Staging database destination; build guard and verification remain pending. AV-04 first pass uses shared record spacing, typography and semantic status colors; preserve existing row structure and action callbacks. Visual example is illustrative; browser verification remains pending.
+
+
+## 2026-12-31 — Owner-approved destructive action standard
+
+- Across GMS, inline delete/remove/decline actions use restrained semantic danger text or icons, transparent default background and subtle danger tint on hover. Reversible archive and cancel remain neutral; solid danger is reserved for final irreversible confirmation. Use shared theme tokens, minimum 44px targets, visible keyboard focus, shared fast 140ms transitions and reduced-motion support. Preserve permissions, callbacks and existing confirmation semantics.
+- AV-04 applies the standard to the shared Availability delete class; retains existing mobile full-width labeled action until layout verification. No new deployment, merge or database change. Broader cross-feature audit and computed browser QA pending.

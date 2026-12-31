@@ -177,11 +177,15 @@ Deno.test("All Availability delete actions use the consistent red danger treatme
   ]);
   assert((workspace.match(/availability-delete-button/g) ?? []).length >= 3,
     "Date-specific records, recurring restrictions and serving preferences must all use the shared delete action class.");
-  assert(styles.includes(".availability-workspace .availability-delete-button{") &&
-    styles.includes("background:#b42318!important;") &&
-    styles.includes(":root[data-theme=\"dark\"] .availability-workspace .availability-delete-button{") &&
-    styles.includes("background:#982d3d!important;"),
-    "Delete actions must be red and maintain sufficient contrast in both themes.");
+  const rule = styles.match(/\.availability-workspace \.availability-delete-button\{([^}]+)\}/g)?.find(rule => rule.includes("display:inline-flex"));
+  assert(rule?.includes("background:transparent!important;") &&
+    rule.includes("color:var(--status-danger-text)!important;") &&
+    rule.includes("min-width:44px;") && rule.includes("min-height:44px;"),
+    "Inline delete actions must use restrained semantic danger and accessible targets.");
+  assert(styles.includes("background:var(--status-danger-bg)!important;") &&
+    styles.includes(".availability-delete-button:focus-visible") &&
+    styles.includes(".availability-delete-button{transition:none}"),
+    "Delete actions must provide semantic hover, keyboard focus and reduced-motion support.");
 });
 
 
