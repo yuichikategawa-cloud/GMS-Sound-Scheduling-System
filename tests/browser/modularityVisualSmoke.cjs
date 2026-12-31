@@ -96,6 +96,33 @@ try {
     for (const theme of themes) {
       const html = '<!doctype html><html lang="en" data-theme="' + theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GMS modularity visual QA fixture</title><style>' + styles + '\n.visual-screen{display:none}.visual-screen[data-active="true"]{display:block}body{margin:0;font-family:Inter,system-ui,sans-serif}</style></head><body>' + markup + '</body></html>';
       await page.setContent(html, { waitUntil: "domcontentloaded" });
+      // Exercise the approved timeline DOM separately, including larger text.
+      await page.locator("body").evaluate(body => {
+        const fixture = document.createElement("section");
+        fixture.id = "timeline-qa";
+        fixture.style.cssText = "position:fixed;inset:0;overflow:auto;padding:12px;background:var(--surface);z-index:9999";
+        fixture.innerHTML = '<div class="monthly-church-date"><h4><span class="calendar-date-tile"><span>JAN</span><strong>10</strong></span><span class="calendar-date-copy"><strong>Sunday, 10 January</strong><span>2 services</span></span></h4><div class="daily-service-cards">' +
+          ["regular","aog"].map((category,i) => '<article class="daily-service-card category-'+category+'"><div class="calendar-timeline-time"><span>09:00</span><span>11:00</span></div><div class="calendar-timeline-marker" aria-hidden="true"></div><div class="calendar-timeline-content"><div class="daily-service-card-heading"><div><b>Sunday service with a long descriptive name</b><em class="service-category-label">'+category+'</em></div><small class="service-ready">2/2 required roles</small></div><div class="daily-service-role-grid roles-2"><div class="daily-service-role"><span class="serving-role-label">FOH</span><b>Long Servant Name For Responsive Verification</b></div><div class="daily-service-role missing"><span class="serving-role-label">Monitor</span><b>Unassigned</b></div></div></div></article>').join("") + '</div></div>';
+        body.append(fixture);
+      });
+      for (const large of [false,true]) {
+        await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
+        const result = await page.locator("#timeline-qa").evaluate(node=>{
+          const card=node.querySelector(".daily-service-card");
+          const tile=node.querySelector(".calendar-date-tile strong");
+          const time=card.querySelector(".calendar-timeline-time");
+          const content=card.querySelector(".calendar-timeline-content");
+          return {overflow:node.scrollWidth>node.clientWidth+1,cardOverflow:card.scrollWidth>card.clientWidth+1,background:getComputedStyle(card).backgroundColor,tile:getComputedStyle(tile).fontSize,ordered:time.getBoundingClientRect().right<=content.getBoundingClientRect().left};
+        });
+        const prefix="timeline "+theme+" "+viewport.name+" large="+large;
+        if(result.overflow||result.cardOverflow) failures.push(prefix+": horizontal overflow");
+        if(result.background!=="rgba(0, 0, 0, 0)") failures.push(prefix+": service row must be flat");
+        if(result.tile!==(large?"36px":"32px")) failures.push(prefix+": date tile must use shared metric token");
+        if(!result.ordered) failures.push(prefix+": time must precede service content");
+        checks++;
+      }
+      await page.locator("html").evaluate(node=>delete node.dataset.largeText);
+      await page.locator("#timeline-qa").evaluate(node=>node.remove());
       for (const screen of screens) {
         await page.locator(".visual-screen").evaluateAll((nodes, active) => {
           for (const node of nodes) node.dataset.active = String(node.dataset.screen === active);
