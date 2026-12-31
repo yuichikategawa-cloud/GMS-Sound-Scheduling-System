@@ -82,15 +82,14 @@ export default function ActionDialog({
             {dialog.summary.services.length > 1 && <p className="action-dialog-summary-footnote">All {dialog.summary.services.length} services will be included in this request.</p>}
           </section>
         )}
-        {dialog.summary && <p className="action-dialog-input-hint">{dialog.summary.explanation}</p>}
         {dialog.inputLabel && (
           <label className="action-dialog-input">
             {dialog.inputLabel}
-            <input
-              autoFocus
-              value={inputValue}
-              onChange={event => onInputChange(event.target.value)}
-            />
+            {dialog.summary && !dialog.requiredText ? (
+              <textarea autoFocus rows={3} value={inputValue} placeholder={dialog.summary.explanation} onChange={event => onInputChange(event.target.value)} />
+            ) : (
+              <input autoFocus value={inputValue} onChange={event => onInputChange(event.target.value)} />
+            )}
           </label>
         )}
         <div className="modal-actions">
