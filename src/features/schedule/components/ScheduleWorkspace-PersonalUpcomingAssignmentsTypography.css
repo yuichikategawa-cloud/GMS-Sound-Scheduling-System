@@ -29,3 +29,14 @@
  .my-upcoming-item { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-3); }
  .my-upcoming-actions .btn { flex:1 1 140px; }
 }
+
+/* Compact heading with an accessible, in-flow policy disclosure. */
+.my-upcoming-panel-head { flex-wrap:wrap; align-items:flex-start; }
+.my-upcoming-heading-copy { flex:1 1 0; min-width:0; }
+.my-upcoming-policy { display:contents; }
+.my-upcoming-policy > summary { display:grid; place-items:center; list-style:none; width:44px; height:44px; flex:none; cursor:pointer; color:var(--text-secondary); border-radius:var(--radius-control); }
+.my-upcoming-policy > summary::-webkit-details-marker { display:none; }
+.my-upcoming-policy > summary:focus-visible { outline:2px solid var(--focus-border); outline-offset:2px; }
+.my-upcoming-policy[open] > summary { background:var(--surface-muted); color:var(--text-primary); }
+.my-upcoming-policy-copy { flex:1 0 100%; min-width:0; padding:var(--space-3); border:1px solid var(--border-subtle); border-radius:var(--radius-control); background:var(--surface-muted); color:var(--text-primary); font-size:var(--type-body-small); line-height:1.5; }
+.my-upcoming-policy-copy p { margin:var(--space-1) 0 0; }

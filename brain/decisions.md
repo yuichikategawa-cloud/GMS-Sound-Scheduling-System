@@ -282,3 +282,5 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - Reconcile source and computed-style typography assertions with approved inclusive scale; preserve all browser matrix, overflow, alignment and ownership checks. Previous visual run produced 24 screenshots but failed old size expectations; fresh verification required.
 
 - SS-03 initial implementation: separate date and service title, Chapel church identity, explicit role emphasis, 44px request actions, wrapping desktop/mobile layout and readable cutoff note. Remove repeated trailing assignment layout overrides from workspace CSS. Preserve request callbacks, cutoff, eligibility and confirmation wording. Visual QA pending.
+
+- Owner approved concise Upcoming assignments heading, count beneath heading and neutral information icon instead of persistent policy paragraph. Implement native collapsed details disclosure, 44px summary, visible focus, in-flow wrapping policy text; retain visible closed-window deadline and all existing rules. No new dependency.
