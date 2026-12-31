@@ -198,6 +198,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
  const [activeLocationId,setActiveLocationId]=useState(locations[0]?.id??"");
  const activeLocation=locations.find(location=>location.id===(preferredLocationId||activeLocationId))??locations[0];
  const churchItems=activeLocation?groups.flatMap(group=>group.items.filter(item=>item.location_id===activeLocation.id).map(item=>({...item,service_date:group.date}))).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time)):[];
+ const churchHasAssistant=churchItems.some(item=>item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id));
  const dateGroups=[...new Map(churchItems.map(item=>[item.service_date,{date:item.service_date,items:churchItems.filter(candidate=>candidate.service_date===item.service_date)}])).values()];
  return <section className={`monthly-church-overview${isAdmin?"":" published-church-overview"}`} aria-label="Monthly schedule grouped by church">
   <nav className="monthly-church-tabs" role="tablist" aria-label="Church locations">
@@ -209,7 +210,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
     </button>;
    })}
   </nav>
-  {activeLocation&&<section className="monthly-church-content" role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
+  {activeLocation&&<section className={`monthly-church-content${isAdmin?"":churchHasAssistant?" published-timeline has-assistant":" published-timeline"}`} role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
    {dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
     <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong>{fmtDate(group.date)}</strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span></h4>
     <div className="daily-service-cards">
@@ -217,15 +218,16 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
       const category=dailyServiceCategory(item.service_name);
       const assistantAssigned=item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id);
       const showAssistant=item.status!=="published"||assistantAssigned;
-      const roles:Role[]=showAssistant?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
+      const roles:Role[]=(isAdmin?showAssistant:churchHasAssistant)?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
       return <article className={`daily-service-card category-${category}`} key={item.id} style={{"--church-band":dailyChurchColor(activeLocation.name)} as React.CSSProperties}>
        <div className="calendar-timeline-time"><span>{shortTime(item.start_time)}</span><span>{shortTime(item.end_time)}</span></div><div className="calendar-timeline-marker" aria-hidden="true"/><div className="calendar-timeline-content"><div className="daily-service-card-heading">
-        <div><b>{item.service_name}</b>{item.service_name.trim().toLowerCase()!==category&&<em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em>}</div>
+        <div><b>{item.service_name}</b>{(isAdmin?item.service_name.trim().toLowerCase()!==category:category==="special"&&!/special/i.test(item.service_name))&&<em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em>}</div>
         {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
        </div>
        <div className={`daily-service-role-grid roles-${roles.length}`}>
         {roles.map(role=>{
          const assignment=item.assignments.find(a=>a.role===role);
+         if(!isAdmin&&role==="Assistant"&&!assistantAssigned)return null;
          const missing=!assignment&&role!=="Assistant";
          const optionalAssistant=role==="Assistant"&&item.status!=="published"&&!assignment;
          return <div className={`daily-service-role ${missing?"missing":optionalAssistant?"optional":""}`} key={role}>
