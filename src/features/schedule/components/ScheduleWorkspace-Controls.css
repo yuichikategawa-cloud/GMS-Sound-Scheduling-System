@@ -43,7 +43,8 @@
 .published-filter[hidden] { display:none; }
 .published-filter-fields { display:grid; grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr)); gap:var(--space-3); }
 .published-filter-fields label { display:flex; flex-direction:column; gap:var(--space-1); min-width:0; font-size:var(--type-label); font-weight:500; color:var(--text-primary); }
-.published-filter-fields input,.published-filter-fields select { box-sizing:border-box; width:100%; min-width:0; min-height:44px; padding:var(--space-2); border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-control); color:var(--text-primary); font:inherit; font-size:var(--type-body); }
+.published-filter-fields input,.published-filter-fields select { box-sizing:border-box; width:100%; min-width:0; min-height:44px; block-size:44px; padding:var(--space-2); border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-control); color:var(--text-primary); font:inherit; font-size:var(--type-body); }
+.published-filter-fields select { appearance:none; -webkit-appearance:none; padding-inline-end:32px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23778090' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; }
 .published-filter-fields input:focus-visible,.published-filter-fields select:focus-visible { outline:2px solid var(--focus-border); outline-offset:2px; }
 .published-filter-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); margin-block-start:var(--space-3); }
 .published-filter-actions span { margin-inline-end:auto; font-size:var(--type-body-small); color:var(--text-secondary); }
