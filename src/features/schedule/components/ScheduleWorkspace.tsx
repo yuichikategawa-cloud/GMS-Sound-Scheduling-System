@@ -237,13 +237,11 @@ export default function ScheduleWorkspace({
       ) : (
         <>
           <section className="published-calendar" aria-label="Published calendar">
-          <div className="published-toolbar"><h2>Published schedules</h2><div className="published-toolbar-actions"><button type="button" className="btn secondary published-icon-action" aria-label="Filter schedule" title="Filter schedule" aria-expanded={publishedFilterOpen} aria-controls="published-filter-fields" onClick={()=>setPublishedFilterOpen(open=>!open)}><Filter size={18} aria-hidden="true"/>{hasPublishedFilters&&<span className="published-filter-indicator" aria-label="Filters active"/>}</button><button type="button" className="btn secondary published-icon-action" aria-label="Export schedule" title="Export schedule" onClick={onExportCsv}><Download size={18} aria-hidden="true"/></button></div></div>
+          <div className="published-toolbar"><h2>Published schedules</h2><div className="published-toolbar-actions"><button type="button" className="btn secondary published-icon-action" aria-label={hasPublishedFilters?"Filter schedule, filters active":"Filter schedule"} title="Filter schedule" aria-expanded={publishedFilterOpen} aria-controls="published-filter-fields" onClick={()=>setPublishedFilterOpen(open=>!open)}><Filter size={18} aria-hidden="true"/>{hasPublishedFilters&&<span className="published-filter-indicator" aria-hidden="true"/>}</button><button type="button" className="btn secondary published-icon-action" aria-label="Export schedule" title="Export schedule" onClick={onExportCsv}><Download size={18} aria-hidden="true"/></button></div></div>
           <div className="published-week-heading">
+            <button type="button" className="btn secondary" aria-label="Previous month" disabled={monthIndex===0} onClick={()=>setSelectedMonthKey(months[monthIndex-1])}><ChevronLeft size={18}/></button>
             <h3>{month && new Date(month+"-01T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"})}</h3>
-            <div className="published-week-arrows">
-              <button type="button" className="btn secondary" aria-label="Previous month" disabled={monthIndex===0} onClick={()=>setSelectedMonthKey(months[monthIndex-1])}><ChevronLeft size={18}/></button>
-              <button type="button" className="btn secondary" aria-label="Next month" disabled={monthIndex>=months.length-1} onClick={()=>setSelectedMonthKey(months[monthIndex+1])}><ChevronRight size={18}/></button>
-            </div>
+            <button type="button" className="btn secondary" aria-label="Next month" disabled={monthIndex>=months.length-1} onClick={()=>setSelectedMonthKey(months[monthIndex+1])}><ChevronRight size={18}/></button>
           </div>
           <div className="published-filter" id="published-filter-fields" hidden={!publishedFilterOpen}>
             <div className="filters">
