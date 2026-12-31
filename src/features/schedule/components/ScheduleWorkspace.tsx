@@ -1,9 +1,9 @@
 import ChapelIcon from "../../../shared/components/ChapelIcon";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { GMS_MOTION_TRANSITION } from "../../../shared/motion";
-import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown } from "lucide-react";
+import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import "./ScheduleWorkspace-Controls.css";
 import "./ScheduleWorkspace-DailyServiceCards.css";
 import "./ScheduleWorkspace-DailyServiceCardCategories.css";
@@ -117,6 +117,15 @@ export default function ScheduleWorkspace({
     myPublishedSchedules, currentJakartaDate, nextMySchedule, myUpcomingSchedules,
     dailyGroups, calendarSections
   } = workspace;
+  const [selectedWeekKey, setSelectedWeekKey] = useState("");
+  const weekIndex = Math.max(0, calendarSections.findIndex(section => section.key === selectedWeekKey));
+  const selectedWeek = calendarSections[weekIndex];
+  const weekRange = (key: string) => {
+    const start = new Date(`${key}T12:00:00Z`);
+    const end = new Date(start); end.setUTCDate(start.getUTCDate() + 6);
+    const format = (date: Date) => date.toLocaleDateString("en-GB", {day:"numeric",month:"short",timeZone:"UTC"});
+    return `${format(start)} – ${format(end)}`;
+  };
   const clearFilters = () => {
     setPersonFilter("");
     setLocationFilter("");
@@ -228,10 +237,21 @@ export default function ScheduleWorkspace({
               </div>
               <button className="clear-btn" onClick={clearFilters}>Clear all filters</button>
             </details>
-            <details className="collapsible-panel">
-              <summary><span><b>{calendarView === "week" ? "Weekly calendar" : "Monthly calendar"} · Daily overview</b><small>{dailyGroups.length} days · summary by church location</small></span><ChevronDown size={20}/></summary>
-              {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview"><MonthlyChurchOverview groups={section.groups} isAdmin={false}/></div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview"><MonthlyChurchOverview groups={section.groups} isAdmin={false}/></div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div>}
-          </details>
+            <section className="published-calendar" aria-label="Published calendar">
+              {calendarSections.length === 0 ? <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div> : calendarView === "week" ? <>
+                <div className="published-week-heading">
+                  <h3>{selectedWeek && new Date(selectedWeek.key+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"})}</h3>
+                  <div className="published-week-arrows">
+                    <button type="button" className="btn secondary" aria-label="Previous week" disabled={weekIndex===0} onClick={()=>setSelectedWeekKey(calendarSections[weekIndex-1].key)}><ChevronLeft size={18}/></button>
+                    <button type="button" className="btn secondary" aria-label="Next week" disabled={weekIndex===calendarSections.length-1} onClick={()=>setSelectedWeekKey(calendarSections[weekIndex+1].key)}><ChevronRight size={18}/></button>
+                  </div>
+                </div>
+                <div className="published-week-selector" role="group" aria-label="Select week">
+                  {calendarSections.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key)}</b><small>{section.groups.reduce((total,group)=>total+group.items.length,0)} services</small></button>)}
+                </div>
+                {selectedWeek && <section className="calendar-period" key={selectedWeek.key}><div className="published-week-heading"><h3>{weekRange(selectedWeek.key)}</h3><span className="subtle" aria-live="polite">{selectedWeek.groups.length} days · {selectedWeek.groups.reduce((total,group)=>total+group.items.length,0)} services</span></div><div className="daily-overview"><MonthlyChurchOverview groups={selectedWeek.groups} isAdmin={false}/></div></section>}
+              </> : calendarSections.map(section=><section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview"><MonthlyChurchOverview groups={section.groups} isAdmin={false}/></div></section>)}
+            </section>
         </>
       )}
     </>
