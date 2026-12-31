@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { GMS_MOTION_TRANSITION } from "../../../shared/motion";
-import { BarChart3, CalendarDays, Users, Plus, Download, Search, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { BarChart3, CalendarDays, Users, Plus, Download, Search, Filter, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import "./ScheduleWorkspace-Controls.css";
 import "./ScheduleWorkspace-DailyServiceCards.css";
 import "./ScheduleWorkspace-DailyServiceCardCategories.css";
@@ -120,6 +120,8 @@ export default function ScheduleWorkspace({
   const [selectedWeekKey, setSelectedWeekKey] = useState("");
   const [selectedMonthKey, setSelectedMonthKey] = useState("");
   const [publishedChurch, setPublishedChurch] = useState("");
+  const [publishedFilterOpen,setPublishedFilterOpen] = useState(false);
+  const hasPublishedFilters = Boolean(personFilter || locationFilter || serviceFilter || fromDate || toDate);
   const publishedWeeks = [...new Set(dailyGroups.map(group => {
     const date = new Date(group.date+"T12:00:00Z");
     date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));
@@ -132,12 +134,12 @@ export default function ScheduleWorkspace({
   const monthIndex = Math.max(0,months.indexOf(selectedMonthKey));
   const month = months[monthIndex];
   const monthWeeks = publishedWeeks.filter(week=>month&&week.key.slice(0,7)<=month&&week.end.slice(0,7)>=month);
-  const selectedWeek = monthWeeks.find(week=>week.key===selectedWeekKey)??monthWeeks[0];
+  const selectedWeek = monthWeeks.find(week=>week.key===selectedWeekKey)??monthWeeks.find(week=>week.key<=currentJakartaDate&&week.end>=currentJakartaDate)??monthWeeks[0];
   const weekRange = (key: string) => {
     const start = new Date(`${key}T12:00:00Z`);
     const end = new Date(start); end.setUTCDate(start.getUTCDate() + 6);
     const format = (date: Date) => date.toLocaleDateString("en-GB", {day:"numeric",month:"short",timeZone:"UTC"});
-    return `${format(start)} – ${format(end)}`;
+    return start.getUTCMonth()===end.getUTCMonth() ? `${start.getUTCDate()}–${end.getUTCDate()}` : `${format(start)}–${format(end)}`;
   };
   const clearFilters = () => {
     setPersonFilter("");
@@ -234,7 +236,7 @@ export default function ScheduleWorkspace({
       ) : (
         <>
           <section className="published-calendar" aria-label="Published calendar">
-          <div className="published-toolbar"><h2>Published schedules</h2><button type="button" className="btn secondary" onClick={onExportCsv}><Download size={16}/> Export</button></div>
+          <div className="published-toolbar"><h2>Published schedules</h2><div className="published-toolbar-actions"><button type="button" className="btn secondary published-icon-action" aria-label="Filter schedule" title="Filter schedule" aria-expanded={publishedFilterOpen} aria-controls="published-filter-fields" onClick={()=>setPublishedFilterOpen(open=>!open)}><Filter size={18} aria-hidden="true"/>{hasPublishedFilters&&<span className="published-filter-indicator" aria-label="Filters active"/>}</button><button type="button" className="btn secondary published-icon-action" aria-label="Export schedule" title="Export schedule" onClick={onExportCsv}><Download size={18} aria-hidden="true"/></button></div></div>
           <div className="published-week-heading">
             <h3>{month && new Date(month+"-01T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"})}</h3>
             <div className="published-week-arrows">
@@ -242,8 +244,7 @@ export default function ScheduleWorkspace({
               <button type="button" className="btn secondary" aria-label="Next month" disabled={monthIndex>=months.length-1} onClick={()=>setSelectedMonthKey(months[monthIndex+1])}><ChevronRight size={18}/></button>
             </div>
           </div>
-          <details className="published-filter">
-            <summary className="btn secondary"><Search size={17}/> Filter <ChevronDown size={16}/></summary>
+          <div className="published-filter" id="published-filter-fields" hidden={!publishedFilterOpen}>
             <div className="filters">
               <label className="search-field"><span>Servant name · any role</span><input value={personFilter} onChange={event => setPersonFilter(event.target.value)} placeholder="Search servant name"/></label>
               <label><span>Church location</span><select value={locationFilter} onChange={event => setLocationFilter(event.target.value)}><option value="">All locations</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
@@ -252,11 +253,12 @@ export default function ScheduleWorkspace({
                 <label><span>To</span><input type="date" value={toDate} onChange={event => setToDate(event.target.value)}/></label>
               </div>
               <button className="clear-btn" onClick={clearFilters}>Clear all filters</button>
-            </details>
+            </div>
               {monthWeeks.length === 0 ? <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div> : <>
-                <div className="published-week-selector" role="group" aria-label="Select week">
-                  {monthWeeks.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key)}</b><small>{section.groups.reduce((total,group)=>total+group.items.length,0)} services</small></button>)}
+                <div className="published-week-selector" role="group" aria-label="Select week" style={{gridTemplateColumns:`repeat(${monthWeeks.length},minmax(0,1fr))`}}>
+                  {monthWeeks.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key)}</b></button>)}
                 </div>
+                {selectedWeek && <p className="published-week-count" aria-live="polite">{selectedWeek.groups.reduce((total,group)=>total+group.items.length,0)} services this week</p>}
                 {selectedWeek && <div className="daily-overview"><MonthlyChurchOverview groups={selectedWeek.groups} isAdmin={false} preferredLocationId={publishedChurch} onLocationChange={setPublishedChurch}/></div>}
               </>}
             </section>
