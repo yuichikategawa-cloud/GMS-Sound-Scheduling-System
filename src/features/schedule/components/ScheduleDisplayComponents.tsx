@@ -1,17 +1,13 @@
+import ServingRoleIcon from "../../../shared/components/ServingRoleIcon";
 import ChapelIcon from "../../../shared/components/ChapelIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
-import { CalendarDays, Pencil, Trash2, ChevronDown, ChevronUp, AlertTriangle, Info, SlidersHorizontal, Headphones, Users } from "lucide-react";
+import { CalendarDays, Pencil, Trash2, ChevronDown, ChevronUp, AlertTriangle, Info } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff, servingRequestDeadlineDate, shortTime } from "../../../shared/formatters";
 import { ROLES } from "../constants";
 import { countUpcomingUniqueServingDaysForMonth, getMonthlyServingDayCarouselMonths } from "../../../shared/scheduling/servingDayWorkload";
-
-function ServingRoleIcon({role}:{role?:string}){
- const Icon=role==="FOH"?SlidersHorizontal:role==="Monitor"?Headphones:role==="Assistant"?Users:null;
- return Icon?<Icon className="serving-role-icon" size={16} strokeWidth={1.75} aria-hidden="true"/>:null;
-}
 
 function CalendarDateTile({date}:{date:string}){
  const month=new Intl.DateTimeFormat("en-US",{month:"short",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));

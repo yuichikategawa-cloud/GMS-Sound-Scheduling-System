@@ -294,3 +294,5 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - SS-05 first pass: preference token overrides moved to canonical tokens.css, strengthened light focus outline color, replaced display:contents on native assignment disclosure with explicit in-flow layout to retain native semantics. No scheduling changes. Browser focus/reflow checks pending.
 
 - SS-05 follow-up: Display preferences desktop trigger 44px minimum, explicit keyboard focus indicators, mobile More trigger focused before opening native dialog for restoration, Escape routed through controlled close, long preference copy wraps. Actual keyboard/mobile verification pending.
+
+- SS-06: extracted shared ServingRoleIcon component, standardized Chapel stroke at 1.75 and decorative SVG focusability, reused Chapel for Church in action dialog. Verified source admin guards on daily and per-service coverage. No changes to callbacks or permissions.
