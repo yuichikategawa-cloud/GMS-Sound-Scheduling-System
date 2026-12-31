@@ -8,10 +8,5 @@
 .accessibility-option input { flex:none; width:24px; height:24px; accent-color:var(--accent-primary); }
 .accessibility-actions { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-4); }
 .accessibility-actions button { min-height:44px; }
-:root[data-large-text="true"] { --type-app-title:28px; --type-app-title-compact:24px; --type-page-title:26px; --type-page-title-compact:23px; --type-panel-title:24px; --type-panel-title-compact:21px; --type-section-title:21px; --type-card-title:21px; --type-card-title-compact:20px; --type-role-title-compact:19px; --type-body:19px; --type-body-small:17px; --type-button:17px; --type-label:17px; --type-compact:15px; --type-micro:14px; --type-schedule-metric-prominent:36px; }
-:root[data-enhanced-contrast="true"] { --text-secondary:#344054; --text-subtle:#344054; --border-strong:#64748b; --border-subtle:#64748b; }
-:root[data-theme="dark"][data-enhanced-contrast="true"] { --text-secondary:#e2e8f0; --text-subtle:#e2e8f0; --border-strong:#a0aec0; --border-subtle:#a0aec0; }
-:root[data-reduce-motion="true"] { --motion-duration-fast:0ms; --motion-duration-panel:0ms; }
-
 :root[data-reduce-motion="true"] .my-days-slide { animation:none; }
 :root[data-reduce-motion="true"] .my-days-position-dot { transition:none; }
