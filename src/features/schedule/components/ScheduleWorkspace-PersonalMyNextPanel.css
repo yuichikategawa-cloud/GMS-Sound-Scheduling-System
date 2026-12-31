@@ -10,13 +10,16 @@
 }
 .my-next-heading svg { flex: 0 0 auto; color: var(--accent-primary); }
 .my-next-date {
-  margin-top: var(--space-3);
-  color: var(--text-primary);
-  font-size: var(--type-metric);
-  font-weight: 750;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
+  display:flex; align-items:center; gap:var(--space-3); margin-top:var(--space-3);
+  padding-bottom:var(--space-3); border-bottom:1px solid var(--border-subtle);
+  color:var(--text-primary);
 }
+.my-next-date-tile { display:grid; justify-items:center; flex:none; min-width:64px; padding:var(--space-2); border-radius:var(--radius-card); background:var(--surface-muted); }
+.my-next-date-tile span { font-size:var(--type-body-small); color:var(--text-secondary); text-transform:uppercase; }
+.my-next-date-tile strong { font-size:var(--type-schedule-metric-prominent); line-height:1.15; font-variant-numeric:tabular-nums; }
+.my-next-date-copy { display:grid; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
+.my-next-date-copy b { font-size:var(--type-panel-title); }
+.my-next-date-copy span { font-size:var(--type-body); color:var(--text-secondary); }
 .my-next-detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -46,5 +49,5 @@
 .my-next-card { border-left: 4px solid var(--church-band, var(--border-strong)); }
 @media (max-width: 760px) {
   .my-next-heading { font-size: var(--type-panel-title-compact); }
-  .my-next-date { font-size: var(--type-metric); }
+  .my-next-date-copy b { font-size:var(--type-panel-title); }
 }

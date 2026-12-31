@@ -341,7 +341,7 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
   assert(styles.includes("@media(max-width:600px)") &&
     myDaysStyles.includes("font-size: var(--type-schedule-metric-prominent)") &&
     tokens.includes("--type-schedule-metric-prominent: 28px") &&
-    nextServiceStyles.includes("font-size:20px!important") &&
+    nextServiceStyles.includes("font-size: var(--type-card-title)") &&
     upcomingTypography.includes("font-size: var(--type-card-title);") &&
     upcomingTypography.includes("font-size: var(--type-card-title-compact);") &&
     upcomingTypography.includes("font-size: var(--type-body-small);") &&
@@ -369,9 +369,9 @@ Deno.test("Calendar date headers stay distinct and next-service titles are promi
     monthlyHeaderStyles.includes("background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important"),
     "Calendar date headers must have a clearly contrasting treatment in both light and dark themes.");
 
-  assert(nextServiceStyles.includes(".my-next-service>b{\n  font-size:20px!important") &&
-    nextServiceStyles.includes("@media(max-width:600px){\n  .my-next-service>b{\n    font-size:21px!important"),
-    "Next serving service titles must be larger on desktop and slightly larger again on mobile.");
+  assert(nextServiceStyles.includes(".my-next-service-copy>b { font-size: var(--type-card-title)") &&
+    nextServiceStyles.includes("@media (max-width: 360px)") && !nextServiceStyles.includes("!important"),
+    "Next serving titles must use shared card typography and reflow on narrow screens.");
 });
 
 
@@ -396,10 +396,10 @@ Deno.test("My Next panel church rail and mobile title hierarchy remain explicit"
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/styles/tokens.css", import.meta.url)),
   ]);
-  assert(panelCss.includes(".my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }") &&
+  assert(panelCss.includes(".my-next-card { border-left: 4px solid var(--church-band, var(--border-strong)); }") &&
     panelCss.includes("@media (max-width: 760px)") &&
     panelCss.includes(".my-next-heading { font-size: var(--type-panel-title-compact); }") &&
-    panelCss.includes(".my-next-date { font-size: var(--type-metric); }") &&
+    panelCss.includes(".my-next-date-tile strong { font-size:var(--type-schedule-metric-prominent)") &&
     tokens.includes("--type-panel-title-compact: 16px") &&
     tokens.includes("--type-metric: 21px"),
     "My Next panel must retain its restrained church identity rail and responsive shared-token heading/date hierarchy.");

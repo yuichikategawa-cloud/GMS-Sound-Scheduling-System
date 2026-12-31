@@ -1,10 +1,12 @@
-/* SS-02: consistent next-day service hierarchy; church identity remains on the group. */
+/* SS-02: schedule pass rows, semantic separators, readable role and time. */
 .my-next-day-group { display:grid; gap:var(--space-2); margin-top:var(--space-3); min-width:0; }
 .my-next-day-group>.church-identity-label { display:inline-flex; align-items:center; gap:var(--space-2); justify-self:start; font-size:var(--type-body); }
 .my-next-day-group>.church-identity-label svg { flex-shrink:0; }
-.my-next-service { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto); align-items:center; gap:var(--space-3); padding:var(--space-3); border:1px solid var(--border-subtle); border-radius:var(--radius-card); background:var(--surface-muted); min-width:0; }
+.my-next-service { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto); align-items:center; gap:var(--space-3); padding:var(--space-3) 0; border-bottom:1px solid var(--border-subtle); min-width:0; }
+.my-next-service:last-child { border-bottom:0; }
 .my-next-service-copy { display:grid; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
-.my-next-service-copy>b { font-size:var(--type-section-title); line-height:1.35; color:var(--text-primary); }
-.my-next-service-copy>span,.my-next-role { font-size:var(--type-body-small); color:var(--text-secondary); line-height:1.5; }
-.my-next-role { text-align:right; overflow-wrap:anywhere; }
-.my-next-role strong { color:var(--text-primary); }
+.my-next-service-copy>b { font-size: var(--type-card-title); line-height:1.35; color:var(--text-primary); }
+.my-next-service-copy>span,.my-next-role { font-size:var(--type-body); color:var(--text-secondary); line-height:1.5; }
+.my-next-role { display:grid; gap:var(--space-1); text-align:right; overflow-wrap:anywhere; }
+.my-next-role strong { color:var(--text-primary); font-size:var(--type-card-title); }
+@media (max-width: 360px) { .my-next-service { grid-template-columns:minmax(0,1fr); } .my-next-role { text-align:left; } }

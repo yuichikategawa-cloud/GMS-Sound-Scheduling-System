@@ -899,7 +899,7 @@ Deno.test("My next serving service cards have a dedicated Schedule stylesheet", 
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
   ]);
-  for (const selector of [".my-next-day-group{", ".my-next-service{", ".my-next-service.category-vss{", ".my-next-service.category-aog{", ".my-next-service.category-regular{", ".my-next-service.category-special{", ':root[data-theme="dark"] .my-next-service{', "@media(max-width:520px){", "@media(max-width:600px){", "font-size:20px!important"]) {
+  for (const selector of [".my-next-day-group {", ".my-next-service {", ".my-next-service-copy>b {", ".my-next-role {", "var(--type-card-title)", "var(--border-subtle)", "@media (max-width: 360px)"]) {
     assert(serviceCss.includes(selector), "My next service stylesheet must own " + selector);
   }
   assert(!workspaceCss.includes(".my-next-service") && !workspaceCss.includes(".my-next-day-group"), "My next service card rules must not remain in the shared workspace stylesheet.");
@@ -907,7 +907,7 @@ Deno.test("My next serving service cards have a dedicated Schedule stylesheet", 
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const serviceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
   assert(workspaceIndex >= 0 && serviceIndex > workspaceIndex, "My Next service card refinements must load after the shared Schedule workspace cascade.");
-  assert(serviceCss.indexOf("font-size:13px") < serviceCss.indexOf("font-size:16px") && serviceCss.indexOf("font-size:16px") < serviceCss.indexOf("font-size:17px") && serviceCss.indexOf("font-size:17px") < serviceCss.indexOf("font-size:20px!important"), "Existing service title typography overrides must retain their source order.");
+  assert(!serviceCss.includes("!important") && !serviceCss.includes("#"), "Next service rows must use semantic tokens without legacy override stacking.");
   assertBalancedCss(serviceCss, "ScheduleWorkspace-MyNextServiceCards.css");
 });
 
@@ -946,7 +946,7 @@ Deno.test("Personal My Next panel hierarchy and church identity rail have a dedi
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  for (const selector of [".my-next-heading {", ".my-next-date {", ".my-next-detail {", ".my-next-detail > .church-identity-label {", ".my-next-empty {", ".my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }", "@media (max-width: 760px)", ".my-next-heading { font-size: var(--type-panel-title-compact); }"]) {
+  for (const selector of [".my-next-heading {", ".my-next-date {", ".my-next-detail {", ".my-next-detail > .church-identity-label {", ".my-next-empty {", ".my-next-card { border-left: 4px solid var(--church-band, var(--border-strong)); }", "@media (max-width: 760px)", ".my-next-heading { font-size: var(--type-panel-title-compact); }"]) {
     assert(panelCss.includes(selector), "My Next panel stylesheet must own " + selector);
   }
   assert(!panelCss.includes("border-top-width: 5px") && !panelCss.includes("!important"), "The My Next church identity rail must have one canonical 4px treatment.");
