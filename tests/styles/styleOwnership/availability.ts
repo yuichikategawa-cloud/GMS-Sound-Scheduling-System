@@ -74,8 +74,8 @@ Deno.test("Availability owns its component and dark-mode rules", async () => {
   assert(availabilityCss.includes(':root[data-theme="dark"] .serving-preference-form'), "Availability must own its dark preference form styling.");
   assert(component.includes('className="bulk-conflict-warning"'), "Availability must render its bulk conflict preview surface.");
   assert(availabilityCss.includes(".bulk-conflict-warning{"), "AvailabilityWorkspace.css must own the bulk conflict preview base style.");
-  assert(availabilityCss.includes(':root[data-theme="dark"] .bulk-conflict-warning{'), "AvailabilityWorkspace.css must own the bulk conflict preview dark surface.");
-  assert(availabilityCss.includes(':root[data-theme="dark"] .bulk-conflict-warning small{'), "Conflict preview detail text must remain readable in dark mode.");
+  assert(availabilityCss.includes("background:var(--status-danger-bg)"), "Conflict preview must use semantic theme surface.");
+  assert(availabilityCss.includes(".bulk-conflict-warning small{color:inherit}"), "Conflict preview detail text must inherit semantic danger color.");
   assert(!sharedCss.includes(".bulk-conflict-warning"), "Shared CSS must not own Availability's bulk conflict preview.");
   assert(!globalCss.includes(".bulk-conflict-warning"), "Global CSS must not retain Availability's bulk conflict preview.");
   const globalAvailabilityThemeRule = /:root\[data-theme="dark"\][^{]*\.(?:availability[\w-]*|recurring-rule-form|rule-inline|saved-rule-row|bulk-form-grid|bulk-servant-picker|bulk-availability-form|serving-preference-form|preference-weekday-picker|preference-service-picker)[^{]*\{/s;

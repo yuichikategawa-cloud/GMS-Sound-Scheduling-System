@@ -271,3 +271,9 @@ Deno.test("Serving preferences use independent bounded pagination",async()=>{
  assert(workspace.includes("const preferencePageSize=10;")&&workspace.includes("Math.min(preferencePage,preferencePageCount)")&&workspace.includes("visiblePreferences.slice((currentPreferencePage-1)*preferencePageSize,currentPreferencePage*preferencePageSize)"),"Preference pages must be independently bounded.");
  assert(workspace.includes("onPageChange={setPreferencePage}")&&(workspace.match(/setPreferencePage\(1\)/g)??[]).length===3,"Preference pagination must reset with all filters.");
 });
+
+Deno.test("Availability pagination keeps touch targets and conflict warning uses semantic colors",async()=>{
+ const css=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+ assert(css.includes(".availability-record-pagination button{\n  min-height:44px!important;")&&css.includes(".pagination-jump input{min-height:44px"),"Pagination controls must have 44px targets.");
+ assert(css.includes(".bulk-conflict-warning small{color:inherit}")&&!css.includes(':root[data-theme="dark"] .bulk-conflict-warning{'),"Conflict warning must inherit shared semantic colors.");
+});
