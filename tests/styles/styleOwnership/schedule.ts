@@ -1023,7 +1023,7 @@ Deno.test("Monthly church date headers have a dedicated presentation stylesheet"
   ]);
   for (const selector of [
     ".monthly-church-date>h4{",
-    ".monthly-church-date>h4 span{",
+    ".monthly-church-date>h4 .calendar-date-copy>span{",
     "background:var(--surface-muted)",
     "background:var(--surface-muted)",
     "color:var(--text-primary)",
@@ -1732,7 +1732,7 @@ Deno.test("Schedule workspace tabs use four desktop columns and two mobile colum
 Deno.test("Monthly church date header keeps one canonical light, dark and mobile rule", async () => {
   const headerCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css");
   const lightRules = headerCss.match(/^\.monthly-church-date>h4\s*\{/gm) ?? [];
-  const spanRules = headerCss.match(/^\.monthly-church-date>h4 span\s*\{/gm) ?? [];
+  const spanRules = headerCss.match(/^\.monthly-church-date>h4 \.calendar-date-copy>span\s*\{/gm) ?? [];
   const darkRules = headerCss.match(/^:root\[data-theme="dark"\] \.monthly-church-date>h4\s*\{/gm) ?? [];
   const darkSpanRules = headerCss.match(/^:root\[data-theme="dark"\] \.monthly-church-date>h4 span\s*\{/gm) ?? [];
   const mobileRules = headerCss.match(/^@media\(max-width:600px\)\s*\{/gm) ?? [];

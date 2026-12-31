@@ -16,7 +16,7 @@
   font-weight:700;
   line-height:1.35;
 }
-.monthly-church-date>h4 span{
+.monthly-church-date>h4 .calendar-date-copy>span{
   color:var(--text-secondary);
   font-size:var(--type-body-small);
   font-weight:500;
@@ -31,13 +31,13 @@
 
 /* Option D: chronological service rows, shared date tiles, category markers. */
 .calendar-date-tile { display:grid; justify-items:center; align-content:center; flex:none; min-width:56px; padding:var(--space-2); border-radius:var(--radius-control); background:var(--surface-muted); color:var(--text-primary); }
-.calendar-date-tile > span { font-size:var(--type-label-compact); text-transform:uppercase; }
-.calendar-date-tile > strong { font-size:var(--type-metric-schedule); line-height:1.15; font-variant-numeric:tabular-nums; }
+.calendar-date-tile > span { font-size:var(--type-compact); text-transform:uppercase; }
+.calendar-date-tile > strong { font-size:var(--type-schedule-metric-prominent); line-height:1.15; font-variant-numeric:tabular-nums; }
 .daily-head-copy { display:flex; align-items:center; gap:var(--space-3); min-width:0; }
 .calendar-date-copy { display:grid; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
 .monthly-church-date>h4 .calendar-date-copy>strong { color:var(--text-primary); font-size:var(--type-card-title); }
 .daily-service-cards:has(> .daily-service-card > .calendar-timeline-time) { grid-template-columns:minmax(0,1fr); gap:0; }
-.daily-service-cards > .daily-service-card:has(> .calendar-timeline-time) { display:grid; grid-template-columns:minmax(48px,max-content) 12px minmax(0,1fr); gap:var(--space-2); background:transparent!important; border:0!important; border-radius:0; box-shadow:none; padding:var(--space-3) 0!important; }
+.daily-service-cards > .daily-service-card:has(> .calendar-timeline-time) { display:grid; grid-template-columns:minmax(48px,max-content) 12px minmax(0,1fr); gap:var(--space-2); background:transparent!important; border:0!important; border-radius:0; box-shadow:none!important; padding:var(--space-3) 0!important; }
 .calendar-timeline-time { display:grid; align-content:start; gap:var(--space-1); font-size:var(--type-body-small); font-variant-numeric:tabular-nums; color:var(--text-primary); }
 .calendar-timeline-time > span:last-child { color:var(--text-secondary); }
 .calendar-timeline-marker { position:relative; color:var(--text-secondary); }
@@ -51,4 +51,13 @@
 .calendar-timeline-content { min-width:0; overflow-wrap:anywhere; padding-bottom:var(--space-3); border-bottom:1px solid var(--border-subtle); }
 .daily-service-card:last-child .calendar-timeline-content { border-bottom:0; }
 .calendar-timeline-content .daily-service-card-heading { flex-wrap:wrap; }
+.calendar-timeline-content .daily-service-card-heading>small { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.daily-service-card .calendar-timeline-content .daily-service-card-heading>div>b { color:var(--text-primary)!important; font-weight:700; }
+:root[data-theme="dark"] .category-regular > .calendar-timeline-marker { color:#78c695; }
+:root[data-theme="dark"] .category-vss > .calendar-timeline-marker { color:#68b6e8; }
+:root[data-theme="dark"] .category-aog > .calendar-timeline-marker { color:#ba91df; }
+:root[data-theme="dark"] .category-special > .calendar-timeline-marker { color:#e0b34d; }
+.calendar-timeline-content .daily-service-role:not(.missing) { background:transparent; border:0; padding:var(--space-1) 0!important; }
+.calendar-timeline-content .daily-service-role>span { font-size:var(--type-body-small); font-weight:500; text-transform:none; letter-spacing:0; }
+.calendar-timeline-content .daily-service-role:not(.missing)>b { color:var(--text-primary); }
 @media(max-width:360px){ .calendar-timeline-content .daily-service-role-grid { grid-template-columns:minmax(0,1fr); } }
