@@ -236,7 +236,7 @@ try {
         }
         if (screen === "schedule-bulk" && metrics.monthlyDateFontSize !== "18px") failures.push(prefix + ": Monthly church date header must retain its 18px hierarchy");
         if (screen === "schedule-personal") {
-          if (metrics.myDaysNumberFontSize !== "28px") failures.push(prefix + ": My Days number must use the dedicated 28px Schedule metric token at every viewport");
+          if (metrics.myDaysNumberFontSize !== "32px") failures.push(prefix + ": My Days number must use the dedicated 32px Schedule metric token at every viewport");
           if (viewport.width <= 600 && metrics.personalSummaryColumns.split(" ").length !== 1) failures.push(prefix + ": Personal Schedule summary must stack into one mobile column");
         }
         if (screen === "servants") {
@@ -264,7 +264,7 @@ try {
             failures.push(prefix + ": admin grouped-swap pending/declined response fixtures must render");
           } else {
             if (response.text !== "Awaiting recipient acceptance") failures.push(prefix + ": pending response copy must remain concise and clear");
-            if (response.fontSize !== "11px") failures.push(prefix + ": recipient response must use the shared compact type token");
+            if (response.fontSize !== "12px") failures.push(prefix + ": recipient response must use the shared compact type token");
             if (response.background !== "rgba(0, 0, 0, 0)" || response.borderWidths.some((value) => value !== "0px") || response.padding.some((value) => value !== "0px")) {
               failures.push(prefix + ": recipient response must remain plain inline text without a card surface, border or padding");
             }

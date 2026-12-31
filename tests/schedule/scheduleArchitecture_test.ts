@@ -346,8 +346,8 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
     upcomingTypography.includes("font-size: var(--type-card-title-compact);") &&
     upcomingTypography.includes("font-size: var(--type-body-small);") &&
     tokens.includes("--type-card-title: 18px") &&
-    tokens.includes("--type-card-title-compact: 17px") &&
-    tokens.includes("--type-role-title-compact: 15px") &&
+    tokens.includes("--type-card-title-compact: 18px") &&
+    tokens.includes("--type-role-title-compact: 16px") &&
     roleTypography.includes(".daily-service-role>b{font-size:var(--type-role-title-compact);line-height:1.4"),
     "Servant Schedule metrics, assignment titles, service names and role labels must use the shared type scale, with a feature-scoped 32px summary metric.");
 });
@@ -400,7 +400,7 @@ Deno.test("My Next panel church rail and mobile title hierarchy remain explicit"
     panelCss.includes("@media (max-width: 760px)") &&
     panelCss.includes(".my-next-heading { font-size: var(--type-panel-title-compact); }") &&
     panelCss.includes(".my-next-date-tile strong { font-size:var(--type-schedule-metric-prominent)") &&
-    tokens.includes("--type-panel-title-compact: 16px") &&
+    tokens.includes("--type-panel-title-compact: 18px") &&
     tokens.includes("--type-metric: 21px"),
     "My Next panel must retain its restrained church identity rail and responsive shared-token heading/date hierarchy.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card'), "My Next surface remains in the Personal Schedule theme stylesheet.");
