@@ -42,3 +42,6 @@
 .my-upcoming-policy[open] > summary { background:var(--surface-muted); color:var(--text-primary); }
 .my-upcoming-policy-copy { flex:1 0 100%; min-width:0; padding:var(--space-3); border:1px solid var(--border-subtle); border-radius:var(--radius-control); background:var(--surface-muted); color:var(--text-primary); font-size:var(--type-body-small); line-height:1.5; }
 .my-upcoming-policy-copy p { margin:var(--space-1) 0 0; }
+
+.my-upcoming-metadata { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); }
+.my-upcoming-metadata > .serving-role-label { display:inline-flex; align-items:center; gap:var(--space-1); border-inline-start:1px solid var(--border-strong); padding-inline-start:var(--space-2); }
