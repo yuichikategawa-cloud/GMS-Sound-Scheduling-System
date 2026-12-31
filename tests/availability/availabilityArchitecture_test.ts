@@ -89,7 +89,7 @@ Deno.test("Availability overview presents date records, recurring restrictions, 
     workspace.includes("No recurring restrictions saved.") &&
     workspace.includes("No serving preferences saved."),
     "Each category must have its own accurate empty state.");
-  assert(workspace.includes("paginatedRecurringRules.map(rule=>") && workspace.includes("visiblePreferences.map(rule=>"),
+  assert(workspace.includes("paginatedRecurringRules.map(rule=>") && workspace.includes("paginatedPreferences.map(rule=>"),
     "Saved recurring restrictions and preferences must be rendered from their existing loaded data.");
   assert(styles.includes(".availability-overview-counts") &&
     styles.includes("@media (max-width: 600px)"),
@@ -264,4 +264,10 @@ Deno.test("Recurring and preference records share compact responsive hierarchy",
  const css=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
  assert(workspace.includes("availability-rule-record")&&workspace.includes("<Repeat size={14}")&&workspace.includes("<CalendarRange size={14}")&&workspace.includes("<ChapelIcon size={16}"),"Approved semantic icons and shared rule layout must remain.");
  assert(css.includes("grid-template-columns:minmax(0,1fr) 44px")&&css.includes("min-height:44px"),"Mobile rules must retain action target.");
+});
+
+Deno.test("Serving preferences use independent bounded pagination",async()=>{
+ const workspace=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+ assert(workspace.includes("const preferencePageSize=10;")&&workspace.includes("Math.min(preferencePage,preferencePageCount)")&&workspace.includes("visiblePreferences.slice((currentPreferencePage-1)*preferencePageSize,currentPreferencePage*preferencePageSize)"),"Preference pages must be independently bounded.");
+ assert(workspace.includes("onPageChange={setPreferencePage}")&&(workspace.match(/setPreferencePage\(1\)/g)??[]).length===3,"Preference pagination must reset with all filters.");
 });
