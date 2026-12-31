@@ -1,6 +1,6 @@
 import "./AppHeader.css";
 import {
-  Accessibility,
+  SlidersHorizontal,
   Moon,
   RefreshCw,
   ShieldCheck,
@@ -56,7 +56,7 @@ export default function AppHeader({
             <Smartphone size={15} /> Install app
           </button>
         )}
-        <button className="icon-btn" onClick={onOpenAccessibility} aria-label="Accessibility settings" title="Accessibility settings"><Accessibility size={20}/></button>
+        <button className="icon-btn" onClick={onOpenAccessibility} aria-label="Display preferences" title="Display preferences"><SlidersHorizontal size={20}/></button>
         <button
           className="icon-btn theme-toggle"
           onClick={onToggleTheme}
