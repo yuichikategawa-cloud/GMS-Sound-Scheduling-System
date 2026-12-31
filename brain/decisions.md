@@ -262,3 +262,5 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - AV-06 exact head b1a6f7f7 passed all five CI workflows. Follow-up: independent ten-record serving preference pagination using shared controls, clamp after deletion/filter changes, reset on all three filter actions; preserve complete counts and underlying filtering. New head CI and browser verification pending.
 
 - AV-07 first pass: source audit identified 32px pagination buttons and 34px page input, plus hardcoded conflict warning light/dark colors. Use 44px targets, wrapping page jump, semantic danger colors and shared type/spacing. Browser verification pending; do not claim visual completion from source checks alone.
+
+- Owner-approved Preview isolation build guard: Vite build checks effective VITE_SUPABASE_URL (loadEnv, process environment precedence) when VERCEL_ENV=preview; exact Staging URL required, missing/other URL fails closed. Local and Production builds unchanged. No deployment initiated. Guard does not retroactively protect existing deployments or validate key/VAPID; verify Vercel system environment exposure before new Preview.
