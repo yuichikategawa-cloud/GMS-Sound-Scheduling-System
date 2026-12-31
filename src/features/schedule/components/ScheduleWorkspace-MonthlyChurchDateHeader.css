@@ -1,44 +1,30 @@
-/* Monthly church date header presentation: canonical theme surfaces and responsive hierarchy.
-   The monthly date-group container and daily calendar header remain in their shared owners. */
+/* Canonical monthly date header; semantic tokens adapt to both themes and display preferences. */
 .monthly-church-date>h4{
   display:flex;
   align-items:center;
-  gap:9px;
+  gap:var(--space-2);
   flex-wrap:wrap;
   margin:0;
-  padding:13px 15px!important;
-  border:1px solid #c6c8f4!important;
-  border-left:5px solid #7772df!important;
-  border-radius:10px!important;
-  background:#eef0ff!important;
-  color:#25284f!important;
-  box-shadow:0 3px 10px rgba(42,45,105,.09)!important;
-  font-size:18px!important;
-  font-weight:850!important;
-  line-height:1.35!important;
-  letter-spacing:.01em;
+  padding:var(--space-3) var(--space-4);
+  border:1px solid var(--border-subtle);
+  border-left:4px solid var(--focus-border);
+  border-radius:var(--radius-card);
+  background:var(--surface-muted);
+  color:var(--text-primary);
+  box-shadow:none;
+  font-size:var(--type-card-title);
+  font-weight:700;
+  line-height:1.35;
 }
 .monthly-church-date>h4 span{
-  color:#555a91!important;
-  font-size:12px!important;
-  font-weight:650!important;
-}
-:root[data-theme="dark"] .monthly-church-date>h4{
-  background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important;
-  border-color:#59658a!important;
-  border-left-color:#b2aaff!important;
-  color:#f4d58a!important;
-  box-shadow:0 3px 12px rgba(0,0,0,.2)!important;
-}
-:root[data-theme="dark"] .monthly-church-date>h4 span{
-  color:#cbd8eb!important;
+  color:var(--text-secondary);
+  font-size:var(--type-body-small);
+  font-weight:500;
 }
 @media(max-width:600px){
   .monthly-church-date>h4{
-    line-height:1.4!important;
-    padding:12px 13px!important;
-  }
-  .monthly-church-date>h4 span{
-    font-size:12px!important;
+    line-height:1.4;
+    padding:var(--space-3);
+    font-size:var(--type-card-title-compact);
   }
 }

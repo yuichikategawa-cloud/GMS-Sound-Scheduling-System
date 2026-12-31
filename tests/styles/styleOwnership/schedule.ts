@@ -1004,7 +1004,7 @@ Deno.test("Daily service-card heading typography uses the shared Schedule type s
   }
   assert(typographyCss.includes("font-size:var(--type-card-title)") && typographyCss.includes("font-size:var(--type-card-title-compact)"), "Daily service card titles must use the shared card-title tokens.");
   assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 18px"), "The established shared card-title type scale must be preserved.");
-  assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:18px!important"), "Daily service card typography must not keep competing legacy font-size overrides.");
+  assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:var(--type-card-title)"), "Daily service card typography must not keep competing legacy font-size overrides.");
   assert(!workspaceCss.includes("daily-service-card-heading"), "Daily service-card heading typography must not remain in ScheduleWorkspace.css.");
   assert(foundationCss.includes(".daily-service-card-heading>div>b{font-size:13px"), "The base Daily Service card foundation remains in its existing stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
@@ -1024,12 +1024,10 @@ Deno.test("Monthly church date headers have a dedicated presentation stylesheet"
   for (const selector of [
     ".monthly-church-date>h4{",
     ".monthly-church-date>h4 span{",
-    ':root[data-theme="dark"] .monthly-church-date>h4{',
-    ':root[data-theme="dark"] .monthly-church-date>h4 span{',
-    "background:#eef0ff!important",
-    "background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important",
-    "color:#f4d58a!important",
-    "color:#cbd8eb!important",
+    "background:var(--surface-muted)",
+    "background:var(--surface-muted)",
+    "color:var(--text-primary)",
+    "color:var(--text-secondary)",
     "@media(max-width:600px){",
   ]) {
     assert(headerCss.includes(selector), "Monthly church date header stylesheet must own " + selector);
@@ -1739,18 +1737,18 @@ Deno.test("Monthly church date header keeps one canonical light, dark and mobile
   const darkSpanRules = headerCss.match(/^:root\[data-theme="dark"\] \.monthly-church-date>h4 span\s*\{/gm) ?? [];
   const mobileRules = headerCss.match(/^@media\(max-width:600px\)\s*\{/gm) ?? [];
   assert(lightRules.length === 1 && spanRules.length === 1, "Monthly church date header light-theme selectors must each have one canonical rule.");
-  assert(darkRules.length === 1 && darkSpanRules.length === 1, "Monthly church date header dark-theme selectors must each have one canonical rule.");
+  assert(darkRules.length === 0 && darkSpanRules.length === 0, "Monthly church date header must inherit theme tokens without local dark overrides.");
   assert(mobileRules.length === 1, "Monthly church date header mobile refinements must use one canonical breakpoint.");
   for (const declaration of [
-    "background:#eef0ff!important",
-    "font-size:18px!important",
-    "font-weight:850!important",
-    "padding:13px 15px!important",
-    "background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important",
-    "color:#f4d58a!important",
-    "color:#cbd8eb!important",
-    "line-height:1.4!important",
-    "padding:12px 13px!important",
+    "background:var(--surface-muted)",
+    "font-size:var(--type-card-title)",
+    "font-weight:700",
+    "padding:var(--space-3) var(--space-4)",
+    "background:var(--surface-muted)",
+    "color:var(--text-primary)",
+    "color:var(--text-secondary)",
+    "line-height:1.4",
+    "padding:var(--space-3)",
   ]) {
     assert(headerCss.includes(declaration), "Canonical monthly church date header must retain " + declaration);
   }

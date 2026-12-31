@@ -363,10 +363,10 @@ Deno.test("Calendar date headers stay distinct and next-service titles are promi
   const dateStyle = styles.slice(styles.lastIndexOf("/* Calendar date headers should read as distinct day markers"));
   assert(monthlyHeaderStyles.includes(".monthly-church-date>h4{") &&
     dateStyle.includes(".daily-card>.daily-head{") &&
-    monthlyHeaderStyles.includes("background:#eef0ff!important") &&
-    monthlyHeaderStyles.includes("border-left:5px solid #7772df!important") &&
-    monthlyHeaderStyles.includes(":root[data-theme=\"dark\"] .monthly-church-date>h4") &&
-    monthlyHeaderStyles.includes("background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important"),
+    monthlyHeaderStyles.includes("background:var(--surface-muted)") &&
+    monthlyHeaderStyles.includes("border-left:4px solid var(--focus-border)") &&
+    !monthlyHeaderStyles.includes(":root[data-theme=\"dark\"] .monthly-church-date>h4") &&
+    monthlyHeaderStyles.includes("background:var(--surface-muted)"),
     "Calendar date headers must have a clearly contrasting treatment in both light and dark themes.");
 
   assert(nextServiceStyles.includes(".my-next-service-copy>b { font-size: var(--type-card-title)") &&
@@ -382,11 +382,11 @@ Deno.test("Calendar date headers have clear visual hierarchy in both themes", as
   ]);
   assert(monthlyHeaderStyles.includes(".monthly-church-date>h4{") &&
     styles.includes(".daily-card>.daily-head .daily-date,") &&
-    monthlyHeaderStyles.includes("font-size:18px!important;"),
+    monthlyHeaderStyles.includes("font-size:var(--type-card-title);"),
     "Calendar dates must be enlarged and visually prioritized.");
-  assert(monthlyHeaderStyles.includes("color:#f4d58a!important") &&
-    monthlyHeaderStyles.includes("color:#cbd8eb!important"),
-    "Dark-mode date text must use contrasting champagne gold while service counts stay secondary.");
+  assert(monthlyHeaderStyles.includes("color:var(--text-primary)") &&
+    monthlyHeaderStyles.includes("color:var(--text-secondary)"),
+    "Calendar date text must use semantic primary color while service counts stay secondary.");
 });
 
 

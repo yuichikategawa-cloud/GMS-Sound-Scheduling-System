@@ -1087,10 +1087,10 @@
 :root[data-theme="dark"] .daily-service-card.category-aog{background:#3b2d4d!important;border-color:#765b91!important;border-left-color:#ba91df!important;}
 :root[data-theme="dark"] .daily-service-card.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}
 /* Give the month label a distinct, padded heading treatment so it cannot blend into the panel edge. */
-.calendar-period>h3{display:block;margin:12px 2px 14px;padding:10px 13px;border-left:4px solid var(--focus-border,#7775df);border-radius:8px;background:var(--surface-muted,#f3f5fa);font-size:var(--type-section-title);line-height:1.35;font-weight:850;letter-spacing:.01em;}
+.calendar-period>h3{display:block;margin:12px 2px 14px;padding:10px 13px;border-left:4px solid var(--focus-border,#7775df);border-radius:8px;background:var(--surface-muted,#f3f5fa);font-size:var(--type-section-title);line-height:1.35;font-weight:700;letter-spacing:.01em;}
 /* Improve scanability while keeping the existing card hierarchy and spacing. */
 .daily-service-card{padding:14px;}
-@media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:14px;}}
+@media(max-width:760px){.calendar-period>h3{margin:10px 2px 12px;padding:10px 12px;font-size:var(--type-section-title);}}
 
 .bulk-assignment-cell>.bulk-servant-select-wrap{
   width:100%;
@@ -1107,53 +1107,40 @@
   .schedule-card .service-title{font-size:var(--type-card-title-compact)}
 }
 
-/* Servant mobile schedule: increase date hierarchy so the next serving date can be scanned at a glance. */
-@media(max-width:600px){
-  .daily-head .daily-date{font-size:var(--type-card-title-compact)!important;line-height:1.35}
-  .daily-head .daily-subtitle{font-size:13px!important;line-height:1.35}
-}
-
-/* Calendar date headers should read as distinct day markers, not blend into
-   the schedule canvas or the service-type cards. Shared by weekly/monthly and
-   desktop/mobile calendar layouts. */
+/* Calendar date headers should read as distinct day markers using shared semantic tokens. */
 .daily-card>.daily-head{
-  background:#eef0ff!important;
-  border:1px solid #c6c8f4!important;
-  border-left:5px solid #7772df!important;
-  border-radius:10px!important;
-  color:#25284f!important;
-  box-shadow:0 3px 10px rgba(42,45,105,.09)!important;
+  background:var(--surface-muted);
+  border:1px solid var(--border-subtle);
+  border-left:4px solid var(--focus-border);
+  border-radius:var(--radius-card);
+  color:var(--text-primary);
+  box-shadow:none;
 }
 :root[data-theme="dark"] .daily-card>.daily-head{
-  background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important;
-  border-color:#59658a!important;
-  border-left-color:#b2aaff!important;
-  color:#f7f6ff!important;
-  box-shadow:0 3px 12px rgba(0,0,0,.2)!important;
+  background:var(--surface-muted);
+  border-color:var(--border-subtle);
+  border-left-color:var(--focus-border);
+  color:var(--text-primary);
+  box-shadow:none;
 }
-
-
-/* Make calendar dates the primary scan target while keeping service counts secondary. */
 .daily-card>.daily-head .daily-date,
 .daily-card>.daily-head .daily-date-compact{
-  font-size:18px!important;
-  font-weight:850!important;
-  line-height:1.35!important;
+  font-size:var(--type-card-title);
+  font-weight:700;
+  line-height:1.35;
+  color:var(--text-primary);
 }
 .daily-card>.daily-head .daily-subtitle{
-  font-size:12px!important;
-  font-weight:650!important;
+  font-size:var(--type-body-small);
+  font-weight:500;
+  color:var(--text-secondary);
 }
 :root[data-theme="dark"] .daily-card>.daily-head .daily-date,
-:root[data-theme="dark"] .daily-card>.daily-head .daily-date-compact{
-  color:#f4d58a!important;
-}
-:root[data-theme="dark"] .daily-card>.daily-head .daily-subtitle{
-  color:#cbd8eb!important;
-}
+:root[data-theme="dark"] .daily-card>.daily-head .daily-date-compact{color:var(--text-primary);}
+:root[data-theme="dark"] .daily-card>.daily-head .daily-subtitle{color:var(--text-secondary);}
 @media(max-width:600px){
   .daily-card>.daily-head .daily-date,
-  .daily-card>.daily-head .daily-date-compact{font-size:var(--type-card-title-compact)!important}
+  .daily-card>.daily-head .daily-date-compact{font-size:var(--type-card-title-compact)}
 }
 
 /* Dark theme: keep the copy-previous-weekend panel on the same dark surface
