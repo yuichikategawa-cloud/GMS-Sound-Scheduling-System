@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, UsersRound, ArrowLeftRight } from "lucide-react";
+import { AlertTriangle, Bell, UsersRound, ArrowLeftRight, UserRoundPlus, CalendarDays } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
@@ -255,12 +255,13 @@ export default function RequestsPanel({
                   }
                 }}
               >
+                <div className="inbox-item-icon">{(() => { const Icon = ({replacement:UserRoundPlus,swap:ArrowLeftRight,availability:CalendarDays,other:Bell})[getNotificationKind(notification)]; return <Icon size={20} strokeWidth={1.75} aria-hidden="true"/>; })()}</div>
                 <div className="inbox-item-body">
                   <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
                   <p>{replacementSummary}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
-                <span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span>
+                <span className={`inbox-read-state ${notification.is_read ? "read" : "unread"}`}>{notification.is_read ? "Read" : "New"}</span>
               </article>;
               })}
             </div>
