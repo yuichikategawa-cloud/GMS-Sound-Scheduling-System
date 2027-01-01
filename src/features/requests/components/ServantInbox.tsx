@@ -91,10 +91,10 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
   const selectFilter = (filter: HistoryFilter) => { setHistoryFilter(filter); setHistoryPage(1); };
 
   return <section className="servant-inbox">
-    <div className="inbox-intro"><div><h2>Inbox</h2><p className="subtle">Assignment confirmations, swaps, replacements and requests.</p></div><span className="inbox-unread-count">{unread} unread</span></div>
+    <div className="inbox-intro"><div><h2>Inbox</h2></div><span className="inbox-unread-count">{unread} unread</span></div>
     {notificationSettings}
     <GroupedSwapOffers client={client} servantId={servantId} schedules={schedules} locationNames={locationNames} onMessage={onMessage}/>
-    <div className="list-heading"><h3>Notification history</h3><span>{filteredItems.length} of {historyItems.length} recent</span></div>
+    <div className="list-heading"><h3>Notifications</h3><span>{filteredItems.length} of {historyItems.length} recent</span></div>
     <nav className="servant-inbox-filters" aria-label="Filter Inbox history">
       {(["all","assignment","swap","replacement","request","availability","other"] as HistoryFilter[]).map(filter=><button key={filter} type="button" className={historyFilter===filter?"selected":""} aria-pressed={historyFilter===filter} onClick={()=>selectFilter(filter)}>
         {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{counts[filter]}</span>
@@ -155,7 +155,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         <div className="inbox-item-icon"><ClipboardCheck size={19}/></div>
         <div className="inbox-item-body">
           <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`notification-kind-pill ${request.request_type}`}>{request.request_type === "swap" ? "Swap" : "Replacement"}</span><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
-          <p>{reviewed ? approved ? "Your request was approved by the administrator." : wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request." : "Your request is waiting for administrator review."}</p>
+          <p>{reviewed ? approved ? "Approved by administrator." : wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request." : "Awaiting administrator approval."}</p>
           {replacementDate && <small><b>{request.request_type === "replacement" ? "Replacement date:" : "Service date:"}</b> {fmtDate(replacementDate)}</small>}
           {churchName && <small><b>Church:</b> {churchName}</small>}
           {serviceNames.length > 0
@@ -166,6 +166,6 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         </div>
       </article>;
     })}
-    {filteredItems.length === 0 && <div className="empty-state"><ClipboardCheck size={28}/><b>No matching notifications</b><p>{historyItems.length===0?"You'll be notified when assignments or requests change.":"There are no records in this category."}</p></div>}
+    {filteredItems.length === 0 && <div className="empty-state"><ClipboardCheck size={28}/><b>{historyItems.length===0?"No notifications yet":"No matching notifications"}</b>{historyItems.length===0&&<p>You’ll be notified when assignments or requests change.</p>}</div>}
   </section>;
 }
