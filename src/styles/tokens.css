@@ -69,6 +69,9 @@
   --accent-primary: #4f46e5;
   --accent-hover: #4338ca;
   --accent-soft: #eef2ff;
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 2px;
+  --focus-outline-inset: -2px;
   --focus-border: #6366d9;
   --focus-ring: #eef2ff;
   --status-success-text: #166534;
