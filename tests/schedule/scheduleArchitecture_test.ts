@@ -377,7 +377,7 @@ Deno.test("Calendar date headers stay distinct and next-service titles are promi
     "Calendar date headers must have a clearly contrasting treatment in both light and dark themes.");
 
   assert(nextServiceStyles.includes(".my-next-service-copy>b { font-size: var(--type-card-title)") &&
-    nextServiceStyles.includes("@media (max-width: 360px)") && !nextServiceStyles.includes("!important"),
+    nextServiceStyles.includes("grid-template-columns:minmax(0,1fr)") && nextServiceStyles.includes(".my-next-metadata {") && nextServiceStyles.includes("flex-wrap:wrap") && !nextServiceStyles.includes("!important"),
     "Next serving titles must use shared card typography and reflow on narrow screens.");
 });
 
