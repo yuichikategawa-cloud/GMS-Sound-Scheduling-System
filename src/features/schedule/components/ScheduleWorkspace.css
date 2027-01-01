@@ -1051,8 +1051,8 @@
 
 /* Preview feedback: stronger, readable church identity and clearer service hierarchy. */
 :root[data-theme="dark"] .church-identity-label{background:color-mix(in srgb,var(--church-band) 38%,#17243a)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--church-band) 88%,#fff)!important;border-left:5px solid var(--church-band)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--church-band) 30%,transparent)}
-:root[data-theme="dark"] .daily-church-tabs button,:root[data-theme="dark"] .monthly-church-tabs button{border-top:4px solid var(--church-band)!important}
-:root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}
+:root[data-theme="dark"] .daily-church-tabs button,:root[data-theme="dark"] .monthly-church-overview:not(.published-church-overview) .monthly-church-tabs button{border-top:4px solid var(--church-band)!important}
+:root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-overview:not(.published-church-overview) .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}
 :root[data-theme="dark"] .daily-service-card{border-left:5px solid var(--church-band)!important}
 .availability-guidance{align-self:stretch;text-align:left;justify-items:start;justify-content:start;margin:18px 0 0;padding:12px 14px;background:var(--surface-muted,#f7f8fc);border-color:var(--border-strong,#d9deea);border-radius:10px}
 .availability-guidance-title{justify-content:flex-start;text-align:left}
@@ -1243,7 +1243,7 @@
 
 /* Published church navigation: lightweight tabs, independent of admin cards. */
 .published-church-overview .monthly-church-tabs { display:flex; flex-wrap:wrap; gap:var(--space-2); margin:0; border-bottom:1px solid var(--line); }
-.published-church-overview .monthly-church-tabs button { flex:1 1 auto; width:auto; min-height:44px; justify-content:center; text-align:center; padding:var(--space-2); border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; box-shadow:none; color:var(--ink); }
+.published-church-overview .monthly-church-tabs button { flex:1 1 0; min-width:0; width:auto; min-height:44px; justify-content:center; text-align:center; padding:var(--space-2); border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; box-shadow:none; color:var(--ink); }
 .published-church-overview .monthly-church-tabs button.selected { border-bottom-color:var(--focus-border); background:transparent; box-shadow:none; }
 :root[data-theme="dark"] .published-church-overview .monthly-church-tabs button { background:transparent; box-shadow:none; }
 .published-church-overview .monthly-church-tabs button:focus-visible { outline:2px solid var(--focus-border); outline-offset:-2px; }
