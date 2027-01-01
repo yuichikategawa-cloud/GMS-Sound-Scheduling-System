@@ -17,8 +17,8 @@ permissions:
 
 jobs:
   browser-visual-smoke:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -32,12 +32,14 @@ jobs:
           node --check tests/browser/mobileShellScrollSmoke.cjs
 
       - name: Install isolated Playwright runtime
+        timeout-minutes: 12
         shell: bash
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/gms-modularity-playwright" --no-audit --no-fund playwright
           "$RUNNER_TEMP/gms-modularity-playwright/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Run feature CSS browser smoke matrix
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -45,6 +47,7 @@ jobs:
           export VISUAL_ARTIFACT_DIR="$RUNNER_TEMP/gms-modularity-visual-evidence"
           node tests/browser/modularityVisualSmoke.cjs
       - name: Run WebKit feature CSS browser smoke matrix
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
