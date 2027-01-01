@@ -3,7 +3,7 @@ import ChapelIcon from "../../../shared/components/ChapelIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { dailyChurchColor, dailyServiceCategory } from "../services/dailyDisplay";
-import { CalendarDays, Pencil, Trash2, ChevronDown, ChevronUp, AlertTriangle, Info } from "lucide-react";
+import { CalendarDays, Pencil, Trash2, ChevronDown, ChevronUp, AlertTriangle, Info, Check, CheckCircle2 } from "lucide-react";
 import type { Role, ScheduleView } from "../../../types";
 import { fmtDate, isScheduleUpcoming, isServingRequestWithinCutoff, servingRequestDeadlineDate, shortTime } from "../../../shared/formatters";
 import { ROLES } from "../constants";
@@ -193,6 +193,8 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
 }
 
 
+function missingRequiredRoles(item:ScheduleView){return (["FOH","Monitor"] as const).filter(role=>!item.assignments.some(a=>a.role===role&&!!a.servant_id)).length;}
+
 export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,onLocationChange,churchLocations}:{churchLocations?:Array<{id:string;name:string}>;groups:Array<{date:string;items:ScheduleView[]}>;isAdmin?:boolean;preferredLocationId?:string;onLocationChange?:(id:string)=>void}){
  const locations=[...(churchLocations??[...new Map(groups.flatMap(group=>group.items.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}]))).values()])].sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
  const [activeLocationId,setActiveLocationId]=useState(locations[0]?.id??"");
@@ -210,24 +212,25 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
   </nav>
   {isAdmin&&activeLocation&&churchItems.length>0&&<p className="published-week-count">{churchItems.length} {churchItems.length===1?"service":"services"} at {activeLocation.name.replace(/^GMS\s+/i,"")}</p>}
   {activeLocation&&<section className={`monthly-church-content published-timeline${churchHasAssistant?" has-assistant":""}`} role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
-   {dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
-    <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong><time dateTime={group.date} aria-label={fmtDate(group.date)}>{new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"UTC"}).format(new Date(group.date+"T00:00:00Z"))}{group.date.slice(0,4)!==new Intl.DateTimeFormat("en-US",{year:"numeric",timeZone:"Asia/Jakarta"}).format(new Date())?` · ${group.date.slice(0,4)}`:""}</time></strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span></h4>
+   {dateGroups.map(group=>{const incomplete=group.items.filter(item=>missingRequiredRoles(item)>0).length;return <section className="monthly-church-date" key={group.date}>
+    <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong><time dateTime={group.date} aria-label={fmtDate(group.date)}>{new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"UTC"}).format(new Date(group.date+"T00:00:00Z"))}{group.date.slice(0,4)!==new Intl.DateTimeFormat("en-US",{year:"numeric",timeZone:"Asia/Jakarta"}).format(new Date())?` · ${group.date.slice(0,4)}`:""}</time></strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span>{isAdmin&&<span className={`calendar-coverage-summary ${incomplete?"is-incomplete":"is-complete"}`} >{incomplete?<AlertTriangle size={16} aria-hidden="true"/>:<CheckCircle2 size={16} aria-hidden="true"/>}<span>{incomplete?`${incomplete} ${incomplete===1?"service":"services"} incomplete`:"All roles assigned"}</span></span>}</h4>
     <div className="daily-service-cards">
      {group.items.map(item=>{
       const category=dailyServiceCategory(item.service_name);
+      const missingCount=missingRequiredRoles(item);
       const assistantAssigned=item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id);
       const showAssistant=item.status!=="published"||assistantAssigned;
       const roles:Role[]=(isAdmin?showAssistant:churchHasAssistant)?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
       return <article className={`daily-service-card category-${category}`} key={item.id} style={{"--church-band":dailyChurchColor(activeLocation.name)} as React.CSSProperties}>
        <div className="calendar-timeline-time"><span>{shortTime(item.start_time)}</span><span>{shortTime(item.end_time)}</span></div><div className="calendar-timeline-marker" aria-hidden="true"/><div className="calendar-timeline-content"><div className="daily-service-card-heading">
         <div><b>{item.service_name}</b>{(category==="special"&&!/special/i.test(item.service_name))&&<em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em>}</div>
-        {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
+        {isAdmin&&<span className={`calendar-row-coverage ${missingCount?"is-incomplete":"is-complete"}`} aria-label={missingCount?undefined:"All required roles assigned"} role={missingCount?undefined:"img"}>{missingCount?<><AlertTriangle size={16} aria-hidden="true"/><span>{missingCount} {missingCount===1?"role":"roles"} unassigned</span></>:<Check size={16} aria-hidden="true"/>}</span>}
        </div>
        <div className={`daily-service-role-grid roles-${roles.length}`}>
         {roles.map(role=>{
          const assignment=item.assignments.find(a=>a.role===role);
          if(!isAdmin&&role==="Assistant"&&!assistantAssigned)return null;
-         const missing=!assignment&&role!=="Assistant";
+         const missing=!assignment?.servant_id&&role!=="Assistant";
          const optionalAssistant=role==="Assistant"&&item.status!=="published"&&!assignment;
          return <div className={`daily-service-role ${missing?"missing":optionalAssistant?"optional":""}`} key={role}>
           <span className="serving-role-label"><ServingRoleIcon role={role}/>{role}{role==="Assistant"&&item.status!=="published"?" · optional":""}</span>
@@ -238,7 +241,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
       </article>;
      })}
     </div>
-   </section>)}
+   </section>})}
    {!dateGroups.length&&<p className="subtle">No matching services</p>}
   </section>}
  </section>;
