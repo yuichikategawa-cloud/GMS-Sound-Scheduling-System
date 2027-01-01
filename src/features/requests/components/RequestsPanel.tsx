@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, LifeBuoy, ArrowLeftRight } from "lucide-react";
+import { AlertTriangle, Bell, UsersRound, ArrowLeftRight } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
@@ -105,13 +105,13 @@ export default function RequestsPanel({
 
       <div className="requests-center-tabs" role="tablist" aria-label="Requests and notifications">
         <button type="button" role="tab" aria-selected={section === "coverage"} className={section === "coverage" ? "selected" : ""} onClick={() => setSection("coverage")}>
-          <LifeBuoy size={16} /> Coverage <span>{pendingCoverage}</span>
+          <UsersRound size={16} strokeWidth={1.75} aria-hidden="true"/> Coverage <span>{pendingCoverage}</span>
         </button>
         <button type="button" role="tab" aria-selected={section === "swaps"} className={section === "swaps" ? "selected" : ""} onClick={() => setSection("swaps")}>
-          <AlertTriangle size={16} /> Swaps <span>{pendingSwaps}</span>
+          <ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/> Swaps <span>{pendingSwaps}</span>
         </button>
         <button type="button" role="tab" aria-selected={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
-          <Bell size={16} /> Notifications <span>{unreadNotifications}</span>
+          <Bell size={16} strokeWidth={1.75} aria-hidden="true"/> Notifications <span>{unreadNotifications}</span>
         </button>
       </div>
 
