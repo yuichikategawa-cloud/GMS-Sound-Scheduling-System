@@ -212,7 +212,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
   </nav>
   {activeLocation&&<section className={`monthly-church-content${isAdmin?"":churchHasAssistant?" published-timeline has-assistant":" published-timeline"}`} role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
    {dateGroups.length===0&&<p className="subtle">No services match this week and filters.</p>}{dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
-    <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong>{fmtDate(group.date)}</strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span></h4>
+    <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong aria-label={fmtDate(group.date)}>{isAdmin?fmtDate(group.date):new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"UTC"}).format(new Date(group.date+"T00:00:00Z"))}</strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span></h4>
     <div className="daily-service-cards">
      {group.items.map(item=>{
       const category=dailyServiceCategory(item.service_name);
