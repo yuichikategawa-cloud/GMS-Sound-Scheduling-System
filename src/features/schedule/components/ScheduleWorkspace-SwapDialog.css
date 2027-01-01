@@ -60,13 +60,13 @@
 /* Grouped swap modal: compact, consistent typography and a trading-style exchange. */
 .swap-modal,.swap-modal *{font-family:inherit}
 .swap-modal .modal-head p.subtle{font-size:var(--type-body-small);line-height:1.5;max-width:58ch;margin-top:var(--space-1)}
-.swap-modal .swap-source{display:grid;gap:var(--space-3);padding:var(--space-3);border:1px solid var(--border-subtle);border-radius:var(--radius-card);background:var(--surface,#fff);color:var(--ink,#263248)}
+.swap-modal .swap-source{display:grid;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--border-subtle);border-radius:var(--radius-card);background:var(--surface-muted);color:var(--text-primary)}
 .swap-modal .swap-source-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .swap-modal .swap-source-heading>b{font-size:var(--type-body);font-weight:700}
 .swap-modal .swap-source-heading>span{font-size:var(--type-body-small);color:var(--text-secondary)}
-.swap-modal .swap-source-options{display:grid;gap:7px}
-.swap-modal .swap-source-primary,.swap-modal .swap-source-option{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-muted,#f7f8fb)}
-.swap-modal .swap-source-primary{display:grid;gap:3px;border-left:3px solid #6b63d9}
+.swap-modal .swap-source-options{display:grid;gap:var(--space-2)}
+.swap-modal .swap-source-primary,.swap-modal .swap-source-option{display:flex;align-items:center;gap:var(--space-2);min-width:0;padding:var(--space-3);border:1px solid var(--border-subtle);border-radius:var(--radius-control);background:var(--surface)}
+.swap-modal .swap-source-primary{display:grid;gap:var(--space-1)}
 .swap-modal .swap-source-option{cursor:pointer}
 .swap-modal .swap-source-option:has(input:disabled){opacity:.55;cursor:not-allowed}
 .swap-modal .swap-source-primary strong,.swap-modal .swap-source-option strong{font-size:var(--type-body);font-weight:650;line-height:1.4}
@@ -94,9 +94,9 @@
 
 
 /* Swap modal source services follow the approved green included-state colour. */
-.swap-modal .swap-source-primary{border-left:3px solid #279b62;background:#edf8f1}
+.swap-modal .swap-source-primary{background:var(--surface)}
 
-.swap-modal .swap-source-primary strong{color:#176b43}
+.swap-modal .swap-source-primary strong{color:var(--text-primary)}
 
 .swap-modal .swap-source-option span{display:grid;gap:4px;min-width:0}
 
@@ -104,9 +104,9 @@
 
 .swap-modal .swap-source-option small{display:block;line-height:1.35}
 
-:root[data-theme="dark"] .swap-modal .swap-source-primary{background:#183d31;border-color:#42a878}
+:root[data-theme="dark"] .swap-modal .swap-source-primary{background:var(--surface);border-color:var(--border-subtle)}
 
-:root[data-theme="dark"] .swap-modal .swap-source-primary strong{color:#b9f2d2}
+:root[data-theme="dark"] .swap-modal .swap-source-primary strong{color:var(--text-primary)}
 
 .swap-modal .swap-source-primary .swap-service-metadata,.swap-modal .swap-source-option .swap-service-metadata{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);font-size:var(--type-body-small);line-height:1.5}
 .swap-service-metadata .serving-role-label{display:inline-flex;align-items:center;gap:var(--space-1);line-height:inherit;border-inline-start:1px solid var(--border-subtle);padding-inline-start:var(--space-2)}
