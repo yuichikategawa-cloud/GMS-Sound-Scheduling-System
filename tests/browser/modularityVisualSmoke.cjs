@@ -176,9 +176,11 @@ try {
       // Admin coverage and optional draft roles use the same adaptive geometry.
       await page.locator("#published-qa").evaluate(node=>{
         const timeline=node.querySelector(".published-timeline");
-        timeline.querySelectorAll(".daily-service-card-heading").forEach(heading=>{
-          const coverage=document.createElement("small");coverage.className="service-pending";coverage.textContent="1/2 required roles";heading.append(coverage);
+        timeline.querySelectorAll(".daily-service-card-heading").forEach((heading,index)=>{
+          const coverage=document.createElement("span");coverage.className="calendar-row-coverage "+(index===0?"is-incomplete":"is-complete");coverage.innerHTML=index===0?'<svg width="16" height="16"></svg><span>1 role unassigned</span>':'<svg width="16" height="16"></svg>';heading.append(coverage);
         });
+        const header=timeline.querySelector(".monthly-church-date > h4");if(header){const summary=document.createElement("span");summary.className="calendar-coverage-summary is-incomplete";summary.innerHTML='<svg width="16" height="16"></svg><span>1 service incomplete</span>';header.append(summary);}
+        const toolbar=document.createElement("div");toolbar.className="published-toolbar";toolbar.innerHTML='<h2>Published schedules</h2><div class="published-toolbar-actions"><div class="calendar-switch published-view-switch"><button class="selected">Weekly</button><button>Monthly</button></div><button class="btn secondary published-icon-action" aria-label="Filter">F</button><button class="btn secondary published-icon-action" aria-label="Export">E</button><button class="btn secondary">History CSV</button></div>';node.prepend(toolbar);
         const grids=timeline.querySelectorAll(".daily-service-role-grid");
         grids[0].children[1].classList.add("missing");grids[0].children[1].querySelector("b").textContent="Unassigned";
         grids[0].children[2].classList.add("optional");grids[0].children[2].querySelector("span").textContent="Assistant · optional";grids[0].children[2].querySelector("b").textContent="Not assigned";
@@ -189,9 +191,9 @@ try {
           const timeline=node.querySelector(".published-timeline");
           const grids=[...timeline.querySelectorAll(".daily-service-role-grid")];
           const desktop=timeline.clientWidth>=680&&document.documentElement.dataset.largeText!=="true";
-          return {overflow:node.scrollWidth>node.clientWidth+1||timeline.scrollWidth>timeline.clientWidth+1,columns:getComputedStyle(grids[0]).gridTemplateColumns.split(" ").length,expected:desktop?3:1,coverage:[...timeline.querySelectorAll(".service-pending")].every(el=>el.getBoundingClientRect().height>0),missing:!!timeline.querySelector(".daily-service-role.missing"),optional:!!timeline.querySelector(".daily-service-role.optional")};
+          return {overflow:node.scrollWidth>node.clientWidth+1||timeline.scrollWidth>timeline.clientWidth+1,columns:getComputedStyle(grids[0]).gridTemplateColumns.split(" ").length,expected:desktop?3:1,coverage:[...timeline.querySelectorAll(".calendar-row-coverage")].length>0&&[...timeline.querySelectorAll(".calendar-row-coverage")].every(el=>el.getBoundingClientRect().height>0),toolbar:[...node.querySelectorAll(".published-toolbar-actions button")].every(el=>el.getBoundingClientRect().height>=44),aligned:[...timeline.querySelectorAll(".calendar-row-coverage")].every((el,_,all)=>Math.abs(el.getBoundingClientRect().right-all[0].getBoundingClientRect().right)<2),missing:!!timeline.querySelector(".daily-service-role.missing"),optional:!!timeline.querySelector(".daily-service-role.optional")};
         });
-        if(admin.overflow||admin.columns!==admin.expected||!admin.coverage||!admin.missing||!admin.optional) failures.push("admin timeline "+theme+" "+viewport.name+" large="+large+": "+JSON.stringify(admin));
+        if(admin.overflow||admin.columns!==admin.expected||!admin.coverage||!admin.toolbar||!admin.aligned||!admin.missing||!admin.optional) failures.push("admin timeline "+theme+" "+viewport.name+" large="+large+": "+JSON.stringify(admin));
         checks++;
       }
       await page.locator("html").evaluate(node=>delete node.dataset.largeText);
