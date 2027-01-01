@@ -88,7 +88,7 @@ export default function ActionDialog({
           <label className="action-dialog-input">
             {dialog.inputLabel}
             {dialog.summary && !dialog.requiredText ? (
-              <textarea autoFocus rows={3} value={inputValue} placeholder={dialog.summary.explanation} onChange={event => onInputChange(event.target.value)} />
+              <textarea autoFocus rows={3} value={inputValue} onChange={event => onInputChange(event.target.value)} />
             ) : (
               <input autoFocus value={inputValue} onChange={event => onInputChange(event.target.value)} />
             )}
