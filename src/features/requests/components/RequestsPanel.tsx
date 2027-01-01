@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, UsersRound, ArrowLeftRight, UserRoundPlus, CalendarDays } from "lucide-react";
+import { AlertTriangle, Bell, UsersRound, ArrowLeftRight, UserRoundPlus, CalendarDays, ListFilter } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import "./RequestsInbox.css";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
@@ -219,11 +219,14 @@ export default function RequestsPanel({
             <h2>Notifications</h2>
             <span>{filteredNotifications.length} of {notifications.length} in the last 30 days</span>
           </div>
-          <nav className="notification-kind-filters" aria-label="Filter notification history">
+          <details className="inbox-filter-disclosure">
+      <summary><ListFilter size={16} strokeWidth={1.75} aria-hidden="true"/> Filter <span>{notificationFilter==="all"?"All categories":getNotificationKindLabel(notificationFilter)}</span></summary>
+      <nav className="notification-kind-filters" aria-label="Filter notification history">
             {(["all","availability","replacement","swap","other"] as NotificationFilter[]).map(filter=><button type="button" key={filter} className={notificationFilter===filter?"selected":""} aria-pressed={notificationFilter===filter} onClick={()=>changeNotificationFilter(filter)}>
               {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{notificationCounts[filter]}</span>
             </button>)}
           </nav>
+    </details>
           {filteredNotifications.length>notificationPageSize&&<PaginationControls className="notification-pagination notification-pagination-top" page={notificationPage} pageCount={notificationPageCount} onPageChange={setNotificationPage} summary={`Showing ${(notificationPage-1)*notificationPageSize+1}–${Math.min(notificationPage*notificationPageSize,filteredNotifications.length)} of ${filteredNotifications.length} notifications`} label="Notification history pages" />}
           {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No matching notifications."}</div> : (
             <div className="notification-history-list">
