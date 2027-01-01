@@ -549,8 +549,9 @@ Deno.test("Published calendar retains consistent week labels and accessible navi
     controls.includes("prefers-reduced-motion:no-preference"),
     "Month controls must retain balanced alignment and shared motion preferences.");
   assert(display.includes("published-church-overview") && display.includes("preferredLocationId||activeLocationId") &&
-    display.includes("{isAdmin&&<span>{items.length} services"),
-    "Servant church navigation must retain selection and reserve tab counts for admins.");
+    display.includes("isAdmin&&activeLocation&&churchItems.length>0") && !display.includes("{isAdmin&&<span>{items.length} services"),
+    "Shared church navigation retains selection and shows selected church counts outside tabs for admins.");
+  assert(display.includes("missingRequiredRoles(item)") && display.includes("All roles assigned") && display.includes("roles\"} unassigned") && display.includes("calendar-row-coverage"), "Admin coverage uses required-role assignment semantics and explicit exceptions.");
   assert(header.includes('schedule: "Schedule"') && !header.includes("GMS • SOUND SERVING") &&
     header.includes('aria-label="Display preferences"'),
     "Shared header must remain concise without removing display preferences.");
