@@ -193,8 +193,8 @@ export function DailySummary({date,items,isAdmin=true}:{date:string;items:Schedu
 }
 
 
-export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,onLocationChange}:{groups:Array<{date:string;items:ScheduleView[]}>;isAdmin?:boolean;preferredLocationId?:string;onLocationChange?:(id:string)=>void}){
- const locations=[...new Map(groups.flatMap(group=>group.items.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}]))).values()];
+export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,onLocationChange,churchLocations}:{churchLocations?:Array<{id:string;name:string}>;groups:Array<{date:string;items:ScheduleView[]}>;isAdmin?:boolean;preferredLocationId?:string;onLocationChange?:(id:string)=>void}){
+ const locations=[...(churchLocations??[...new Map(groups.flatMap(group=>group.items.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}]))).values()])].sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
  const [activeLocationId,setActiveLocationId]=useState(locations[0]?.id??"");
  const activeLocation=locations.find(location=>location.id===(preferredLocationId||activeLocationId))??locations[0];
  const churchItems=activeLocation?groups.flatMap(group=>group.items.filter(item=>item.location_id===activeLocation.id).map(item=>({...item,service_date:group.date}))).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time)):[];
@@ -211,7 +211,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
    })}
   </nav>
   {activeLocation&&<section className={`monthly-church-content${isAdmin?"":churchHasAssistant?" published-timeline has-assistant":" published-timeline"}`} role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
-   {dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
+   {dateGroups.length===0&&<p className="subtle">No services match this week and filters.</p>}{dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
     <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong>{fmtDate(group.date)}</strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span></h4>
     <div className="daily-service-cards">
      {group.items.map(item=>{
