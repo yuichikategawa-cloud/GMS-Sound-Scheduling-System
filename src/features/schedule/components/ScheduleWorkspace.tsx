@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { GMS_MOTION_TRANSITION } from "../../../shared/motion";
-import { BarChart3, CalendarDays, Users, Plus, Download, Search, Filter, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { BarChart3, CalendarDays, Users, Plus, Download, Filter, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import "./ScheduleWorkspace-Controls.css";
 import "./ScheduleWorkspace-DailyServiceCards.css";
 import "./ScheduleWorkspace-DailyServiceCardCategories.css";
@@ -115,7 +115,7 @@ export default function ScheduleWorkspace({
     fromDate, setFromDate,
     toDate, setToDate,
     myPublishedSchedules, currentJakartaDate, nextMySchedule, myUpcomingSchedules,
-    dailyGroups, calendarSections
+    dailyGroups
   } = workspace;
   const [selectedWeekKey, setSelectedWeekKey] = useState("");
   const [selectedMonthKey, setSelectedMonthKey] = useState("");
@@ -149,6 +149,35 @@ export default function ScheduleWorkspace({
     setFromDate("");
     setToDate("");
   };
+
+  const renderPublishedCalendar = () => (
+          <section className="published-calendar" aria-label="Published calendar">
+          <div className="published-toolbar"><h2>Published schedules</h2><div className="published-toolbar-actions"><button type="button" className="btn secondary published-icon-action" aria-label={hasPublishedFilters?"Filter schedule, filters active":"Filter schedule"} title="Filter schedule" aria-expanded={publishedFilterOpen} aria-controls="published-filter-fields" onClick={()=>setPublishedFilterOpen(open=>!open)}><Filter size={18} aria-hidden="true"/>{hasPublishedFilters&&<span className="published-filter-indicator" aria-hidden="true"/>}</button><button type="button" className="btn secondary published-icon-action" aria-label="Export schedule" title="Export schedule" onClick={onExportCsv}><Download size={18} aria-hidden="true"/></button>{isAdmin&&<button type="button" className="btn secondary" onClick={()=>void onExportScheduleHistory()}>History CSV</button>}</div></div>
+          {isAdmin&&<div className="calendar-switch"><button type="button" aria-pressed={calendarView==="week"} className={calendarView==="week"?"selected":""} onClick={()=>setCalendarView("week")}>Weekly</button><button type="button" aria-pressed={calendarView==="month"} className={calendarView==="month"?"selected":""} onClick={()=>setCalendarView("month")}>Monthly</button></div>}
+          <div className="published-filter" id="published-filter-fields" hidden={!publishedFilterOpen}>
+            <div className="published-filter-fields">
+              <label className="search-field"><span>Servant name</span><input value={personFilter} onChange={event => setPersonFilter(event.target.value)} placeholder="Search across all roles"/></label>
+              <label><span>Church location</span><select value={locationFilter} onChange={event => setLocationFilter(event.target.value)}><option value="">All locations</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
+              <label><span>Service</span><select value={serviceFilter} onChange={event => setServiceFilter(event.target.value)}><option value="">All services</option>{[...new Set(schedules.map(schedule => schedule.service_name))].sort().map(name => <option key={name}>{name}</option>)}</select></label>
+            <label><span>From</span><span className="published-date-control" data-empty={!fromDate}><span className="published-date-placeholder" aria-hidden="true">Any date</span><input type="date" value={fromDate} onChange={event => setFromDate(event.target.value)}/></span></label>
+                <label><span>To</span><span className="published-date-control" data-empty={!toDate}><span className="published-date-placeholder" aria-hidden="true">Any date</span><input type="date" value={toDate} onChange={event => setToDate(event.target.value)}/></span></label>
+              </div>
+              <div className="published-filter-actions"><span>{hasPublishedFilters?"Filters active":"No active filters"}</span><button type="button" className="btn secondary" disabled={!hasPublishedFilters} onClick={clearFilters}>Reset filters</button><button type="button" className="btn secondary" onClick={()=>setPublishedFilterOpen(false)}>Done</button></div>
+            </div>
+          <div className="published-week-heading">
+            <button type="button" className="btn secondary" aria-label="Previous month" disabled={monthIndex===0} onClick={()=>setSelectedMonthKey(months[monthIndex-1])}><ChevronLeft size={18}/></button>
+            <h3>{month && new Date(month+"-01T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"})}</h3>
+            <button type="button" className="btn secondary" aria-label="Next month" disabled={monthIndex>=months.length-1} onClick={()=>setSelectedMonthKey(months[monthIndex+1])}><ChevronRight size={18}/></button>
+          </div>
+              {isAdmin&&calendarView==="month"&&month ? <><p className="published-week-count">{dailyGroups.filter(group=>group.date.startsWith(month)).reduce((total,group)=>total+group.items.length,0)} services this month</p><div className="daily-overview"><MonthlyChurchOverview groups={dailyGroups.filter(group=>group.date.startsWith(month))} churchLocations={locations} isAdmin={isAdmin} preferredLocationId={publishedChurch} onLocationChange={setPublishedChurch}/></div></> : monthWeeks.length === 0 ? <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div> : <>
+                <div className="published-week-selector" role="group" aria-label="Select week" style={{gridTemplateColumns:`repeat(${monthWeeks.length},minmax(0,1fr))`}}>
+                  {monthWeeks.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} aria-label={weekRange(section.key).label} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key).days}</b><small>{weekRange(section.key).months}</small></button>)}
+                </div>
+                {selectedWeek && <p className="published-week-count" aria-live="polite">{selectedWeek.groups.reduce((total,group)=>total+group.items.length,0)} {hasPublishedFilters?"matching services":"services"} this week</p>}
+                {selectedWeek && <div className="daily-overview"><MonthlyChurchOverview groups={selectedWeek.groups} churchLocations={locations} isAdmin={isAdmin} preferredLocationId={publishedChurch} onLocationChange={setPublishedChurch}/></div>}
+              </>}
+            </section>
+  );
 
   return (
     <Suspense fallback={<div className="workspace-loading"><span className="spinner" aria-hidden="true"/>Loading schedule tools…</div>}>
@@ -206,61 +235,13 @@ export default function ScheduleWorkspace({
               <div className="assignment-tools-content"><GeneratePanel templates={templates} locations={locations} onGenerate={onGenerate} onAddTemplate={onAddTemplate} onDeleteTemplate={onDeleteTemplate}/></div>
             </details>
           </section>}
-          {adminScheduleView === "calendar" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule calendar">
-            <div className="toolbar calendar-workspace-heading">
-              <div><h2>Schedule calendar</h2><p className="subtle">Browse the daily schedule by church. Use Assignments to edit, publish or remove individual services.</p></div>
-              <div className="toolbar-actions">
-                <button className="btn secondary" onClick={onExportCsv}><Download size={16}/> Export</button>
-                <button className="btn secondary" onClick={() => void onExportScheduleHistory()}><Download size={16}/> History CSV</button>
-              </div>
-            </div>
-            <div className="calendar-switch"><span>Calendar grouping</span><button className={calendarView === "week" ? "selected" : ""} onClick={() => setCalendarView("week")}>Weekly</button><button className={calendarView === "month" ? "selected" : ""} onClick={() => setCalendarView("month")}>Monthly</button></div>
-            <details className="filter-panel filter-panel-collapsible">
-              <summary className="filter-title"><span><Search size={17}/> <b>Filter schedule</b></span><ChevronDown size={18}/></summary>
-              <div className="filters">
-                <label className="search-field"><span>Servant name · any role</span><input value={personFilter} onChange={event => setPersonFilter(event.target.value)} placeholder="Search servant name"/></label>
-                <label><span>Church location</span><select value={locationFilter} onChange={event => setLocationFilter(event.target.value)}><option value="">All locations</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
-                <label><span>Service</span><select value={serviceFilter} onChange={event => setServiceFilter(event.target.value)}><option value="">All services</option>{[...new Set(schedules.map(schedule => schedule.service_name))].sort().map(name => <option key={name}>{name}</option>)}</select></label>
-                <label><span>From</span><input type="date" value={fromDate} onChange={event => setFromDate(event.target.value)}/></label>
-                <label><span>To</span><input type="date" value={toDate} onChange={event => setToDate(event.target.value)}/></label>
-              </div>
-              <button className="clear-btn" onClick={clearFilters}>Clear all filters</button>
-            </details>
-            <details className="collapsible-panel">
-              <summary><span><b>{calendarView === "week" ? "Weekly calendar" : "Monthly calendar"} · Daily overview</b><small>{dailyGroups.length} days · summary by church location</small></span><ChevronDown size={20}/></summary>
-              {calendarSections.length > 0 ? calendarSections.map((section,index) => calendarView==="week" ? <details className="calendar-period-accordion" key={section.key} open={index===0}><summary><b>{section.label}</b><small>{section.groups.length} days · {section.groups.reduce((total,group)=>total+group.items.length,0)} services</small><ChevronDown size={18}/></summary><div className="daily-overview"><MonthlyChurchOverview groups={section.groups} isAdmin={isAdmin}/></div></details> : <section className="calendar-period" key={section.key}><h3>{section.label}</h3><div className="daily-overview"><MonthlyChurchOverview groups={section.groups} isAdmin={isAdmin}/></div></section>) : <div className="empty-state"><b>No published schedules match these filters.</b><p>Draft and unpublished schedules remain available in Assignment management.</p></div>}
-            </details>
-          </section>}
+          {adminScheduleView === "calendar" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule calendar">{renderPublishedCalendar()}</section>}
             </m.div>
           </AnimatePresence>
         </>
       ) : (
         <>
-          <section className="published-calendar" aria-label="Published calendar">
-          <div className="published-toolbar"><h2>Published schedules</h2><div className="published-toolbar-actions"><button type="button" className="btn secondary published-icon-action" aria-label={hasPublishedFilters?"Filter schedule, filters active":"Filter schedule"} title="Filter schedule" aria-expanded={publishedFilterOpen} aria-controls="published-filter-fields" onClick={()=>setPublishedFilterOpen(open=>!open)}><Filter size={18} aria-hidden="true"/>{hasPublishedFilters&&<span className="published-filter-indicator" aria-hidden="true"/>}</button><button type="button" className="btn secondary published-icon-action" aria-label="Export schedule" title="Export schedule" onClick={onExportCsv}><Download size={18} aria-hidden="true"/></button></div></div>
-          <div className="published-filter" id="published-filter-fields" hidden={!publishedFilterOpen}>
-            <div className="published-filter-fields">
-              <label className="search-field"><span>Servant name</span><input value={personFilter} onChange={event => setPersonFilter(event.target.value)} placeholder="Search across all roles"/></label>
-              <label><span>Church location</span><select value={locationFilter} onChange={event => setLocationFilter(event.target.value)}><option value="">All locations</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
-              <label><span>Service</span><select value={serviceFilter} onChange={event => setServiceFilter(event.target.value)}><option value="">All services</option>{[...new Set(schedules.map(schedule => schedule.service_name))].sort().map(name => <option key={name}>{name}</option>)}</select></label>
-            <label><span>From</span><span className="published-date-control" data-empty={!fromDate}><span className="published-date-placeholder" aria-hidden="true">Any date</span><input type="date" value={fromDate} onChange={event => setFromDate(event.target.value)}/></span></label>
-                <label><span>To</span><span className="published-date-control" data-empty={!toDate}><span className="published-date-placeholder" aria-hidden="true">Any date</span><input type="date" value={toDate} onChange={event => setToDate(event.target.value)}/></span></label>
-              </div>
-              <div className="published-filter-actions"><span>{hasPublishedFilters?"Filters active":"No active filters"}</span><button type="button" className="btn secondary" disabled={!hasPublishedFilters} onClick={clearFilters}>Reset filters</button><button type="button" className="btn secondary" onClick={()=>setPublishedFilterOpen(false)}>Done</button></div>
-            </div>
-          <div className="published-week-heading">
-            <button type="button" className="btn secondary" aria-label="Previous month" disabled={monthIndex===0} onClick={()=>setSelectedMonthKey(months[monthIndex-1])}><ChevronLeft size={18}/></button>
-            <h3>{month && new Date(month+"-01T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"})}</h3>
-            <button type="button" className="btn secondary" aria-label="Next month" disabled={monthIndex>=months.length-1} onClick={()=>setSelectedMonthKey(months[monthIndex+1])}><ChevronRight size={18}/></button>
-          </div>
-              {monthWeeks.length === 0 ? <div className="empty-state"><b>No published schedules match these filters.</b><p>Try clearing or adjusting the filters.</p></div> : <>
-                <div className="published-week-selector" role="group" aria-label="Select week" style={{gridTemplateColumns:`repeat(${monthWeeks.length},minmax(0,1fr))`}}>
-                  {monthWeeks.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} aria-label={weekRange(section.key).label} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key).days}</b><small>{weekRange(section.key).months}</small></button>)}
-                </div>
-                {selectedWeek && <p className="published-week-count" aria-live="polite">{selectedWeek.groups.reduce((total,group)=>total+group.items.length,0)} {hasPublishedFilters?"matching services":"services"} this week</p>}
-                {selectedWeek && <div className="daily-overview"><MonthlyChurchOverview groups={selectedWeek.groups} churchLocations={locations} isAdmin={false} preferredLocationId={publishedChurch} onLocationChange={setPublishedChurch}/></div>}
-              </>}
-            </section>
+          {renderPublishedCalendar()}
         </>
       )}
     </>
