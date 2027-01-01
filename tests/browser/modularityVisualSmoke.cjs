@@ -174,6 +174,29 @@ try {
       await page.locator("html").evaluate(node=>delete node.dataset.largeText);
       if(viewport.name==="390x844"||viewport.name==="1440x900") await page.locator("#published-qa").screenshot({path:path.join(artifactDir,"published-"+theme+"-"+viewport.name+".png"),animations:"disabled"});
       await page.locator("#published-qa").evaluate(node=>node.remove());
+      // Request forms: exercise real stylesheet geometry in Chromium and WebKit.
+      await page.locator("body").evaluate(body=>{
+        const fixture=document.createElement("div");
+        fixture.id="request-dialog-qa";
+        fixture.style.cssText="position:fixed;inset:0;overflow:auto;z-index:9999;background:var(--surface);padding:12px;display:grid;justify-items:center;align-content:start;gap:16px";
+        fixture.innerHTML='<section class="modal-card swap-modal"><div class="modal-head"><div><h2>Request a swap</h2><p class="subtle">Choose who you want to exchange services with.</p></div><button class="icon-btn" aria-label="Close swap request">×</button></div><div class="swap-flow-fields"><label>Church location<select><option>Select local church</option></select></label><label>Service date<select disabled><option>Select a date</option></select></label><label>Servant<select disabled><option>Select a servant</option></select></label></div><label>Note (optional)<textarea></textarea></label><div class="modal-actions"><button class="btn secondary">Cancel</button><button class="btn primary" disabled>Send swap offer</button></div></section><section class="modal-card action-dialog"><div class="modal-head"><h2>Request a replacement</h2><button class="icon-btn" aria-label="Close">×</button></div><p class="action-dialog-message">Review the services included in your request.</p><section class="action-dialog-summary"><div class="action-dialog-summary-head"><span>Your services</span><span>1 service</span></div><div class="action-dialog-service-row"><div class="action-dialog-service-main"><strong>Breakfast With God</strong><span class="action-dialog-role">FOH</span></div><span class="action-dialog-service-time">06:00–07:00</span></div></section><label class="action-dialog-input">Reason (optional)<textarea rows="3"></textarea></label><div class="modal-actions"><button class="btn secondary">Cancel</button><button class="btn primary">Continue</button></div></section>';
+        body.append(fixture);
+      });
+      for(const large of [false,true]){
+        await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
+        const metrics=await page.locator("#request-dialog-qa").evaluate(node=>{
+          const selects=[...node.querySelectorAll("select")].map(el=>el.getBoundingClientRect().height);
+          const areas=[...node.querySelectorAll("textarea")].map(el=>el.getBoundingClientRect().height);
+          const dialogs=[...node.querySelectorAll(".modal-card")];
+          return {minSelect:Math.min(...selects),minArea:Math.min(...areas),overflow:node.scrollWidth>node.clientWidth+1||dialogs.some(el=>el.scrollWidth>el.clientWidth+1)};
+        });
+        if(metrics.minSelect<44||metrics.minArea<76||metrics.overflow) failures.push("request dialogs "+theme+" "+viewport.name+" large="+large+": "+JSON.stringify(metrics));
+        checks++;
+      }
+      await page.locator("html").evaluate(node=>delete node.dataset.largeText);
+      if(viewport.name==="390x844"||viewport.name==="1440x900") await page.locator("#request-dialog-qa").screenshot({path:path.join(artifactDir,"request-dialogs-"+theme+"-"+viewport.name+".png"),animations:"disabled"});
+      await page.locator("#request-dialog-qa").evaluate(node=>node.remove());
+
       for (const screen of screens) {
         await page.locator(".visual-screen").evaluateAll((nodes, active) => {
           for (const node of nodes) node.dataset.active = String(node.dataset.screen === active);
