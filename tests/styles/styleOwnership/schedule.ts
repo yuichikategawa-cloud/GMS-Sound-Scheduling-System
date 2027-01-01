@@ -899,7 +899,7 @@ Deno.test("My next serving service cards have a dedicated Schedule stylesheet", 
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
   ]);
-  for (const selector of [".my-next-day-group {", ".my-next-service {", ".my-next-service-copy>b {", ".my-next-role {", "var(--type-card-title)", "var(--border-subtle)", "@media (max-width: 360px)"]) {
+  for (const selector of [".my-next-day-group {", ".my-next-service {", ".my-next-service-copy>b {", ".my-next-role {", "var(--type-card-title)", "var(--border-subtle)", ".my-next-metadata {", "flex-wrap:wrap", "grid-template-columns:minmax(0,1fr)"]) {
     assert(serviceCss.includes(selector), "My next service stylesheet must own " + selector);
   }
   assert(!workspaceCss.includes(".my-next-service") && !workspaceCss.includes(".my-next-day-group"), "My next service card rules must not remain in the shared workspace stylesheet.");
