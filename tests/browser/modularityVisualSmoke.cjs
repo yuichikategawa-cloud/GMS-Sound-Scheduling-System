@@ -191,7 +191,7 @@ try {
           const center=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
           const headerDelta=Math.max(...dialogs.map(el=>Math.abs(center(el.querySelector("h2"))-center(el.querySelector(".modal-head button")))));
           const metadataDelta=Math.max(...Array.from(node.querySelectorAll(".swap-service-metadata,.action-dialog-service-metadata"), metadata=>Math.abs(center(metadata.firstElementChild)-center(metadata.lastElementChild))));
-          const roleLayoutOk=Array.from(node.querySelectorAll(".swap-service-metadata .serving-role-label")).every(el=>getComputedStyle(el).display==="inline-flex"&&getComputedStyle(el).whiteSpace==="nowrap");
+          const roleLayoutOk=Array.from(node.querySelectorAll(".swap-service-metadata .serving-role-label")).every(el=>["flex","inline-flex"].includes(getComputedStyle(el).display)&&getComputedStyle(el).flexDirection==="row"&&getComputedStyle(el).whiteSpace==="nowrap");
           const swap=node.querySelector(".swap-modal"), footer=swap.querySelector(".modal-actions"), body=swap.querySelector(".swap-dialog-body");
           const footerReachable=footer.getBoundingClientRect().bottom<=swap.getBoundingClientRect().bottom+1&&getComputedStyle(body).overflowY==="auto";
           return {headerDelta,metadataDelta,roleLayoutOk,footerReachable,minSelect:Math.min(...selects),minArea:Math.min(...areas),overflow:node.scrollWidth>node.clientWidth+1||dialogs.some(el=>el.scrollWidth>el.clientWidth+1)};
