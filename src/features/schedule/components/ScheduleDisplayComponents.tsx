@@ -200,13 +200,13 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
  const churchItems=activeLocation?groups.flatMap(group=>group.items.filter(item=>item.location_id===activeLocation.id).map(item=>({...item,service_date:group.date}))).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time)):[];
  const churchHasAssistant=churchItems.some(item=>(isAdmin&&item.status!=="published")||item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id));
  const dateGroups=[...new Map(churchItems.map(item=>[item.service_date,{date:item.service_date,items:churchItems.filter(candidate=>candidate.service_date===item.service_date)}])).values()];
- return <section className={`monthly-church-overview${isAdmin?"":" published-church-overview"}`} aria-label="Monthly schedule grouped by church">
+ return <section className="monthly-church-overview published-church-overview" aria-label="Monthly schedule grouped by church">
   <nav className="monthly-church-tabs" role="tablist" aria-label="Church locations">
    {locations.map(location=>{
     const items=groups.flatMap(group=>group.items).filter(item=>item.location_id===location.id);
     const dates=new Set(items.map(item=>item.service_date)).size;
     return <button type="button" role="tab" aria-selected={activeLocation?.id===location.id} className={activeLocation?.id===location.id?"selected":""} key={location.id} onClick={()=>{setActiveLocationId(location.id);onLocationChange?.(location.id);}}>
-     <b>{isAdmin?location.name:location.name.replace(/^GMS\s+/i,"")}</b>{isAdmin&&<span>{items.length} services · {dates} dates</span>}
+     <b>{location.name.replace(/^GMS\s+/i,"")}</b>{isAdmin&&<span>{items.length} services · {dates} dates</span>}
     </button>;
    })}
   </nav>
