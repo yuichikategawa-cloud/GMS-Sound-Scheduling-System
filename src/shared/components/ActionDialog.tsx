@@ -50,7 +50,7 @@ export default function ActionDialog({
             <X />
           </button>
         </div>
-        <p className="subtle action-dialog-message">{dialog.message}</p>
+        {!dialog.summary&&<p className="subtle action-dialog-message">{dialog.message}</p>}
         {dialog.summary && (
           <section className="action-dialog-summary" aria-label="Replacement request summary">
             <div className="action-dialog-summary-head">
