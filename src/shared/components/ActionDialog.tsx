@@ -55,7 +55,7 @@ export default function ActionDialog({
           <section className="action-dialog-summary" aria-label="Replacement request summary">
             <div className="action-dialog-summary-head">
               <span>Your services</span>
-              <span className="action-dialog-summary-count">{dialog.summary.services.length} {dialog.summary.services.length === 1 ? "service" : "services"}</span>
+              <span className="action-dialog-summary-count">{dialog.summary.services.length} {dialog.summary.services.length === 1 ? "service included" : "services included"}</span>
             </div>
             <div className="action-dialog-summary-meta">
               <div className="action-dialog-summary-meta-item">
@@ -81,7 +81,6 @@ export default function ActionDialog({
                 </div>
               ))}
             </div>
-            {dialog.summary.services.length > 1 && <p className="action-dialog-summary-footnote">All {dialog.summary.services.length} services will be included in this request.</p>}
           </section>
         )}
         {dialog.inputLabel && (
