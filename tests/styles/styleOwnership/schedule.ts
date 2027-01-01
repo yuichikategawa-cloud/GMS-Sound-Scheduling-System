@@ -1595,7 +1595,7 @@ Deno.test("Monthly church tabs rely on canonical church-accent selected states",
     "Light-theme selected tabs must retain their church-accent treatment.",
   );
   assert(
-    scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
+    scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-overview:not(.published-church-overview) .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
     "Dark-theme selected tabs must retain their final church-accent treatment.",
   );
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
@@ -1650,7 +1650,7 @@ Deno.test("Dark church-tab selected state keeps only its independent inset indic
     "The earlier selected-tab background and border must not compete with the later canonical palette.",
   );
   assert(
-    scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
+    scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-overview:not(.published-church-overview) .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
     "The later church-accent selected-tab palette must remain authoritative.",
   );
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
