@@ -1092,7 +1092,7 @@ Deno.test("Swap dialog shell and form controls have a dedicated Schedule stylesh
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
-    ".swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:14px}",
+    ".swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:var(--space-4);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}",
     ".swap-modal label{display:grid;gap:6px;font-size:var(--type-label);font-weight:600;color:var(--text-primary)}",
     ".swap-modal select,.swap-modal textarea{",
     ".swap-modal textarea{min-height:78px;resize:vertical}",
