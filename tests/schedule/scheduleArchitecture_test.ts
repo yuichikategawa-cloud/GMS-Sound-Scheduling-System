@@ -186,18 +186,18 @@ Deno.test("Weekly and monthly calendar periods group services by church without 
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
   ]);
-  assert(workspace.includes('calendarView==="week" ?') && !workspace.includes('servant-calendar-switch'),
+  assert(workspace.includes('aria-pressed={calendarView==="week"}') && workspace.includes('aria-pressed={calendarView==="month"}') && !workspace.includes('servant-calendar-switch'),
     "Admin retains weekly and monthly modes; servant calendar uses unified navigation.");
-  assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 2 &&
-    workspace.includes('<MonthlyChurchOverview groups={selectedWeek.groups} churchLocations={locations} isAdmin={false} preferredLocationId={publishedChurch}'),
+  assert((workspace.match(/renderPublishedCalendar\(\)/g) ?? []).length === 2 && workspace.includes("services this month") &&
+    workspace.includes('<MonthlyChurchOverview groups={selectedWeek.groups} churchLocations={locations} isAdmin={isAdmin} preferredLocationId={publishedChurch}'),
     "Admin and servant calendars retain the shared church overview and servant church preference.");
   assert(display.includes("churchLocations??") && display.includes("a.name.localeCompare(b.name)||a.id.localeCompare(b.id)"), "Published church tabs use stable master-list ordering independent of service order.");
   assert(workspace.includes('aria-label="Select week"') && workspace.includes('aria-pressed={section.key===selectedWeek?.key}') &&
     workspace.includes('aria-label="Previous month"') && workspace.includes('aria-label="Next month"') &&
     workspace.includes('monthWeeks.map(section=>') && !workspace.includes('<h3>{weekRange(selectedWeek.key)}</h3>'),
     "Servant navigation must be month-scoped and avoid repeating the selected week.");
-  assert((workspace.match(/className="calendar-period-accordion"/g) ?? []).length === 1,
-    "Only the unchanged admin calendar may retain weekly accordions.");
+  assert((workspace.match(/className="calendar-period-accordion"/g) ?? []).length === 0,
+    "Neither shared calendar view may retain weekly accordions.");
   assert(!workspace.includes("section.groups.map(group => <DailySummary"),
     "Weekly and monthly periods must not introduce nested day-level collapsibles.");
   assert(!workspace.includes('const DailySummary = lazy('),
