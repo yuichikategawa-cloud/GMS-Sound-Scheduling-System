@@ -128,7 +128,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
           onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
           <div className="inbox-item-icon">{(() => { const Icon = ({assignment:CalendarCheck,swap:ArrowLeftRight,replacement:UserRoundPlus,availability:CalendarDays,request:ClipboardList,other:Bell})[kind] ?? Bell; return <Icon size={20} strokeWidth={1.75} aria-hidden="true"/>; })()}</div>
           <div className="inbox-item-body">
-            <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${kind}`}>{getNotificationKindLabel(kind)}</span><span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span></div>
+            <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${kind}`}>{getNotificationKindLabel(kind)}</span><span className={`inbox-read-state ${notification.is_read ? "read" : "unread"}`}>{notification.is_read ? "Read" : "New"}</span></div>
             <p>{notificationBody}</p>{linkedRequest?.request_type === "replacement" && <small><b>Replacement date:</b> {linkedDate ? fmtDate(linkedDate) : "Date unavailable"}</small>}{linkedRequest?.request_type === "replacement" && linkedRequest.details && <small><b>Reason:</b> {linkedRequest.details}</small>}<small>{fmtDateTime(notification.created_at)}</small>
           </div>
         </article>;
