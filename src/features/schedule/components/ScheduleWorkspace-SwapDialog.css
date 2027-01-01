@@ -94,9 +94,9 @@
 
 
 /* Swap modal source services follow the approved green included-state colour. */
-.swap-modal .swap-source-primary{background:var(--surface)}
+.swap-modal .swap-source-primary{border-left:3px solid #279b62;background:#edf8f1}
 
-.swap-modal .swap-source-primary strong{color:var(--text-primary)}
+.swap-modal .swap-source-primary strong{color:#176b43}
 
 .swap-modal .swap-source-option span{display:grid;gap:4px;min-width:0}
 
@@ -104,7 +104,7 @@
 
 .swap-modal .swap-source-option small{display:block;line-height:1.35}
 
-:root[data-theme="dark"] .swap-modal .swap-source-primary{background:var(--surface);border-color:var(--border-subtle)}
+:root[data-theme="dark"] .swap-modal .swap-source-primary{background:#183d31;border-color:#42a878}
 
 :root[data-theme="dark"] .swap-modal .swap-source-primary strong{color:var(--text-primary)}
 
