@@ -73,9 +73,11 @@ export default function ActionDialog({
                 <div className="action-dialog-service-row" key={`${service.name}-${service.startTime}-${index}`}>
                   <div className="action-dialog-service-main">
                     <strong>{service.name}</strong>
+                    </div>
+                  <div className="action-dialog-service-metadata">
+                    <span className="action-dialog-service-time">{service.startTime}–{service.endTime}</span>
                     <span className="action-dialog-role serving-role-label"><ServingRoleIcon role={service.role}/>{service.role}</span>
                   </div>
-                  <span className="action-dialog-service-time">{service.startTime}–{service.endTime}</span>
                 </div>
               ))}
             </div>
