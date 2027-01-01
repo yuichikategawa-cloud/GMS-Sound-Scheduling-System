@@ -198,7 +198,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
  const [activeLocationId,setActiveLocationId]=useState(locations[0]?.id??"");
  const activeLocation=locations.find(location=>location.id===(preferredLocationId||activeLocationId))??locations[0];
  const churchItems=activeLocation?groups.flatMap(group=>group.items.filter(item=>item.location_id===activeLocation.id).map(item=>({...item,service_date:group.date}))).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time)):[];
- const churchHasAssistant=churchItems.some(item=>item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id));
+ const churchHasAssistant=churchItems.some(item=>(isAdmin&&item.status!=="published")||item.assignments.some(a=>a.role==="Assistant"&&!!a.servant_id));
  const dateGroups=[...new Map(churchItems.map(item=>[item.service_date,{date:item.service_date,items:churchItems.filter(candidate=>candidate.service_date===item.service_date)}])).values()];
  return <section className={`monthly-church-overview${isAdmin?"":" published-church-overview"}`} aria-label="Monthly schedule grouped by church">
   <nav className="monthly-church-tabs" role="tablist" aria-label="Church locations">
@@ -210,7 +210,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
     </button>;
    })}
   </nav>
-  {activeLocation&&<section className={`monthly-church-content${isAdmin?"":churchHasAssistant?" published-timeline has-assistant":" published-timeline"}`} role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
+  {activeLocation&&<section className={`monthly-church-content published-timeline${churchHasAssistant?" has-assistant":""}`} role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
    {dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
     <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong><time dateTime={group.date} aria-label={fmtDate(group.date)}>{new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"UTC"}).format(new Date(group.date+"T00:00:00Z"))}{group.date.slice(0,4)!==new Intl.DateTimeFormat("en-US",{year:"numeric",timeZone:"Asia/Jakarta"}).format(new Date())?` · ${group.date.slice(0,4)}`:""}</time></strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span></h4>
     <div className="daily-service-cards">
