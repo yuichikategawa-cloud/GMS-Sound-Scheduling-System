@@ -107,3 +107,6 @@
 :root[data-theme="dark"] .swap-modal .swap-source-primary{background:#183d31;border-color:#42a878}
 
 :root[data-theme="dark"] .swap-modal .swap-source-primary strong{color:#b9f2d2}
+
+.swap-modal .swap-source-primary .swap-service-metadata,.swap-modal .swap-source-option .swap-service-metadata{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);font-size:var(--type-body-small);line-height:1.5}
+.swap-service-metadata .serving-role-label{display:inline-flex;align-items:center;gap:var(--space-1);line-height:inherit;border-inline-start:1px solid var(--border-subtle);padding-inline-start:var(--space-2)}
