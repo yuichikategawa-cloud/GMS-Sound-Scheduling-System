@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CalendarCheck, ArrowLeftRight, UserRoundPlus, CalendarDays, ClipboardList, Inbox, Bell } from "lucide-react";
+import { CalendarCheck, ArrowLeftRight, UserRoundPlus, CalendarDays, ClipboardList, Inbox, Bell, ListFilter } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import type { ReactNode } from "react";
 import "./RequestsInbox.css";
@@ -95,11 +95,14 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
     {notificationSettings}
     <GroupedSwapOffers client={client} servantId={servantId} schedules={schedules} locationNames={locationNames} onMessage={onMessage}/>
     <div className="list-heading"><h3>Notifications</h3><span>{filteredItems.length} of {historyItems.length} recent</span></div>
-    <nav className="servant-inbox-filters" aria-label="Filter Inbox history">
+    <details className="inbox-filter-disclosure">
+      <summary><ListFilter size={16} strokeWidth={1.75} aria-hidden="true"/> Filter <span>{historyFilter==="all"?"All categories":getNotificationKindLabel(historyFilter)}</span></summary>
+      <nav className="servant-inbox-filters" aria-label="Filter Inbox history">
       {(["all","assignment","swap","replacement","request","availability","other"] as HistoryFilter[]).map(filter=><button key={filter} type="button" className={historyFilter===filter?"selected":""} aria-pressed={historyFilter===filter} onClick={()=>selectFilter(filter)}>
         {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{counts[filter]}</span>
       </button>)}
     </nav>
+    </details>
     {filteredItems.length > pageSize && <PaginationControls className="notification-pagination notification-pagination-top" page={safePage} pageCount={pageCount} onPageChange={setHistoryPage} summary={`Showing ${(safePage-1)*pageSize+1}–${Math.min(safePage*pageSize,filteredItems.length)} of ${filteredItems.length} records`} label="Notification history pages" />}
     {visibleItems.map(item => {
       if (item.kind === "notification") {
