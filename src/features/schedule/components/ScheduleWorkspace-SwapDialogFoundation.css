@@ -1,6 +1,8 @@
 /* Shared Swap dialog shell and form-control foundation. Loaded after the
    main Schedule cascade and before the dialog-specific header/content layers. */
-.swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:var(--space-4);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+.swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:var(--space-4);max-height:calc(100dvh - 24px);overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr) auto}
+.swap-dialog-body{display:grid;align-content:start;gap:var(--space-4);min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain}
+.swap-modal>.modal-actions{margin:0;padding-top:var(--space-3);border-top:1px solid var(--border-subtle);background:var(--surface);flex-wrap:wrap}
 
 .swap-modal label{display:grid;gap:6px;font-size:var(--type-label);font-weight:600;color:var(--text-primary)}
 
