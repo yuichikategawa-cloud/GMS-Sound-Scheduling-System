@@ -47,9 +47,9 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
 
   const activeOffers = offers.filter(offer => offer.serving_requests?.status === "pending" && offer.response_status !== "declined");
   const pastOffers = offers.filter(offer => offer.serving_requests?.status !== "pending" || offer.response_status === "declined");
-  if (!offers.length) return <section className="requests-content-card"><h3>Grouped swap offers</h3><p className="subtle">No grouped swap offers yet.</p></section>;
+  if (!offers.length) return <section className="requests-content-card"><h3>Swap offers</h3><p className="subtle">No swap offers.</p></section>;
   return <section className="requests-content-card grouped-swap-offers">
-    <div className="list-heading"><h3>Grouped swap offers</h3><span>{offers.filter(o => o.response_status === "pending").length} awaiting response</span></div>
+    <div className="list-heading"><h3>Swap offers</h3><span>{offers.filter(o => o.response_status === "pending").length} awaiting response</span></div>
     {activeOffers.map(offer => {
       const sourceIds = offer.source_assignment_ids?.length ? offer.source_assignment_ids : [offer.serving_requests?.assignment_id ?? ""];
       const sourceRows = sourceIds.map(id => { const schedule = schedules.find(s => s.assignments.some(a => a.id === id)); const assignment = schedule?.assignments.find(a => a.id === id); return { schedule, assignment }; }).filter(row => row.schedule && row.assignment);
@@ -66,16 +66,16 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
           <div className="grouped-swap-direction" aria-hidden="true"><ArrowLeftRight size={18}/></div>
           <div className="grouped-swap-side"><b>You give</b><small>{locationNames[offer.target_location_id]??"Selected church"} · {fmtDate(offer.target_service_date)}</small>{itemRows.map(({id,schedule,assignment})=><div className="grouped-swap-service" key={id}><strong>{schedule?.service_name??"Service unavailable"}</strong><small>{schedule?fmtDate(schedule.service_date)+" · "+schedule.location_name:"Unavailable"}{assignment?" · "+assignment.role:""}</small></div>)}</div>
         </div>
-        <p className="grouped-swap-exchange-hint">This offer includes the complete service group shown above. Accept the entire exchange or decline it. The swap only takes effect after administrator approval.</p>
+        <p className="grouped-swap-exchange-hint">Accept all services or decline. Swaps require administrator approval.</p>
         {offer.serving_requests?.details && <p className="subtle">Note: {offer.serving_requests.details}</p>}
         {pending && <div className="grouped-swap-actions">
           <button type="button" className="btn primary" disabled={busy === offer.id} onClick={() => void respond(offer, true)}><CheckCircle2 size={16}/> Accept offer</button>
           <button type="button" className="btn danger grouped-swap-decline" disabled={busy === offer.id} onClick={() => void respond(offer, false)}><XCircle size={16}/> Decline offer</button>
         </div>}
-        {offer.response_status === "accepted" && <p className="subtle">You accepted {offer.selected_assignment_ids.length} service(s). Waiting for administrator review.</p>}
+        {offer.response_status === "accepted" && <p className="subtle">Awaiting administrator approval.</p>}
       </article>;
     })}
-    {pastOffers.length > 0 && <details className="grouped-swap-history"><summary>Past offers <span className="grouped-swap-history-count">{pastOffers.length}</span></summary><div className="grouped-swap-history-list">{pastOffers.map(offer => {
+    {pastOffers.length > 0 && <details className="grouped-swap-history"><summary>Offer history <span className="grouped-swap-history-count">{pastOffers.length}</span></summary><div className="grouped-swap-history-list">{pastOffers.map(offer => {
       const snapshot = offer.transaction_snapshot as { requester_name?: string; recipient_name?: string; source_services?: Array<{service_name?:string;location_name?:string;service_date?:string;start_time?:string;end_time?:string;role?:string}>; recipient_services?: Array<{service_name?:string;location_name?:string;service_date?:string;start_time?:string;end_time?:string;role?:string}> } | null;
       const sourceDetails = snapshot?.source_services ?? [];
       const targetDetails = snapshot?.recipient_services ?? [];
