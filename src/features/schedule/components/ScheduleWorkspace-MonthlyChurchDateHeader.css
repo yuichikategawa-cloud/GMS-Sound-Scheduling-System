@@ -50,7 +50,7 @@
 :root[data-theme="dark"] .category-aog > .calendar-timeline-marker { color:#ba91df; }
 :root[data-theme="dark"] .category-special > .calendar-timeline-marker { color:#e0b34d; }
 .calendar-timeline-content .daily-service-role:not(.missing) { background:transparent; border:0; padding:var(--space-1) 0!important; }
-.calendar-timeline-content .daily-service-role>span { font-size:var(--type-body-small); font-weight:500; text-transform:none; letter-spacing:0; }
+.calendar-timeline-content .daily-service-role>span { display:inline-flex; align-items:center; gap:var(--space-1); line-height:1.4; font-size:var(--type-body-small); font-weight:500; text-transform:none; letter-spacing:0; }
 .calendar-timeline-content .daily-service-role:not(.missing)>b { color:var(--text-primary); }
 .calendar-timeline-content .daily-service-role-grid { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:760px; gap:var(--space-3); }
 .calendar-timeline-content .daily-service-role-grid.roles-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -68,7 +68,7 @@
   .calendar-timeline-marker { grid-column:1; grid-row:1 / span 2; }
   .calendar-timeline-content { grid-column:2; }
   .calendar-timeline-content .daily-service-role-grid,.calendar-timeline-content .daily-service-role-grid.roles-3 { grid-template-columns:minmax(0,1fr); gap:var(--space-1); }
-  .calendar-timeline-content .daily-service-role { display:grid; grid-template-columns:minmax(0,5.5rem) minmax(0,1fr); align-items:start; gap:var(--space-2); }
+  .calendar-timeline-content .daily-service-role { display:grid; grid-template-columns:minmax(0,5.5rem) minmax(0,1fr); align-items:center; gap:var(--space-2); }
 }
 
 
@@ -85,7 +85,7 @@
  .published-timeline.has-assistant .calendar-timeline-content .daily-service-role-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @container (max-width:679px) {
- .published-timeline .daily-service-role-grid .daily-service-role { display:grid; grid-template-columns:minmax(0,88px) minmax(0,1fr); align-items:start; gap:var(--space-2); }
+ .published-timeline .daily-service-role-grid .daily-service-role { display:grid; grid-template-columns:minmax(0,88px) minmax(0,1fr); align-items:center; gap:var(--space-2); }
 }
 :root[data-large-text="true"] .published-timeline .calendar-timeline-content { grid-template-columns:minmax(0,1fr); }
 :root[data-large-text="true"] .published-timeline .calendar-timeline-content .daily-service-role-grid { grid-template-columns:minmax(0,1fr); }
