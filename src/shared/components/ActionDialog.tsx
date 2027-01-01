@@ -47,7 +47,7 @@ export default function ActionDialog({
             aria-label="Close"
             onClick={() => onClose(false)}
           >
-            <X />
+            <X size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
         {!dialog.summary&&<p className="subtle action-dialog-message">{dialog.message}</p>}
