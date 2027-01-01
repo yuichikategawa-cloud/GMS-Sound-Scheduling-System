@@ -98,17 +98,17 @@ export default function RequestsPanel({
     <section className="requests-panel">
       <header className="requests-center-heading">
         <div>
-          <h2>Requests & notifications</h2>
-          <p className="subtle">Review cover needs, approve swaps and manage servant notifications in one place.</p>
+          <h2>Inbox</h2>
+          
         </div>
       </header>
 
       <div className="requests-center-tabs" role="tablist" aria-label="Requests and notifications">
         <button type="button" role="tab" aria-selected={section === "coverage"} className={section === "coverage" ? "selected" : ""} onClick={() => setSection("coverage")}>
-          <LifeBuoy size={16} /> Needs cover <span>{pendingCoverage}</span>
+          <LifeBuoy size={16} /> Coverage <span>{pendingCoverage}</span>
         </button>
         <button type="button" role="tab" aria-selected={section === "swaps"} className={section === "swaps" ? "selected" : ""} onClick={() => setSection("swaps")}>
-          <AlertTriangle size={16} /> Swap requests <span>{pendingSwaps}</span>
+          <AlertTriangle size={16} /> Swaps <span>{pendingSwaps}</span>
         </button>
         <button type="button" role="tab" aria-selected={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
           <Bell size={16} /> Notifications <span>{unreadNotifications}</span>
@@ -189,7 +189,7 @@ export default function RequestsPanel({
               })}
             </div>
             {pastSwaps.length > 0 && <details className="grouped-swap-history admin-grouped-swap-history">
-              <summary>Past swap requests <span>{pastSwaps.length}</span></summary>
+              <summary>Swap history <span>{pastSwaps.length}</span></summary>
               <div className="people-list">
                 {[...pastSwaps].sort((a,b)=>String(b.created_at??"").localeCompare(String(a.created_at??""))).map(request => {
                   const requester = servants.find(servant => servant.id === request.requester_servant_id);
@@ -216,7 +216,7 @@ export default function RequestsPanel({
         {notificationSettings}
         <section className="requests-content-card notification-history-section">
           <div className="list-heading requests-content-heading">
-            <h2>Notification history</h2>
+            <h2>Notifications</h2>
             <span>{filteredNotifications.length} of {notifications.length} in the last 30 days</span>
           </div>
           <nav className="notification-kind-filters" aria-label="Filter notification history">
@@ -225,7 +225,7 @@ export default function RequestsPanel({
             </button>)}
           </nav>
           {filteredNotifications.length>notificationPageSize&&<PaginationControls className="notification-pagination notification-pagination-top" page={notificationPage} pageCount={notificationPageCount} onPageChange={setNotificationPage} summary={`Showing ${(notificationPage-1)*notificationPageSize+1}–${Math.min(notificationPage*notificationPageSize,filteredNotifications.length)} of ${filteredNotifications.length} notifications`} label="Notification history pages" />}
-          {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No notifications match this filter."}</div> : (
+          {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No matching notifications."}</div> : (
             <div className="notification-history-list">
               {visibleNotifications.map(notification => {
                 const linkedRequest = requests.find(request => request.id === notification.request_id);
