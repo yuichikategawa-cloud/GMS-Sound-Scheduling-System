@@ -203,13 +203,12 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
  return <section className="monthly-church-overview published-church-overview" aria-label="Monthly schedule grouped by church">
   <nav className="monthly-church-tabs" role="tablist" aria-label="Church locations">
    {locations.map(location=>{
-    const items=groups.flatMap(group=>group.items).filter(item=>item.location_id===location.id);
-    const dates=new Set(items.map(item=>item.service_date)).size;
     return <button type="button" role="tab" aria-selected={activeLocation?.id===location.id} className={activeLocation?.id===location.id?"selected":""} key={location.id} onClick={()=>{setActiveLocationId(location.id);onLocationChange?.(location.id);}}>
-     <b>{location.name.replace(/^GMS\s+/i,"")}</b>{isAdmin&&<span>{items.length} services · {dates} dates</span>}
+     <b>{location.name.replace(/^GMS\s+/i,"")}</b>
     </button>;
    })}
   </nav>
+  {isAdmin&&activeLocation&&churchItems.length>0&&<p className="published-week-count">{churchItems.length} {churchItems.length===1?"service":"services"} at {activeLocation.name.replace(/^GMS\s+/i,"")}</p>}
   {activeLocation&&<section className={`monthly-church-content published-timeline${churchHasAssistant?" has-assistant":""}`} role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
    {dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
     <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong><time dateTime={group.date} aria-label={fmtDate(group.date)}>{new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"UTC"}).format(new Date(group.date+"T00:00:00Z"))}{group.date.slice(0,4)!==new Intl.DateTimeFormat("en-US",{year:"numeric",timeZone:"Asia/Jakarta"}).format(new Date())?` · ${group.date.slice(0,4)}`:""}</time></strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span></h4>
@@ -221,7 +220,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
       const roles:Role[]=(isAdmin?showAssistant:churchHasAssistant)?["FOH","Monitor","Assistant"]:["FOH","Monitor"];
       return <article className={`daily-service-card category-${category}`} key={item.id} style={{"--church-band":dailyChurchColor(activeLocation.name)} as React.CSSProperties}>
        <div className="calendar-timeline-time"><span>{shortTime(item.start_time)}</span><span>{shortTime(item.end_time)}</span></div><div className="calendar-timeline-marker" aria-hidden="true"/><div className="calendar-timeline-content"><div className="daily-service-card-heading">
-        <div><b>{item.service_name}</b>{(isAdmin?item.service_name.trim().toLowerCase()!==category:category==="special"&&!/special/i.test(item.service_name))&&<em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em>}</div>
+        <div><b>{item.service_name}</b>{(category==="special"&&!/special/i.test(item.service_name))&&<em className="service-category-label">{category==="special"?"SPECIAL":category==="vss"?"VSS":category==="aog"?"AOG":"Regular service"}</em>}</div>
         {isAdmin&&<small className={item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length>=2?"service-ready":"service-pending"}>{item.assignments.filter(a=>a.servant_id&&a.role!=="Assistant").length}/2 required roles</small>}
        </div>
        <div className={`daily-service-role-grid roles-${roles.length}`}>
