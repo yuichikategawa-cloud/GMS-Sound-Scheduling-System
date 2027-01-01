@@ -506,7 +506,7 @@ gap:13px
   background:var(--surface-muted);color:var(--text-primary);overflow-wrap:anywhere;
 }
 .grouped-swap-side>b,.admin-swap-side-label{font-size:var(--type-label);font-weight:700}
-.grouped-swap-side>small{font-size:var(--type-compact);color:var(--text-subtle)}
+.grouped-swap-side>small{font-size:var(--type-body-small);color:var(--text-subtle)}
 .grouped-swap-service,.admin-swap-service {
   display:grid;gap:var(--space-1);min-width:0;padding-top:var(--space-2);
   border-top:1px solid var(--border-subtle);
@@ -515,7 +515,7 @@ gap:13px
   font-size:var(--type-body-small);font-weight:700;line-height:1.35;overflow-wrap:anywhere;
 }
 .grouped-swap-service small,.admin-swap-service small {
-  font-size:var(--type-compact);color:var(--text-subtle);line-height:1.4;overflow-wrap:anywhere;
+  font-size:var(--type-body-small);color:var(--text-secondary);line-height:1.4;overflow-wrap:anywhere;
 }
 .grouped-swap-direction,.admin-swap-direction{display:grid;place-items:center;color:var(--accent-primary)}
 .admin-swap-exchange{margin:var(--space-2) 0}
@@ -530,7 +530,7 @@ gap:13px
   padding:var(--space-2) var(--space-3);border-radius:var(--radius-control);
 }
 .grouped-swap-actions button:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border);outline-offset:2px}
-.servant-requests-section .request-row{align-items:center;padding:16px;border:1px solid var(--line,#e2e8f0);border-radius:13px;margin:10px 0;background:var(--surface,#fff)}
+.servant-requests-section .request-row{align-items:center;padding:var(--space-4);border:1px solid var(--border-subtle);border-radius:var(--radius-card);margin:var(--space-2) 0;background:var(--surface)}
 .servant-requests-section .request-main{width:100%;gap:8px}
 .servant-requests-section .request-main>b{font-size:var(--type-body);font-weight:800}
 .servant-requests-section .request-actions{align-self:center}
@@ -580,7 +580,7 @@ gap:13px
 }
 .grouped-swap-history>summary {
   display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);
-  padding:var(--space-3);cursor:pointer;font-size:var(--type-label);font-weight:700;list-style:none;
+  padding:var(--space-3);min-height:44px;box-sizing:border-box;cursor:pointer;font-size:var(--type-label);font-weight:600;list-style:none;flex-wrap:wrap;
 }
 .grouped-swap-history>summary::-webkit-details-marker{display:none}
 .grouped-swap-history>summary:after{content:"Show history";font-size:var(--type-micro);font-weight:600;color:var(--text-subtle)}
@@ -606,9 +606,9 @@ gap:13px
 .servant-requests-section .request-row{align-items:stretch;display:block}
 .servant-requests-section .request-main{display:grid;gap:9px}
 .servant-requests-section .request-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-left:auto;align-self:center}
-.servant-requests-section .request-actions .btn{white-space:nowrap}
+.servant-requests-section .request-actions .btn{white-space:normal;min-width:0;overflow-wrap:anywhere}
 .servant-requests-section .admin-swap-footer .request-actions{width:auto;flex:0 1 auto;max-width:100%;padding:0;border:0}
-.servant-requests-section .admin-swap-footer .request-actions .btn{flex:0 0 auto;font-size:var(--type-button);min-height:44px;font-weight:600;line-height:1.25}
+.servant-requests-section .admin-swap-footer .request-actions .btn{flex:0 1 auto;font-size:var(--type-button);min-height:44px;font-weight:600;line-height:1.25}
 .servant-requests-section .admin-swap-footer .request-actions .btn.secondary{color:var(--status-danger-text);border-color:var(--border-strong);background:var(--surface-control)}
 @media(max-width:760px){.servant-requests-section .people-list{max-height:70vh}}
 
@@ -616,8 +616,8 @@ gap:13px
 .servant-requests-section .people-list{max-height:68vh;overflow:auto;overscroll-behavior:contain}
 .grouped-swap-history-item>small.swap-history-completed{color:var(--status-success-text);font-weight:700}
 
-.grouped-swap-actions .grouped-swap-decline{background:var(--status-danger-bg);border:1px solid var(--status-danger-text);color:var(--status-danger-text)}
-.grouped-swap-actions .grouped-swap-decline:hover:not(:disabled){box-shadow:0 0 0 1px var(--status-danger-text)}
+.grouped-swap-actions .grouped-swap-decline{background:transparent;border:1px solid var(--border-strong);color:var(--status-danger-text)}
+.grouped-swap-actions .grouped-swap-decline:hover:not(:disabled){background:var(--status-danger-bg)}
 .admin-grouped-swap-history{margin-top:var(--space-3)}
 .admin-swap-history-record{margin:var(--space-2)}
 
