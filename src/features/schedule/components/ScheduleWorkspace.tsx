@@ -257,7 +257,7 @@ export default function ScheduleWorkspace({
                 <div className="published-week-selector" role="group" aria-label="Select week" style={{gridTemplateColumns:`repeat(${monthWeeks.length},minmax(0,1fr))`}}>
                   {monthWeeks.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} aria-label={weekRange(section.key).label} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key).days}</b><small>{weekRange(section.key).months}</small></button>)}
                 </div>
-                {selectedWeek && <p className="published-week-count" aria-live="polite">{selectedWeek.groups.reduce((total,group)=>total+group.items.length,0)} services this week</p>}
+                {selectedWeek && <p className="published-week-count" aria-live="polite">{selectedWeek.groups.reduce((total,group)=>total+group.items.length,0)} {hasPublishedFilters?"matching services":"services"} this week</p>}
                 {selectedWeek && <div className="daily-overview"><MonthlyChurchOverview groups={selectedWeek.groups} churchLocations={locations} isAdmin={false} preferredLocationId={publishedChurch} onLocationChange={setPublishedChurch}/></div>}
               </>}
             </section>
