@@ -189,8 +189,9 @@ Deno.test("Weekly and monthly calendar periods group services by church without 
   assert(workspace.includes('calendarView==="week" ?') && !workspace.includes('servant-calendar-switch'),
     "Admin retains weekly and monthly modes; servant calendar uses unified navigation.");
   assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 2 &&
-    workspace.includes('<MonthlyChurchOverview groups={selectedWeek.groups} isAdmin={false} preferredLocationId={publishedChurch}'),
+    workspace.includes('<MonthlyChurchOverview groups={selectedWeek.groups} churchLocations={locations} isAdmin={false} preferredLocationId={publishedChurch}'),
     "Admin and servant calendars retain the shared church overview and servant church preference.");
+  assert(display.includes("churchLocations??") && display.includes("a.name.localeCompare(b.name)||a.id.localeCompare(b.id)"), "Published church tabs use stable master-list ordering independent of service order.");
   assert(workspace.includes('aria-label="Select week"') && workspace.includes('aria-pressed={section.key===selectedWeek?.key}') &&
     workspace.includes('aria-label="Previous month"') && workspace.includes('aria-label="Next month"') &&
     workspace.includes('monthWeeks.map(section=>') && !workspace.includes('<h3>{weekRange(selectedWeek.key)}</h3>'),
