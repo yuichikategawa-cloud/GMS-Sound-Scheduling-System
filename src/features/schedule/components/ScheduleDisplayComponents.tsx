@@ -139,7 +139,7 @@ export function MyScheduleSummary({
     <small className="my-days-description">Unique upcoming serving dates</small>
   </div>
   <div className="my-next-card" style={first?{"--church-band":dailyChurchColor(first.location_name)} as React.CSSProperties:undefined}><div className="my-next-heading"><CalendarDays size={17}/><b>My next serving schedule</b></div>
-   {first?<><div className="my-next-date"><div className="my-next-date-tile" aria-hidden="true"><span>{new Intl.DateTimeFormat("en-US",{month:"short",timeZone:"UTC"}).format(new Date(first.service_date+"T00:00:00Z"))}</span><strong>{Number(first.service_date.slice(8,10))}</strong></div><div className="my-next-date-copy"><b className="type-heading">{fmtDate(first.service_date)}</b><span>{upcoming.length} serving {upcoming.length===1?"assignment":"assignments"}</span></div></div>{[...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=><div className="my-next-day-group" key={location.id}><b className="church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}><ChapelIcon size={16}/>{location.name}</b>{upcoming.filter(item=>item.location_id===location.id).map(item=>{const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}><div className="my-next-service-copy"><b>{item.service_name}</b><div className="my-next-metadata"><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span><span className="my-next-role"><strong className="serving-role-label"><ServingRoleIcon role={role}/>{role??"Assigned"}</strong></span></div></div></div>;})}</div>)}</>:<p className="my-next-empty">No upcoming published assignment.</p>}
+   {first?<><div className="my-next-date"><div className="my-next-date-tile" aria-hidden="true"><span>{new Intl.DateTimeFormat("en-US",{month:"short",timeZone:"UTC"}).format(new Date(first.service_date+"T00:00:00Z"))}</span><strong>{Number(first.service_date.slice(8,10))}</strong></div><div className="my-next-date-copy"><b className="type-heading" aria-label={fmtDate(first.service_date)}>{new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"UTC"}).format(new Date(first.service_date+"T00:00:00Z"))}{first.service_date.slice(0,4)!==new Intl.DateTimeFormat("en-US",{year:"numeric",timeZone:"Asia/Jakarta"}).format(new Date())?` · ${first.service_date.slice(0,4)}`:""}</b><span>{upcoming.length} serving {upcoming.length===1?"assignment":"assignments"}</span></div></div>{[...new Map(upcoming.map(item=>[item.location_id,{id:item.location_id,name:item.location_name}])).values()].map(location=><div className="my-next-day-group" key={location.id}><b className="church-identity-label" style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}><ChapelIcon size={16}/>{location.name}</b>{upcoming.filter(item=>item.location_id===location.id).map(item=>{const role=item.assignments.find(assignment=>assignment.servant_id===servantId)?.role;return <div className={`my-next-service category-${dailyServiceCategory(item.service_name,item.is_special)}`} key={item.id}><div className="my-next-service-copy"><b>{item.service_name}</b><div className="my-next-metadata"><span>{shortTime(item.start_time)}–{shortTime(item.end_time)}</span><span className="my-next-role"><strong className="serving-role-label"><ServingRoleIcon role={role}/>{role??"Assigned"}</strong></span></div></div></div>;})}</div>)}</>:<p className="my-next-empty">No upcoming published assignment.</p>}
   </div>
  </section>;
 }
@@ -211,7 +211,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
    })}
   </nav>
   {activeLocation&&<section className={`monthly-church-content${isAdmin?"":churchHasAssistant?" published-timeline has-assistant":" published-timeline"}`} role="tabpanel" aria-label={activeLocation.name+" monthly schedule"}>
-   {dateGroups.length===0&&<p className="subtle">No services match this week and filters.</p>}{dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
+   {dateGroups.map(group=><section className="monthly-church-date" key={group.date}>
     <h4><CalendarDateTile date={group.date}/><span className="calendar-date-copy"><strong aria-label={fmtDate(group.date)}>{isAdmin?fmtDate(group.date):new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"UTC"}).format(new Date(group.date+"T00:00:00Z"))}</strong><span>{group.items.length} {group.items.length===1?"service":"services"}</span></span></h4>
     <div className="daily-service-cards">
      {group.items.map(item=>{
@@ -240,7 +240,7 @@ export function MonthlyChurchOverview({groups,isAdmin=true,preferredLocationId,o
      })}
     </div>
    </section>)}
-   {!dateGroups.length&&<p className="subtle">No services for this church match the selected filters.</p>}
+   {!dateGroups.length&&<p className="subtle">No matching services</p>}
   </section>}
  </section>;
 }
