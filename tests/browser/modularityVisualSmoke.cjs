@@ -173,6 +173,29 @@ try {
       }
       await page.locator("html").evaluate(node=>delete node.dataset.largeText);
       if(viewport.name==="390x844"||viewport.name==="1440x900") await page.locator("#published-qa").screenshot({path:path.join(artifactDir,"published-"+theme+"-"+viewport.name+".png"),animations:"disabled"});
+      // Admin coverage and optional draft roles use the same adaptive geometry.
+      await page.locator("#published-qa").evaluate(node=>{
+        const timeline=node.querySelector(".published-timeline");
+        timeline.querySelectorAll(".daily-service-card-heading").forEach(heading=>{
+          const coverage=document.createElement("small");coverage.className="service-pending";coverage.textContent="1/2 required roles";heading.append(coverage);
+        });
+        const grids=timeline.querySelectorAll(".daily-service-role-grid");
+        grids[0].children[1].classList.add("missing");grids[0].children[1].querySelector("b").textContent="Unassigned";
+        grids[0].children[2].classList.add("optional");grids[0].children[2].querySelector("span").textContent="Assistant · optional";grids[0].children[2].querySelector("b").textContent="Not assigned";
+      });
+      for(const large of [false,true]){
+        await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
+        const admin=await page.locator("#published-qa").evaluate(node=>{
+          const timeline=node.querySelector(".published-timeline");
+          const grids=[...timeline.querySelectorAll(".daily-service-role-grid")];
+          const desktop=timeline.clientWidth>=680&&document.documentElement.dataset.largeText!=="true";
+          return {overflow:node.scrollWidth>node.clientWidth+1||timeline.scrollWidth>timeline.clientWidth+1,columns:getComputedStyle(grids[0]).gridTemplateColumns.split(" ").length,expected:desktop?3:1,coverage:[...timeline.querySelectorAll(".service-pending")].every(el=>el.getBoundingClientRect().height>0),missing:!!timeline.querySelector(".daily-service-role.missing"),optional:!!timeline.querySelector(".daily-service-role.optional")};
+        });
+        if(admin.overflow||admin.columns!==admin.expected||!admin.coverage||!admin.missing||!admin.optional) failures.push("admin timeline "+theme+" "+viewport.name+" large="+large+": "+JSON.stringify(admin));
+        checks++;
+      }
+      await page.locator("html").evaluate(node=>delete node.dataset.largeText);
+      if(viewport.name==="390x844"||viewport.name==="1440x900") await page.locator("#published-qa").screenshot({path:path.join(artifactDir,"admin-timeline-"+theme+"-"+viewport.name+".png"),animations:"disabled"});
       await page.locator("#published-qa").evaluate(node=>node.remove());
       // Request forms: exercise real stylesheet geometry in Chromium and WebKit.
       await page.locator("body").evaluate(body=>{
