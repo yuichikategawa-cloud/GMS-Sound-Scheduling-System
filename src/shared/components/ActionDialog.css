@@ -143,6 +143,7 @@
   width:100%;
   min-width:0;
   gap:12px;
+  margin-bottom:var(--space-4);
 }
 .action-dialog .modal-head>div{
   display:block;
@@ -185,7 +186,7 @@
   width:100%;
   min-width:0;
   box-sizing:border-box;
-  margin-top:var(--space-4);
+  margin-top:0;
   padding:var(--space-4);
   border:1px solid var(--border-strong,#d8dfeb);
   border-radius:var(--radius-card);
@@ -278,7 +279,7 @@
 :root[data-theme="dark"] .action-dialog-service-row{background:#19283e!important;border-color:#40516d!important}
 :root[data-theme="dark"] .action-dialog-role{background:transparent!important;color:var(--text-secondary)!important}
 @media(max-width:600px){
-  .action-dialog-summary{gap:11px;margin-top:16px;padding:13px;border-radius:13px}
+  .action-dialog-summary{gap:var(--space-3);margin-top:0;padding:var(--space-3);border-radius:13px}
   .action-dialog-summary-meta-item strong{font-size:var(--type-body-small)}
   .action-dialog-service-row{padding:9px 10px}
   .action-dialog .action-dialog-input{margin-top:var(--space-4)}
