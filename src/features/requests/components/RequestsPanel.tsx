@@ -1,3 +1,4 @@
+import InboxStatusIcon from "./InboxStatusIcon";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { AlertTriangle, Bell, UsersRound, ArrowLeftRight, ListFilter } from "lucide-react";
@@ -168,7 +169,7 @@ export default function RequestsPanel({
                       {groupedCrossChurchConflict&&<div className="admin-swap-validation" role="alert"><AlertTriangle size={15}/><span>Invalid swap: a servant already has a same-day assignment at {groupedCrossChurchConflict.location_name}. This offer cannot be approved.</span></div>}
                       <div className="admin-swap-footer">
                         <div className="admin-swap-status">
-                        <span className={`status-chip ${request.status}`}>{request.status === "pending" ? (groupedOffer && groupedOffer.response_status !== "accepted" ? "Pending" : "Awaiting administrator approval") : request.status === "approved" ? "Approved" : "Declined"}</span>
+                        <span className={`status-chip ${request.status}`}><InboxStatusIcon state={request.status === "approved" ? "approved" : request.status === "pending" ? "pending" : "declined"} />{request.status === "pending" ? (groupedOffer && groupedOffer.response_status !== "accepted" ? "Pending" : "Awaiting administrator approval") : request.status === "approved" ? "Approved" : "Declined"}</span>
                         {groupedOffer && groupedOffer.response_status !== "accepted" && (
                           <span className={`admin-swap-response-note ${groupedOffer.response_status === "declined" ? "admin-swap-response-declined" : ""}`} role="status">
                             {groupedOffer.response_status === "declined" ? "Recipient declined" : "Awaiting recipient"}
