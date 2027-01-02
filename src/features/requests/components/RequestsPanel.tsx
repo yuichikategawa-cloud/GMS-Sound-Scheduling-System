@@ -104,13 +104,13 @@ export default function RequestsPanel({
 
       <div className="requests-center-tabs" role="group" aria-label="Requests and notifications">
         <button type="button" aria-pressed={section === "coverage"} className={section === "coverage" ? "selected" : ""} onClick={() => setSection("coverage")}>
-          <UsersRound size={16} strokeWidth={1.75} aria-hidden="true"/> Coverage <span>{pendingCoverage}</span>
+          <span className="requests-tab-metric"><UsersRound size={16} strokeWidth={1.75} aria-hidden="true"/> <span>{pendingCoverage}</span></span><b>Coverage</b>
         </button>
         <button type="button" aria-pressed={section === "swaps"} className={section === "swaps" ? "selected" : ""} onClick={() => setSection("swaps")}>
-          <ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/> Swaps <span>{pendingSwaps}</span>
+          <span className="requests-tab-metric"><ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/> <span>{pendingSwaps}</span></span><b>Swaps</b>
         </button>
         <button type="button" aria-label="Notifications" aria-pressed={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
-          <Bell size={16} strokeWidth={1.75} aria-hidden="true"/> Alerts <span>{unreadNotifications}</span>
+          <span className="requests-tab-metric"><Bell size={16} strokeWidth={1.75} aria-hidden="true"/> <span>{unreadNotifications}</span></span><b>Alerts</b>
         </button>
       </div>
 
@@ -220,7 +220,7 @@ export default function RequestsPanel({
         <section className="requests-content-card notification-history-section">
           <div className="list-heading requests-content-heading">
             <h2>Notifications</h2>
-            <span>{filteredNotifications.length} of {notifications.length} in the last 30 days</span>
+            <span>Last 30 days</span>
           </div>
           <details className="inbox-filter-disclosure">
       <summary><ListFilter size={16} strokeWidth={1.75} aria-hidden="true"/> Filter <span>{notificationFilter==="all"?"All categories":getNotificationKindLabel(notificationFilter)}</span></summary>
