@@ -1,5 +1,5 @@
 import ChapelIcon from "../../../shared/components/ChapelIcon";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { getAvailabilityStatusForDate } from "../services/assignmentValidation";
 import { findSameDaySwapGroup } from "../services/sameDaySwapGroup";
@@ -12,6 +12,7 @@ import {
   MANUAL_SERVICE_ELIGIBILITY_OVERRIDE_WARNING,
   requiresManualAssignmentWarningAcknowledgement,
 } from "../services/manualAssignmentFilters";
+import { reconcileAssignmentDraft, type AssignmentDraft } from "../services/manualAssignmentReconciliation";
 import { dailyChurchColor } from "../services/dailyDisplay";
 import { countAssignedUniqueServingDaysForMonth, countUniqueServingDaysForMonth } from "../services/servingDayWorkload";
 
@@ -73,16 +74,27 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
  const [targetDate,setTargetDate]=useState("");
  const [preview,setPreview]=useState(false);
  const [acceptWorkload,setAcceptWorkload]=useState(false);
+ const baseline = useRef<AssignmentDraft>({});
+ const latestDraft = useRef<AssignmentDraft>(draft);
+ latestDraft.current = draft;
+ const [refreshConflicts,setRefreshConflicts]=useState<string[]>([]);
  useEffect(()=>{
-  // Rehydrate draft values whenever the persisted schedule data is refreshed.
-  // This prevents a servant removed through the bulk editor from reappearing
-  // in stale local dropdown state after the database save succeeds.
-  setDraft(Object.fromEntries(upcoming.map(s=>[
+  const incoming=Object.fromEntries(upcoming.map(s=>[
    s.id,
    Object.fromEntries(ROLES.map(role=>[role,s.assignments.find(a=>a.role===role)?.servant_id??""]))
-  ])));
+  ]));
+  const result=reconcileAssignmentDraft(baseline.current,latestDraft.current,incoming);
+  baseline.current=incoming;
+  setDraft(result.draft);
+  setRefreshConflicts(current=>[...new Set([...current,...result.conflicts])]);
   setSelected(current=>current.filter(id=>upcoming.some(s=>s.id===id)));
  },[schedules]);
+ const discardConflictingEdits=()=>{
+  setDraft(current=>{const next={...current};for(const id of refreshConflicts){if(baseline.current[id])next[id]={...baseline.current[id]};else delete next[id];}return next;});
+  setRefreshConflicts([]);
+  setAcceptWorkload(false);
+  setPreview(false);
+ };
  const toggle=(id:string)=>{setAcceptWorkload(false);setSelectionError("");setSelected(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]);};
  const setRole=(scheduleId:string,role:string,servantId:string)=>{setAcceptWorkload(false);setDraft(v=>({...v,[scheduleId]:{...(v[scheduleId]??{}),[role]:servantId}}));};
  const monthlyWorkloadCounts=(servantId:string,target:ScheduleView)=>{
@@ -98,7 +110,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
  };
  const hasPendingRowChanges=(schedule:ScheduleView)=>ROLES.some(role=>(draft[schedule.id]?.[role]??"")!==(schedule.assignments.find(a=>a.role===role)?.servant_id??""));
  const hasUnsavedChanges=upcoming.some(schedule=>draft[schedule.id]!==undefined&&hasPendingRowChanges(schedule));
- useEffect(()=>{onDirtyChange?.(hasUnsavedChanges);},[hasUnsavedChanges,onDirtyChange]);
+ useEffect(()=>{onDirtyChange?.(hasUnsavedChanges||refreshConflicts.length>0);},[hasUnsavedChanges,refreshConflicts,onDirtyChange]);
  const getSameDaySwapTarget=(schedule:ScheduleView,role:string,servantId:string)=>{
   const sourceAssignment=schedule.assignments.find(assignment=>assignment.role===role&&!!assignment.id&&!!assignment.servant_id);
   if(!sourceAssignment?.id)return null;
@@ -114,7 +126,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   });
  };
  const handleRowSave=async(schedule:ScheduleView)=>{
-  if(!hasPendingRowChanges(schedule)||disabled)return;
+  if(!hasPendingRowChanges(schedule)||disabled||refreshConflicts.length)return;
   const blocking=ROLES.flatMap(role=>{const id=draft[schedule.id]?.[role]??"";return id?assignmentFeedback(schedule,role,id).blockers:[];});
   const caution=ROLES.flatMap(role=>{const id=draft[schedule.id]?.[role]??"";return id?assignmentFeedback(schedule,role,id).warnings:[];});
   const requiresAcknowledgement=requiresManualAssignmentWarningAcknowledgement(caution);
@@ -128,6 +140,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   await onApply(serviceRows);
  };
  const handleRowPublish=async(schedule:ScheduleView)=>{
+  if(refreshConflicts.length||disabled)return;
   if(!hasPendingRowChanges(schedule)){await onPublishSchedule(schedule);return;}
   const blocking=ROLES.flatMap(role=>{
    const servantId=draft[schedule.id]?.[role]??"";
@@ -255,14 +268,15 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   });
  });
  const churchGroups=[...new Map(listedUpcoming.map(s=>[s.location_id,{id:s.location_id,name:s.location_name}])).values()];
- const commit=async()=>{if(!selected.length)return;const ok=await onApply(rows);if(ok){setSelected([]);setPreview(false);}};
+ const commit=async()=>{if(!selected.length||refreshConflicts.length||disabled)return;const ok=await onApply(rows);if(ok){setSelected([]);setPreview(false);}};
   return <details className="bulk-assignment-center bulk-assignment-collapsible" open>
    <summary className="bulk-assignment-summary"><div className="bulk-assignment-heading"><div><h2>Bulk Assignment Center</h2><p className="subtle">Edit assignments for multiple services.</p></div><span className="bulk-selected-count">{selected.length} selected</span></div><ChevronDown size={18} aria-hidden="true"/></summary><div className="bulk-assignment-content">
+  {refreshConflicts.length>0&&<div className="control-center-alert" role="alert"><AlertTriangle size={16}/><div><b>Assignments changed elsewhere</b><p>Reload the affected services before saving. Your other edits will be kept.</p><button type="button" className="btn secondary" onClick={discardConflictingEdits}>Use current assignments</button></div></div>}
   <div className="bulk-copy-panel"><div><b>Copy previous weekend</b><small>Copy assignments to matching services. Review before applying.</small></div><div className="bulk-copy-controls"><label>From Saturday<input type="date" value={sourceDate} onChange={e=>setSourceDate(e.target.value)}/></label><label>To Saturday<input type="date" value={targetDate} onChange={e=>setTargetDate(e.target.value)}/></label><button className="btn secondary" disabled={!sourceDate||!targetDate||disabled} onClick={copyPrevious}>Copy assignments</button></div></div>
   <div className="bulk-matrix-toolbar"><div className="bulk-matrix-heading-copy"><b>Service assignments</b></div><div className="bulk-matrix-toolbar-actions"><label className="bulk-matrix-search"><span>Search by servant name</span><input type="search" value={servantSearch} onChange={e=>{setServantSearch(e.target.value);setVisibleLimit(60);}} placeholder="Type a servant name" aria-label="Search by servant name"/><small>Search upcoming assignments without clearing your selection.</small></label><div className="bulk-matrix-selection-actions"><button className="link-btn" onClick={()=>{setSelectionError("");setSelected(current=>[...new Set([...current,...listedUpcoming.map(s=>s.id)])]);}}>Select all listed</button><button className="link-btn" onClick={()=>{setSelectionError("");setSelected([]);}}>Clear selection</button></div></div></div>
   {servantSearch.trim()&&filteredUpcoming.length===0&&<div className="empty-state"><b>No upcoming service assignments match “{servantSearch.trim()}”.</b><p>Try another servant name or clear the search.</p></div>}
   <div className="bulk-church-groups">{churchGroups.map(group=>{const services=listedUpcoming.filter(s=>s.location_id===group.id);const selectedHere=services.filter(s=>selected.includes(s.id)).length;return <details className="bulk-church-group" key={group.id} style={{"--church-band":dailyChurchColor(group.name)} as React.CSSProperties}><summary><span><b>{group.name}</b><small>{services.length} services · {selectedHere} selected</small></span><div className="bulk-group-selection-actions"><button type="button" className="link-btn" onClick={e=>{e.preventDefault();e.stopPropagation();setSelected(v=>[...new Set([...v,...services.map(service=>service.id)])]);}}>Select all</button><button type="button" className="link-btn" disabled={selectedHere===0} onClick={e=>{e.preventDefault();e.stopPropagation();setSelected(v=>v.filter(id=>!services.some(service=>service.id===id)));}}>Clear selection</button></div><ChevronDown size={17}/></summary><div className="bulk-matrix-wrap"><table className="bulk-matrix"><colgroup><col className="bulk-col-select"/><col className="bulk-col-service"/><col className="bulk-col-date"/><col className="bulk-col-role"/><col className="bulk-col-role"/><col className="bulk-col-role"/><col className="bulk-col-actions"/></colgroup><thead><tr><th>Select</th><th>Service</th><th>Date / time</th><th>FOH</th><th>Monitor</th><th>Assistant</th><th>Actions</th></tr></thead><tbody>{services.map(s=><tr key={s.id}><td><input aria-label={`Select ${s.location_name} ${s.service_name}`} type="checkbox" checked={selected.includes(s.id)} onChange={()=>toggle(s.id)}/></td><td><b>{s.service_name}</b><small className={`bulk-matrix-status ${s.status==="published"?"is-published":"is-draft"}`}>{s.status==="published"?"Published":"Draft"}</small>{hasPendingRowChanges(s)&&<small className="bulk-matrix-pending">Unsaved assignment edits</small>}</td><td>{fmtDate(s.service_date)}<small>{shortTime(s.start_time)}–{shortTime(s.end_time)}</small></td>{ROLES.map(role=>{const servantId=draft[s.id]?.[role]??"";const feedback=servantId?assignmentFeedback(s,role,servantId):null;const swapGroup=servantId?getSameDaySwapTarget(s,role,servantId):null;return <td key={role}><div className="bulk-assignment-cell"><div className="bulk-servant-select-wrap"><select aria-label={`${role} for ${s.location_name} ${s.service_name}`} value={servantId} onChange={e=>setRole(s.id,role,e.target.value)}><option value="">Unassigned</option>{servants.filter(p=>p.active&&((p.qualified_roles_by_location?Array.isArray(p.qualified_roles_by_location[s.location_id])&&p.qualified_roles_by_location[s.location_id].includes(role):!Array.isArray(p.qualified_roles)||p.qualified_roles.includes(role))||servantId===p.id)).map(p=>{const status=getAvailabilityStatusForDate(p.id,s.service_date,availability,{preferences,locationId:s.location_id,serviceName:s.service_name});const marker=status==="unavailable"?" · UNAVAILABLE":status==="prefer_not"?" · PREFER NOT":status==="available"?" · Available":"";const serviceRules=p.service_eligibility_by_location_role?.[s.location_id];const serviceRuleBlocked=Boolean(serviceRules&&Object.prototype.hasOwnProperty.call(serviceRules,role)&&!(serviceRules[role]??[]).includes(s.service_name));const serviceOverrideLabel=serviceRuleBlocked?" · SERVICE RESTRICTION OVERRIDE":"";const workload=monthlyWorkloadCounts(p.id,s);const workloadLabel=workload.current===workload.projected?` · ${workload.current} scheduled days this month`:` · ${workload.current} scheduled days → ${workload.projected} if assigned`;const softLimit=p.monthly_serving_day_soft_limit;const limitLabel=typeof softLimit==="number"&&workload.projected>softLimit?` · SOFT LIMIT ${workload.projected}/${softLimit}`:"";return <option key={p.id} value={p.id}>{p.full_name}{marker}{serviceOverrideLabel}{workloadLabel}{limitLabel}</option>;})}</select><span className="bulk-servant-select-display" aria-hidden="true">{servantId?servants.find(person=>person.id===servantId)?.full_name??"Select servant":"Unassigned"}</span></div>{feedback?.blockers.length?<small className="assignment-field-feedback blocked"><AlertTriangle size={12}/><span>{feedback.blockers.join(" · ")}</span></small>:feedback?.warnings.length?<small className="assignment-field-feedback warning"><Info size={12}/><span>{feedback.warnings.join(" · ")}</span></small>:feedback?.status==="available"?<small className="assignment-field-feedback clear"><CheckCircle2 size={12}/><span>Available on this date</span></small>:null}
-   {swapGroup&&<button type="button" className="bulk-swap-action" disabled={disabled} onClick={()=>void onSwapAssignments(swapGroup.sourceSeedAssignmentId,swapGroup.targetSeedAssignmentId)}><ArrowLeftRight size={12}/> Swap both blocks · {swapGroup.sourceEntries.length} services each · {swapGroup.targetServantName} at {swapGroup.targetLocationName}</button>}
+   {swapGroup&&<button type="button" className="bulk-swap-action" disabled={disabled||refreshConflicts.length>0} onClick={()=>void onSwapAssignments(swapGroup.sourceSeedAssignmentId,swapGroup.targetSeedAssignmentId)}><ArrowLeftRight size={12}/> Swap both blocks · {swapGroup.sourceEntries.length} services each · {swapGroup.targetServantName} at {swapGroup.targetLocationName}</button>}
   </div></td>;})}<td><div className="bulk-row-actions">
    <button type="button" className="bulk-row-action" disabled={disabled||!hasPendingRowChanges(s)} title="Save assignment changes" aria-label={`Save assignments for ${s.service_name}`} onClick={()=>void handleRowSave(s)}><Save size={14}/></button>
    <button type="button" className="bulk-row-action" disabled={disabled||hasPendingRowChanges(s)} title={hasPendingRowChanges(s)?"Save assignment changes before publishing":(s.status==="published"?"Unpublish service":"Publish service")} aria-label={`${s.status==="published"?"Unpublish":"Publish"} ${s.service_name}`} onClick={()=>void handleRowPublish(s)}>{s.status==="published"?<EyeOff size={14}/>:<Send size={14}/>}</button>
@@ -272,7 +286,7 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   {filteredUpcoming.length>0&&<div className="bulk-pagination"><span className="subtle">Showing {listedUpcoming.length} of {filteredUpcoming.length} {servantSearch.trim()?"matching":"upcoming"} services.</span>{listedUpcoming.length<filteredUpcoming.length&&<button type="button" className="btn secondary" disabled={disabled} onClick={()=>setVisibleLimit(current=>Math.min(filteredUpcoming.length,current+60))}>Load next 60 services</button>}</div>}
   {selectionError&&<div className="control-center-alert bulk-selection-error" role="alert">{selectionError}</div>}
   <div className="bulk-apply-footer"><span>{selected.length} services · {rows.length} role slots in the update</span><button className="btn primary" disabled={disabled} onClick={()=>{if(!selected.length){setSelectionError("Select at least one service before reviewing assignments.");return;}setSelectionError("");setPreview(true);}}>Review assignments</button></div>
-  {preview&&<div className="bulk-preview-panel"><div className="bulk-preview-heading"><div><h3>Review bulk assignments</h3><p className="subtle">Review conflicts and workload warnings before applying changes.</p></div><button className="icon-btn" onClick={()=>setPreview(false)}><X size={17}/></button></div><div className="bulk-preview-stats"><span><b>{selected.length}</b> services</span><span><b>{rows.filter(r=>r.servant_id).length}</b> assigned roles</span><span><b>{conflicts.length}</b> blocking conflicts</span><span><b>{workloadWarnings.length}</b> workload warnings</span></div>{conflicts.length>0?<div className="control-center-alert"><AlertTriangle size={16}/><span>{conflicts.slice(0,12).join("; ")}. Correct conflicts before applying.</span></div>:<p className="workload-status">No blocking availability, preference or scheduling conflicts detected. Database checks run again when saving.</p>}{workloadWarnings.length>0&&<div className="workload-warning"><b>Workload warnings</b><p>{workloadWarnings.slice(0,8).join("; ")}</p><label><input type="checkbox" checked={acceptWorkload} onChange={e=>setAcceptWorkload(e.target.checked)}/> I reviewed these workload warnings and want to continue.</label></div>}<button className="btn primary" disabled={disabled||conflicts.length>0||(workloadWarnings.length>0&&!acceptWorkload)} onClick={()=>void commit()}>Confirm and apply assignments</button></div>}
+  {preview&&<div className="bulk-preview-panel"><div className="bulk-preview-heading"><div><h3>Review bulk assignments</h3><p className="subtle">Review conflicts and workload warnings before applying changes.</p></div><button className="icon-btn" onClick={()=>setPreview(false)}><X size={17}/></button></div><div className="bulk-preview-stats"><span><b>{selected.length}</b> services</span><span><b>{rows.filter(r=>r.servant_id).length}</b> assigned roles</span><span><b>{conflicts.length}</b> blocking conflicts</span><span><b>{workloadWarnings.length}</b> workload warnings</span></div>{conflicts.length>0?<div className="control-center-alert"><AlertTriangle size={16}/><span>{conflicts.slice(0,12).join("; ")}. Correct conflicts before applying.</span></div>:<p className="workload-status">No blocking availability, preference or scheduling conflicts detected. Database checks run again when saving.</p>}{workloadWarnings.length>0&&<div className="workload-warning"><b>Workload warnings</b><p>{workloadWarnings.slice(0,8).join("; ")}</p><label><input type="checkbox" checked={acceptWorkload} onChange={e=>setAcceptWorkload(e.target.checked)}/> I reviewed these workload warnings and want to continue.</label></div>}<button className="btn primary" disabled={disabled||refreshConflicts.length>0||conflicts.length>0||(workloadWarnings.length>0&&!acceptWorkload)} onClick={()=>void commit()}>Confirm and apply assignments</button></div>}
  </div>
    </details>;
 }
