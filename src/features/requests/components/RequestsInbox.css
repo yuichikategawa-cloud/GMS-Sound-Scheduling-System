@@ -521,8 +521,8 @@ gap:13px
   padding:var(--space-3);min-height:44px;box-sizing:border-box;cursor:pointer;font-size:var(--type-label);font-weight:600;list-style:none;flex-wrap:wrap;
 }
 .grouped-swap-history>summary::-webkit-details-marker{display:none}
-.grouped-swap-history>summary:after{content:"Show history";font-size:var(--type-micro);font-weight:600;color:var(--text-subtle)}
-.grouped-swap-history[open]>summary:after{content:"Hide history"}
+.grouped-swap-history>summary:after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-end:var(--space-1)}
+.grouped-swap-history[open]>summary:after{transform:rotate(225deg)}
 .grouped-swap-history>summary:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border);outline-offset:-2px}
 .grouped-swap-history>summary span {
   margin-left:auto;padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);
@@ -625,3 +625,18 @@ gap:13px
 .inbox-filter-disclosure[open]>summary::after{transform:rotate(225deg)}
 
 .inbox-status-icon{flex:none;vertical-align:middle;margin-inline-end:var(--space-1)}
+
+/* Compact Inbox navigation and grouped historical exchange. */
+.notification-pagination .pagination-actions{display:grid;grid-template-columns:44px 44px minmax(76px,1fr) 44px 44px;gap:var(--space-1);flex-wrap:nowrap;align-items:center;max-width:100%}
+.notification-pagination .pagination-actions button{width:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center}
+.notification-pagination .pagination-jump{justify-content:center;gap:var(--space-1);min-width:0}
+.notification-pagination .pagination-jump>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.notification-pagination .pagination-jump input{width:44px;min-height:44px;padding:var(--space-1);box-sizing:border-box}
+@media(max-width:760px){.notification-pagination .pagination-actions{width:100%}}
+@media(max-width:360px){.notification-pagination .pagination-actions{grid-template-columns:repeat(2,44px) minmax(0,1fr) repeat(2,44px);gap:0}.notification-pagination .pagination-jump input{width:36px}}
+.grouped-swap-history-item>.swap-history-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);align-items:start}
+.swap-history-side{display:grid;gap:var(--space-2);min-width:0;padding:var(--space-3);border:1px solid var(--border-subtle);border-radius:var(--radius-control);background:var(--surface-muted);color:var(--text-primary)}
+.swap-history-day{display:grid;gap:var(--space-2);min-width:0}
+.swap-history-day>small,.swap-history-service>small{font-size:var(--type-body-small);color:var(--text-secondary);overflow-wrap:anywhere}
+.swap-history-service{display:grid;gap:var(--space-1);padding-top:var(--space-2);border-top:1px solid var(--border-subtle);font-size:var(--type-body-small);overflow-wrap:anywhere}
+@media(max-width:640px){.grouped-swap-history-item>.swap-history-sides{grid-template-columns:minmax(0,1fr)}}
