@@ -1291,7 +1291,6 @@ Deno.test("Church-wide schedule actions have a dedicated responsive stylesheet o
   ]);
   for (const selector of [
     ".church-bulk-actions{background:#fff;",
-    ".church-bulk-actions>div:first-child p{",
     ".church-bulk-controls{display:flex;",
     ".church-bulk-controls .church-location-picker{",
     ".church-bulk-controls .church-location-picker select{",
@@ -1304,6 +1303,8 @@ Deno.test("Church-wide schedule actions have a dedicated responsive stylesheet o
   for (const selector of [".church-bulk-actions{", ".church-bulk-controls", ".church-location-picker", ".church-bulk-safety-note{"]) {
     assert(!workspaceCss.includes(selector), "Church-wide action selector must have one dedicated owner: " + selector);
   }
+  assert(!actionsCss.includes(".church-bulk-actions>div:first-child p{"), "Removed duplicate description must not retain obsolete styling.");
+  assert(actionsCss.includes("min-height:44px") && actionsCss.includes("font-size:var(--type-body-small)"), "Church-wide controls must use accessible sizing and shared typography.");
   assert(!/@media\s*\(max-width:\s*720px\)/.test(actionsCss),
     "Superseded 720px flex refinements must not compete with the canonical 760px grid layout.");
   assert(actionsCss.includes(".church-bulk-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}"),
