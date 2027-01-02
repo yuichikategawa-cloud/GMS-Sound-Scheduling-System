@@ -199,14 +199,14 @@ export default function ScheduleWorkspace({
           </section>}
           {adminScheduleView === "assignments" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Assignment management">
             <div className="toolbar assignment-workspace-heading">
-              <div><h2>Build schedule</h2><p className="subtle">Generate and review the monthly serving plan. Add special and one-off services directly in the Monthly Smart Scheduler below.</p></div>
+              <div><h2>Build schedule</h2><p className="subtle">Generate a monthly plan, including special services.</p></div>
             </div>
             <MonthlySmartScheduler locations={locations} templates={templates} schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} inputErrors={scheduleGenerationErrors} aiWorkerUrl={aiWorkerUrl} aiAccessToken={aiAccessToken} onApplyPlan={onApplyMonthlyPlan}/>
             <details className="assignment-tools-section assignment-tools-manual">
               <summary className="assignment-tools-summary" aria-label="Expand or collapse manual assignment tools">
                 <div>
                   <h2>Manual assignment</h2>
-                  <p>Bulk Assignment Center · Edit multiple services, copy previous assignments and generate recurring weekend slots.</p>
+                  <p>Edit assignments or copy a previous weekend.</p>
                 </div>
                 <ChevronDown size={20} aria-hidden="true"/>
               </summary>
@@ -218,7 +218,7 @@ export default function ScheduleWorkspace({
           </section>}
           {adminScheduleView === "setup" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Service setup">
             <div className="toolbar assignment-workspace-heading">
-              <div><h2>Service setup</h2><p className="subtle">Create one-off services, configure recurring templates and generate weekend slots.</p></div>
+              <div><h2>Service setup</h2><p className="subtle">Create services and manage recurring templates.</p></div>
               <div className="toolbar-actions assignment-management-actions">
                 <button className="btn primary" onClick={onOpenNewSchedule}><Plus size={16}/> Add special service</button>
                 <button className="btn secondary" onClick={onAddLocation}><Plus size={16}/> Add church</button>
@@ -226,11 +226,11 @@ export default function ScheduleWorkspace({
               </div>
             </div>
             <details className="assignment-tools-section church-wide-actions">
-              <summary className="assignment-tools-summary"><div><h2>Church-wide actions</h2><p>Publish, unpublish or permanently delete schedules for one church or all church locations.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
+              <summary className="assignment-tools-summary"><div><h2>Church-wide actions</h2><p>Publish, unpublish or permanently delete schedules by church.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
               <div className="assignment-tools-content"><ChurchBulkActions locations={locations} disabled={loading} onPublish={onPublishLocation} onUnpublish={onUnpublishLocation} onDelete={onDeleteLocationSchedules}/></div>
             </details>
             <details className="assignment-tools-section assignment-tools-manual">
-              <summary className="assignment-tools-summary"><div><h2>Recurring service templates</h2><p>Manage each church's weekly services and generate recurring weekend slots.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
+              <summary className="assignment-tools-summary"><div><h2>Recurring service templates</h2><p>Manage weekly services and generate recurring slots.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
               <div className="assignment-tools-content"><GeneratePanel templates={templates} locations={locations} onGenerate={onGenerate} onAddTemplate={onAddTemplate} onDeleteTemplate={onDeleteTemplate}/></div>
             </details>
           </section>}
