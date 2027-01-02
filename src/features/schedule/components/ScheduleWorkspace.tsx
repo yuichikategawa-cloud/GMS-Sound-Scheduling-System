@@ -227,20 +227,20 @@ export default function ScheduleWorkspace({
             <div className="toolbar assignment-workspace-heading">
               <div><h2>Service setup</h2></div>
               <div className="toolbar-actions assignment-management-actions">
-                <button className="btn primary" onClick={onOpenNewSchedule}><Plus size={16}/> Add special service</button>
+                <button className="btn secondary" onClick={onOpenNewSchedule}><Plus size={16}/> Add special service</button>
                 <button className="btn secondary" onClick={onAddLocation}><Plus size={16}/> Add church</button>
-                <button className="btn secondary" onClick={onAddRecurringTemplate}><Plus size={16}/> Add recurring service</button>
+                <button className="btn primary" onClick={onAddRecurringTemplate}><Plus size={16}/> Add recurring service</button>
               </div>
             </div>
-            <details className="assignment-tools-section church-wide-actions">
-              <summary className="assignment-tools-summary"><div><h2>Church-wide actions</h2><p>Publish, unpublish or permanently delete schedules by church.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
-              <div className="assignment-tools-content"><ChurchBulkActions locations={locations} disabled={loading} onPublish={onPublishLocation} onUnpublish={onUnpublishLocation} onDelete={onDeleteLocationSchedules}/></div>
-            </details>
-            <details className="assignment-tools-section assignment-tools-manual">
-              <summary className="assignment-tools-summary"><div><h2>Recurring service templates</h2><p>Manage weekly services and generate recurring slots.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
+            <details className="assignment-tools-section assignment-tools-manual" open>
+              <summary className="assignment-tools-summary"><div><h2>Recurring service templates</h2><p>Manage weekly service templates and generate schedules.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
               <div className="assignment-tools-content"><GeneratePanel templates={templates} locations={locations} onGenerate={onGenerate} onAddTemplate={onAddTemplate} onDeleteTemplate={onDeleteTemplate}/></div>
             </details>
-          </section>}
+                      <details className="assignment-tools-section church-wide-actions">
+              <summary className="assignment-tools-summary"><div><h2>Church-wide schedule actions</h2><p>Publish, unpublish or permanently delete schedules by church.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
+              <div className="assignment-tools-content"><ChurchBulkActions locations={locations} disabled={loading} onPublish={onPublishLocation} onUnpublish={onUnpublishLocation} onDelete={onDeleteLocationSchedules}/></div>
+            </details>
+</section>}
           {adminScheduleView === "calendar" && <section className="schedule-workspace-panel" aria-label="Schedule calendar">{renderPublishedCalendar()}</section>}
             </m.div>
           </AnimatePresence>
