@@ -168,7 +168,7 @@ export default function ScheduleWorkspace({
             <h3>{month && new Date(month+"-01T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"})}</h3>
             <button type="button" className="btn secondary" aria-label="Next month" disabled={monthIndex>=months.length-1} onClick={()=>setSelectedMonthKey(months[monthIndex+1])}><ChevronRight size={18}/></button>
           </div>
-              {isAdmin&&calendarView==="month"&&month ? <><p className="published-week-count">{dailyGroups.filter(group=>group.date.startsWith(month)).reduce((total,group)=>total+group.items.length,0)} services this month</p><div className="daily-overview"><MonthlyChurchOverview groups={dailyGroups.filter(group=>group.date.startsWith(month))} churchLocations={locations} isAdmin={isAdmin} preferredLocationId={publishedChurch} onLocationChange={setPublishedChurch}/></div></> : monthWeeks.length === 0 ? <div className="empty-state"><b>No published schedules match these filters.</b><p>{isAdmin?"Draft and unpublished schedules remain available in Assignment management.":"Try clearing or adjusting the filters."}</p></div> : <>
+              {isAdmin&&calendarView==="month"&&month ? <><p className="published-week-count">{dailyGroups.filter(group=>group.date.startsWith(month)).reduce((total,group)=>total+group.items.length,0)} services this month</p><div className="daily-overview"><MonthlyChurchOverview groups={dailyGroups.filter(group=>group.date.startsWith(month))} churchLocations={locations} isAdmin={isAdmin} preferredLocationId={publishedChurch} onLocationChange={setPublishedChurch}/></div></> : monthWeeks.length === 0 ? <div className="empty-state"><b>No published schedules match these filters.</b><p>{isAdmin?"Draft and unpublished schedules are available in Build schedule.":"Try clearing or adjusting the filters."}</p></div> : <>
                 <div className="published-week-selector" role="group" aria-label="Select week" style={{gridTemplateColumns:`repeat(${monthWeeks.length},minmax(0,1fr))`}}>
                   {monthWeeks.map(section=><button type="button" className="btn secondary published-week-choice" key={section.key} aria-pressed={section.key===selectedWeek?.key} aria-label={weekRange(section.key).label} onClick={()=>setSelectedWeekKey(section.key)}><b>{weekRange(section.key).days}</b><small>{weekRange(section.key).months}</small></button>)}
                 </div>
@@ -185,19 +185,26 @@ export default function ScheduleWorkspace({
       {!isAdmin && <MyUpcomingAssignments items={myUpcomingSchedules} servantId={myServant?.id ?? ""} onRequest={onSubmitServingRequest}/>}
       {isAdmin ? (
         <>
-          <div className="toolbar schedule-page-heading"><div><h2>Schedule management</h2></div></div>
-          <div className="schedule-workspace-tabs" role="tablist" aria-label="Schedule workspace">
-            <button type="button" role="tab" aria-selected={adminScheduleView === "overview"} className={adminScheduleView === "overview" ? "selected" : ""} onClick={() => setAdminScheduleView("overview")}><BarChart3 size={16}/> Overview</button>
-            <button type="button" role="tab" aria-selected={adminScheduleView === "assignments"} className={adminScheduleView === "assignments" ? "selected" : ""} onClick={() => setAdminScheduleView("assignments")}><Users size={16}/> Build schedule</button>
-            <button type="button" role="tab" aria-selected={adminScheduleView === "setup"} className={adminScheduleView === "setup" ? "selected" : ""} onClick={() => setAdminScheduleView("setup")}><ChapelIcon size={20}/> Service setup</button>
-            <button type="button" role="tab" aria-selected={adminScheduleView === "calendar"} className={adminScheduleView === "calendar" ? "selected" : ""} onClick={() => setAdminScheduleView("calendar")}><CalendarDays size={16}/> View calendar</button>
-          </div>
+          {adminScheduleView === "calendar" || adminScheduleView === "overview" ? (
+            <div className="schedule-admin-navigation">
+              <div className="schedule-workspace-tabs" role="group" aria-label="Schedule view">
+                <button type="button" aria-pressed={adminScheduleView === "calendar"} className={adminScheduleView === "calendar" ? "selected" : ""} onClick={() => setAdminScheduleView("calendar")}><CalendarDays size={16} aria-hidden="true"/> Calendar</button>
+                <button type="button" aria-pressed={adminScheduleView === "overview"} className={adminScheduleView === "overview" ? "selected" : ""} onClick={() => setAdminScheduleView("overview")}><BarChart3 size={16} aria-hidden="true"/> Overview</button>
+              </div>
+              <div className="schedule-admin-actions">
+                <button type="button" className="btn secondary" onClick={() => setAdminScheduleView("setup")}><ChapelIcon size={20}/> Service setup</button>
+                <button type="button" className="btn primary" onClick={() => setAdminScheduleView("assignments")}><Users size={16} aria-hidden="true"/> Build schedule</button>
+              </div>
+            </div>
+          ) : (
+            <div className="schedule-admin-back"><button type="button" className="btn secondary" onClick={() => setAdminScheduleView("calendar")}><ChevronLeft size={16} aria-hidden="true"/> Back to schedule</button></div>
+          )}
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={adminScheduleView} className="schedule-tab-panel-motion" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={GMS_MOTION_TRANSITION}>
-          {adminScheduleView === "overview" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule overview">
+          {adminScheduleView === "overview" && <section className="schedule-workspace-panel" aria-label="Schedule overview">
             <AssignmentOverview schedules={schedules} requests={requests} servants={servants} availability={availability} preferences={preferences} onOpenRequests={onOpenRequests}/>
           </section>}
-          {adminScheduleView === "assignments" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Assignment management">
+          {adminScheduleView === "assignments" && <section className="schedule-workspace-panel" aria-label="Build schedule">
             <div className="toolbar assignment-workspace-heading">
               <div><h2>Build schedule</h2></div>
             </div>
@@ -216,7 +223,7 @@ export default function ScheduleWorkspace({
               </div>
             </details>
           </section>}
-          {adminScheduleView === "setup" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Service setup">
+          {adminScheduleView === "setup" && <section className="schedule-workspace-panel" aria-label="Service setup">
             <div className="toolbar assignment-workspace-heading">
               <div><h2>Service setup</h2></div>
               <div className="toolbar-actions assignment-management-actions">
@@ -234,7 +241,7 @@ export default function ScheduleWorkspace({
               <div className="assignment-tools-content"><GeneratePanel templates={templates} locations={locations} onGenerate={onGenerate} onAddTemplate={onAddTemplate} onDeleteTemplate={onDeleteTemplate}/></div>
             </details>
           </section>}
-          {adminScheduleView === "calendar" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Schedule calendar">{renderPublishedCalendar()}</section>}
+          {adminScheduleView === "calendar" && <section className="schedule-workspace-panel" aria-label="Schedule calendar">{renderPublishedCalendar()}</section>}
             </m.div>
           </AnimatePresence>
         </>

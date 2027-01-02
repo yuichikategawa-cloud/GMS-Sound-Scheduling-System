@@ -18,7 +18,7 @@ export function useScheduleWorkspace({
   sessionUserId?: string;
 }) {
   const [calendarView, setCalendarView] = useState<CalendarView>("week");
-  const [adminScheduleView, setAdminScheduleView] = useState<AdminScheduleView>("overview");
+  const [adminScheduleView, setAdminScheduleView] = useState<AdminScheduleView>("calendar");
   const [personFilter, setPersonFilter] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
   const [serviceFilter, setServiceFilter] = useState("");
