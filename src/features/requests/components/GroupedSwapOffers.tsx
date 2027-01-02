@@ -60,7 +60,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
       }).filter(row => row.schedule && row.assignment).sort((a,b) => a.schedule!.start_time.localeCompare(b.schedule!.start_time));
       const pending = offer.response_status === "pending";
       return <article className="grouped-swap-offer" key={offer.id}>
-        <div className="grouped-swap-offer-heading"><ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status}</span></div>
+        <div className="grouped-swap-offer-heading"><ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status === "accepted" ? "Awaiting administrator approval" : "Awaiting your response"}</span></div>
         <div className="grouped-swap-exchange">
           <div className="grouped-swap-side"><b>You receive</b>{sourceRows.map((row,index)=><div className="grouped-swap-service" key={sourceIds[index]??index}><strong>{row.schedule!.service_name}</strong><small>{fmtDate(row.schedule!.service_date)} · {row.schedule!.location_name}</small></div>)}</div>
           <div className="grouped-swap-direction" aria-hidden="true"><ArrowLeftRight size={18}/></div>
@@ -72,7 +72,6 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
           <button type="button" className="btn primary" disabled={busy === offer.id} onClick={() => void respond(offer, true)}><CheckCircle2 size={16}/> Accept offer</button>
           <button type="button" className="btn danger grouped-swap-decline" disabled={busy === offer.id} onClick={() => void respond(offer, false)}><XCircle size={16}/> Decline offer</button>
         </div>}
-        {offer.response_status === "accepted" && <p className="subtle">Awaiting administrator approval.</p>}
       </article>;
     })}
     {pastOffers.length > 0 && <details className="grouped-swap-history"><summary>Offer history <span className="grouped-swap-history-count">{pastOffers.length}</span></summary><div className="grouped-swap-history-list">{pastOffers.map(offer => {
