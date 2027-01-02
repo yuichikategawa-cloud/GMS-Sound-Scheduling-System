@@ -1149,9 +1149,9 @@ Deno.test("Bulk Assignment church-group mobile header cascade has a dedicated Sc
   ]) {
     assert(groupResponsiveCss.includes(selector), "Group mobile header stylesheet must retain " + selector);
   }
-  assert(groupResponsiveCss.includes("grid-template-columns: minmax(0, 1fr) 22px !important;"),
+  assert(groupResponsiveCss.includes("grid-template-columns: minmax(0, 1fr) 22px;"),
     "The final narrow-screen header grid must retain its dedicated chevron column.");
-  assert(groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+  assert(groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr));"),
     "The final mobile group actions must retain their two-column grid.");
   assert(!workspaceCss.includes("@media (max-width: 760px){.bulk-church-group > summary{"),
     "The extracted group-header mobile rules must not remain duplicated in ScheduleWorkspace.css.");
@@ -1161,8 +1161,8 @@ Deno.test("Bulk Assignment church-group mobile header cascade has a dedicated Sc
     "Unrelated Daily Overview and Bulk Assignment mobile rules must remain in the main cascade.");
   const groupResponsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentGroupResponsive.css";');
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(groupResponsiveIndex >= 0 && workspaceIndex > groupResponsiveIndex,
-    "Group mobile header rules must load before the main workspace cascade, preserving original precedence.");
+  assert(workspaceIndex >= 0 && groupResponsiveIndex > workspaceIndex,
+    "Group mobile header rules must load after the desktop workspace cascade.");
   assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
 });
 
@@ -1174,17 +1174,17 @@ Deno.test("Bulk Assignment church-group mobile cascade removes superseded flex d
     "The superseded descendant flex action-container rule must not remain beside the canonical direct-child grid.");
   assert(!groupResponsiveCss.includes(".bulk-church-group > summary .bulk-group-selection-actions .link-btn{"),
     "The superseded descendant action-button sizing rule must not remain beside the canonical direct-child rule.");
-  assert(!groupResponsiveCss.includes("flex: 0 0 auto !important;"),
+  assert(!groupResponsiveCss.includes("flex: 0 0 auto;"),
     "The superseded SVG flex sizing must not remain after the icon becomes a grid item.");
-  assert(groupResponsiveCss.includes("display: grid !important;") && groupResponsiveCss.includes("align-items: center !important;"),
+  assert(groupResponsiveCss.includes("display: grid;") && groupResponsiveCss.includes("align-items: center;"),
     "The first summary rule must retain its non-overridden alignment declaration.");
   assert(groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions{") &&
-    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr));"),
     "The canonical two-column action grid must remain.");
   assert(groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{") &&
-    groupResponsiveCss.includes("min-height: 44px !important;"),
+    groupResponsiveCss.includes("min-height: 44px;"),
     "The canonical action-button sizing must remain.");
-  assert(groupResponsiveCss.includes("width: 17px !important;") && groupResponsiveCss.includes("height: 17px !important;"),
+  assert(groupResponsiveCss.includes("width: 17px;") && groupResponsiveCss.includes("height: 17px;"),
     "The canonical chevron grid-item sizing must remain.");
   assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
 });
@@ -1518,7 +1518,7 @@ Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout"
     "The church-group action container must retain its canonical mobile grid layout.",
   );
   assert(
-    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr));"),
     "The canonical mobile action container must retain its two-column grid.",
   );
   assert(
