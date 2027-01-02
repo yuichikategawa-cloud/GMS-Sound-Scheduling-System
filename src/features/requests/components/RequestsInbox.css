@@ -129,17 +129,17 @@ font-size:var(--type-body-small);font-weight:800;padding:5px 9px;border-radius:9
 
 .inbox-status.approved
 {
-background:#e8f7ef;color:#187747
+background:var(--status-success-bg);color:var(--status-success-text)
 }
 
 .inbox-status.rejected
 {
-background:#fff0ef;color:#b93832
+background:var(--status-danger-bg);color:var(--status-danger-text)
 }
 
 .inbox-status.pending
 {
-background:#fff6e8;color:#98620b
+background:var(--status-warning-bg);color:var(--status-warning-text)
 }
 
 @media(max-width:640px) {
@@ -352,15 +352,6 @@ gap:13px
 :root[data-theme="dark"] .servant-inbox .inbox-item.unread{
   background:var(--surface-muted)!important;border-color:var(--border-strong)!important;
 }
-:root[data-theme="dark"] .servant-inbox .inbox-status.approved{
-  background:#194b39!important;color:#b8f2d2!important;
-}
-:root[data-theme="dark"] .servant-inbox .inbox-status.rejected{
-  background:#512b34!important;color:#ffc0c6!important;
-}
-:root[data-theme="dark"] .servant-inbox .inbox-status.pending{
-  background:#514024!important;color:#ffe0a2!important;
-}
 
 .requests-center-heading{margin:2px 0 12px}
 .requests-center-heading h2{margin:0;font-size:var(--type-page-title);letter-spacing:-.02em}
@@ -466,8 +457,7 @@ gap:13px
 :root[data-theme="dark"] .notification-history-section .inbox-item-title>b,:root[data-theme="dark"] .servant-inbox .inbox-item-title>b{color:#f8fbff!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:#d6e1f0!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:#b9c9dd!important;}
-:root[data-theme="dark"] .notification-history-section .inbox-status.pending,:root[data-theme="dark"] .servant-inbox .inbox-status.pending{background:#514024!important;color:#ffe0a2!important;border:1px solid #8d6b35;}
-
+:root[data-theme="dark"] .notification-history-section .inbox-status.pending,
 /* Servant and administrator exchange cards share one semantic visual language. */
 .grouped-swap-offers{display:grid;gap:var(--space-3)}
 .grouped-swap-offer {
