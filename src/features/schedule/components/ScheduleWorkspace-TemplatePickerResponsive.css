@@ -11,9 +11,6 @@
 /* Template action affordances and responsive refinements, in original order. */
 .template-picker-head .clear-btn:disabled{opacity:.4;cursor:not-allowed}
 
-.template-picker-head .clear-btn{white-space:nowrap}
-
-
 .template-picker-head .clear-btn{
   margin-left:0;
   white-space:nowrap;
@@ -47,16 +44,16 @@
 /* Final mobile layout: two selection actions side by side. */
 @media(max-width:760px){
   .template-picker-head{
-    display:grid!important;
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    align-items:stretch!important;
-    justify-items:stretch!important;
-    gap:8px!important;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    justify-items:stretch;
+    gap:8px;
   }
   .template-picker-head > b,
   .template-picker-head > span,
   .template-picker-head > .template-add-btn{
-    grid-column:1/-1!important;
+    grid-column:1/-1;
   }
   .template-picker-head > b,
   .template-picker-head > span{align-self:center}

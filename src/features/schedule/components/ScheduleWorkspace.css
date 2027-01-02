@@ -195,11 +195,11 @@
 
 .template-picker{background:#fff;border:1px solid #dfe3ff;border-radius:11px;padding:12px;margin-top:12px}
 
-.template-picker-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
 
-.template-picker-head span{color:var(--muted)}
 
-.template-picker-head .clear-btn{margin-left:auto}
+
+
+
 
 @media(max-width:700px){.template-options{grid-template-columns:1fr}}
 .workload-status
@@ -211,9 +211,9 @@
 
 .template-picker{padding:14px;margin-top:14px}
 
-.template-picker-head{gap:10px 14px;min-height:30px}
 
-.template-add-btn{margin-left:0;padding:7px 11px}
+
+
 
 .template-location{padding-top:16px;margin-top:16px}
 
