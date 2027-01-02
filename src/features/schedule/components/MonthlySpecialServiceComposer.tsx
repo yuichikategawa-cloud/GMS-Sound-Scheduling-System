@@ -142,7 +142,7 @@ export default function MonthlySpecialServiceComposer({
       <div className="monthly-smart-special-heading">
         <div>
           <b id="monthly-smart-special-heading">Add special / one-off service</b>
-          <p>Add an extra service directly to this monthly plan. It will be included in the preview and saved as a draft when you apply the reviewed plan.</p>
+          <p>Add a service to the monthly plan. Applying the reviewed plan saves it as a draft.</p>
         </div>
         <span>Special service</span>
       </div>
