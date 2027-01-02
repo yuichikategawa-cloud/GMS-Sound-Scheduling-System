@@ -71,6 +71,7 @@ export default function RequestsPanel({
     availability:notifications.filter(item=>getNotificationKind(item)==="availability").length,
     replacement:notifications.filter(item=>getNotificationKind(item)==="replacement").length,
     swap:notifications.filter(item=>getNotificationKind(item)==="swap").length,
+    assignment:notifications.filter(item=>getNotificationKind(item)==="assignment").length,
     other:notifications.filter(item=>getNotificationKind(item)==="other").length,
   }),[notifications]);
   function changeNotificationFilter(filter:NotificationFilter){
@@ -196,11 +197,11 @@ export default function RequestsPanel({
                   const source = snapshot?.source_services ?? [];
                   const target = snapshot?.recipient_services ?? [];
                   return <article className="grouped-swap-history-item admin-swap-history-record" key={request.id}>
-                    <b>{requester?.full_name ?? snapshot?.requester_name ?? "Servant"} · {request.status === "approved" ? "Completed" : request.status === "declined" ? "Declined" : request.status}</b>
-                    <small>Requester: {snapshot?.requester_name ?? requester?.full_name ?? "Unknown"} · Recipient: {snapshot?.recipient_name ?? "Unknown"}</small>
-                    <small>Requester originally gave:</small>{source.length ? source.map((item:any,index:number)=><small key={`source-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
-                    <small>Recipient originally gave:</small>{target.length ? target.map((item:any,index:number)=><small key={`target-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
-                    {request.status === "approved" && <small className="swap-history-completed">Exchange completed · Original request preserved</small>}
+                    <div className="swap-history-heading"><b className={`inbox-status ${request.status === "approved" ? "approved" : request.status === "declined" ? "rejected" : "pending"}`}><InboxStatusIcon state={request.status === "approved" ? "approved" : request.status === "declined" ? "declined" : "pending"}/>{request.status === "approved" ? "Completed" : request.status === "declined" ? "Declined" : request.status}</b></div>
+                    <div className="grouped-swap-history-participants" aria-label="Original swap participants"><span>{snapshot?.requester_name ?? requester?.full_name ?? "Unknown"}</span><span className="grouped-swap-history-exchange" aria-hidden="true">⇄</span><span>{snapshot?.recipient_name ?? "Unknown"}</span></div>
+                    <small>Requester gave</small>{source.length ? source.map((item:any,index:number)=><small key={`source-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
+                    <small>Recipient gave</small>{target.length ? target.map((item:any,index:number)=><small key={`target-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
+                    {request.status === "approved" && <small className="swap-history-completed">Approved by administrator</small>}
                   </article>;
                 })}
               </div>
