@@ -11,5 +11,28 @@ export function formatNotificationBody(body: string, fmtDate: (date: string) => 
     .replace(/^Your assignment for (.+) at (\d{4}-\d{2}-\d{2}) has been covered by (.+)\.$/, (_, service, date, name) => `${service} · ${fmtDate(date)}. Covered by ${name}.`)
     .replace(/^You have been assigned as replacement for (.+) in (.+) at (\d{4}-\d{2}-\d{2})\. Please confirm your assignment\.$/, (_, name, service, date) => `${service} · ${fmtDate(date)}. Replacing ${name}. Please confirm.`)
     .replace(/^The availability submission deadline is in (\d+) day\(s\)\. Please update your availability if needed\.$/, (_, count) => `Availability deadline in ${count} ${count === "1" ? "day" : "days"}. Update if needed.`)
-    .replace(/^Today is the availability submission deadline\. Please update your availability if needed\.$/, "Availability deadline today. Update if needed.");
+    .replace(/^Today is the availability submission deadline\. Please update your availability if needed\.$/, "Availability deadline today. Update if needed.")
+    .replace(/^Your request to remove the administrator-set availability entry for (\d{2} [A-Za-z]{3} \d{4}) was approved\. The availability entry has been removed\.$/, (_, date) => `${date} · Administrator-set availability removed.`)
+    .replace(/^Your request to remove the administrator-set availability entry for (\d{2} [A-Za-z]{3} \d{4}) was declined\. The availability entry remains on your schedule\.$/, (_, date) => `${date} · Administrator-set availability remains unchanged.`)
+    .replace(/^(\d+) pending assignment\(s\) were automatically confirmed for services tomorrow\.$/, (_, count) => `${count} pending ${count === "1" ? "assignment was" : "assignments were"} auto-confirmed for the following day.`)
+    .replace(/^Your (.+?) assignment for (.+?) at (.+) on (\d{4}-\d{2}-\d{2}) was automatically confirmed at the D-1 checkpoint\.$/, (_, role, service, location, date) => `${service} · ${location} · ${fmtDate(date)} · ${role}. Auto-confirmed one day before service.`);
+}
+
+/** Keep title normalization identical in administrator and servant history. */
+export function formatNotificationTitle(title: string, kind: string, groupedCount = 1): string {
+  switch (title) {
+    case "Serving schedule published": return "Schedule published";
+    case "Serving schedule unpublished": return "Schedule unpublished";
+    case "Assignment automatically confirmed": return groupedCount > 1 ? "Auto-confirmed assignments" : "Auto-confirmed assignment";
+    case "D-1 assignments automatically confirmed": return "Auto-confirmed assignments";
+    case "Serving assignments updated": return "Assignments updated";
+    case "Grouped swap completed": return "Swap completed";
+    case "Grouped swap offer received": return "Swap offer received";
+    case "Servant availability updated": return "Availability updated";
+    case "Request approved": return kind === "swap" ? "Swap approved" : kind === "replacement" ? "Replacement approved" : title;
+    case "Request declined": return kind === "swap" ? "Swap declined" : kind === "replacement" ? "Replacement declined" : title;
+    case "New serving assignment": return groupedCount > 1 ? "New assignments" : "New assignment";
+    case "Serving assignment changed": return groupedCount > 1 ? "Assignments changed" : "Assignment changed";
+    default: return title;
+  }
 }
