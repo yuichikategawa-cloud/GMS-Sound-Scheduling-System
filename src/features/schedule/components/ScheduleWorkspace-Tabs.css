@@ -1,7 +1,7 @@
 /* Admin Schedule navigation: primary views and contextual tasks. */
 .schedule-admin-navigation{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin:0 0 16px}
 .schedule-workspace-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--surface-muted);border:1px solid var(--line);border-radius:var(--radius-card)}
-.schedule-workspace-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:var(--radius-control);background:transparent;color:var(--muted);font-size:var(--type-button);font-weight:600;cursor:pointer;transition:background var(--motion-duration-fast) var(--motion-ease-standard),color var(--motion-duration-fast) var(--motion-ease-standard)}
+.schedule-workspace-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:var(--radius-control);background:transparent;color:var(--muted);font-size:var(--type-body-small);font-weight:600;cursor:pointer;transition:background var(--motion-duration-fast) var(--motion-ease-standard),color var(--motion-duration-fast) var(--motion-ease-standard)}
 .schedule-workspace-tabs button.selected{background:var(--surface-raised);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow-card)}
 .schedule-workspace-tabs button:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border);outline-offset:var(--focus-outline-offset)}
 .schedule-admin-actions{display:flex;flex-wrap:wrap;gap:8px}
