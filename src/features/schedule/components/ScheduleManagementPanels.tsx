@@ -33,11 +33,11 @@ export function AssignmentOverview({schedules,requests,servants,availability,pre
  const high=workload.filter(p=>p.days>=5);
  const coverage=required?Math.round(filled/required*100):100;
  return <section className="assignment-overview-card">
-  <div className="assignment-overview-heading"><div><h2>Assignment overview</h2></div><div className="assignment-overview-heading-actions">{pendingCoverage>0&&<button type="button" className="btn tiny secondary" onClick={()=>onOpenRequests()}>Find cover · {pendingCoverage}</button>}<span className={`assignment-coverage-pill ${coverage<70?"needs-attention":""}`}><NumberFlow value={coverage} locales="en-US" suffix="%" /> covered</span></div></div>
+  <div className="assignment-overview-heading"><div><h2>Assignment overview</h2></div><div className="assignment-overview-heading-actions">{pendingCoverage>0&&<button type="button" className="btn tiny secondary" onClick={()=>onOpenRequests()}>Find cover ({pendingCoverage})</button>}<span className={`assignment-coverage-pill ${coverage<70?"needs-attention":""}`}><NumberFlow value={coverage} locales="en-US" suffix="%" /> covered</span></div></div>
   <div className="assignment-overview-stats">
    <div><small>Upcoming services</small><b><NumberFlow value={upcoming.length} locales="en-US" /></b></div>
    <div><small>Required roles filled</small><b><NumberFlow value={filled} locales="en-US" /> / <NumberFlow value={required} locales="en-US" /></b></div>
-   <div><small>Required roles unfilled</small><b><NumberFlow value={Math.max(0,required-filled)} locales="en-US" /></b></div>
+   <div><small>Unfilled required roles</small><b><NumberFlow value={Math.max(0,required-filled)} locales="en-US" /></b></div>
    <div><small>Servants assigned</small><b><NumberFlow value={people.size} locales="en-US" /></b></div>
   </div>
   <div className="assignment-overview-locations">{groups.map(g=>{const services=upcoming.filter(s=>s.location_id===g.id);const count=services.reduce((n,s)=>n+s.assignments.filter(a=>(a.role==="FOH"||a.role==="Monitor")&&!!a.servant_id).length,0);return <div className="assignment-overview-location" key={g.id} style={{"--church-band":dailyChurchColor(g.name)} as React.CSSProperties}><span className="assignment-overview-location-name">{g.name}</span><b>{count}/{services.length*2} required roles</b></div>;})}</div>
@@ -53,8 +53,8 @@ export function AssignmentOverview({schedules,requests,servants,availability,pre
    {crossChurch.length>0&&<div className="control-center-alert"><AlertTriangle size={15}/><span>{crossChurch.length} {crossChurch.length===1?"service has":"services have"} same-day assignments across churches.</span></div>}
    {unavailable.length>0&&<div className="control-center-alert"><AlertTriangle size={15}/><span>{unavailable.length} {unavailable.length===1?"assignment conflicts":"assignments conflict"} with availability: {unavailable.slice(0,4).map(x=>`${x.name} · ${x.service} · ${fmtDate(x.date)}`).join("; ")}{unavailable.length>4?` and ${unavailable.length-4} more`:""}.</span></div>}
   </div>}
-  <details className="assignment-workload-detail"><summary><span><b>Workload · last 30 days</b><small>Serving days per active servant, counting each day once.</small></span><span className="workload-detail-status">{high.length?`${high.length} need review`:"No workload warnings"}</span><ChevronDown size={17}/></summary>
-   {high.length===0?<p className="workload-status">No active servants served 5 or more days.</p>:<div className="workload-list">{high.slice(0,8).map(p=><div className="workload-row" key={p.id}><span>{p.name}</span><b>{p.days} days</b><em>5+ serving days</em></div>)}</div>}
+  <details className="assignment-workload-detail"><summary><span><b>Workload · last 30 days</b><small>Each serving day is counted once.</small></span><span className="workload-detail-status">{high.length?`${high.length} ${high.length===1?"servant":"servants"} with 5+ serving days`:"No workload warnings"}</span><ChevronDown size={17}/></summary>
+   {high.length===0?<p className="workload-status">No active servants reached 5 serving days in the last 30 days.</p>:<div className="workload-list">{high.slice(0,8).map(p=><div className="workload-row" key={p.id}><span>{p.name}</span><b>{p.days} days</b><em>5+ serving days</em></div>)}</div>}
   </details>
  </section>;
 }

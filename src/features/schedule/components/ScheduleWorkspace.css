@@ -11,8 +11,6 @@
 :root[data-theme="dark"] .bulk-apply-footer{
   color:#c0cbe0!important;
 }
-:root[data-theme="dark"] .assignment-coverage-pill{background:#194534!important;color:#a4ebc7!important}
-:root[data-theme="dark"] .assignment-coverage-pill.needs-attention{background:#4a3823!important;color:#ffdda1!important}
 :root[data-theme="dark"] .bulk-selected-count{background:#39366c!important;color:#e0dcff!important}
 :root[data-theme="dark"] .schedule-error{
   background:#443625!important;border-color:#705638!important;color:#ffe0ad!important;
@@ -339,7 +337,7 @@
 
 .bulk-church-group .bulk-matrix{min-width:850px}
 
-@media(max-width:760px){.assignment-overview-card{padding:15px;margin:14px 0}.assignment-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.assignment-overview-stats b{font-size:19px}.assignment-overview-locations{display:grid;grid-template-columns:1fr}.assignment-overview-locations>div{justify-content:space-between;flex-wrap:wrap}.bulk-assignment-summary{padding:15px;align-items:flex-start}.bulk-assignment-summary .bulk-assignment-heading{display:block}.bulk-assignment-summary .bulk-selected-count{display:inline-flex;margin-top:8px}.bulk-assignment-content{padding:0 12px 14px}.bulk-church-group>summary{padding:12px}
+@media(max-width:760px){.bulk-assignment-summary{padding:15px;align-items:flex-start}.bulk-assignment-summary .bulk-assignment-heading{display:block}.bulk-assignment-summary .bulk-selected-count{display:inline-flex;margin-top:8px}.bulk-assignment-content{padding:0 12px 14px}.bulk-church-group>summary{padding:12px}
 }
 
 /* Admin Schedule workspace: separate overview, assignment operations and calendar browsing. */
@@ -351,7 +349,7 @@
 
 .assignment-workspace-heading .subtle,.calendar-workspace-heading .subtle{margin:0}
 
-@media(max-width:760px){.assignment-workspace-heading,.calendar-workspace-heading{align-items:flex-start;flex-direction:column;gap:12px}.assignment-workspace-heading .toolbar-actions,.calendar-workspace-heading .toolbar-actions{width:100%;justify-content:flex-start}.assignment-overview-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.assignment-overview-ops>div{align-items:flex-start;flex-direction:column;gap:4px}.assignment-workload-detail>summary{align-items:flex-start}
+@media(max-width:760px){.assignment-workspace-heading,.calendar-workspace-heading{align-items:flex-start;flex-direction:column;gap:12px}.assignment-workspace-heading .toolbar-actions,.calendar-workspace-heading .toolbar-actions{width:100%;justify-content:flex-start}
 }
 
 .bulk-church-group>summary>svg{transition:transform .18s ease}
@@ -373,29 +371,7 @@
     text-align:center;
     line-height:1.3;
     font-size:11px;
-  }.assignment-management-actions .btn:first-child{grid-column:1/-1}.assignment-workload-detail>summary{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
-    grid-template-rows:auto auto;
-    align-items:start;
-    gap:5px 10px;
-    padding:12px;
-  }.assignment-workload-detail>summary>span:first-child{
-    grid-column:1;
-    grid-row:1;
-    min-width:0;
-    width:100%;
-  }.assignment-workload-detail>summary b{display:block;line-height:1.35;overflow-wrap:normal}.assignment-workload-detail>summary small{display:none}.assignment-workload-detail>summary .workload-detail-status{
-    grid-column:1;
-    grid-row:2;
-    min-width:0;
-    width:100%;
-    white-space:normal;
-    overflow-wrap:anywhere;
-    font-size:11px;
-    line-height:1.4;
-    color:var(--text-subtle);
-  }.assignment-workload-detail>summary>svg{grid-column:2;grid-row:1;align-self:center;margin-top:1px}
+  }.assignment-management-actions .btn:first-child{grid-column:1/-1}
 }
 
 @media(max-width:390px){.assignment-management-actions{grid-template-columns:1fr}.assignment-management-actions .btn:first-child{grid-column:auto}
@@ -688,12 +664,12 @@
   background: #1b263a !important;
   border-color: #465a77 !important;
 }
-:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker
+:root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .template-picker
 {
   background:#202c42!important;
   border-color:#394660!important;
   color:#e8edf7;
-}:root[data-theme="dark"] .assignment-workload-detail b,:root[data-theme="dark"] .bulk-assignment-heading h2,:root[data-theme="dark"] .bulk-preview-heading h3,:root[data-theme="dark"] .bulk-copy-panel b,:root[data-theme="dark"] .bulk-matrix td b{
+}:root[data-theme="dark"] .bulk-assignment-heading h2,:root[data-theme="dark"] .bulk-preview-heading h3,:root[data-theme="dark"] .bulk-copy-panel b,:root[data-theme="dark"] .bulk-matrix td b{
   color:#edf2fb!important;
 }
 :root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .workload-status
@@ -719,26 +695,17 @@
   color:#e8edf7!important;
 }
 :root[data-theme="dark"] .template-delete-btn{background:#43282e;border-color:#684049;color:#ffb6c1}
-:root[data-theme="dark"] .bulk-church-group>summary{color:#edf2fb}:root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .bulk-assignment-center{
+:root[data-theme="dark"] .bulk-church-group>summary{color:#edf2fb}:root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .bulk-assignment-center{
   background:#1b263a!important;
   border-color:#3a4963!important;
   color:#edf2fa!important;
   box-shadow:0 5px 18px rgba(0,0,0,.16);
-}:root[data-theme="dark"] .assignment-overview-stats>div,:root[data-theme="dark"] .assignment-overview-ops>div,:root[data-theme="dark"] .assignment-overview-locations>div{
-  background:#222f46!important;
-  border-color:#40516d!important;
-  color:#edf2fa!important;
-}
-:root[data-theme="dark"] .assignment-overview-stats small,:root[data-theme="dark"] .assignment-overview-ops small,:root[data-theme="dark"] .assignment-overview-ops span,:root[data-theme="dark"] .assignment-overview-heading .subtle,:root[data-theme="dark"] .assignment-workload-detail>summary small,:root[data-theme="dark"] .assignment-workload-detail .workload-status,:root[data-theme="dark"] .assignment-overview-card .subtle,:root[data-theme="dark"] .workload-status,:root[data-theme="dark"] .workload-row,:root[data-theme="dark"] .bulk-preview-stats,:root[data-theme="dark"] .bulk-copy-controls label,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small
+}:root[data-theme="dark"] .workload-status,:root[data-theme="dark"] .workload-row,:root[data-theme="dark"] .bulk-preview-stats,:root[data-theme="dark"] .bulk-copy-controls label,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small
 {
   color:#c0cbe0!important;
-}:root[data-theme="dark"] .assignment-overview-stats b,:root[data-theme="dark"] .assignment-overview-ops b,:root[data-theme="dark"] .assignment-workload-detail>summary b,:root[data-theme="dark"] .bulk-preview-stats b{
+}:root[data-theme="dark"] .bulk-preview-stats b{
   color:#f4f6fc!important;
-}
-
-:root[data-theme="dark"] .assignment-overview-locations span{color:#d2dced!important}
-:root[data-theme="dark"] .assignment-overview-locations b{color:#f4f6fc!important}
-:root[data-theme="dark"] .assignment-overview-ops .attention-number{color:#ffbd72!important}:root[data-theme="dark"] .calendar-workspace-heading .subtle,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .bulk-copy-controls label{
+}:root[data-theme="dark"] .calendar-workspace-heading .subtle,:root[data-theme="dark"] .bulk-copy-panel small,:root[data-theme="dark"] .bulk-matrix td small,:root[data-theme="dark"] .bulk-copy-controls label{
   color:#b9c6da!important;
 }
 :root[data-theme="dark"] .bulk-copy-controls input,:root[data-theme="dark"] .bulk-matrix select,:root[data-theme="dark"] .generate-footer input,:root[data-theme="dark"] .generate-footer select{
@@ -750,7 +717,7 @@
 :root[data-theme="dark"] .bulk-matrix th:last-child,:root[data-theme="dark"] .bulk-matrix td:last-child{background:#202f46!important}
 :root[data-theme="dark"] .bulk-matrix-status.is-published{color:#8be0b5!important}
 :root[data-theme="dark"] .bulk-matrix-status.is-draft{color:#ffd38c!important}
-:root[data-theme="dark"] .bulk-assignment-summary>svg,:root[data-theme="dark"] .bulk-church-group>summary>svg,:root[data-theme="dark"] .assignment-workload-detail>summary>svg{color:#c3cfe1!important}:root[data-theme="dark"] .assignment-overview-alerts .control-center-alert,:root[data-theme="dark"] .workload-warning{
+:root[data-theme="dark"] .bulk-assignment-summary>svg,:root[data-theme="dark"] .bulk-church-group>summary>svg{color:#c3cfe1!important}:root[data-theme="dark"] .workload-warning{
   background:#443625!important;border-color:#705638!important;color:#ffe0ad!important;
 }/* The calendar workspace should not render as a full-width light/dark strip.
    Keep the weekly/monthly selector as a compact segmented control. */
@@ -920,19 +887,6 @@
 /* Keep the coverage status below the copy on narrow screens so it cannot
    overlap the assignment overview title or description. */
 @media(max-width:600px){
-  .assignment-overview-heading{
-    align-items:flex-start;
-    flex-direction:column;
-    gap:10px;
-  }
-  .assignment-overview-heading>div:first-child{
-    width:100%;
-    min-width:0;
-  }
-  .assignment-overview-heading-actions{
-    width:100%;
-    justify-content:flex-start;
-  }
 }
 
 .bulk-swap-action{
@@ -1029,10 +983,6 @@
 :root[data-theme="dark"] .bulk-church-group>summary b{color:#f2f5fb!important}
 :root[data-theme="dark"] .template-location{border-left-color:var(--church-band,#64748b)}
 
-.assignment-overview-locations>div{border-left:4px solid var(--church-band,#64748b);padding-left:10px}
-.assignment-overview-locations>div>span{font-weight:800}
-:root[data-theme="dark"] .assignment-overview-locations>div{border-left-color:var(--church-band,#64748b)}
-
 /* Upcoming assignments use service-category surfaces while retaining the church accent rail. */
 
 /* Reserved special / one-off service color: amber-gold, distinct from VSS, regular and AOG. */
@@ -1069,13 +1019,7 @@
 :root[data-theme="dark"] .special-service-toggle b{color:#f5e3b5!important}
 :root[data-theme="dark"] .special-service-toggle small{color:#e4d2a5!important}
 
-/* Make church identity visible in the assignment overview, not only schedule cards. */
-.assignment-overview-locations>div.assignment-overview-location{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:11px 13px;border:1px solid color-mix(in srgb,var(--church-band) 48%,var(--line));border-left:5px solid var(--church-band);border-radius:11px;background:color-mix(in srgb,var(--church-band) 12%,var(--surface,#fff));}
-.assignment-overview-location-name{display:inline-flex;align-items:center;min-width:0;padding:5px 9px;border-radius:7px;background:color-mix(in srgb,var(--church-band) 22%,var(--surface,#fff));border:1px solid color-mix(in srgb,var(--church-band) 62%,var(--line));color:var(--ink,#263248);font-size:12px;font-weight:850;line-height:1.3;}
-.assignment-overview-location>b{font-size:12px;font-weight:800;color:var(--ink,#263248);text-align:right;}
-:root[data-theme="dark"] .assignment-overview-locations>div.assignment-overview-location{background:color-mix(in srgb,var(--church-band) 22%,#1b263a);border-color:color-mix(in srgb,var(--church-band) 65%,#40516d);border-left-color:var(--church-band);}
-:root[data-theme="dark"] .assignment-overview-location-name{background:color-mix(in srgb,var(--church-band) 42%,#17243a);border-color:color-mix(in srgb,var(--church-band) 82%,#fff);color:#fff;}
-:root[data-theme="dark"] .assignment-overview-location>b{color:#f1f5fb;}
+/* Make church identity visible in the assignment overview{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:11px 13px;border:1px solid color-mix(in srgb,var(--church-band) 48%,var(--line));border-left:5px solid var(--church-band);border-radius:11px;background:color-mix(in srgb,var(--church-band) 12%,var(--surface,#fff));}
 
 /* Monthly calendar: service type owns the card palette; church identity stays in its location tab. */
 .daily-service-card.category-vss:not(:has(> .calendar-timeline-time)){background:#e5f2fb!important;border:1px solid #9bc8e5!important;border-left:5px solid #287db4!important;}
