@@ -410,7 +410,7 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
     ':root[data-theme="dark"] .assignment-field-feedback.clear',
     ':root[data-theme="dark"] .role-assignment-field',
     '.daily-card > .daily-head',
-    '.bulk-group-selection-actions .link-btn',
+    '.bulk-selection-btn',
     '.bulk-church-group > summary',
     ':root[data-theme="dark"] .bulk-apply-footer',
     ':root[data-theme="dark"] .new-template-form',
