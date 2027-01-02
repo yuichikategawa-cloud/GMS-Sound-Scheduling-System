@@ -1,0 +1,18 @@
+/// <reference lib="deno.ns" />
+import { formatNotificationBody } from "../../src/features/notifications/services/notificationPresentation.ts";
+Deno.test("legacy notification copy preserves facts and unknown messages", () => {
+  const fmt = (date: string) => "[" + date + "]";
+  const cases = [
+    ["Your serving assignments were updated across the selected services. 0 service(s) currently include you. Open GMS to review your roles and confirm.", "No remaining assignments in the affected services."],
+    ["Your serving schedule has been published with 1 service assignment(s). Open GMS to review all dates, locations and roles.", "1 serving assignment."],
+    ["Your serving schedule has been published with 3 service assignment(s). Open GMS to review all dates, locations and roles.", "3 serving assignments."],
+    ["Your swap request for Service 3 on 2026-12-27 was approved by the administrator.", "Service 3 · [2026-12-27]. Approved by administrator."],
+    ["Your accepted swap was completed. Review all updated assignments in your schedule.", "Your schedule has been updated."],
+    ["You have been assigned to Service 2 at 2026-12-27 (13:00–15:00). Please review and confirm.", "Service 2 · [2026-12-27] · 13:00–15:00. Review and confirm."],
+    ["Custom message: retain 2026-12-27 and all original details.", "Custom message: retain 2026-12-27 and all original details."],
+  ];
+  for (const [input, expected] of cases) {
+    const actual = formatNotificationBody(input, fmt);
+    if (actual !== expected) throw new Error(JSON.stringify({input, expected, actual}));
+  }
+});
