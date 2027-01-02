@@ -2,7 +2,7 @@
    Imported before ScheduleWorkspace.css so later responsive refinements retain precedence. */
 .template-location{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 
-.template-location> b{font-size:var(--type-body-small)}
+.template-location> b{display:flex;align-items:center;gap:8px;font-size:var(--type-body-small)}
 
 .template-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:8px}
 

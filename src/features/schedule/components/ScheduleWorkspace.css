@@ -976,11 +976,11 @@
 .bulk-church-group{border-top:3px solid var(--church-band,#64748b)}
 .bulk-church-group>summary{background:color-mix(in srgb,var(--church-band,#64748b) 10%,#f8f9fd)}
 .bulk-church-group>summary b{color:color-mix(in srgb,var(--church-band,#64748b) 78%,#17243a)}
-.template-location{border-left:3px solid var(--church-band,#64748b);padding-left:11px}
+
 :root[data-theme="dark"] .bulk-church-group{border-top-color:var(--church-band,#64748b)}
 :root[data-theme="dark"] .bulk-church-group>summary{background:color-mix(in srgb,var(--church-band,#64748b) 24%,#202c42)!important}
 :root[data-theme="dark"] .bulk-church-group>summary b{color:#f2f5fb!important}
-:root[data-theme="dark"] .template-location{border-left-color:var(--church-band,#64748b)}
+
 
 /* Upcoming assignments use service-category surfaces while retaining the church accent rail. */
 
