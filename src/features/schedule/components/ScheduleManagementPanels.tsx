@@ -294,16 +294,16 @@ export function GeneratePanel({templates,locations,onGenerate,onAddTemplate,onDe
  useEffect(()=>setSelected(current=>current.filter(id=>templates.some(t=>String(t.id)===id)).concat(templates.filter(t=>t.active!==false&&!current.includes(String(t.id))).map(t=>String(t.id)))),[templates]);
  const toggle=(id:string)=>setSelected(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]);
  const dayName=(d:number)=>Number(d)===6?"Saturday":"Sunday";
- return <details className="generate-panel generate-panel-collapsible"><summary className="generate-panel-summary"><div className="generate-heading"><div><b>Bulk generate recurring weekend slots</b><p className="subtle">Choose services to generate and how to handle existing slots.</p></div></div><ChevronDown className="generate-chevron" size={18} aria-hidden="true"/></summary><div className="generate-panel-content">
-  <div className="template-picker"><div className="template-picker-head"><b>Service templates</b><span>{selected.length} selected</span><button type="button" className="clear-btn" onClick={()=>setSelected(templates.filter(t=>t.active!==false).map(t=>String(t.id)))}>Select all</button><button type="button" className="clear-btn" onClick={()=>setSelected([])} disabled={selected.length===0}>Clear selection</button><button type="button" className="btn secondary template-add-btn" onClick={()=>setShowNewTemplate(v=>!v)}>{showNewTemplate?"Close":"＋ Add new service"}</button></div>
+ return <details className="generate-panel generate-panel-collapsible"><summary className="generate-panel-summary"><div className="generate-heading"><div><b>Generate weekend schedules</b><p className="subtle">Choose service templates and a date range.</p></div></div><ChevronDown className="generate-chevron" size={18} aria-hidden="true"/></summary><div className="generate-panel-content">
+  <div className="template-picker"><div className="template-picker-head"><b>Service templates</b><span>{selected.length} selected</span><button type="button" className="clear-btn" onClick={()=>setSelected(templates.filter(t=>t.active!==false).map(t=>String(t.id)))}>Select all</button><button type="button" className="clear-btn" onClick={()=>setSelected([])} disabled={selected.length===0}>Clear selection</button><button type="button" className="btn secondary template-add-btn" onClick={()=>setShowNewTemplate(v=>!v)}>{showNewTemplate?"Close":"＋ Add recurring service"}</button></div>
    {showNewTemplate&&<form className="new-template-form" noValidate onSubmit={async e=>{
     e.preventDefault();
     if(!newName.trim()){
-      setFormError("Enter a service name before saving this template.");
+      setFormError("Enter a service name.");
       return;
     }
     if(!newLocation){
-      setFormError("Choose a church location before saving this template.");
+      setFormError("Choose a church.");
       return;
     }
     if(newStart>=newEnd){
@@ -322,20 +322,20 @@ export function GeneratePanel({templates,locations,onGenerate,onAddTemplate,onDe
       setSavingTemplate(false);
     }
    }}>
-    <label>Church location<select value={newLocation} onChange={e=>setNewLocation(e.target.value)} required>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+    <label>Church<select value={newLocation} onChange={e=>setNewLocation(e.target.value)} required>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
     <label>Service day<select value={newDay} onChange={e=>setNewDay(Number(e.target.value))}><option value={6}>Saturday</option><option value={0}>Sunday</option></select></label>
     <label>Service name<input value={newName} onChange={e=>{setNewName(e.target.value);if(e.target.value.trim())setFormError("");}} placeholder="e.g. Service 4" aria-required="true" aria-invalid={!!formError&&!newName.trim()}/></label>
     <label>Start time<input type="time" value={newStart} onChange={e=>setNewStart(e.target.value)} required/></label>
     <label>End time<input type="time" value={newEnd} onChange={e=>setNewEnd(e.target.value)} required/></label>
     <button className="btn primary" type="submit" disabled={savingTemplate}>{savingTemplate?"Saving…":"Save service template"}</button>
     {formError&&<p className="schedule-error" role="alert">{formError}</p>}
-    <p className="new-template-help">This template will be available for future weekend generation.</p>
+    <p className="new-template-help">Use this template to generate future weekend schedules.</p>
    </form>}
    {locations.map(location=>{const items=templates.filter(t=>t.location_id===location.id&&t.active!==false);return items.length?<div className="template-location" key={location.id} style={{"--church-band":dailyChurchColor(location.name)} as React.CSSProperties}><b>{location.name}</b><div className="template-options">{items.map(t=><div className="template-option-row" key={t.id}><label><input type="checkbox" checked={selected.includes(String(t.id))} onChange={()=>toggle(String(t.id))}/><span>{dayName(t.day_of_week)} · {t.service_name} ({shortTime(t.start_time)}–{shortTime(t.end_time)})</span></label><button type="button" className="template-delete-btn" title="Remove template from future generation" aria-label={`Delete ${t.service_name} template`} onClick={()=>void onDeleteTemplate(t)}><Trash2 size={14}/></button></div>)}</div></div>:null;})}
-   {templates.filter(t=>t.active!==false).length===0&&<p className="subtle">No active templates. Add recurring services first.</p>}
+   {templates.filter(t=>t.active!==false).length===0&&<p className="subtle">No active templates. Add a recurring service to get started.</p>}
   </div>
-  <div className="generate-footer"><label>Start Saturday<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Duration<select value={weeks} onChange={e=>setWeeks(Number(e.target.value))}><option value={1}>1 weekend</option><option value={2}>2 weekends</option><option value={4}>4 weekends</option><option value={8}>8 weekends</option><option value={12}>12 weekends</option></select></label><label>Existing matching slots<select value={mode} onChange={e=>setMode(e.target.value as "add"|"replace")}><option value="add">Add missing only</option><option value="replace" disabled>Replace times from template (temporarily unavailable)</option></select></label><button className="btn primary" disabled={!selected.length||!templates.length} onClick={()=>onGenerate(date,weeks,selected,mode)}><CalendarDays size={16}/> Generate</button></div>
-  <div className="generate-note"><div className="generate-note-title"><Info size={16}/><b>How generation handles existing services</b></div><p><b>Add missing only</b><span>Leaves existing matching slots unchanged.</span></p><p><b>Replace times from template</b><span>Temporarily unavailable until it can safely revalidate assignments and reset servant confirmations. Use Edit service for existing slots.</span></p></div>
+  <div className="generate-footer"><label>Start Saturday<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Duration<select value={weeks} onChange={e=>setWeeks(Number(e.target.value))}><option value={1}>1 weekend</option><option value={2}>2 weekends</option><option value={4}>4 weekends</option><option value={8}>8 weekends</option><option value={12}>12 weekends</option></select></label><label>Existing schedules<select value={mode} onChange={e=>setMode(e.target.value as "add"|"replace")}><option value="add">Add missing only</option><option value="replace" disabled>Replace times from template (temporarily unavailable)</option></select></label><button className="btn primary" disabled={!selected.length||!templates.length} onClick={()=>onGenerate(date,weeks,selected,mode)}><CalendarDays size={16}/> Generate schedules</button></div>
+  <div className="generate-note"><div className="generate-note-title"><Info size={16}/><b>Existing schedule rules</b></div><p><b>Add missing only</b><span>Keeps existing matching schedules unchanged.</span></p><p><b>Replace times from template</b><span>Temporarily unavailable until it can safely revalidate assignments and reset servant confirmations. Use Edit service for existing slots.</span></p></div>
  </div></details>;
 }
 
