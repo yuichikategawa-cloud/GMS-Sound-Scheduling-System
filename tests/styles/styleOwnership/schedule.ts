@@ -1245,19 +1245,9 @@ Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule sty
     ".bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:142px}",
     "@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}",
   ]) assert(actionsCss.includes(selector), "Row actions stylesheet must retain " + selector);
-  for (const selector of [
-    ':root[data-theme="dark"] .bulk-row-action{',
-    ':root[data-theme="dark"] .bulk-row-action:hover{',
-    ':root[data-theme="dark"] .bulk-row-action.danger{',
-    ':root[data-theme="dark"] .bulk-row-action.danger:hover{',
-  ]) assert(actionsCss.includes(selector), "Schedule row-action stylesheet must own " + selector);
-  assert(!globalDarkCss.includes(".bulk-row-action"),
-    "Schedule-specific row-action dark states must not leak into the shared global theme.");
-  assert(actionsCss.includes("background:#283750!important;") &&
-    actionsCss.includes("background:#364764!important;") &&
-    actionsCss.includes("background:#482d38!important;") &&
-    actionsCss.includes("background:#5b3542!important;"),
-    "Moving row-action dark states must preserve the effective normal, hover, danger, and danger-hover palettes.");
+  assert(!actionsCss.includes("!important") && !actionsCss.includes(':root[data-theme="dark"]'), "Row actions must use shared theme tokens without overrides.");
+  assert(!globalDarkCss.includes(".bulk-row-action"), "Row action styles must remain Schedule-owned.");
+  assert(actionsCss.includes("background:var(--surface-control)") && actionsCss.includes("color:var(--status-danger-text)"), "Normal and destructive actions must use semantic theme colors.");
   assert(!workspaceCss.includes(".bulk-row-actions{"), "Bulk Assignment row-action layout rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-row-action{"), "Bulk Assignment row-action button rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-row-action:hover{") && !workspaceCss.includes(".bulk-row-action.danger{"),
