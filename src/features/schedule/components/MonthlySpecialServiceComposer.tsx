@@ -139,20 +139,16 @@ export default function MonthlySpecialServiceComposer({
 
   return (
     <section className="monthly-smart-special-service" aria-labelledby="monthly-smart-special-heading">
-      <div className="monthly-smart-special-heading">
-        <div>
-          <b id="monthly-smart-special-heading">Add special / one-off service</b>
-          <p>Add a service to the monthly plan. Applying the reviewed plan saves it as a draft.</p>
-        </div>
-        <span>Special service</span>
-      </div>
+      <details className="monthly-smart-special-disclosure">
+        <summary id="monthly-smart-special-heading">Add special services</summary>
+        <p className="monthly-smart-special-description">Add one-off services to the monthly plan. Applying the reviewed plan saves them as drafts.</p>
 
       <div className="monthly-smart-special-mode" role="group" aria-label="Special service creation mode">
         <button type="button" className={mode === "single" ? "selected" : ""} aria-pressed={mode === "single"} onClick={() => { setMode("single"); setError(""); }}>
           Single service
         </button>
         <button type="button" className={mode === "lineup" ? "selected" : ""} aria-pressed={mode === "lineup"} onClick={() => { setMode("lineup"); setError(""); }}>
-          Generate full church lineup
+          Copy church lineup
         </button>
       </div>
 
@@ -181,7 +177,7 @@ export default function MonthlySpecialServiceComposer({
               </select>
             </label>
             <label className="monthly-smart-special-name">
-              <span>Special service name prefix</span>
+              <span>Service name prefix</span>
               <input value={serviceName} disabled={disabled} onChange={(event) => setServiceName(event.target.value)} placeholder="e.g. Christmas Service"/>
             </label>
             <div className="monthly-smart-special-lineup-summary">
@@ -212,6 +208,8 @@ export default function MonthlySpecialServiceComposer({
       </div>
 
       {error && <p className="monthly-smart-alert is-blocking" role="alert">{error}</p>}
+
+      </details>
 
       {services.length > 0 && (
         <div className="monthly-smart-special-list" aria-label="Special services added to this plan">

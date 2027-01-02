@@ -879,3 +879,8 @@
 /* Scheduling rules disclosure owns its summary; rules remain visible by default. */
 .monthly-smart-rule-disclosure>summary{min-height:44px;padding:8px 0;cursor:pointer;font-size:var(--type-body-small);font-weight:600;color:var(--ink)}
 .monthly-smart-rule-disclosure>summary:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+
+/* Optional composer: added services remain visible outside the disclosure. */
+.monthly-smart-special-disclosure>summary{min-height:44px;padding:8px 0;cursor:pointer;font-size:var(--type-section-title);font-weight:600;color:var(--ink)}
+.monthly-smart-special-disclosure>summary:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+.monthly-smart-special-description{margin:0 0 12px;color:var(--muted);font-size:var(--type-body-small);line-height:1.5}
