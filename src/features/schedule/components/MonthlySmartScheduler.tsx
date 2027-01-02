@@ -606,7 +606,7 @@ export default function MonthlySmartScheduler({
           <span className="monthly-smart-icon"><WandSparkles size={18}/></span>
           <div>
             <h2>Automatic assignment</h2>
-            <p>Monthly Smart Scheduler · Generate a balanced proposal from active weekend templates, availability and serving history.</p>
+            <p>Generate a balanced plan using templates, availability and serving history.</p>
           </div>
         </div>
         <span className="monthly-smart-admin-only">Admin planning tool</span>
@@ -747,7 +747,7 @@ export default function MonthlySmartScheduler({
           <div className="monthly-smart-preview-heading">
             <div>
               <h3>Proposed schedule · {month}</h3>
-              <p>Generated assignments are proposals only. Existing assignments remain locked; dropdowns can adjust proposed roles without saving them.</p>
+              <p>Review and adjust proposed assignments. Existing assignments remain locked.</p>
             </div>
             <span className="monthly-smart-preview-status">Preview only</span>
           </div>
