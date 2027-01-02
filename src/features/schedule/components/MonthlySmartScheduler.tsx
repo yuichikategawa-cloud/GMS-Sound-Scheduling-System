@@ -712,12 +712,15 @@ export default function MonthlySmartScheduler({
         </section>
       )}
 
+      <details className="monthly-smart-rule-disclosure" open>
+        <summary>Scheduling rules</summary>
       <div className="monthly-smart-rule-summary">
         <div><b>Missing availability</b><span>Eligible</span></div>
         <div><b>Workload</b><span>Balanced by serving opportunities</span></div>
         <div><b>Existing assignments</b><span>Preserved and locked</span></div>
         <div><b>Publication</b><span>Never automatic</span></div>
       </div>
+      </details>
 
       {error && <div className="monthly-smart-alert is-blocking" role="alert"><AlertTriangle size={16}/><span>{error}</span></div>}
 

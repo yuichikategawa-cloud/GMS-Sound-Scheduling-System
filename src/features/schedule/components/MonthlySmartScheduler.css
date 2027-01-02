@@ -875,3 +875,7 @@
     margin:0;
   }
 }
+
+/* Scheduling rules disclosure owns its summary; rules remain visible by default. */
+.monthly-smart-rule-disclosure>summary{min-height:44px;padding:8px 0;cursor:pointer;font-size:var(--type-body-small);font-weight:600;color:var(--ink)}
+.monthly-smart-rule-disclosure>summary:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
