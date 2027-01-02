@@ -11,6 +11,7 @@ import type { SidebarTab } from "./Sidebar";
 
 type AppHeaderProps = {
   activeTab: SidebarTab;
+  inboxUnreadCount?: number;
   isAdmin: boolean;
   pwaInstalled: boolean;
   theme: "light" | "dark";
@@ -33,6 +34,7 @@ const PAGE_TITLES: Record<SidebarTab, string> = {
 
 export default function AppHeader({
   activeTab,
+  inboxUnreadCount,
   isAdmin,
   pwaInstalled,
   theme,
@@ -45,6 +47,7 @@ export default function AppHeader({
     <header className="topbar">
       <div>
         <h1>{isAdmin && activeTab === "requests" ? "Inbox" : PAGE_TITLES[activeTab]}</h1>
+        {!isAdmin && activeTab === "inbox" && !!inboxUnreadCount && <span className="header-inbox-unread">{inboxUnreadCount} unread</span>}
       </div>
       <div className="top-actions">
         <span className="role-tag">
