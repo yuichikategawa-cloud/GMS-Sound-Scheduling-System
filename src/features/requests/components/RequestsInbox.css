@@ -124,7 +124,7 @@ font-size:var(--type-body-small);color:var(--text-secondary)
 
 .inbox-status
 {
-font-size:var(--type-body-small);font-weight:800;padding:5px 9px;border-radius:99px;white-space:nowrap
+font-size:var(--type-body-small);font-weight:800;padding:5px 9px;border-radius:var(--radius-pill);white-space:normal;overflow-wrap:anywhere
 }
 
 .inbox-status.approved
@@ -201,7 +201,7 @@ white-space:nowrap;
 
 .inbox-status
 {
-align-self:flex-start;flex:none;line-height:1.2;min-height:0;height:auto;white-space:nowrap
+align-self:flex-start;flex:0 1 auto;max-width:100%;min-width:0;line-height:1.3;min-height:0;height:auto;white-space:normal
 }
 
 .inbox-item-title>.inbox-status
@@ -457,7 +457,6 @@ gap:13px
 :root[data-theme="dark"] .notification-history-section .inbox-item-title>b,:root[data-theme="dark"] .servant-inbox .inbox-item-title>b{color:#f8fbff!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:#d6e1f0!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:#b9c9dd!important;}
-:root[data-theme="dark"] .notification-history-section .inbox-status.pending,
 /* Servant and administrator exchange cards share one semantic visual language. */
 .grouped-swap-offers{display:grid;gap:var(--space-3)}
 .grouped-swap-offer {
@@ -653,3 +652,7 @@ gap:13px
 .inbox-filter-disclosure>summary span{margin-inline-start:auto;color:var(--text-secondary);font-size:var(--type-body-small)}
 .inbox-filter-disclosure>summary:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border);outline-offset:var(--focus-outline-offset)}
 .inbox-filter-disclosure[open]>nav{margin-top:var(--space-2)}
+
+.grouped-swap-offer-heading .status-chip,.admin-swap-status .status-chip{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.inbox-filter-disclosure>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);flex:none;margin-inline-end:var(--space-1)}
+.inbox-filter-disclosure[open]>summary::after{transform:rotate(225deg)}
