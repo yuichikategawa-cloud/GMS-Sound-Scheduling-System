@@ -195,11 +195,11 @@ export default function MonthlySpecialServiceComposer({
               <input value={serviceName} disabled={disabled} onChange={(event) => setServiceName(event.target.value)} placeholder="e.g. Christmas Service"/>
             </label>
             <label>
-              <span>Starts</span>
+              <span>Start time</span>
               <input type="time" value={startTime} disabled={disabled} onChange={(event) => setStartTime(event.target.value)}/>
             </label>
             <label>
-              <span>Ends</span>
+              <span>End time</span>
               <input type="time" value={endTime} disabled={disabled} onChange={(event) => setEndTime(event.target.value)}/>
             </label>
             <button type="button" className="btn secondary" disabled={disabled} onClick={addSpecialService}>Add service</button>
