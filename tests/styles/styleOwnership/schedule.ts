@@ -180,13 +180,13 @@ Deno.test("Bulk Assignment matrix cell dark theme has a dedicated Schedule style
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const declaration of [
-    'background: #111c2e !important;',
-    'border-color: #465873 !important;',
-    'color: #f0f4fb !important;',
+    'background: var(--surface-control);',
+    'border-color: var(--border-strong);',
+    'color: var(--text-primary);',
   ]) {
     assert(themeCss.includes(declaration), "Bulk Assignment cell theme stylesheet must preserve " + declaration);
   }
-  assert(themeCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'),
+  assert(themeCss.includes('.bulk-matrix .bulk-assignment-cell > select{'),
     "The native matrix selector must retain its dark-theme surface and text treatment.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'),
     "Bulk Assignment cell dark-theme styling must not remain in ScheduleWorkspace.css.");
@@ -405,9 +405,9 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
     ':root[data-theme="dark"] .filter-panel-collapsible > .filter-title',
     ':root[data-theme="dark"] .bulk-selected-count',
     ':root[data-theme="dark"] .schedule-error',
-    ':root[data-theme="dark"] .assignment-field-feedback.blocked',
-    ':root[data-theme="dark"] .assignment-field-feedback.warning',
-    ':root[data-theme="dark"] .assignment-field-feedback.clear',
+    '.assignment-field-feedback.blocked',
+    '.assignment-field-feedback.warning',
+    '.assignment-field-feedback.clear',
     ':root[data-theme="dark"] .role-assignment-field',
     '.daily-card > .daily-head',
     '.bulk-selection-btn',
@@ -1043,9 +1043,9 @@ Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule styles
     ".assignment-field-feedback.clear{",
     ".assignment-field-feedback svg{",
     ".role-assignment-field > .assignment-field-feedback{",
-    ':root[data-theme="dark"] .assignment-field-feedback.blocked',
-    ':root[data-theme="dark"] .assignment-field-feedback.warning',
-    ':root[data-theme="dark"] .assignment-field-feedback.clear',
+    '.assignment-field-feedback.blocked',
+    '.assignment-field-feedback.warning',
+    '.assignment-field-feedback.clear',
   ]) {
     assert(feedbackCss.includes(selector), "Bulk Assignment feedback stylesheet must own " + selector);
   }
@@ -1060,8 +1060,8 @@ Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule styles
   assert(workspaceIndex >= 0 && matrixSizingIndex > workspaceIndex && feedbackIndex > matrixSizingIndex, "Bulk Assignment feedback must load after the main Schedule and matrix sizing cascades.");
   assert(matrixSizingCss.includes(".bulk-matrix td .bulk-assignment-cell{"), "Matrix-specific cell width ownership remains in the matrix sizing stylesheet.");
   assert(matrixSizingCss.includes(".bulk-matrix td .bulk-assignment-cell>.assignment-field-feedback{"), "Matrix-specific feedback width constraints remain in the matrix sizing stylesheet.");
-  assert(feedbackCss.indexOf("flex: 0 0 12px") < feedbackCss.indexOf("flex:0 0 10px!important"), "The original feedback icon refinement order must be preserved.");
-  assert(feedbackCss.indexOf("width:fit-content;") < feedbackCss.indexOf("width:fit-content!important"), "The final warning-chip width override must retain its original precedence.");
+  assert(feedbackCss.includes("flex: 0 0 12px") && !feedbackCss.includes("!important"), "Feedback icons must use one unforced size.");
+  assert(feedbackCss.includes("width:fit-content;"), "Warning feedback must remain content-sized.");
   assertBalancedCss(feedbackCss, "ScheduleWorkspace-BulkAssignmentFeedback.css");
 });
 
