@@ -33,11 +33,11 @@ export function AssignmentOverview({schedules,requests,servants,availability,pre
  const high=workload.filter(p=>p.days>=5);
  const coverage=required?Math.round(filled/required*100):100;
  return <section className="assignment-overview-card">
-  <div className="assignment-overview-heading"><div><h2>Assignment overview</h2><p className="subtle">Coverage, confirmations and workload across churches.</p></div><div className="assignment-overview-heading-actions">{pendingCoverage>0&&<button type="button" className="btn tiny secondary" onClick={()=>onOpenRequests()}>Find cover · {pendingCoverage}</button>}<span className={`assignment-coverage-pill ${coverage<70?"needs-attention":""}`}><NumberFlow value={coverage} locales="en-US" suffix="%" /> covered</span></div></div>
+  <div className="assignment-overview-heading"><div><h2>Assignment overview</h2></div><div className="assignment-overview-heading-actions">{pendingCoverage>0&&<button type="button" className="btn tiny secondary" onClick={()=>onOpenRequests()}>Find cover · {pendingCoverage}</button>}<span className={`assignment-coverage-pill ${coverage<70?"needs-attention":""}`}><NumberFlow value={coverage} locales="en-US" suffix="%" /> covered</span></div></div>
   <div className="assignment-overview-stats">
    <div><small>Upcoming services</small><b><NumberFlow value={upcoming.length} locales="en-US" /></b></div>
    <div><small>Required roles filled</small><b><NumberFlow value={filled} locales="en-US" /> / <NumberFlow value={required} locales="en-US" /></b></div>
-   <div><small>Unassigned required roles</small><b><NumberFlow value={Math.max(0,required-filled)} locales="en-US" /></b></div>
+   <div><small>Required roles unfilled</small><b><NumberFlow value={Math.max(0,required-filled)} locales="en-US" /></b></div>
    <div><small>Servants assigned</small><b><NumberFlow value={people.size} locales="en-US" /></b></div>
   </div>
   <div className="assignment-overview-locations">{groups.map(g=>{const services=upcoming.filter(s=>s.location_id===g.id);const count=services.reduce((n,s)=>n+s.assignments.filter(a=>(a.role==="FOH"||a.role==="Monitor")&&!!a.servant_id).length,0);return <div className="assignment-overview-location" key={g.id} style={{"--church-band":dailyChurchColor(g.name)} as React.CSSProperties}><span className="assignment-overview-location-name">{g.name}</span><b>{count}/{services.length*2} required roles</b></div>;})}</div>
@@ -45,16 +45,16 @@ export function AssignmentOverview({schedules,requests,servants,availability,pre
    <div><small>Incomplete services</small><b className={incomplete.length?"attention-number":""}><NumberFlow value={incomplete.length} locales="en-US" /></b></div>
    <div><small>Pending requests</small><b><NumberFlow value={pending} locales="en-US" /></b></div>
    <div><small>Awaiting confirmation</small><b><NumberFlow value={awaiting} locales="en-US" /></b></div>
-   <div><small>Validation flags</small><b className={validationCount?"attention-number":""}><NumberFlow value={validationCount} locales="en-US" /></b></div>
+   <div><small>Scheduling conflicts</small><b className={validationCount?"attention-number":""}><NumberFlow value={validationCount} locales="en-US" /></b></div>
   </div>
   {coverQueue.length>0&&<div className="assignment-overview-cover-queue"><b>Replacement requests</b>{coverQueue.map(request=>{const service=upcoming.find(item=>item.id===request.schedule_id);const assignment=service?.assignments.find(item=>item.id===request.assignment_id);return <div className="assignment-overview-cover-row" key={request.id}><span><strong>{assignment?.servant_name??"Servant"}</strong><small>{service?`${fmtDate(service.service_date)} · ${service.service_name} · ${assignment?.role??"Role"}`:"Schedule unavailable"}</small></span><button type="button" className="btn tiny secondary" onClick={()=>onOpenRequests(request.id)}>Find cover</button></div>;})}{pendingCoverage>coverQueue.length&&<button type="button" className="assignment-overview-more-cover" onClick={()=>onOpenRequests()}>View {pendingCoverage-coverQueue.length} more</button>}</div>}
   {(incomplete.length>0||crossChurch.length>0||unavailable.length>0)&&<div className="assignment-overview-alerts">
-   {incomplete.length>0&&<div className="control-center-alert"><AlertTriangle size={15}/><span>{incomplete.length} service(s) need FOH or Monitor coverage.</span></div>}
-   {crossChurch.length>0&&<div className="control-center-alert"><AlertTriangle size={15}/><span>{crossChurch.length} service(s) have a servant assigned at another church on the same day.</span></div>}
-   {unavailable.length>0&&<div className="control-center-alert"><AlertTriangle size={15}/><span>{unavailable.length} assignment(s) conflict with submitted unavailability: {unavailable.slice(0,4).map(x=>`${x.name} · ${x.service} · ${fmtDate(x.date)}`).join("; ")}{unavailable.length>4?` and ${unavailable.length-4} more`:""}.</span></div>}
+   {incomplete.length>0&&<div className="control-center-alert"><AlertTriangle size={15}/><span>{incomplete.length} {incomplete.length===1?"service needs":"services need"} FOH or Monitor coverage.</span></div>}
+   {crossChurch.length>0&&<div className="control-center-alert"><AlertTriangle size={15}/><span>{crossChurch.length} {crossChurch.length===1?"service has":"services have"} same-day assignments across churches.</span></div>}
+   {unavailable.length>0&&<div className="control-center-alert"><AlertTriangle size={15}/><span>{unavailable.length} {unavailable.length===1?"assignment conflicts":"assignments conflict"} with availability: {unavailable.slice(0,4).map(x=>`${x.name} · ${x.service} · ${fmtDate(x.date)}`).join("; ")}{unavailable.length>4?` and ${unavailable.length-4} more`:""}.</span></div>}
   </div>}
   <details className="assignment-workload-detail"><summary><span><b>Workload · last 30 days</b><small>Serving days per active servant, counting each day once.</small></span><span className="workload-detail-status">{high.length?`${high.length} need review`:"No workload warnings"}</span><ChevronDown size={17}/></summary>
-   {high.length===0?<p className="workload-status">No servants currently exceed the 5-day workload warning threshold.</p>:<div className="workload-list">{high.slice(0,8).map(p=><div className="workload-row" key={p.id}><span>{p.name}</span><b>{p.days} days</b><em>High frequency</em></div>)}</div>}
+   {high.length===0?<p className="workload-status">No active servants served 5 or more days.</p>:<div className="workload-list">{high.slice(0,8).map(p=><div className="workload-row" key={p.id}><span>{p.name}</span><b>{p.days} days</b><em>5+ serving days</em></div>)}</div>}
   </details>
  </section>;
 }
