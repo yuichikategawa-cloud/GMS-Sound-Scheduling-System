@@ -1,4 +1,4 @@
-import { formatNotificationBody } from "../../../shared/utils/notificationPresentation";
+import { formatNotificationBody, formatNotificationTitle } from "../../../shared/utils/notificationPresentation";
 import InboxStatusIcon from "./InboxStatusIcon";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -263,7 +263,7 @@ export default function RequestsPanel({
               >
                 <div className="inbox-item-icon"><InboxKindIcon kind={getNotificationKind(notification)} /></div>
                 <div className="inbox-item-body">
-                  <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
+                  <div className="inbox-item-title"><b>{formatNotificationTitle(notification.title, getNotificationKind(notification))}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
                   <p>{replacementSummary}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
