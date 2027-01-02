@@ -340,8 +340,8 @@ gap:13px
 .requests-center-tabs button.selected{background:var(--surface-raised);border-color:var(--border-strong);color:var(--text-primary);box-shadow:var(--shadow-card)}
 .requests-center-tabs button span{min-width:20px;padding:var(--space-1);border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--text-primary);text-align:center;font-size:var(--type-compact);font-variant-numeric:tabular-nums}
 .requests-center-tabs button:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border);outline-offset:var(--focus-outline-inset)}
-@media(max-width:560px){.requests-center-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.requests-center-tabs button{justify-content:flex-start;flex-wrap:wrap}.requests-center-tabs button:last-child{grid-column:1/-1}}
-@media(max-width:360px){.requests-center-tabs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.requests-center-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.requests-center-tabs button{justify-content:center;flex-wrap:wrap;padding:var(--space-2) var(--space-1);gap:var(--space-1)}}
+@media(max-width:360px){.requests-center-tabs button{flex-direction:column}}
 :root[data-theme="dark"] .request-main b{color:var(--text-primary)}
 :root[data-theme="dark"] .servant-requests-section .request-row{
   background:transparent;border-bottom-color:var(--border-subtle);
@@ -640,3 +640,9 @@ gap:13px
 .swap-history-day>small,.swap-history-service>small{font-size:var(--type-body-small);color:var(--text-secondary);overflow-wrap:anywhere}
 .swap-history-service{display:grid;gap:var(--space-1);padding-top:var(--space-2);border-top:1px solid var(--border-subtle);font-size:var(--type-body-small);overflow-wrap:anywhere}
 @media(max-width:640px){.grouped-swap-history-item>.swap-history-sides{grid-template-columns:minmax(0,1fr)}}
+
+.admin-notification-item{align-items:flex-start}
+.admin-notification-state{flex:none;width:8px;height:8px;margin-block-start:var(--space-2);border-radius:50%}
+.admin-notification-state.unread{background:var(--accent-primary)}
+.admin-notification-item .inbox-item-title{flex-wrap:nowrap;align-items:flex-start}
+.admin-notification-item .inbox-item-title>b{flex:1 1 auto}
