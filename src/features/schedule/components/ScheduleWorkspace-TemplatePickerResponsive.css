@@ -102,16 +102,12 @@
   }
 }
 
-/* Selected template count is a status chip, not muted body copy. */
+/* Selection count is informational metadata in both themes. */
+.template-picker-head>span{
+  color:var(--muted);
+  font-size:var(--type-body-small);
+  font-weight:600;
+}
 :root[data-theme="dark"] .template-picker-head>span{
-  color:#ffffff!important;
-  background:#354675!important;
-  border:1px solid #7186c0!important;
-  border-radius:999px!important;
-  padding:4px 12px!important;
-  font-size:var(--type-body-small)!important;
-  font-weight:600!important;
-  line-height:1.35!important;
-  opacity:1!important;
-  text-shadow:none!important;
+  color:var(--muted);
 }
