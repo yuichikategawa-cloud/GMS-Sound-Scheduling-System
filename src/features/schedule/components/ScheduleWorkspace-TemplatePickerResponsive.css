@@ -13,13 +13,6 @@
 
 .template-picker-head .clear-btn{white-space:nowrap}
 
-@media(max-width:760px){
-  .template-picker-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
-  .template-picker-head>b{grid-column:1;align-self:center}
-  .template-picker-head>span{grid-column:2;justify-self:end;align-self:center}
-  .template-picker-head .clear-btn{margin:0;justify-self:stretch;text-align:center;min-height:38px}
-  .template-picker-head .template-add-btn{grid-column:1/-1;width:100%;min-height:42px}
-}
 
 .template-picker-head .clear-btn{
   margin-left:0;
@@ -58,13 +51,17 @@
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
     align-items:stretch!important;
     justify-items:stretch!important;
-    gap:10px!important;
+    gap:8px!important;
   }
   .template-picker-head > b,
   .template-picker-head > span,
   .template-picker-head > .template-add-btn{
     grid-column:1/-1!important;
   }
+  .template-picker-head > b,
+  .template-picker-head > span{align-self:center}
+  .template-picker-head > span{justify-self:end}
+  .template-picker-head > .template-add-btn{width:100%;min-height:44px}
   .template-picker-head > .clear-btn{
     display:flex!important;
     align-items:center!important;
@@ -73,7 +70,7 @@
     min-width:0!important;
     min-height:48px!important;
     margin:0!important;
-    padding:8px 10px!important;
+    padding:8px 12px!important;
     box-sizing:border-box!important;
     border:1px solid #cbd2e2!important;
     border-radius:9px!important;
