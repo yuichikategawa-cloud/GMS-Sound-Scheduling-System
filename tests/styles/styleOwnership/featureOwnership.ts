@@ -199,13 +199,12 @@ Deno.test("Audit dark row surfaces and muted labels have one final declaration",
   assertBalancedCss(css, "AuditPanel.css");
 });
 
-Deno.test("Push notification card dark styling has one consolidated final rule", async () => {
+Deno.test("Push notification settings use shared semantic surfaces and accessible controls", async () => {
   const css = await readRepoFile("src/features/notifications/components/PushNotificationSettings.css");
-  assert(css.split(':root[data-theme="dark"] .push-settings-card{').length - 1 === 1, "Push settings must have one dark card rule.");
-  assert(css.includes("background:#1b263a!important;"), "The final push card background must be preserved.");
-  assert(css.includes("border-color:#3a4963!important;"), "The final push card border must be preserved.");
-  assert(css.includes("color:#edf2fa!important;"), "The final push card text color must be preserved.");
-  assert(css.includes("box-shadow:0 5px 18px rgba(0,0,0,.16);"), "The final push card shadow must be preserved.");
+  for (const token of ["background:var(--surface)", "border:1px solid var(--border-subtle)", "color:var(--text-primary)", "box-shadow:var(--shadow-card)", "min-height:44px"]) {
+    assert(css.includes(token), "Push settings must retain " + token);
+  }
+  assert(!css.includes("!important"), "Push settings must not use priority overrides.");
   assertBalancedCss(css, "PushNotificationSettings.css");
 });
 
@@ -403,8 +402,8 @@ Deno.test("Notification history belongs to Requests and obsolete global surfaces
   }
   assert(pushSettings.includes('import "./PushNotificationSettings.css";'),
     "PushNotificationSettings must import its feature-owned stylesheet.");
-  assert(pushSettingsCss.includes(':root[data-theme="dark"] .push-settings-card{'),
-    "PushNotificationSettings.css must own its dark card surface.");
+  assert(pushSettingsCss.includes("background:var(--surface)"),
+    "PushNotificationSettings.css must own its semantic card surface.");
 
   assert(statisticsPanel.includes('className="stats-grid stats-grid-wide"'),
     "StatisticsPanel must continue to render its feature-owned metric grid.");
