@@ -346,6 +346,20 @@ try {
           };
         });
         const prefix = screen + "/" + theme + "/" + viewport.name;
+        const inboxSpacing = await page.locator(".requests-panel:visible").evaluateAll(panels => panels.map(panel => {
+          const tabs=panel.querySelector(".requests-center-tabs");
+          const heading=panel.querySelector(".notification-history-section .requests-content-heading");
+          const filter=panel.querySelector(".notification-history-section .inbox-filter-disclosure");
+          const next=tabs?.nextElementSibling;
+          const rect=e=>e.getBoundingClientRect();
+          const buttons=[...panel.querySelectorAll(".requests-center-tabs > button")];
+          const geometry=buttons.map(b=>({width:rect(b).width,height:rect(b).height,labelTop:rect(b.querySelector("b")).top}));
+          return {topMargin:parseFloat(getComputedStyle(panel).marginTop),sectionGap:parseFloat(getComputedStyle(panel).rowGap),tabGap:tabs&&next?rect(next).top-rect(tabs).bottom:null,headingGap:heading&&filter?rect(filter).top-rect(heading).bottom:null,geometry};
+        }));
+        for(const m of inboxSpacing){
+          if(m.topMargin!==0||m.sectionGap!==16||(m.tabGap!==null&&Math.abs(m.tabGap-16)>1)||(m.headingGap!==null&&Math.abs(m.headingGap-12)>1)) failures.push(prefix+": Inbox spacing token regression "+JSON.stringify(m));
+          if(m.geometry.length!==3||m.geometry.some(b=>b.height<44||Math.abs(b.width-m.geometry[0].width)>1||Math.abs(b.height-m.geometry[0].height)>1||Math.abs(b.labelTop-m.geometry[0].labelTop)>1)) failures.push(prefix+": Inbox tab alignment regression "+JSON.stringify(m.geometry));
+        }
         const statusGeometry = await page.locator(".swap-history-heading:visible, .inbox-item-title:visible").evaluateAll(rows => rows.flatMap(row => {
           const status = row.querySelector(".inbox-status");
           if (!status) return [];
