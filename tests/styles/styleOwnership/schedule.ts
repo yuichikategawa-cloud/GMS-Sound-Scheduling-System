@@ -1181,7 +1181,7 @@ Deno.test("Bulk Assignment church-group mobile cascade removes superseded flex d
   assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{") &&
     groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
     "The canonical two-column action grid must remain.");
-  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .link-btn{") &&
+  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{") &&
     groupResponsiveCss.includes("min-height: 35px !important;"),
     "The canonical action-button sizing must remain.");
   assert(groupResponsiveCss.includes("width: 17px !important;") && groupResponsiveCss.includes("height: 17px !important;"),
@@ -1522,7 +1522,7 @@ Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout"
     "The canonical mobile action container must retain its two-column grid.",
   );
   assert(
-    groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .link-btn{"),
+    groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{"),
     "The church-group action buttons must retain their canonical mobile sizing and alignment.",
   );
   assert(

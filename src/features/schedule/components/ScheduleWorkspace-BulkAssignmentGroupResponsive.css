@@ -58,21 +58,21 @@
     grid-column: 1 !important;
     grid-row: 2 !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 7px !important;
+    gap: 8px !important;
     width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
   }}
-@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .link-btn{
+@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 35px !important;
-    padding: 7px 6px !important;
-    font-size: 10px !important;
-    white-space: nowrap !important;
+    min-height: 44px !important;
+    padding: 8px !important;
+    font-size: var(--type-body-small) !important;
+    white-space: normal !important;
   }}
 @media (max-width: 760px){.bulk-church-group > summary > svg{
     grid-column: 2 !important;
