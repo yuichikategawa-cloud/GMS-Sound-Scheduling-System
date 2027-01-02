@@ -199,7 +199,7 @@ export default function ScheduleWorkspace({
           </section>}
           {adminScheduleView === "assignments" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Assignment management">
             <div className="toolbar assignment-workspace-heading">
-              <div><h2>Build schedule</h2><p className="subtle">Generate a monthly plan, including special services.</p></div>
+              <div><h2>Build schedule</h2></div>
             </div>
             <MonthlySmartScheduler locations={locations} templates={templates} schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} inputErrors={scheduleGenerationErrors} aiWorkerUrl={aiWorkerUrl} aiAccessToken={aiAccessToken} onApplyPlan={onApplyMonthlyPlan}/>
             <details className="assignment-tools-section assignment-tools-manual">
@@ -218,7 +218,7 @@ export default function ScheduleWorkspace({
           </section>}
           {adminScheduleView === "setup" && <section className="schedule-workspace-panel" role="tabpanel" aria-label="Service setup">
             <div className="toolbar assignment-workspace-heading">
-              <div><h2>Service setup</h2><p className="subtle">Create services and manage recurring templates.</p></div>
+              <div><h2>Service setup</h2></div>
               <div className="toolbar-actions assignment-management-actions">
                 <button className="btn primary" onClick={onOpenNewSchedule}><Plus size={16}/> Add special service</button>
                 <button className="btn secondary" onClick={onAddLocation}><Plus size={16}/> Add church</button>
