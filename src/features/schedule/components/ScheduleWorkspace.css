@@ -393,18 +393,18 @@
 
 .bulk-matrix-heading-copy small{font-size:11px;color:var(--muted);line-height:1.4}
 
-.bulk-matrix-toolbar-actions{display:flex;align-items:flex-end;justify-content:flex-end;gap:14px;flex:1 1 auto;min-width:0;flex-wrap:wrap}
-.bulk-matrix-search{display:grid;gap:4px;flex:1 1 230px;min-width:220px;max-width:310px;color:var(--muted);font-size:11px;font-weight:750}
-.bulk-matrix-search input{box-sizing:border-box;width:100%;min-height:38px;padding:8px 10px;border:1px solid var(--border-strong,#ccd5e3);border-radius:8px;background:var(--surface-control,#fff);color:var(--text-primary,#25344a);font:inherit;font-size:13px;font-weight:500}
+.bulk-matrix-toolbar-actions{display:flex;align-items:flex-end;justify-content:flex-end;gap:16px;flex:1 1 auto;min-width:0;flex-wrap:wrap}
+.bulk-matrix-search{display:grid;gap:4px;flex:1 1 230px;min-width:220px;max-width:310px;color:var(--muted);font-size:var(--type-body-small);font-weight:600}
+.bulk-matrix-search input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border-strong,#ccd5e3);border-radius:8px;background:var(--surface-control,#fff);color:var(--text-primary,#25344a);font:inherit;font-size:var(--type-body-small);font-weight:500}
 .bulk-matrix-search input:focus-visible{outline:2px solid var(--focus-border,#7775df);outline-offset:2px}
-.bulk-matrix-search small{font-size:10px;font-weight:500;line-height:1.35;color:var(--muted)}
-.bulk-matrix-selection-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bulk-matrix-search small{font-size:var(--type-body-small);font-weight:500;line-height:1.35;color:var(--muted)}
+.bulk-matrix-selection-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
 .bulk-matrix th:last-child,.bulk-matrix td:last-child{background:#fff;box-shadow:-5px 0 8px rgba(20,32,58,.04)}
 
 .bulk-matrix th:last-child{background:#f8f9fc}
 
-@media(max-width:760px){.bulk-matrix-toolbar{gap:10px;align-items:stretch;flex-direction:column}.bulk-matrix-heading-copy small{max-width:55ch}.bulk-matrix-toolbar-actions{width:100%;justify-content:flex-start}.bulk-matrix-search{flex-basis:100%;min-width:100%;max-width:none}.bulk-matrix-selection-actions{width:100%;justify-content:flex-start}}
+@media(max-width:760px){.bulk-matrix-toolbar{gap:8px;align-items:stretch;flex-direction:column}.bulk-matrix-heading-copy small{max-width:55ch}.bulk-matrix-toolbar-actions{width:100%;justify-content:flex-start}.bulk-matrix-search{flex-basis:100%;min-width:100%;max-width:none}.bulk-matrix-selection-actions{width:100%;justify-content:flex-start}}
 
 .bulk-assignment-cell > select{
   width: 100%;
