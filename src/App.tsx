@@ -695,6 +695,7 @@ export default function App() {
       onSignOut={signOut}
     />}
       header={<AppHeader
+      inboxUnreadCount={!isAdmin && tab === "inbox" ? notifications.filter(n => n.recipient_user_id === session?.user?.id && !n.is_read).length : undefined}
       activeTab={tab}
       isAdmin={isAdmin}
       pwaInstalled={pwaInstalled}
