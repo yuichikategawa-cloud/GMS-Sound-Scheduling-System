@@ -141,9 +141,12 @@ Deno.test("Monthly Smart Scheduler creates special and one-off services inline",
   ]);
   const setupIndex = workspace.indexOf('adminScheduleView === "setup"');
   const specialServiceIndex = workspace.indexOf("Add special service", setupIndex);
-  const recurringServiceIndex = workspace.indexOf("Add recurring service", setupIndex);
+  const managementPanels = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url));
+  const recurringPanel = managementPanels.slice(managementPanels.indexOf("export function GeneratePanel"));
+  assert(recurringPanel.includes("Add recurring service") && recurringPanel.includes("await onAddTemplate("), "Recurring creation must remain available through the validated inline form.");
+  assert(!workspace.includes("onAddRecurringTemplate"), "Do not expose the duplicate legacy prompt workflow.");
   const generatorIndex = workspace.indexOf("<GeneratePanel", setupIndex);
-  assert(setupIndex >= 0 && specialServiceIndex > setupIndex && recurringServiceIndex > setupIndex && generatorIndex > setupIndex,
+  assert(setupIndex >= 0 && specialServiceIndex > setupIndex && generatorIndex > setupIndex,
     "The standalone Service Setup editor and recurring template tools must remain available.");
 
   assert(monthlyScheduler.includes('import MonthlySpecialServiceComposer from "./MonthlySpecialServiceComposer";') &&
