@@ -344,7 +344,7 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   assert(scheduleCss.includes(".bulk-apply-footer{"), "ScheduleWorkspace.css must own the bulk action footer base layout.");
   assert(scheduleCss.includes("@media(max-width:700px)"), "ScheduleWorkspace.css must own the bulk action footer mobile layout.");
   assert(scheduleCss.includes("@media (min-width: 701px)"), "ScheduleWorkspace.css must own the desktop generation guidance layout.");
-  assert(scheduleCss.includes(".template-picker-head > .clear-btn{"), "ScheduleWorkspace.css must own the desktop template action controls.");
+  assert(scheduleCss.includes(".template-picker-head > .template-selection-btn{"), "ScheduleWorkspace.css must own the desktop template action controls.");
   for (const selector of [".bulk-apply-footer", ".generate-note", ".template-picker-head"]) {
     assert(!globalCss.includes(selector), "Global styles must not retain Schedule-owned selector " + selector + ".");
   }
@@ -506,16 +506,16 @@ Deno.test("Template picker responsive and theme refinements have a dedicated Sch
     ".template-picker-head{",
     ".template-picker-head > b{",
     ".template-picker-head > span{",
-    ".template-picker-head > .clear-btn{",
+    ".template-picker-head > .template-selection-btn{",
     ".template-picker-head > .template-add-btn{",
   ]) {
     assert(templateCss.includes(selector), "Template picker desktop stylesheet must own " + selector);
   }
   assert(responsiveCss.includes("@media(max-width:520px)"), "Template picker must retain its narrow-phone refinement.");
   assert(responsiveCss.includes("@media(max-width:760px)"), "Template picker must retain its 760px responsive layouts.");
-  assert(responsiveCss.includes(".template-picker-head > .clear-btn:hover:not(:disabled)"), "Template picker clear action must retain its hover treatment.");
-  assert(responsiveCss.includes(".template-picker-head > .clear-btn:disabled"), "Template picker clear action must retain its disabled treatment.");
-  assert(responsiveCss.includes(':root[data-theme="dark"] .template-picker-head > .clear-btn:hover:not(:disabled)'), "Dark-theme clear action hover treatment must remain available.");
+  assert(responsiveCss.includes(".template-picker-head > .template-selection-btn:hover:not(:disabled)"), "Template picker clear action must retain its hover treatment.");
+  assert(responsiveCss.includes(".template-picker-head > .template-selection-btn:disabled"), "Template picker clear action must retain its disabled treatment.");
+  assert(responsiveCss.includes(':root[data-theme="dark"] .template-picker-head > .template-selection-btn:hover:not(:disabled)'), "Dark-theme clear action hover treatment must remain available.");
   assert(responsiveCss.includes(':root[data-theme="dark"] .template-picker-head>span'), "Dark-theme selected-count chip must remain readable.");
   assert(!workspaceCss.includes("/* Desktop: make the template heading and its actions read as one toolbar. */"), "The extracted desktop toolbar block must not remain duplicated in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes("/* Mobile template controls: centered, full-width actions and readable helper copy. */"), "The extracted responsive heading rules must not remain duplicated in ScheduleWorkspace.css.");

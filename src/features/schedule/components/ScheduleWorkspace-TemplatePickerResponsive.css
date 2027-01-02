@@ -1,6 +1,4 @@
-/* Later template-picker refinements extracted from ScheduleWorkspace.css.
-   Keep this stylesheet imported after the main Schedule cascade: these rules
-   intentionally preserve the original late overrides and responsive order. */
+/* Responsive template selection layout and theme states. */
 
 /* Narrow-phone layout refinement retained from the original 520px rule. */
 @media(max-width:520px){
@@ -8,10 +6,10 @@
   .template-add-btn{width:100%}
 }
 
-/* Template action affordances and responsive refinements, in original order. */
-.template-picker-head .clear-btn:disabled{opacity:.4;cursor:not-allowed}
+/* Template selection action states. */
+.template-picker-head .template-selection-btn:disabled{opacity:.4;cursor:not-allowed}
 
-.template-picker-head .clear-btn{
+.template-picker-head .template-selection-btn{
   margin-left:0;
   white-space:nowrap;
 }
@@ -21,7 +19,7 @@
 }
 
 /* Dark-mode clear action states. */
-:root[data-theme="dark"] .template-picker-head > .clear-btn{
+:root[data-theme="dark"] .template-picker-head > .template-selection-btn{
   background:#283750;
   color:#e7edf7;
   border:1px solid #465873;
@@ -29,19 +27,19 @@
   box-shadow:none;
   text-decoration:none;
 }
-:root[data-theme="dark"] .template-picker-head > .clear-btn:hover:not(:disabled){
+:root[data-theme="dark"] .template-picker-head > .template-selection-btn:hover:not(:disabled){
   background:#354762;
   border-color:#7485a2;
   color:#ffffff;
 }
-:root[data-theme="dark"] .template-picker-head > .clear-btn:disabled{
+:root[data-theme="dark"] .template-picker-head > .template-selection-btn:disabled{
   background:#222f45;
   color:#9eacc2;
   border-color:#3b4b63;
   opacity:.72;
 }
 
-/* Final mobile layout: two selection actions side by side. */
+/* Mobile: two selection actions side by side. */
 @media(max-width:760px){
   .template-picker-head{
     display:grid;
@@ -59,41 +57,44 @@
   .template-picker-head > span{align-self:center}
   .template-picker-head > span{justify-self:end}
   .template-picker-head > .template-add-btn{width:100%;min-height:44px}
-  .template-picker-head > .clear-btn{
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    width:100%!important;
-    min-width:0!important;
-    min-height:48px!important;
-    margin:0!important;
-    padding:8px 12px!important;
-    box-sizing:border-box!important;
+  .template-picker-head > .template-selection-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    margin:0;
+    padding:8px 12px;
+    box-sizing:border-box;
     border:1px solid #cbd2e2;
-    border-radius:9px!important;
+    border-radius:9px;
     background:#ffffff;
     color:#4d54c8;
     box-shadow:0 1px 2px rgba(15,23,42,.07);
-    text-align:center!important;
-    white-space:normal!important;
-    line-height:1.25!important;
+    text-align:center;
+    white-space:normal;
+    line-height:1.25;
+    font-size:var(--type-body-small);
+    font-weight:600;
+    cursor:pointer;
   }
-  .template-picker-head > .clear-btn{ text-decoration:none!important; }
-  .template-picker-head > .clear-btn:disabled{
+  .template-picker-head > .template-selection-btn{ text-decoration:none; }
+  .template-picker-head > .template-selection-btn:disabled{
     border-color:#e1e4ec;
     background:#f8f9fc;
   }
-  .template-picker-head > .clear-btn:hover:not(:disabled){
+  .template-picker-head > .template-selection-btn:hover:not(:disabled){
     border-color:#aeb6dc;
     background:#f7f8ff;
   }
-  :root[data-theme="dark"] .template-picker-head > .clear-btn{
+  :root[data-theme="dark"] .template-picker-head > .template-selection-btn{
     border-color:#566783;
     background:#26364f;
     color:#e7edff;
     box-shadow:0 1px 2px rgba(0,0,0,.2);
   }
-  :root[data-theme="dark"] .template-picker-head > .clear-btn:hover:not(:disabled){
+  :root[data-theme="dark"] .template-picker-head > .template-selection-btn:hover:not(:disabled){
     border-color:#8092b3;
     background:#30415e;
   }
@@ -108,3 +109,5 @@
 :root[data-theme="dark"] .template-picker-head>span{
   color:var(--muted);
 }
+
+.template-picker-head > .template-selection-btn:focus-visible{outline:2px solid var(--focus-border,#818cf8);outline-offset:2px}

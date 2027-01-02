@@ -19,7 +19,7 @@
     font-size: var(--type-body-small);
     white-space: nowrap;
   }
-  .template-picker-head > .clear-btn{
+  .template-picker-head > .template-selection-btn{
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -36,14 +36,14 @@
     white-space: nowrap;
     transition: background .15s ease, border-color .15s ease, transform .15s ease;
   }
-  .template-picker-head > .clear-btn:hover:not(:disabled){
+  .template-picker-head > .template-selection-btn:hover:not(:disabled){
     background: #f5f5ff;
     border-color: #c9caff;
   }
-  .template-picker-head > .clear-btn:active:not(:disabled){
+  .template-picker-head > .template-selection-btn:active:not(:disabled){
     transform: translateY(1px);
   }
-  .template-picker-head > .clear-btn:disabled{
+  .template-picker-head > .template-selection-btn:disabled{
     opacity: .45;
     cursor: not-allowed;
   }
