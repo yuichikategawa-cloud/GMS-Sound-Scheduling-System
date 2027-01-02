@@ -653,9 +653,7 @@ gap:13px
 .inbox-filter-disclosure>summary:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border);outline-offset:var(--focus-outline-offset)}
 .inbox-filter-disclosure[open]>nav{margin-top:var(--space-2)}
 
-.grouped-swap-offer-heading .status-chip,.admin-swap-status .status-chip{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .inbox-filter-disclosure>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);flex:none;margin-inline-end:var(--space-1)}
 .inbox-filter-disclosure[open]>summary::after{transform:rotate(225deg)}
 
-.inbox-status-icon{flex:none}
-.grouped-swap-offer-heading .status-chip,.admin-swap-status .status-chip{display:inline-flex;align-items:center;gap:var(--space-1)}
+.inbox-status-icon{flex:none;vertical-align:middle;margin-inline-end:var(--space-1)}
