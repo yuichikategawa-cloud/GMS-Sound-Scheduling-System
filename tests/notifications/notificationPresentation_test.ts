@@ -1,5 +1,5 @@
 /// <reference lib="deno.ns" />
-import { formatNotificationBody } from "../../src/shared/utils/notificationPresentation.ts";
+import { formatNotificationBody, formatNotificationTitle } from "../../src/shared/utils/notificationPresentation.ts";
 Deno.test("legacy notification copy preserves facts and unknown messages", () => {
   const fmt = (date: string) => "[" + date + "]";
   const cases = [
@@ -19,5 +19,18 @@ Deno.test("legacy notification copy preserves facts and unknown messages", () =>
   for (const [input, expected] of cases) {
     const actual = formatNotificationBody(input, fmt);
     if (actual !== expected) throw new Error(JSON.stringify({input, expected, actual}));
+  }
+});
+
+Deno.test("notification titles preserve category and plurality", () => {
+  for (const [title, kind, count, expected] of [
+    ["Request approved", "swap", 1, "Swap approved"],
+    ["Request declined", "replacement", 1, "Replacement declined"],
+    ["Request approved", "other", 1, "Request approved"],
+    ["Assignment automatically confirmed", "assignment", 1, "Auto-confirmed assignment"],
+    ["Assignment automatically confirmed", "assignment", 3, "Auto-confirmed assignments"],
+    ["Custom title", "other", 1, "Custom title"],
+  ] as const) {
+    if (formatNotificationTitle(title, kind, count) !== expected) throw new Error(title);
   }
 });
