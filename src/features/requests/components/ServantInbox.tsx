@@ -1,3 +1,4 @@
+import { formatNotificationBody } from "../../notifications/services/notificationPresentation";
 import InboxStatusIcon from "./InboxStatusIcon";
 import { useMemo, useState } from "react";
 import { Inbox, ListFilter } from "lucide-react";
@@ -127,7 +128,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
           ? `Your replacement request for ${linkedServiceNames.join(" • ")} at ${linkedLocation ?? "your church"} on ${linkedDate ? fmtDate(linkedDate) : "the scheduled date"} was ${linkedRequest.status} by the administrator.`
           : item.groupedNotifications.length > 1
             ? `${[...new Set(item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "Service"))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(", ")} · ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "Church unavailable"}.`
-            : notification.body.replace(/^Your swap request for (.+) on (\d{4}-\d{2}-\d{2}) was (approved|declined) by the administrator\.$/, (_, service, date, status) => `${service} · ${fmtDate(date)}. ${status === "approved" ? "Approved" : "Declined"} by administrator.`).replace(/^Your serving assignments were updated across the selected services\. (\d+) service\(s\) currently include you\. Open GMS to review your roles and confirm\.$/, (_, count) => count === "0" ? "No remaining assignments in the affected services." : `${count} ${count === "1" ? "service includes" : "services include"} you. Review your roles and confirm.`).replace(/^Your accepted swap was completed\. Review all updated assignments in your schedule\.$/, "Your schedule has been updated.").replace(/^Your serving schedule has been published with (\d+) service assignment\(s\)\. Open GMS to review all dates, locations and roles\.$/, (_, count) => `${count} serving ${count === "1" ? "assignment" : "assignments"}.`);
+            : formatNotificationBody(notification.body, fmtDate);
         return <article className={`inbox-item ${notification.is_read ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
           onClick={() => item.groupedNotifications.forEach(entry => onNotificationRead(entry.id))}
           onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
