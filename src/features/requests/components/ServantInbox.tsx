@@ -1,4 +1,4 @@
-import { formatNotificationBody } from "../../notifications/services/notificationPresentation";
+import { formatNotificationBody } from "../../../shared/utils/notificationPresentation";
 import InboxStatusIcon from "./InboxStatusIcon";
 import { useMemo, useState } from "react";
 import { Inbox, ListFilter } from "lucide-react";
