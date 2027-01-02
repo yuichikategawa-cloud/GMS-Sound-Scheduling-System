@@ -158,8 +158,8 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onRead(request.id); } }}>
         <div className="inbox-item-icon"><InboxKindIcon kind={request.request_type === "swap" ? "swap" : "replacement"} /></div>
         <div className="inbox-item-body">
-          <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`notification-kind-pill ${request.request_type}`}>{request.request_type === "swap" ? "Swap" : "Replacement"}</span><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
-          <p>{reviewed ? approved ? "Approved by administrator." : wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request." : "Awaiting administrator approval."}</p>
+          <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Declined" : "Awaiting administrator approval"}</span></div>
+          {reviewed && !approved && <p>{wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request."}</p>}
           {replacementDate && <small><b>{request.request_type === "replacement" ? "Replacement date:" : "Service date:"}</b> {fmtDate(replacementDate)}</small>}
           {churchName && <small><b>Church:</b> {churchName}</small>}
           {serviceNames.length > 0
