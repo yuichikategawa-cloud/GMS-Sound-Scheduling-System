@@ -168,7 +168,7 @@ export default function RequestsPanel({
                       {groupedCrossChurchConflict&&<div className="admin-swap-validation" role="alert"><AlertTriangle size={15}/><span>Invalid swap: a servant already has a same-day assignment at {groupedCrossChurchConflict.location_name}. This offer cannot be approved.</span></div>}
                       <div className="admin-swap-footer">
                         <div className="admin-swap-status">
-                        <span className={`status-chip ${request.status}`}>{request.status}</span>
+                        <span className={`status-chip ${request.status}`}>{request.status === "pending" ? (groupedOffer && groupedOffer.response_status !== "accepted" ? "Pending" : "Awaiting administrator approval") : request.status === "approved" ? "Approved" : "Declined"}</span>
                         {groupedOffer && groupedOffer.response_status !== "accepted" && (
                           <span className={`admin-swap-response-note ${groupedOffer.response_status === "declined" ? "admin-swap-response-declined" : ""}`} role="status">
                             {groupedOffer.response_status === "declined" ? "Recipient declined" : "Awaiting recipient"}
