@@ -32,7 +32,7 @@ export default function CoverageWorkspace({
           <h2>Coverage requests</h2>
           
         </div>
-        <span className={`coverage-open-count ${openRequests.length ? "pending" : "clear"}`}>{openRequests.length > 0 && <Clock3 size={15} aria-hidden="true"/>} {openRequests.length} pending</span>
+
       </header>
 
       {openRequests.length === 0 ? (
