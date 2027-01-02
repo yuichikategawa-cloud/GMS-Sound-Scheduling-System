@@ -369,7 +369,9 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   });
   assert(!hasGlobalScheduleDailyThemeRule, "Global styles must not retain Schedule daily-overview dark selectors.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-assignment-center'), "Schedule bulk assignment must own its dark-mode presentation.");
-  assert(scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card'), "Schedule assignment overview cards must own their dark-mode presentation.");
+  const overviewOwner = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css");
+  assert(overviewOwner.includes(".assignment-overview-card{background:var(--surface);border:1px solid var(--line)"), "Schedule assignment overview cards must own their theme-aware surface and border.");
+  assert(!overviewOwner.includes(':root[data-theme="dark"]'), "Overview must inherit shared theme tokens rather than duplicate dark declarations.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .my-upcoming-item'), "Personal upcoming schedule cards must own their dark-mode presentation.");
   const scheduleAssignmentTargets = [
     ".schedule-workspace-tabs", ".church-bulk-actions", ".assignment-overview",
