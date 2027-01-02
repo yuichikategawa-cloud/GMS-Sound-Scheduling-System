@@ -28,13 +28,10 @@ font-size:var(--type-body-small);color:var(--text-secondary);overflow-wrap:anywh
 
 .request-actions
 {
-display:flex;gap:6px;flex:none
+display:flex;gap:var(--space-2);flex:none
 }
 
-.requests-panel
-{
-margin-top:20px
-}
+
 
 .requests-panel .list-heading
 {
@@ -99,7 +96,7 @@ width:36px;height:36px;border-radius:var(--radius-control);display:flex;align-it
 
 .inbox-item-body
 {
-display:grid;gap:5px;min-width:0;flex:1
+display:grid;gap:var(--space-1);min-width:0;flex:1
 }
 
 .inbox-item-title
@@ -232,7 +229,7 @@ font-size:var(--type-compact);padding:4px 8px
 
 .requests-panel
 {
-display:grid;gap:16px;margin-top:20px
+display:grid;gap:var(--space-4);margin:0
 }
 
 .requests-content-card
@@ -242,7 +239,7 @@ background:var(--surface);border:1px solid var(--border-subtle);border-radius:va
 
 .requests-content-heading
 {
-margin:0 0 12px;padding-bottom:11px;border-bottom:1px solid var(--border-subtle)
+margin:0 0 var(--space-3);padding:0;border:0
 }
 
 .requests-content-heading h2
@@ -263,7 +260,7 @@ display:grid;gap:var(--space-3)
 
 .requests-empty-note
 {
-padding:14px 2px;color:var(--muted);font-size:var(--type-body-small);line-height:1.5
+padding:var(--space-3) 0;color:var(--text-secondary);font-size:var(--type-body-small);line-height:1.5
 }
 
 .requests-content-card .people-list
@@ -292,12 +289,7 @@ font-size:var(--type-section-title)
 }
 }
 
-@media(max-width:760px) {
-.requests-panel
-{
-gap:13px
-}
-}
+
 
 /* Requests and Inbox own their separate-card dark surfaces and muted headings. */
 :root[data-theme="dark"] .requests-content-card{
@@ -334,7 +326,7 @@ gap:13px
 .requests-center-heading h2{margin:0;font-size:var(--type-page-title);letter-spacing:-.02em}
 .requests-center-heading p{margin:var(--space-1) 0 0;font-size:var(--type-body-small)}
 @media(max-width:760px){.requests-center-heading h2,.inbox-intro h2{font-size:var(--type-page-title-compact)}}
-.requests-center-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1);margin:0 0 var(--space-4);padding:var(--space-1);border:1px solid var(--border-subtle);border-radius:var(--radius-card);background:var(--surface-muted)}
+.requests-center-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1);margin:0;padding:var(--space-1);border:1px solid var(--border-subtle);border-radius:var(--radius-card);background:var(--surface-muted)}
 .requests-center-tabs button{display:grid;grid-template-rows:auto auto;align-items:center;justify-items:center;justify-content:center;gap:var(--space-1);min-height:44px;min-width:0;padding:var(--space-2) var(--space-3);border:1px solid transparent;border-radius:var(--radius-control);background:transparent;color:var(--text-secondary);font:inherit;font-size:var(--type-button);font-weight:600;cursor:pointer;overflow-wrap:anywhere}
 .requests-center-tabs button svg{flex:none}
 .requests-center-tabs button.selected{background:var(--surface-raised);border-color:var(--border-strong);color:var(--text-primary);box-shadow:var(--shadow-card)}
@@ -373,7 +365,7 @@ gap:13px
 @media (max-width: 760px){
   .servant-inbox .inbox-intro{align-items:flex-start;gap:12px}
   .servant-inbox .inbox-intro > .inbox-unread-count{flex:0 0 auto}
-  .servant-inbox .inbox-item{padding:14px}
+  .servant-inbox .inbox-item{padding:var(--space-3)}
   .servant-inbox .inbox-item-body{min-width:0;overflow-wrap:anywhere}
 }
 
@@ -544,7 +536,7 @@ gap:13px
 
 .servant-requests-section .people-list{max-height:620px;overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 4px 0}
 .servant-requests-section .request-row{align-items:stretch;display:block}
-.servant-requests-section .request-main{display:grid;gap:9px}
+.servant-requests-section .request-main{display:grid;gap:var(--space-2)}
 .servant-requests-section .request-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-left:auto;align-self:center}
 .servant-requests-section .request-actions .btn{white-space:normal;min-width:0;overflow-wrap:anywhere}
 .servant-requests-section .admin-swap-footer .request-actions{width:auto;flex:0 1 auto;max-width:100%;padding:0;border:0}
@@ -596,7 +588,7 @@ gap:13px
 
 /* Use the full content column for Inbox and notification cards; avoid an unused left grid track. */
 .servant-inbox,.requests-panel,.notification-history-section,.notification-history-list{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-.notification-history-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.notification-history-list{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
 .notification-history-list>.inbox-item,.servant-inbox>.inbox-item{width:100%;min-width:0;box-sizing:border-box}
 .notification-history-list .inbox-item-body,.servant-inbox .inbox-item-body{min-width:0;flex:1 1 auto}
 .notification-history-list .inbox-item-body p,.servant-inbox .inbox-item-body p{overflow-wrap:anywhere;line-height:1.55}
@@ -643,3 +635,6 @@ gap:13px
 .admin-notification-state.unread{background:var(--accent-primary)}
 .admin-notification-item .inbox-item-title{flex-wrap:nowrap;align-items:flex-start}
 .admin-notification-item .inbox-item-title>b{flex:1 1 auto}
+
+/* The Inbox layout owns inter-section spacing, not its embedded settings card. */
+:is(.requests-panel,.servant-inbox) > .push-settings-card{margin:0}
