@@ -1,4 +1,4 @@
-import { formatNotificationBody } from "../../../shared/utils/notificationPresentation";
+import { formatNotificationBody, formatNotificationTitle } from "../../../shared/utils/notificationPresentation";
 import InboxStatusIcon from "./InboxStatusIcon";
 import { useMemo, useState } from "react";
 import { Inbox, ListFilter } from "lucide-react";
@@ -134,7 +134,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
           onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
           <div className="inbox-item-icon"><InboxKindIcon kind={kind} /></div>
           <div className="inbox-item-body">
-            <div className="inbox-item-title"><b>{notification.title === "Serving schedule published" ? "Schedule published" : notification.title === "Assignment automatically confirmed" ? "Auto-confirmed assignments" : notification.title === "Serving assignments updated" ? "Assignments updated" : notification.title === "Grouped swap completed" ? "Swap completed" : notification.title === "Request approved" && kind === "swap" ? "Swap approved" : notification.title === "Request declined" && kind === "swap" ? "Swap declined" : notification.title === "New serving assignment" && item.groupedNotifications.length > 1 ? "New assignments" : notification.title === "Serving assignment changed" && item.groupedNotifications.length > 1 ? "Assignments changed" : notification.title}</b><span className={`inbox-read-state ${notification.is_read ? "read" : "unread"}`}>{notification.is_read ? "Read" : "New"}</span></div>
+            <div className="inbox-item-title"><b>{formatNotificationTitle(notification.title, kind, item.groupedNotifications.length)}</b><span className={`inbox-read-state ${notification.is_read ? "read" : "unread"}`}>{notification.is_read ? "Read" : "New"}</span></div>
             <p>{notificationBody}</p>{linkedRequest?.request_type === "replacement" && <small><b>Replacement date:</b> {linkedDate ? fmtDate(linkedDate) : "Date unavailable"}</small>}{linkedRequest?.request_type === "replacement" && linkedRequest.details && <small><b>Reason:</b> {linkedRequest.details}</small>}<small>{fmtDateTime(notification.created_at)}</small>
           </div>
         </article>;
