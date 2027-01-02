@@ -151,11 +151,13 @@ Deno.test("Monthly Smart Scheduler creates special and one-off services inline",
     monthlyScheduler.includes("specialServices,") &&
     monthlyScheduler.includes('expected_status: slot.schedule_id ? "draft" : slot.status === "new_special" ? "new_special" : "new"'),
     "Build Schedule must compose the one-off service editor and pass those services into monthly generation and draft application.");
-  assert(composer.includes("Add special / one-off service") &&
+  assert(composer.includes("Add special services") &&
     composer.includes("Single service") &&
-    composer.includes("Generate full church lineup") &&
+    composer.includes("Copy church lineup") &&
     composer.includes("same name already exists on that date") &&
-    composer.includes("setServices"),
+    composer.includes("setServices") &&
+    composer.includes("current.filter((_, currentIndex) => currentIndex !== index)") &&
+    composer.indexOf("</details>") < composer.indexOf("{services.length > 0 && ("),
     "The inline monthly service editor must support one-off entry, lineup generation, duplicate protection, and removal.");
 
   assert(monthlyScheduler.includes("const containsNewSpecialService") &&
