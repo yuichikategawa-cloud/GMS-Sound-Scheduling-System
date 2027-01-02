@@ -485,13 +485,11 @@ font-size:var(--type-section-title)
 
 /* Inline recipient status stays subordinate to the request status and actions. */
 .servant-requests-section .admin-swap-response-note{
-  min-width:0;
-  max-width:100%;
-  color:var(--text-secondary);
-  font-size:var(--type-compact);
-  font-weight:600;
-  line-height:1.35;
+  display:inline-flex;align-items:center;gap:var(--space-2);
+  min-width:0;max-width:100%;color:var(--status-warning-text);
+  font-size:var(--type-body-small);font-weight:600;line-height:1.4;
 }
+.servant-requests-section .admin-swap-response-note .inbox-status-icon{margin-inline-end:0;flex:none}
 .servant-requests-section .admin-swap-response-note.admin-swap-response-declined{
   color:var(--status-danger-text);
 }
