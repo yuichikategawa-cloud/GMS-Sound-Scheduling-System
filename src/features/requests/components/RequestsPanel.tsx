@@ -104,14 +104,14 @@ export default function RequestsPanel({
         </div>
       </header>
 
-      <div className="requests-center-tabs" role="tablist" aria-label="Requests and notifications">
-        <button type="button" role="tab" aria-selected={section === "coverage"} className={section === "coverage" ? "selected" : ""} onClick={() => setSection("coverage")}>
+      <div className="requests-center-tabs" role="group" aria-label="Requests and notifications">
+        <button type="button" aria-pressed={section === "coverage"} className={section === "coverage" ? "selected" : ""} onClick={() => setSection("coverage")}>
           <UsersRound size={16} strokeWidth={1.75} aria-hidden="true"/> Coverage <span>{pendingCoverage}</span>
         </button>
-        <button type="button" role="tab" aria-selected={section === "swaps"} className={section === "swaps" ? "selected" : ""} onClick={() => setSection("swaps")}>
+        <button type="button" aria-pressed={section === "swaps"} className={section === "swaps" ? "selected" : ""} onClick={() => setSection("swaps")}>
           <ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/> Swaps <span>{pendingSwaps}</span>
         </button>
-        <button type="button" role="tab" aria-selected={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
+        <button type="button" aria-pressed={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
           <Bell size={16} strokeWidth={1.75} aria-hidden="true"/> Notifications <span>{unreadNotifications}</span>
         </button>
       </div>
