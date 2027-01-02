@@ -1,5 +1,5 @@
 /// <reference lib="deno.ns" />
-import { formatNotificationBody } from "../../src/features/notifications/services/notificationPresentation.ts";
+import { formatNotificationBody } from "../../src/shared/utils/notificationPresentation.ts";
 Deno.test("legacy notification copy preserves facts and unknown messages", () => {
   const fmt = (date: string) => "[" + date + "]";
   const cases = [
