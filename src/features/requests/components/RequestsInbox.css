@@ -358,9 +358,6 @@ gap:13px
 :root[data-theme="dark"] .servant-inbox .inbox-item.unread{
   background:#292744!important;border-color:#625b91!important;
 }
-:root[data-theme="dark"] .servant-inbox .inbox-item-icon{
-  background:var(--surface-muted);color:var(--text-secondary);
-}
 :root[data-theme="dark"] .servant-inbox .inbox-status.approved{
   background:#194b39!important;color:#b8f2d2!important;
 }
@@ -471,17 +468,9 @@ gap:13px
 }
 
 /* Notification categories are explicit text pills; status (Read/New) remains separate. */
-.notification-kind-pill{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;flex:0 0 auto;min-height:24px;padding:4px 9px;border:1px solid transparent;border-radius:999px;font-size:var(--type-compact);font-weight:850;line-height:1.2;white-space:nowrap;letter-spacing:.01em;}
-.notification-kind-pill.assignment{background:#e6efff;border-color:#a9c4f2;color:#234d8a;}
-.notification-kind-pill.swap{background:#eee9ff;border-color:#c4b6f1;color:#503b91;}
-.notification-kind-pill.replacement{background:#fff0e3;border-color:#efc09b;color:#874313;}
-.notification-kind-pill.availability{background:#e3f4ed;border-color:#a7d8c1;color:#176343;}
+.notification-kind-pill{display:inline-flex;align-items:center;align-self:flex-start;flex:0 1 auto;min-height:24px;padding:var(--space-1) var(--space-2);border:1px solid var(--border-subtle);border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--text-secondary);font-size:var(--type-compact);font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
 .notification-history-section .inbox-item-title{justify-content:flex-start;flex-wrap:wrap;gap:8px;}
 .notification-history-section .inbox-item-title>b,.servant-inbox .inbox-item-title>b{flex:1 1 100%;min-width:0;}
-:root[data-theme="dark"] .notification-kind-pill.assignment{background:#203b63;border-color:#547db6;color:#e1edff;}
-:root[data-theme="dark"] .notification-kind-pill.swap{background:#38305e;border-color:#7567ad;color:#eee9ff;}
-:root[data-theme="dark"] .notification-kind-pill.replacement{background:#513a2d;border-color:#a8754e;color:#ffe4cf;}
-:root[data-theme="dark"] .notification-kind-pill.availability{background:#1d493b;border-color:#4e9276;color:#d2f7e5;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-title>b,:root[data-theme="dark"] .servant-inbox .inbox-item-title>b{color:#f8fbff!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:#d6e1f0!important;}
 :root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:#b9c9dd!important;}
