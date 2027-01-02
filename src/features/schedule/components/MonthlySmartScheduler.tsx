@@ -721,6 +721,13 @@ export default function MonthlySmartScheduler({
 
       {error && <div className="monthly-smart-alert is-blocking" role="alert"><AlertTriangle size={16}/><span>{error}</span></div>}
 
+      <div className="monthly-smart-actions">
+        <button type="button" className="btn primary" disabled={!canReview} onClick={generatePreview}>
+          <WandSparkles size={16}/> Generate preview
+        </button>
+        {preview && <button type="button" className="btn secondary" onClick={() => { setPreview(null); setAcknowledgedPreferNot(false); }}>Clear preview</button>}
+      </div>
+
       <section className="monthly-smart-ai-usage-entry" aria-label="AI usage reporting">
         <button type="button" className="btn secondary" disabled={aiUsageBusy || aiUsageCooldown > 0 || !aiWorkerUrl || !aiAccessToken} onClick={() => void loadAiUsage()}>{aiUsageBusy ? "Refreshing AI usage…" : aiUsageCooldown > 0 ? `Refresh available in ${aiUsageCooldown}s` : "Refresh AI usage"}</button>
         {aiUsageError && <p className="monthly-smart-ai-error" role="alert">{aiUsageError}</p>}
@@ -734,13 +741,6 @@ export default function MonthlySmartScheduler({
           limits={aiUsage.limits}
         />}
       </section>
-
-      <div className="monthly-smart-actions">
-        <button type="button" className="btn primary" disabled={!canReview} onClick={generatePreview}>
-          <WandSparkles size={16}/> Generate preview
-        </button>
-        {preview && <button type="button" className="btn secondary" onClick={() => { setPreview(null); setAcknowledgedPreferNot(false); }}>Clear preview</button>}
-      </div>
 
       {preview && (
         <div className="monthly-smart-preview">
@@ -765,9 +765,9 @@ export default function MonthlySmartScheduler({
               <div className="monthly-smart-ai-title">
                 <WandSparkles size={17}/>
                 <b id="monthly-smart-ai-heading">AI schedule review</b>
-                <span className="monthly-smart-ai-free-label">Free pilot · hard capped</span>
+                <span className="monthly-smart-ai-free-label">Free daily allowance</span>
               </div>
-              <p>Review coverage, qualifications, vacancies and workload with AI. Names and personal details are removed before sending.</p>
+              <p>Optional AI suggestions on coverage, qualifications and workload. Names and personal details are removed before sending.</p>
             </div>
             <div className="monthly-smart-ai-actions">
             
@@ -777,9 +777,9 @@ export default function MonthlySmartScheduler({
             {aiProgress && <small className="monthly-smart-ai-muted" aria-live="polite">{aiProgress}</small>}
             </div>
             {aiUsageError && <p className="monthly-smart-ai-error" role="alert">{aiUsageError}</p>}
-            {!aiWorkerUrl && <small className="monthly-smart-ai-muted">Not connected yet. The feature stays disabled until a free-only Cloudflare Worker URL is configured.</small>}
+            {!aiWorkerUrl && <small className="monthly-smart-ai-muted">AI review is unavailable until the free-only Cloudflare Worker is configured.</small>}
             {aiError && aiError !== "The free AI service is currently disabled. Scheduling remains available without AI." && <p className="monthly-smart-ai-error" role="alert">{aiError}</p>}
-            {aiExplanation && <div className="monthly-smart-ai-result" role="status"><div><b>AI review</b>{aiCached && <span>Cached result · no model call used</span>}</div><pre>{aiExplanation}</pre><small>AI provides suggestions only. It cannot edit assignments or publish schedules.</small></div>}
+            {aiExplanation && <div className="monthly-smart-ai-result" role="status"><div><b>AI review</b>{aiCached && <span>Cached result · no model call used</span>}</div><pre>{aiExplanation}</pre><small>AI provides suggestions only. It cannot edit or publish assignments. The optimizer and database remain authoritative.</small></div>}
             </div>
           </section>
           {preview.teamWarnings.length > 0 && (
