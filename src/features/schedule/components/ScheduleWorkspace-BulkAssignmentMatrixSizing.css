@@ -6,7 +6,7 @@
    allowed long option labels in one church to push later role columns away. */
 .bulk-matrix{
   width:100%;
-  table-layout:fixed!important;
+  table-layout:fixed;
 }
 .bulk-matrix col.bulk-col-select{width:6.5%}
 .bulk-matrix col.bulk-col-service{width:12%}

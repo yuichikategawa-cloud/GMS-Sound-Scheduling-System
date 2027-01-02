@@ -329,7 +329,7 @@
 
 .bulk-church-group .bulk-matrix-wrap{border:0;border-radius:0;border-top:1px solid #e7ebf3}
 
-.bulk-church-group .bulk-matrix{min-width:850px}
+
 
 @media(max-width:760px){.bulk-assignment-summary{padding:15px;align-items:flex-start}.bulk-assignment-summary .bulk-assignment-heading{display:block}.bulk-assignment-summary .bulk-selected-count{display:inline-flex;margin-top:8px}.bulk-assignment-content{padding:0 12px 14px}.bulk-church-group>summary{padding:12px}
 }

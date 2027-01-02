@@ -69,14 +69,14 @@ Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule style
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   assert(responsiveCss.includes("@media (max-width: 760px){.bulk-church-group .bulk-matrix-wrap{"), "Grouped matrix mobile overflow must retain its 760px breakpoint.");
-  assert(responsiveCss.includes("max-width: 100% !important;"), "Grouped matrix must fit its mobile container.");
-  assert(responsiveCss.includes("overflow-x: auto !important;"), "Grouped matrix must preserve horizontal scrolling on mobile.");
+  assert(responsiveCss.includes("max-width: 100%;"), "Grouped matrix must fit its mobile container.");
+  assert(responsiveCss.includes("overflow-x: auto;"), "Grouped matrix must preserve horizontal scrolling on mobile.");
   assert(responsiveCss.includes("-webkit-overflow-scrolling: touch;"), "Grouped matrix must preserve touch scrolling momentum.");
   assert(!workspaceCss.includes("@media (max-width: 760px){.bulk-church-group .bulk-matrix-wrap{"), "The extracted mobile overflow rule must not remain duplicated in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "The more-specific church-group matrix minimum width must remain in the main cascade.");
+  assert(!workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "Church-group width must not override the dedicated matrix sizing.");
   const responsiveStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentMatrixResponsive.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(responsiveStylesIndex >= 0 && workspaceStylesIndex > responsiveStylesIndex, "Mobile overflow must load before the main workspace cascade.");
+  assert(workspaceStylesIndex >= 0 && responsiveStylesIndex > workspaceStylesIndex, "Mobile overflow must load after the desktop cascade.");
   assertBalancedCss(responsiveCss, "ScheduleWorkspace-BulkAssignmentMatrixResponsive.css");
 });
 
@@ -107,7 +107,7 @@ Deno.test("Bulk Assignment matrix sizing has a dedicated Schedule stylesheet", a
   ]);
   for (const declaration of [
     ".bulk-matrix{min-width:1010px}",
-    "table-layout:fixed!important",
+    "table-layout:fixed",
     ".bulk-matrix col.bulk-col-select{width:6.5%}",
     ".bulk-matrix col.bulk-col-service{width:12%}",
     ".bulk-matrix col.bulk-col-date{width:10%}",
@@ -123,7 +123,7 @@ Deno.test("Bulk Assignment matrix sizing has a dedicated Schedule stylesheet", a
   assert(!workspaceCss.includes(".bulk-matrix{min-width:1010px}"), "Matrix minimum width must not remain duplicated.");
   assert(!workspaceCss.includes("table-layout:fixed!important"), "Fixed table layout must not remain duplicated.");
   assert(!workspaceCss.includes(".bulk-matrix col.bulk-col-select{width:5.5%}"), "Matrix column sizing must not remain duplicated.");
-  assert(workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "The more-specific church-group minimum width must remain in the main cascade.");
+  assert(!workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "Church-group width must not override the dedicated matrix sizing.");
   assert(workspaceCss.includes(".bulk-matrix th:last-child,.bulk-matrix td:last-child{background:#fff;box-shadow"), "Sticky Actions-column surface colors and shadows must remain in the main stylesheet.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-matrix th{'), "Dark-theme matrix heading rules must not remain duplicated in the main stylesheet.");
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
