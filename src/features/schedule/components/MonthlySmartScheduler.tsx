@@ -606,7 +606,7 @@ export default function MonthlySmartScheduler({
           <span className="monthly-smart-icon"><WandSparkles size={18}/></span>
           <div>
             <h2>Automatic assignment</h2>
-            <p>Plan a month of assignments based on availability, qualifications and serving history.</p>
+            <p>Plan monthly assignments using availability, qualifications and serving history.</p>
           </div>
         </div>
         <span className="monthly-smart-admin-only">Admin planning tool</span>
@@ -685,7 +685,7 @@ export default function MonthlySmartScheduler({
           <div className="monthly-smart-team-heading">
             <div>
               <b id="monthly-smart-team-heading">Weekly team rotation</b>
-              <p>Choose a team for each church and week. Members serve together when qualified and available.</p>
+              <p>Choose teams by church and week, subject to availability and qualifications.</p>
             </div>
             <span>{teamPatternWeeks.length} {teamPatternWeeks.length === 1 ? "weekly team selection" : "weekly team selections"}</span>
           </div>
@@ -750,7 +750,7 @@ export default function MonthlySmartScheduler({
           <div className="monthly-smart-preview-heading">
             <div>
               <h3>Schedule preview · {month}</h3>
-              <p>Adjust proposed assignments before saving. Existing assignments remain locked.</p>
+              <p>Adjust proposed assignments. Existing assignments remain locked.</p>
             </div>
             <span className="monthly-smart-preview-status">Preview only</span>
           </div>

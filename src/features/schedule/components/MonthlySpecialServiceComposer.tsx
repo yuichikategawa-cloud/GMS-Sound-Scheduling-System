@@ -141,7 +141,7 @@ export default function MonthlySpecialServiceComposer({
     <section className="monthly-smart-special-service" aria-labelledby="monthly-smart-special-heading">
       <details className="monthly-smart-special-disclosure">
         <summary id="monthly-smart-special-heading">Add special services</summary>
-        <p className="monthly-smart-special-description">Include one-off services in this monthly plan. They are saved as drafts when you apply the plan.</p>
+        <p className="monthly-smart-special-description">Add one-off services to the plan. Applying it saves them as drafts.</p>
 
       <div className="monthly-smart-special-mode" role="group" aria-label="Special service creation mode">
         <button type="button" className={mode === "single" ? "selected" : ""} aria-pressed={mode === "single"} onClick={() => { setMode("single"); setError(""); }}>
