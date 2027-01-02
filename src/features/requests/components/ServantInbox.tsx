@@ -50,7 +50,6 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
   locationNames: Record<string, string>;
   onMessage: (message: string) => void;
 }) {
-  const unread = notifications.filter(notification => !notification.is_read).length;
   const [historyPage, setHistoryPage] = useState(1);
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const pageSize = 5;
@@ -94,7 +93,6 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
   const selectFilter = (filter: HistoryFilter) => { setHistoryFilter(filter); setHistoryPage(1); };
 
   return <section className="servant-inbox">
-    <div className="inbox-intro"><span className="inbox-unread-count">{unread} unread</span></div>
     {notificationSettings}
     <GroupedSwapOffers client={client} servantId={servantId} schedules={schedules} locationNames={locationNames} onMessage={onMessage}/>
     <div className="list-heading"><h3>Notifications</h3><span>{historyFilter === "all" ? `${historyItems.length} notifications` : `${filteredItems.length} of ${historyItems.length}`}</span></div>
