@@ -22,23 +22,23 @@
 
 /* Dark-mode clear action states. */
 :root[data-theme="dark"] .template-picker-head > .clear-btn{
-  background:#283750!important;
-  color:#e7edf7!important;
-  border:1px solid #465873!important;
+  background:#283750;
+  color:#e7edf7;
+  border:1px solid #465873;
   border-radius:8px;
-  box-shadow:none!important;
+  box-shadow:none;
   text-decoration:none;
 }
 :root[data-theme="dark"] .template-picker-head > .clear-btn:hover:not(:disabled){
-  background:#354762!important;
-  border-color:#7485a2!important;
-  color:#ffffff!important;
+  background:#354762;
+  border-color:#7485a2;
+  color:#ffffff;
 }
 :root[data-theme="dark"] .template-picker-head > .clear-btn:disabled{
-  background:#222f45!important;
-  color:#9eacc2!important;
-  border-color:#3b4b63!important;
-  opacity:.72!important;
+  background:#222f45;
+  color:#9eacc2;
+  border-color:#3b4b63;
+  opacity:.72;
 }
 
 /* Final mobile layout: two selection actions side by side. */
@@ -69,33 +69,33 @@
     margin:0!important;
     padding:8px 12px!important;
     box-sizing:border-box!important;
-    border:1px solid #cbd2e2!important;
+    border:1px solid #cbd2e2;
     border-radius:9px!important;
-    background:#ffffff!important;
-    color:#4d54c8!important;
-    box-shadow:0 1px 2px rgba(15,23,42,.07)!important;
+    background:#ffffff;
+    color:#4d54c8;
+    box-shadow:0 1px 2px rgba(15,23,42,.07);
     text-align:center!important;
     white-space:normal!important;
     line-height:1.25!important;
   }
   .template-picker-head > .clear-btn{ text-decoration:none!important; }
   .template-picker-head > .clear-btn:disabled{
-    border-color:#e1e4ec!important;
-    background:#f8f9fc!important;
+    border-color:#e1e4ec;
+    background:#f8f9fc;
   }
   .template-picker-head > .clear-btn:hover:not(:disabled){
-    border-color:#aeb6dc!important;
-    background:#f7f8ff!important;
+    border-color:#aeb6dc;
+    background:#f7f8ff;
   }
   :root[data-theme="dark"] .template-picker-head > .clear-btn{
-    border-color:#566783!important;
-    background:#26364f!important;
-    color:#e7edff!important;
-    box-shadow:0 1px 2px rgba(0,0,0,.2)!important;
+    border-color:#566783;
+    background:#26364f;
+    color:#e7edff;
+    box-shadow:0 1px 2px rgba(0,0,0,.2);
   }
   :root[data-theme="dark"] .template-picker-head > .clear-btn:hover:not(:disabled){
-    border-color:#8092b3!important;
-    background:#30415e!important;
+    border-color:#8092b3;
+    background:#30415e;
   }
 }
 
