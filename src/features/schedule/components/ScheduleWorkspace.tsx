@@ -212,7 +212,7 @@ export default function ScheduleWorkspace({
               <summary className="assignment-tools-summary" aria-label="Expand or collapse manual assignment tools">
                 <div>
                   <h2>Manual assignment</h2>
-                  <p>Edit assignments or copy a previous weekend.</p>
+                  <p>Edit assignments across services or copy a previous weekend.</p>
                 </div>
                 <ChevronDown size={20} aria-hidden="true"/>
               </summary>
@@ -232,7 +232,7 @@ export default function ScheduleWorkspace({
             </div>
             <GeneratePanel templates={templates} locations={locations} onGenerate={onGenerate} onAddTemplate={onAddTemplate} onDeleteTemplate={onDeleteTemplate}/>
             <details className="assignment-tools-section church-wide-actions">
-              <summary className="assignment-tools-summary"><div><h2>Church-wide schedule actions</h2><p>Publish, unpublish or permanently delete schedules by church.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
+              <summary className="assignment-tools-summary"><div><h2>Church-wide schedule actions</h2><p>Manage publication or permanently delete schedules for selected churches.</p></div><ChevronDown size={20} aria-hidden="true"/></summary>
               <div className="assignment-tools-content"><ChurchBulkActions locations={locations} disabled={loading} onPublish={onPublishLocation} onUnpublish={onUnpublishLocation} onDelete={onDeleteLocationSchedules}/></div>
             </details>
 </section>}
