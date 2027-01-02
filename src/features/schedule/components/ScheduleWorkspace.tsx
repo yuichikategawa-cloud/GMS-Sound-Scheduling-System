@@ -220,19 +220,7 @@ export default function ScheduleWorkspace({
               <div><h2>Build schedule</h2></div>
             </div>
             <MonthlySmartScheduler locations={locations} templates={templates} schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} inputErrors={scheduleGenerationErrors} aiWorkerUrl={aiWorkerUrl} aiAccessToken={aiAccessToken} onApplyPlan={onApplyMonthlyPlan} onDirtyChange={setMonthlyDirty}/>
-            <details className="assignment-tools-section assignment-tools-manual">
-              <summary className="assignment-tools-summary" aria-label="Expand or collapse manual assignment tools">
-                <div>
-                  <h2>Manual assignment</h2>
-                  <p>Edit assignments or copy a previous weekend.</p>
-                </div>
-                <ChevronDown size={20} aria-hidden="true"/>
-              </summary>
-              <div className="assignment-tools-content">
-                <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} disabled={loading} onApply={onApplyBulkAssignments} onDirtyChange={setManualDirty} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule} onSwapAssignments={onSwapAssignments}/>
-
-              </div>
-            </details>
+            <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} disabled={loading} onApply={onApplyBulkAssignments} onDirtyChange={setManualDirty} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule} onSwapAssignments={onSwapAssignments}/>
           </section>}
           {adminScheduleView === "setup" && <section className="schedule-workspace-panel" aria-label="Service setup">
             <div className="toolbar assignment-workspace-heading">
