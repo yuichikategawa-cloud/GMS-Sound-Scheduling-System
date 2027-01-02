@@ -1526,7 +1526,7 @@ Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout"
     "The church-group action buttons must retain their canonical mobile sizing and alignment.",
   );
   assert(
-    managementPanels.includes("<summary><span><b>{group.name}</b><small>{services.length} services · {selectedHere} selected</small></span><div className=\"bulk-group-selection-actions\">"),
+    managementPanels.includes("<summary><span><b><ChapelIcon size={18}/>{group.name}</b><small>{services.length} services · {selectedHere} selected</small></span><div className=\"bulk-group-selection-actions\">"),
     "Bulk selection actions must remain direct children of the church-group summary.",
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");

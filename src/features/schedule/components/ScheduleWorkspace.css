@@ -321,9 +321,9 @@
 
 .bulk-church-group>summary>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
 
-.bulk-church-group>summary b{color:#202e4a;font-size:14px}
+.bulk-church-group>summary b{display:flex;align-items:center;gap:8px;color:var(--text-primary);font-size:var(--type-body-small)}
 
-.bulk-church-group>summary small{color:#75819a;font-size:11px}
+.bulk-church-group>summary small{color:var(--muted);font-size:var(--type-body-small)}
 
 .bulk-church-group>summary>svg{flex:none;color:#75819a}
 
@@ -728,15 +728,8 @@
 }
 /* 2026-11-03 comprehensive dark-mode correction pass.
    These rules intentionally target the exact components shown in the latest review screenshots. */
-:root[data-theme="dark"] .bulk-church-group > summary small{
-  color: #d0dced !important;
-  font-size: 12px !important;
-  line-height: 1.45;
-  opacity: 1 !important;
-}
-:root[data-theme="dark"] .bulk-church-group > summary b{
-  color: #f4f7fc !important;
-}
+
+
 :root[data-theme="dark"] .bulk-church-group > summary .link-btn{
   color: #c4bcff !important;
 }
@@ -969,13 +962,13 @@
 :root[data-theme="dark"] .daily-service-card{border-left-color:var(--church-band,#718096)}
 
 /* Church identity carries into admin assignment and recurring-template groups. */
-.bulk-church-group{border-top:3px solid var(--church-band,#64748b)}
-.bulk-church-group>summary{background:color-mix(in srgb,var(--church-band,#64748b) 10%,#f8f9fd)}
-.bulk-church-group>summary b{color:color-mix(in srgb,var(--church-band,#64748b) 78%,#17243a)}
 
-:root[data-theme="dark"] .bulk-church-group{border-top-color:var(--church-band,#64748b)}
-:root[data-theme="dark"] .bulk-church-group>summary{background:color-mix(in srgb,var(--church-band,#64748b) 24%,#202c42)!important}
-:root[data-theme="dark"] .bulk-church-group>summary b{color:#f2f5fb!important}
+
+
+
+
+
+
 
 
 /* Upcoming assignments use service-category surfaces while retaining the church accent rail. */
