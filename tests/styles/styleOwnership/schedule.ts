@@ -1182,7 +1182,7 @@ Deno.test("Bulk Assignment church-group mobile cascade removes superseded flex d
     groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
     "The canonical two-column action grid must remain.");
   assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{") &&
-    groupResponsiveCss.includes("min-height: 35px !important;"),
+    groupResponsiveCss.includes("min-height: 44px !important;"),
     "The canonical action-button sizing must remain.");
   assert(groupResponsiveCss.includes("width: 17px !important;") && groupResponsiveCss.includes("height: 17px !important;"),
     "The canonical chevron grid-item sizing must remain.");

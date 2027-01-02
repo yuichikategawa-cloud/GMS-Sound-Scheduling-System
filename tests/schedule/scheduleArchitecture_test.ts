@@ -123,7 +123,7 @@ Deno.test("Bulk assignment review explains empty selection and church-wide delet
   ]);
   assert(panels.includes('const [selectionError,setSelectionError]=useState("");') &&
     panels.includes("Select at least one service before reviewing assignments.") &&
-    panels.includes('disabled={disabled} onClick={()=>{if(!selected.length)'),
+    panels.includes('disabled={disabled||refreshConflicts.length>0} onClick={()=>{if(!selected.length)'),
     "Review assignments must remain actionable when empty and show an explicit selection message.");
   assert(panels.includes("Permanent deletion for one church or all churches requires typing") &&
     !panels.includes("{allChurches&&<small className=\"church-bulk-safety-note\""),
