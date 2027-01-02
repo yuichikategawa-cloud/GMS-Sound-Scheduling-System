@@ -44,7 +44,7 @@ export default function AppHeader({
   return (
     <header className="topbar">
       <div>
-        <h1>{PAGE_TITLES[activeTab]}</h1>
+        <h1>{isAdmin && activeTab === "requests" ? "Inbox" : PAGE_TITLES[activeTab]}</h1>
       </div>
       <div className="top-actions">
         <span className="role-tag">
