@@ -429,21 +429,21 @@
 .monthly-smart-special-mode{
   display:inline-flex;
   flex-wrap:wrap;
-  gap:5px;
+  gap:4px;
   margin:0 0 12px;
   padding:4px;
   border:1px solid var(--border-color,#dbe2ee);
-  border-radius:9px;
+  border-radius:var(--radius-card);
   background:var(--surface-muted,#f5f7fb);
 }
 .monthly-smart-special-mode button{
-  min-height:32px;
-  padding:6px 11px;
+  min-height:44px;
+  padding:8px 12px;
   border:0;
   border-radius:7px;
   background:transparent;
   color:var(--text-muted,#667085);
-  font-size:11px;
+  font-size:var(--type-body-small);
   font-weight:650;
   cursor:pointer;
 }
