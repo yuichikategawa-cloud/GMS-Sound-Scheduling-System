@@ -746,7 +746,6 @@ export default function App() {
           aiAccessToken={session?.access_token as string | undefined}
           onOpenNewSchedule={()=>{setScheduleError("");setEditing(null);setModal("schedule");}}
           onAddLocation={scheduleActions.addLocation}
-          onAddRecurringTemplate={scheduleActions.addRecurringTemplate}
           onPublishLocation={id=>void scheduleActions.bulkSetLocationStatus(id,"published")}
           onUnpublishLocation={id=>void scheduleActions.bulkSetLocationStatus(id,"draft")}
           onDeleteLocationSchedules={id=>void scheduleActions.deleteAllLocationSchedules(id)}

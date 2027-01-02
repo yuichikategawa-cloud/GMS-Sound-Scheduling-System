@@ -78,7 +78,6 @@ type ScheduleWorkspaceProps = {
   aiAccessToken?: string;
   onOpenNewSchedule: () => void;
   onAddLocation: () => void;
-  onAddRecurringTemplate: () => void;
   onPublishLocation: (locationId: string) => void;
   onUnpublishLocation: (locationId: string) => void;
   onDeleteLocationSchedules: (locationId: string) => void;
@@ -100,7 +99,7 @@ type ScheduleWorkspaceProps = {
 export default function ScheduleWorkspace({
   workspace, isAdmin, schedules, requests, servants, availability, preferences,
   scheduleGenerationErrors, locations, templates, loading, myServant, aiWorkerUrl, aiAccessToken, onOpenNewSchedule,
-  onAddLocation, onAddRecurringTemplate, onPublishLocation, onUnpublishLocation,
+  onAddLocation, onPublishLocation, onUnpublishLocation,
   onDeleteLocationSchedules, onApplyBulkAssignments, onApplyMonthlyPlan, onEditSchedule,
   onPublishSchedule, onDeleteSchedule, onSwapAssignments, onGenerate, onAddTemplate,
   onDeleteTemplate, onExportCsv, onExportScheduleHistory,
@@ -229,7 +228,7 @@ export default function ScheduleWorkspace({
               <div className="toolbar-actions assignment-management-actions">
                 <button className="btn secondary" onClick={onOpenNewSchedule}><Plus size={16}/> Add special service</button>
                 <button className="btn secondary" onClick={onAddLocation}><Plus size={16}/> Add church</button>
-                <button className="btn primary" onClick={onAddRecurringTemplate}><Plus size={16}/> Add recurring service</button>
+                
               </div>
             </div>
             <details className="assignment-tools-section assignment-tools-manual" open>
