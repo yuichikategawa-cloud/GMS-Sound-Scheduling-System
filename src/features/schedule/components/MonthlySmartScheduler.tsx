@@ -606,7 +606,7 @@ export default function MonthlySmartScheduler({
           <span className="monthly-smart-icon"><WandSparkles size={18}/></span>
           <div>
             <h2>Automatic assignment</h2>
-            <p>Generate a balanced plan using templates, availability and serving history.</p>
+            <p>Generate assignments using service templates, availability, qualifications and serving history.</p>
           </div>
         </div>
         <span className="monthly-smart-admin-only">Admin planning tool</span>
@@ -637,7 +637,7 @@ export default function MonthlySmartScheduler({
           </div>
         </label>
         <div className="monthly-smart-location-control">
-          <span className="monthly-smart-field-label">Church locations</span>
+          <span className="monthly-smart-field-label">Churches</span>
           <div className="monthly-smart-location-list">
             {locations.map((location) => (
               <label key={location.id} className="monthly-smart-checkbox">
@@ -684,8 +684,8 @@ export default function MonthlySmartScheduler({
         <section className="monthly-smart-team-rotation" aria-labelledby="monthly-smart-team-heading">
           <div className="monthly-smart-team-heading">
             <div>
-              <b id="monthly-smart-team-heading">Weekly serving team rotation</b>
-              <p>Choose a team pattern for each church and week. Teams serve together where members are qualified and available.</p>
+              <b id="monthly-smart-team-heading">Weekly team rotation</b>
+              <p>Choose a weekly team pattern for each church. Members serve together when qualified and available.</p>
             </div>
             <span>{teamPatternWeeks.length} weekly configurations</span>
           </div>
@@ -714,7 +714,7 @@ export default function MonthlySmartScheduler({
 
       <div className="monthly-smart-rule-summary">
         <div><b>Missing availability</b><span>Eligible</span></div>
-        <div><b>Workload</b><span>Opportunity-adjusted balance</span></div>
+        <div><b>Workload</b><span>Balanced by serving opportunities</span></div>
         <div><b>Existing assignments</b><span>Preserved and locked</span></div>
         <div><b>Publication</b><span>Never automatic</span></div>
       </div>
@@ -737,7 +737,7 @@ export default function MonthlySmartScheduler({
 
       <div className="monthly-smart-actions">
         <button type="button" className="btn primary" disabled={!canReview} onClick={generatePreview}>
-          <WandSparkles size={16}/> Generate monthly preview
+          <WandSparkles size={16}/> Generate preview
         </button>
         {preview && <button type="button" className="btn secondary" onClick={() => { setPreview(null); setAcknowledgedPreferNot(false); }}>Clear preview</button>}
       </div>
@@ -746,17 +746,17 @@ export default function MonthlySmartScheduler({
         <div className="monthly-smart-preview">
           <div className="monthly-smart-preview-heading">
             <div>
-              <h3>Proposed schedule · {month}</h3>
+              <h3>Schedule preview · {month}</h3>
               <p>Review and adjust proposed assignments. Existing assignments remain locked.</p>
             </div>
             <span className="monthly-smart-preview-status">Preview only</span>
           </div>
 
           <div className="monthly-smart-metrics">
-            <div><strong>{preview.slots.length}</strong><span>Services in scope</span></div>
-            <div><strong>{preview.result.filledRequiredPositionCount}/{preview.result.requiredPositionCount}</strong><span>Required positions filled</span></div>
-            <div className={preview.result.unfilledRequiredPositionCount ? "has-gap" : ""}><strong>{preview.result.unfilledRequiredPositionCount}</strong><span>Required positions unfilled</span></div>
-            <div><strong>{preview.result.generatedAssignmentCount}</strong><span>New proposals</span></div>
+            <div><strong>{preview.slots.length}</strong><span>Services</span></div>
+            <div><strong>{preview.result.filledRequiredPositionCount}/{preview.result.requiredPositionCount}</strong><span>Filled required roles</span></div>
+            <div className={preview.result.unfilledRequiredPositionCount ? "has-gap" : ""}><strong>{preview.result.unfilledRequiredPositionCount}</strong><span>Unfilled required roles</span></div>
+            <div><strong>{preview.result.generatedAssignmentCount}</strong><span>Proposed assignments</span></div>
           </div>
 
           <section className="monthly-smart-ai-panel" aria-labelledby="monthly-smart-ai-heading">
@@ -764,7 +764,7 @@ export default function MonthlySmartScheduler({
             <div className="monthly-smart-ai-copy">
               <div className="monthly-smart-ai-title">
                 <WandSparkles size={17}/>
-                <b id="monthly-smart-ai-heading">AI scheduling explanation</b>
+                <b id="monthly-smart-ai-heading">AI schedule review</b>
                 <span className="monthly-smart-ai-free-label">Free pilot · hard capped</span>
               </div>
               <p>Review coverage, qualifications, vacancies and workload with AI. Names and personal details are removed before sending.</p>
@@ -779,7 +779,7 @@ export default function MonthlySmartScheduler({
             {aiUsageError && <p className="monthly-smart-ai-error" role="alert">{aiUsageError}</p>}
             {!aiWorkerUrl && <small className="monthly-smart-ai-muted">Not connected yet. The feature stays disabled until a free-only Cloudflare Worker URL is configured.</small>}
             {aiError && aiError !== "The free AI service is currently disabled. Scheduling remains available without AI." && <p className="monthly-smart-ai-error" role="alert">{aiError}</p>}
-            {aiExplanation && <div className="monthly-smart-ai-result" role="status"><div><b>AI analysis</b>{aiCached && <span>Cached result · no model call used</span>}</div><pre>{aiExplanation}</pre><small>Advice only. The AI cannot edit assignments or publish schedules; the existing optimizer and database remain authoritative.</small></div>}
+            {aiExplanation && <div className="monthly-smart-ai-result" role="status"><div><b>AI review</b>{aiCached && <span>Cached result · no model call used</span>}</div><pre>{aiExplanation}</pre><small>AI provides suggestions only. It cannot edit assignments or publish schedules.</small></div>}
             </div>
           </section>
           {preview.teamWarnings.length > 0 && (
@@ -797,7 +797,7 @@ export default function MonthlySmartScheduler({
           </div>
 
           <div className="monthly-smart-section">
-            <h4>Service-by-service review</h4>
+            <h4>Review assignments</h4>
             <div className="monthly-smart-church-tabs" role="tablist" aria-label="Review one church at a time">
               {previewChurchGroups.map(({location,slots})=><button type="button" role="tab" aria-selected={activePreviewChurchGroup?.location.id===location.id} className={activePreviewChurchGroup?.location.id===location.id?"selected":""} key={location.id} onClick={()=>setReviewLocationId(location.id)}><b>{location.name}</b><span>{slots.length} services</span></button>)}
             </div>
@@ -839,7 +839,7 @@ export default function MonthlySmartScheduler({
             </div>}
           </div>
           <div className="monthly-smart-section">
-            <h4>Workload balance</h4>
+            <h4>Serving workload</h4>
             {preview.result.workloads.length ? (
               <div className="monthly-smart-table-wrap">
                 <table className="monthly-smart-workload-table">
@@ -868,7 +868,7 @@ export default function MonthlySmartScheduler({
 
           {(preview.result.unfilledPositions.length > 0 || preview.result.warnings.length > 0 || preview.result.preferNotWarnings.length > 0 || historicalRoster.ambiguousNames.length > 0 || ambiguousManualOnlyServants.length > 0) && (
             <div className="monthly-smart-section monthly-smart-issues">
-              <h4>Review required</h4>
+              <h4>Needs review</h4>
               {preview.result.unfilledPositions.length > 0 && (
                 <div className="monthly-smart-issue-group">
                   <b>{preview.result.unfilledRequiredPositionCount} required vacancy/vacancies · {preview.result.unfilledPositions.filter((item) => !item.required).length} optional gap(s)</b>
@@ -885,7 +885,7 @@ export default function MonthlySmartScheduler({
               )}
               {preview.result.warnings.length > 0 && (
                 <div className="monthly-smart-issue-group">
-                  <b>Operational warnings</b>
+                  <b>Scheduling warnings</b>
                   <ul>{preview.result.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
                 </div>
               )}
