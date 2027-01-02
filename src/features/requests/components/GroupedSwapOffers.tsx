@@ -1,3 +1,4 @@
+import InboxStatusIcon from "./InboxStatusIcon";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle, ArrowLeftRight } from "lucide-react";
 import { loadRecipientGroupedSwapOffers, respondToGroupedSwapOffer, type GroupedSwapOffer, type GroupedSwapClient } from "../services/groupedSwapOffers";
@@ -60,7 +61,7 @@ export default function GroupedSwapOffers({ client, servantId, schedules, locati
       }).filter(row => row.schedule && row.assignment).sort((a,b) => a.schedule!.start_time.localeCompare(b.schedule!.start_time));
       const pending = offer.response_status === "pending";
       return <article className="grouped-swap-offer" key={offer.id}>
-        <div className="grouped-swap-offer-heading"><ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}>{offer.response_status === "accepted" ? "Awaiting administrator approval" : "Awaiting your response"}</span></div>
+        <div className="grouped-swap-offer-heading"><ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/><b>Swap offer · {itemRows.length} service(s)</b><span className={`status-chip ${offer.response_status}`}><InboxStatusIcon state="pending" />{offer.response_status === "accepted" ? "Awaiting administrator approval" : "Awaiting your response"}</span></div>
         <div className="grouped-swap-exchange">
           <div className="grouped-swap-side"><b>You receive</b>{sourceRows.map((row,index)=><div className="grouped-swap-service" key={sourceIds[index]??index}><strong>{row.schedule!.service_name}</strong><small>{fmtDate(row.schedule!.service_date)} · {row.schedule!.location_name}</small></div>)}</div>
           <div className="grouped-swap-direction" aria-hidden="true"><ArrowLeftRight size={18}/></div>
