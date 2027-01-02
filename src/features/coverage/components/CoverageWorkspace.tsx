@@ -29,16 +29,16 @@ export default function CoverageWorkspace({
     <section className="coverage-workspace">
       <header className="coverage-heading">
         <div>
-          <h2>Needs cover</h2>
-          <p className="subtle">Review replacement requests and assign an eligible servant.</p>
+          <h2>Coverage requests</h2>
+          
         </div>
-        <span className="coverage-open-count"><AlertTriangle size={15} /> {openRequests.length} open</span>
+        <span className={`coverage-open-count ${openRequests.length ? "pending" : "clear"}`}>{openRequests.length > 0 && <Clock3 size={15} aria-hidden="true"/>} {openRequests.length} pending</span>
       </header>
 
       {openRequests.length === 0 ? (
         <section className="coverage-empty-card">
           <span className="coverage-empty-icon"><CheckCircle2 size={21} /></span>
-          <div><b>All covered</b><p>There are no pending replacement requests.</p></div>
+          <div><b>All covered</b><p>No pending replacement requests.</p></div>
         </section>
       ) : (
         <div className="coverage-case-list">
