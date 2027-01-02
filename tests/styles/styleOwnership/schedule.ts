@@ -1238,13 +1238,11 @@ Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule sty
     readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
   ]);
   for (const selector of [
-    ".bulk-row-actions{display:flex;align-items:center;gap:5px;min-width:108px}",
-    ".bulk-row-action{width:30px;height:30px;",
+    ".bulk-row-action{width:44px;height:44px;",
     ".bulk-row-action:hover{",
     ".bulk-row-action.danger{",
     ".bulk-row-action.danger:hover{",
-    "@media(max-width:760px){.bulk-row-actions{min-width:108px}}",
-    ".bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}",
+    ".bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:142px}",
     "@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}",
   ]) assert(actionsCss.includes(selector), "Row actions stylesheet must retain " + selector);
   for (const selector of [
