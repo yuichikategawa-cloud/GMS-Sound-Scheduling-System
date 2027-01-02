@@ -1,3 +1,4 @@
+import { formatNotificationBody } from "../../../shared/utils/notificationPresentation";
 import InboxStatusIcon from "./InboxStatusIcon";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -245,8 +246,8 @@ export default function RequestsPanel({
                         ? `Church: ${linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name}` : null,
                       replacementSchedule?.service_date ? `Replacement date: ${fmtDate(replacementSchedule.service_date)}` : null,
                       linkedRequest?.details?.trim() ? `Reason: ${linkedRequest.details.trim()}` : null,
-                    ].filter(Boolean).join(" · ") || notification.body
-                  : notification.body;
+                    ].filter(Boolean).join(" · ") || formatNotificationBody(notification.body, fmtDate)
+                  : formatNotificationBody(notification.body, fmtDate);
                 return <article
                 className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
                 key={notification.id}
