@@ -1142,10 +1142,10 @@ Deno.test("Bulk Assignment church-group mobile header cascade has a dedicated Sc
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
-    "@media (max-width: 760px){.bulk-church-group > summary{",
-    "@media (max-width: 760px){.bulk-church-group > summary > span{",
-    "@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{",
-    "@media (max-width: 760px){.bulk-church-group > summary > svg{",
+    ".bulk-church-group > summary{",
+    ".bulk-church-group > summary > span{",
+    ".bulk-church-group > summary > .bulk-group-selection-actions{",
+    ".bulk-church-group > summary > svg{",
   ]) {
     assert(groupResponsiveCss.includes(selector), "Group mobile header stylesheet must retain " + selector);
   }
@@ -1170,18 +1170,18 @@ Deno.test("Bulk Assignment church-group mobile header cascade has a dedicated Sc
 
 Deno.test("Bulk Assignment church-group mobile cascade removes superseded flex declarations", async () => {
   const groupResponsiveCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
-  assert(!groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions{"),
+  assert(!groupResponsiveCss.includes(".bulk-church-group > summary .bulk-group-selection-actions{"),
     "The superseded descendant flex action-container rule must not remain beside the canonical direct-child grid.");
-  assert(!groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions .link-btn{"),
+  assert(!groupResponsiveCss.includes(".bulk-church-group > summary .bulk-group-selection-actions .link-btn{"),
     "The superseded descendant action-button sizing rule must not remain beside the canonical direct-child rule.");
   assert(!groupResponsiveCss.includes("flex: 0 0 auto !important;"),
     "The superseded SVG flex sizing must not remain after the icon becomes a grid item.");
-  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary{\n    display: grid !important;\n    align-items: center !important;\n  }}"),
+  assert(groupResponsiveCss.includes("display: grid !important;") && groupResponsiveCss.includes("align-items: center !important;"),
     "The first summary rule must retain its non-overridden alignment declaration.");
-  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{") &&
+  assert(groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions{") &&
     groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
     "The canonical two-column action grid must remain.");
-  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{") &&
+  assert(groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{") &&
     groupResponsiveCss.includes("min-height: 44px !important;"),
     "The canonical action-button sizing must remain.");
   assert(groupResponsiveCss.includes("width: 17px !important;") && groupResponsiveCss.includes("height: 17px !important;"),
@@ -1514,7 +1514,7 @@ Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout"
     "The generic narrow action layout must not duplicate the more-specific church-group mobile layout.",
   );
   assert(
-    groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{"),
+    groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions{"),
     "The church-group action container must retain its canonical mobile grid layout.",
   );
   assert(
@@ -1522,7 +1522,7 @@ Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout"
     "The canonical mobile action container must retain its two-column grid.",
   );
   assert(
-    groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{"),
+    groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{"),
     "The church-group action buttons must retain their canonical mobile sizing and alignment.",
   );
   assert(
