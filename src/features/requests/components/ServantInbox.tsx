@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { CalendarCheck, ArrowLeftRight, UserRoundPlus, CalendarDays, ClipboardList, Inbox, Bell, ListFilter } from "lucide-react";
+import { Inbox, ListFilter } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import type { ReactNode } from "react";
 import "./RequestsInbox.css";
+import InboxKindIcon from "./InboxKindIcon";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestReadMarker, ServingRequestRecord } from "../services/requestData";
@@ -129,7 +130,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         return <article className={`inbox-item ${notification.is_read ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
           onClick={() => item.groupedNotifications.forEach(entry => onNotificationRead(entry.id))}
           onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
-          <div className="inbox-item-icon">{(() => { const Icon = ({assignment:CalendarCheck,swap:ArrowLeftRight,replacement:UserRoundPlus,availability:CalendarDays,request:ClipboardList,other:Bell})[kind] ?? Bell; return <Icon size={20} strokeWidth={1.75} aria-hidden="true"/>; })()}</div>
+          <div className="inbox-item-icon"><InboxKindIcon kind={kind} /></div>
           <div className="inbox-item-body">
             <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${kind}`}>{getNotificationKindLabel(kind)}</span><span className={`inbox-read-state ${notification.is_read ? "read" : "unread"}`}>{notification.is_read ? "Read" : "New"}</span></div>
             <p>{notificationBody}</p>{linkedRequest?.request_type === "replacement" && <small><b>Replacement date:</b> {linkedDate ? fmtDate(linkedDate) : "Date unavailable"}</small>}{linkedRequest?.request_type === "replacement" && linkedRequest.details && <small><b>Reason:</b> {linkedRequest.details}</small>}<small>{fmtDateTime(notification.created_at)}</small>
@@ -155,7 +156,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
       return <article className={`inbox-item ${isRead ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
         onClick={() => onRead(request.id)}
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onRead(request.id); } }}>
-        <div className="inbox-item-icon">{request.request_type === "swap" ? <ArrowLeftRight size={20} strokeWidth={1.75} aria-hidden="true"/> : <UserRoundPlus size={20} strokeWidth={1.75} aria-hidden="true"/>}</div>
+        <div className="inbox-item-icon"><InboxKindIcon kind={request.request_type === "swap" ? "swap" : "replacement"} /></div>
         <div className="inbox-item-body">
           <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`notification-kind-pill ${request.request_type}`}>{request.request_type === "swap" ? "Swap" : "Replacement"}</span><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
           <p>{reviewed ? approved ? "Approved by administrator." : wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request." : "Awaiting administrator approval."}</p>
