@@ -54,14 +54,8 @@
 @media (max-width: 760px){.daily-head-right{
     align-self: center;
   }}
-:root[data-theme="dark"] .bulk-group-selection-actions .link-btn{
-  background: #293951 !important;
-  border-color: #4c607d !important;
-  color: #e1dcff !important;
-}
-:root[data-theme="dark"] .bulk-group-selection-actions .link-btn:disabled{
-  color: #9eabc0 !important;
-}
+
+
 
 .daily-overview{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:24px}
 
@@ -524,23 +518,25 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-left: auto;
   margin-right: 8px;
 }
 
-.bulk-group-selection-actions .link-btn{
-  border: 1px solid #d9e1ee;
+.bulk-selection-btn{
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  padding: 7px 10px;
-  background: #f8faff;
-  color: #4b46c8;
-  font-size: 11px;
-  font-weight: 800;
+  padding: 8px 12px;
+  min-height: 44px;
+  background: var(--surface-control);
+  color: var(--text-primary);
+  font-size: var(--type-body-small);
+  font-weight: 600;
+  cursor: pointer;
   white-space: nowrap;
 }
 
-.bulk-group-selection-actions .link-btn:disabled{
+.bulk-selection-btn:disabled{
   opacity: .45;
   cursor: not-allowed;
 }
@@ -555,9 +551,9 @@
   font-weight: 800;
 }
 
-@media (max-width: 380px){.bulk-church-group > summary .bulk-group-selection-actions .link-btn{
-    min-width: 0 !important;
-    flex: 1 1 calc(50% - 5px) !important;
+@media (max-width: 380px){.bulk-church-group > summary .bulk-group-selection-actions .bulk-selection-btn{
+    min-width: 0;
+    flex: 1 1 calc(50% - 4px);
   }
 }
 /* Bulk assignment pagination: keep the count and next-page action clear on desktop and phones. */
@@ -1190,3 +1186,5 @@
 .published-church-overview .monthly-church-tabs button.selected { border-bottom-color:var(--focus-border); background:transparent; box-shadow:none; }
 :root[data-theme="dark"] .published-church-overview .monthly-church-tabs button { background:transparent; box-shadow:none; }
 .monthly-church-tabs button:focus-visible { outline:var(--focus-outline-width) solid var(--focus-border); outline-offset:var(--focus-outline-inset); }
+
+.bulk-selection-btn:focus-visible{outline:2px solid var(--focus-border);outline-offset:2px}
