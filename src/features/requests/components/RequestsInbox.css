@@ -315,11 +315,11 @@ gap:13px
   box-shadow:none!important;
 }
 :root[data-theme="dark"] .requests-content-heading h2{
-  color:#f3f6fc!important;
+  color:var(--text-primary)!important;
 }
 :root[data-theme="dark"] .requests-content-heading span,
 :root[data-theme="dark"] .requests-empty-note{
-  color:#bdcbe0!important;
+  color:var(--text-secondary)!important;
 }
 :root[data-theme="dark"] .requests-content-card .people-list{
   background:transparent!important;
@@ -332,18 +332,18 @@ gap:13px
 }
 :root[data-theme="dark"] .servant-inbox .inbox-intro h2,
 :root[data-theme="dark"] .servant-inbox .inbox-item-title b{
-  color:#f4f7fc!important;
+  color:var(--text-primary)!important;
 }
 :root[data-theme="dark"] .servant-inbox .inbox-intro p,
 :root[data-theme="dark"] .servant-inbox .inbox-item-body p{
-  color:#c5d1e2!important;
+  color:var(--text-secondary)!important;
 }
 :root[data-theme="dark"] .servant-inbox .inbox-intro .inbox-unread-count{
   background:var(--surface-muted)!important;color:var(--text-primary)!important;border:1px solid var(--border-subtle)!important;
 }
 :root[data-theme="dark"] .servant-inbox .list-heading span,
 :root[data-theme="dark"] .servant-inbox .inbox-item-body small{
-  color:#aebdd2!important;
+  color:var(--text-secondary)!important;
 }
 :root[data-theme="dark"] .servant-inbox .inbox-item{
   background:#202f46!important;border:1px solid #40516d!important;
@@ -365,15 +365,15 @@ gap:13px
 .requests-center-tabs button:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border);outline-offset:var(--focus-outline-inset)}
 @media(max-width:560px){.requests-center-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.requests-center-tabs button{justify-content:flex-start;flex-wrap:wrap}.requests-center-tabs button:last-child{grid-column:1/-1}}
 @media(max-width:360px){.requests-center-tabs{grid-template-columns:minmax(0,1fr)}}
-:root[data-theme="dark"] .request-main b{color:#f1f5fb!important}
+:root[data-theme="dark"] .request-main b{color:var(--text-primary)!important}
 :root[data-theme="dark"] .servant-requests-section .request-row{
   background:transparent!important;border-bottom-color:#3b4b65!important;
 }
 :root[data-theme="dark"] .inbox-intro{
   color:#edf3fb!important;background:transparent!important;
 }
-:root[data-theme="dark"] .inbox-intro h2{color:#f4f7fc!important}
-:root[data-theme="dark"] .inbox-intro p{color:#c5d1e2!important}
+:root[data-theme="dark"] .inbox-intro h2{color:var(--text-primary)!important}
+:root[data-theme="dark"] .inbox-intro p{color:var(--text-secondary)!important}
 :root[data-theme="dark"] .inbox-intro > .inbox-unread-count{
   background:var(--surface-muted)!important;color:var(--text-primary)!important;border:1px solid var(--border-subtle)!important;
 }
@@ -454,9 +454,9 @@ gap:13px
 .notification-kind-pill{display:inline-flex;align-items:center;align-self:flex-start;flex:0 1 auto;min-height:24px;padding:var(--space-1) var(--space-2);border:1px solid var(--border-subtle);border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--text-secondary);font-size:var(--type-compact);font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
 .notification-history-section .inbox-item-title{justify-content:flex-start;flex-wrap:wrap;gap:8px;}
 .notification-history-section .inbox-item-title>b,.servant-inbox .inbox-item-title>b{flex:1 1 100%;min-width:0;}
-:root[data-theme="dark"] .notification-history-section .inbox-item-title>b,:root[data-theme="dark"] .servant-inbox .inbox-item-title>b{color:#f8fbff!important;}
-:root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:#d6e1f0!important;}
-:root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:#b9c9dd!important;}
+:root[data-theme="dark"] .notification-history-section .inbox-item-title>b,:root[data-theme="dark"] .servant-inbox .inbox-item-title>b{color:var(--text-primary)!important;}
+:root[data-theme="dark"] .notification-history-section .inbox-item-body p,:root[data-theme="dark"] .servant-inbox .inbox-item-body p{color:var(--text-secondary)!important;}
+:root[data-theme="dark"] .notification-history-section .inbox-item-body small,:root[data-theme="dark"] .servant-inbox .inbox-item-body small{color:var(--text-secondary)!important;}
 /* Servant and administrator exchange cards share one semantic visual language. */
 .grouped-swap-offers{display:grid;gap:var(--space-3)}
 .grouped-swap-offer {
