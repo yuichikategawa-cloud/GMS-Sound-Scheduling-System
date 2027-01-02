@@ -64,7 +64,7 @@ flex:1
 
 .servant-inbox
 {
-display:grid;gap:16px
+display:grid;gap:var(--space-3)
 }
 
 .inbox-intro
@@ -384,13 +384,8 @@ gap:13px
   padding-bottom:0;
   align-items:center;flex-wrap:wrap;gap:var(--space-2);
 }
-.servant-inbox > .list-heading:has(+ .notification-pagination-top){
-  /* Cancel the inbox grid's 16px row gap and leave only a 5px visual gap. */
-  margin-bottom:-11px;
-}
-.servant-inbox > .list-heading:has(+ .notification-pagination-top) h3{
-  margin-bottom:0;
-}
+.servant-inbox > .list-heading,.grouped-swap-offers > .list-heading{margin:0;padding:0;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.servant-inbox > .list-heading h3,.grouped-swap-offers > .list-heading h3{margin:0}
 
 /* Requests uses the shared PaginationControls markup; own only its history layout. */
 .notification-pagination {
