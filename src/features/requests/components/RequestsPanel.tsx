@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, UsersRound, ArrowLeftRight, UserRoundPlus, CalendarDays, ListFilter } from "lucide-react";
+import { AlertTriangle, Bell, UsersRound, ArrowLeftRight, ListFilter } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import "./RequestsInbox.css";
+import InboxKindIcon from "./InboxKindIcon";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestRecord } from "../services/requestData";
@@ -258,7 +259,7 @@ export default function RequestsPanel({
                   }
                 }}
               >
-                <div className="inbox-item-icon">{(() => { const Icon = ({replacement:UserRoundPlus,swap:ArrowLeftRight,availability:CalendarDays,other:Bell})[getNotificationKind(notification)]; return <Icon size={20} strokeWidth={1.75} aria-hidden="true"/>; })()}</div>
+                <div className="inbox-item-icon"><InboxKindIcon kind={getNotificationKind(notification)} /></div>
                 <div className="inbox-item-body">
                   <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
                   <p>{replacementSummary}</p>
