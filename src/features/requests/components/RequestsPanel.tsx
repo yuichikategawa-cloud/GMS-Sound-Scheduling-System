@@ -196,11 +196,15 @@ export default function RequestsPanel({
                   const snapshot = offer?.transaction_snapshot as any;
                   const source = snapshot?.source_services ?? [];
                   const target = snapshot?.recipient_services ?? [];
+                  const renderHistorySide = (label: string, items: typeof source) => {
+                    const groups = new Map<string, typeof source>();
+                    for (const item of items) { const key = JSON.stringify([item.service_date, item.location_name]); groups.set(key, [...(groups.get(key) ?? []), item]); }
+                    return <section className="admin-swap-side"><span className="admin-swap-side-label">{label}</span>{groups.size ? [...groups.entries()].map(([key, rows]) => <div className="admin-swap-service" key={key}><strong>{rows[0].location_name ?? "Church unavailable"}</strong><small>{rows[0].service_date ? fmtDate(rows[0].service_date) : "Date unavailable"}</small>{rows.map((item: any, index: number) => <small key={index}>{item.service_name} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}{item.role ? ` · ${item.role}` : ""}</small>)}</div>) : <small>Original details unavailable</small>}</section>;
+                  };
                   return <article className="grouped-swap-history-item admin-swap-history-record" key={request.id}>
                     <div className="swap-history-heading"><b className={`inbox-status ${request.status === "approved" ? "approved" : request.status === "declined" ? "rejected" : "pending"}`}><InboxStatusIcon state={request.status === "approved" ? "approved" : request.status === "declined" ? "declined" : "pending"}/>{request.status === "approved" ? "Completed" : request.status === "declined" ? "Declined" : request.status}</b></div>
                     <div className="grouped-swap-history-participants" aria-label="Original swap participants"><span>{snapshot?.requester_name ?? requester?.full_name ?? "Unknown"}</span><span className="grouped-swap-history-exchange" aria-hidden="true">⇄</span><span>{snapshot?.recipient_name ?? "Unknown"}</span></div>
-                    <small>Requester gave</small>{source.length ? source.map((item:any,index:number)=><small key={`source-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
-                    <small>Recipient gave</small>{target.length ? target.map((item:any,index:number)=><small key={`target-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
+                    <div className="swap-history-sides">{renderHistorySide("Requester gave", source)}{renderHistorySide("Recipient gave", target)}</div>
                     {request.status === "approved" && <small className="swap-history-completed">Approved by administrator</small>}
                   </article>;
                 })}
