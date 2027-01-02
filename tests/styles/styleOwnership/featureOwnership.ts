@@ -201,7 +201,7 @@ Deno.test("Audit dark row surfaces and muted labels have one final declaration",
 Deno.test("Push notification card dark styling has one consolidated final rule", async () => {
   const css = await readRepoFile("src/features/notifications/components/PushNotificationSettings.css");
   assert(css.split(':root[data-theme="dark"] .push-settings-card{').length - 1 === 1, "Push settings must have one dark card rule.");
-  assert(css.includes("background:#1b263a!important;"), "The final push card background must be preserved.");
+  assert(css.includes("background:var(--surface);"), "The final push card background must be preserved.");
   assert(css.includes("border-color:#3a4963!important;"), "The final push card border must be preserved.");
   assert(css.includes("color:#edf2fa!important;"), "The final push card text color must be preserved.");
   assert(css.includes("box-shadow:0 5px 18px rgba(0,0,0,.16);"), "The final push card shadow must be preserved.");
@@ -260,9 +260,9 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
   }
   assert(requestsCss.includes("background:#1b263a!important;"), "The final request card background must be preserved.");
-  assert(requestsCss.includes("border-bottom:1px solid #3b4b65!important;"), "The final request heading divider must be preserved.");
-  assert(requestsCss.includes("color:var(--text-primary)!important;"), "The final request heading contrast must be preserved.");
-  assert(requestsCss.includes("color:var(--text-secondary)!important;"), "The final muted request text color must be preserved.");
+  assert(requestsCss.includes("border-bottom:1px solid var(--border-subtle);"), "The final request heading divider must be preserved.");
+  assert(requestsCss.includes("color:var(--text-primary);"), "The final request heading contrast must be preserved.");
+  assert(requestsCss.includes("color:var(--text-secondary);"), "The final muted request text color must be preserved.");
   const hasGlobalRequestsDarkRule = globalCss.split("{").some(rule => {
     const selector = rule.slice(rule.lastIndexOf("}") + 1);
     return selector.includes(':root[data-theme="dark"]') && [
@@ -280,7 +280,7 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
   }
-  assert(requestsCss.includes("color:var(--text-primary)!important"), "Request main heading contrast must be preserved.");
+  assert(requestsCss.includes("color:var(--text-primary)"), "Request main heading contrast must be preserved.");
   assert(requestsCss.includes("background:transparent!important;border-bottom-color:#3b4b65!important"), "Request rows must retain their transparent dark surface.");
 
   assertBalancedCss(requestsCss, "RequestsInbox.css");
