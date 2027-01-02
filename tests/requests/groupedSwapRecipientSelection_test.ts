@@ -15,7 +15,7 @@ Deno.test("grouped-swap recipient UI follows the approved whole-bundle design", 
   for (const fragment of [
     "async function respond(offer: GroupedSwapOffer, accept: boolean) {",
     "const assignmentIds = accept ? offer.grouped_swap_offer_items.map(item => item.target_assignment_id) : [];",
-    "This offer includes the complete service group shown above. Accept the entire exchange or decline it.",
+    "Accept all services or decline. Swaps require administrator approval.",
     "onClick={() => void respond(offer, true)}",
     "onClick={() => void respond(offer, false)}",
     "Accept offer",
