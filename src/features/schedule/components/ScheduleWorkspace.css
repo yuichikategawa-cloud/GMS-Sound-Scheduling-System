@@ -886,8 +886,7 @@
 
 /* Keep the coverage status below the copy on narrow screens so it cannot
    overlap the assignment overview title or description. */
-@media(max-width:600px){
-}
+
 
 .bulk-swap-action{
   display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:6px 8px;
