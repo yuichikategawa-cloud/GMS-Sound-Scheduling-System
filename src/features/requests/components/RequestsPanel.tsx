@@ -14,7 +14,7 @@ import { findCrossLocationAssignmentConflict } from "../services/swapValidation"
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
 
-type NotificationKind = "replacement" | "swap" | "availability" | "other";
+type NotificationKind = "replacement" | "swap" | "availability" | "assignment" | "other";
 type NotificationFilter = "all" | NotificationKind;
 function getNotificationKind(notification:ServingNotificationRecord):NotificationKind{
  const type=String(notification.notification_type??"").toLowerCase();
@@ -22,10 +22,11 @@ function getNotificationKind(notification:ServingNotificationRecord):Notificatio
  if(type.includes("availability") || value.includes("availability") || value.includes("unavailable")) return "availability";
  if(type.includes("replacement") || value.includes("replacement")) return "replacement";
  if(type.includes("swap") || value.includes("swap") || value.includes("swapped")) return "swap";
+ if(type.includes("assignment") || type.includes("schedule") || value.includes("auto-confirmed") || value.includes("automatically confirmed")) return "assignment";
  return "other";
 }
 function getNotificationKindLabel(kind:NotificationKind):string{
- return kind==="replacement"?"Replacement":kind==="swap"?"Swap":kind==="availability"?"Availability":"Other";
+ return kind==="replacement"?"Replacement":kind==="swap"?"Swap":kind==="availability"?"Availability":kind==="assignment"?"Assignment":"Other";
 }
 
 export default function RequestsPanel({
@@ -99,12 +100,6 @@ export default function RequestsPanel({
 
   return (
     <section className="requests-panel">
-      <header className="requests-center-heading">
-        <div>
-          <h2>Inbox</h2>
-          
-        </div>
-      </header>
 
       <div className="requests-center-tabs" role="group" aria-label="Requests and notifications">
         <button type="button" aria-pressed={section === "coverage"} className={section === "coverage" ? "selected" : ""} onClick={() => setSection("coverage")}>
@@ -113,8 +108,8 @@ export default function RequestsPanel({
         <button type="button" aria-pressed={section === "swaps"} className={section === "swaps" ? "selected" : ""} onClick={() => setSection("swaps")}>
           <ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/> Swaps <span>{pendingSwaps}</span>
         </button>
-        <button type="button" aria-pressed={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
-          <Bell size={16} strokeWidth={1.75} aria-hidden="true"/> Notifications <span>{unreadNotifications}</span>
+        <button type="button" aria-label="Notifications" aria-pressed={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
+          <Bell size={16} strokeWidth={1.75} aria-hidden="true"/> Alerts <span>{unreadNotifications}</span>
         </button>
       </div>
 
@@ -161,7 +156,7 @@ export default function RequestsPanel({
                 return (
                   <div className="request-row" key={request.id}>
                     <div className="request-main">
-                      <b>{requester?.full_name ?? "Servant"} · swap request</b>
+                      <b>Swap request</b>
                       <div className="admin-swap-exchange">
                         <div className="admin-swap-side"><span className="admin-swap-side-label">Requester gives · {requester?.full_name ?? "Unknown servant"}</span>{sourceRows.map(row=><div className="admin-swap-service" key={row.assignment!.id}><strong>{row.schedule!.service_name}</strong><small>{fmtDate(row.schedule!.service_date)} · {row.schedule!.location_name} · {row.assignment!.role}</small></div>)}</div>
                         <div className="admin-swap-direction" aria-hidden="true"><ArrowLeftRight size={18}/></div>
@@ -225,7 +220,7 @@ export default function RequestsPanel({
           <details className="inbox-filter-disclosure">
       <summary><ListFilter size={16} strokeWidth={1.75} aria-hidden="true"/> Filter <span>{notificationFilter==="all"?"All categories":getNotificationKindLabel(notificationFilter)}</span></summary>
       <nav className="notification-kind-filters" aria-label="Filter notification history">
-            {(["all","availability","replacement","swap","other"] as NotificationFilter[]).map(filter=><button type="button" key={filter} className={notificationFilter===filter?"selected":""} aria-pressed={notificationFilter===filter} onClick={()=>changeNotificationFilter(filter)}>
+            {(["all","availability","replacement","swap","assignment","other"] as NotificationFilter[]).map(filter=><button type="button" key={filter} className={notificationFilter===filter?"selected":""} aria-pressed={notificationFilter===filter} onClick={()=>changeNotificationFilter(filter)}>
               {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{notificationCounts[filter]}</span>
             </button>)}
           </nav>
@@ -241,15 +236,15 @@ export default function RequestsPanel({
                 const replacementSchedule = linkedServices[0]?.schedule ?? notificationSchedule;
                 const replacementSummary = linkedRequest?.request_type === "replacement" || getNotificationKind(notification) === "replacement"
                   ? [
-                      linkedServices.length > 0 ? `Services: ${[...new Set(linkedServices.map(entry => entry.schedule.service_name))].join(" • ")}` : null,
+                      linkedServices.length > 0 ? [...new Set(linkedServices.map(entry => entry.schedule.service_name))].join(", ") : null,
                       (linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name)
-                        ? `Church: ${linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name}` : null,
-                      replacementSchedule?.service_date ? `Replacement date: ${fmtDate(replacementSchedule.service_date)}` : null,
+                        ? `${linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name}` : null,
+                      replacementSchedule?.service_date ? fmtDate(replacementSchedule.service_date) : null,
                       linkedRequest?.details?.trim() ? `Reason: ${linkedRequest.details.trim()}` : null,
                     ].filter(Boolean).join(" · ") || formatNotificationBody(notification.body, fmtDate)
                   : formatNotificationBody(notification.body, fmtDate);
                 return <article
-                className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
+                className={`inbox-item admin-notification-item ${notification.is_read ? "read" : "unread"}`}
                 key={notification.id}
                 role="button"
                 tabIndex={0}
@@ -263,11 +258,11 @@ export default function RequestsPanel({
               >
                 <div className="inbox-item-icon"><InboxKindIcon kind={getNotificationKind(notification)} /></div>
                 <div className="inbox-item-body">
-                  <div className="inbox-item-title"><b>{formatNotificationTitle(notification.title, getNotificationKind(notification))}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
+                  <div className="inbox-item-title"><b>{notification.title === "New servant request" && getNotificationKind(notification) === "replacement" ? "Replacement requested" : notification.title === "New servant request" && getNotificationKind(notification) === "swap" ? "Swap requested" : formatNotificationTitle(notification.title, getNotificationKind(notification))}</b><span className={`admin-notification-state ${notification.is_read ? "read" : "unread"}`} role="img" aria-label={notification.is_read ? "Read" : "Unread"}/></div>
                   <p>{replacementSummary}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
-                <span className={`inbox-read-state ${notification.is_read ? "read" : "unread"}`}>{notification.is_read ? "Read" : "New"}</span>
+
               </article>;
               })}
             </div>
