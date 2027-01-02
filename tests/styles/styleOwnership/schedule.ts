@@ -146,10 +146,10 @@ Deno.test("Bulk Assignment matrix dark-theme headings have a dedicated Schedule 
   assert(themeCss.split(lastHeaderRule).length - 1 === 1,
     "The sticky Actions heading must keep one higher-specificity surface override.");
   for (const declaration of [
-    'background: #293951 !important;',
-    'color: #edf3fc !important;',
-    'border-color: #4c607d !important;',
-    'font-weight: 850 !important;',
+    'background: var(--surface-muted);',
+    'color: var(--text-primary);',
+    'border-color: var(--border-strong);',
+    'font-weight: 600;',
   ]) {
     assert(themeCss.includes(declaration), "Dark-theme matrix heading stylesheet must preserve the final computed declaration " + declaration);
   }
@@ -157,9 +157,9 @@ Deno.test("Bulk Assignment matrix dark-theme headings have a dedicated Schedule 
   const stickyHeaderEnd = themeCss.indexOf("}", stickyHeaderStart);
   const stickyHeaderCss = themeCss.slice(stickyHeaderStart, stickyHeaderEnd + 1);
   for (const declaration of [
-    'background: #33445f !important;',
-    'color: #f4f7fc !important;',
-    'border-color: #5b6d88 !important;',
+    'background: var(--surface-control);',
+    'color: var(--text-primary);',
+    'border-color: var(--border-strong);',
   ]) {
     assert(stickyHeaderCss.includes(declaration),
       "The sticky Actions heading must preserve its stronger final surface declaration " + declaration);
@@ -437,8 +437,8 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
 
   assert(globalRules.includes(':root[data-theme="dark"] .message-banner'),
     "Shared message-banner dark presentation must remain global.");
-  assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-row-action'),
-    "Bulk Assignment row-action dark presentation must remain in its Schedule-owned stylesheet.");
+  assert(scheduleCss.includes('.bulk-row-action{width:44px;height:44px;') && scheduleCss.includes('background:var(--surface-control)'),
+    "Bulk Assignment row actions must use Schedule-owned semantic styling.");
   assert(!darkThemeRules.includes(".bulk-row-action"),
     "The Schedule-only row-action dark theme must not remain in the global dark-theme module.");
   assert(scheduleCss.includes("@media (max-width: 760px)"), "Schedule mobile overrides must retain the 760px breakpoint.");

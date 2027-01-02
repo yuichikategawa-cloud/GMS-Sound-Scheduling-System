@@ -2,14 +2,14 @@
    The Actions header has a stronger final surface so it remains distinct
    from the other column headings while sticky at the right edge. */
 :root[data-theme="dark"] .bulk-matrix th{
-  background: #293951 !important;
-  color: #edf3fc !important;
-  border-color: #4c607d !important;
-  font-weight: 850 !important;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  font-weight: 600;
 }
 :root[data-theme="dark"] .bulk-matrix th:last-child{
-  background: #33445f !important;
-  color: #f4f7fc !important;
-  border-color: #5b6d88 !important;
-  font-weight: 850 !important;
+  background: var(--surface-control);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  font-weight: 600;
 }
