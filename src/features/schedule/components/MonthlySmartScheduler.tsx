@@ -657,7 +657,7 @@ export default function MonthlySmartScheduler({
               </label>
             ))}
           </div>
-          <small>Other churches are still checked for same-day conflicts, even when they are not selected for generation.</small>
+          <small>Same-day conflicts are checked across all churches.</small>
         </div>
         <label className="monthly-smart-checkbox monthly-smart-assistant-option">
           <input
@@ -685,7 +685,7 @@ export default function MonthlySmartScheduler({
           <div className="monthly-smart-team-heading">
             <div>
               <b id="monthly-smart-team-heading">Weekly serving team rotation</b>
-              <p>Choose the serving-team pattern for each church and week. Members selected for one team will be reused across that team's services when qualified and available.</p>
+              <p>Choose a team pattern for each church and week. Teams serve together where members are qualified and available.</p>
             </div>
             <span>{teamPatternWeeks.length} weekly configurations</span>
           </div>
@@ -767,7 +767,7 @@ export default function MonthlySmartScheduler({
                 <b id="monthly-smart-ai-heading">AI scheduling explanation</b>
                 <span className="monthly-smart-ai-free-label">Free pilot · hard capped</span>
               </div>
-              <p>Get an explanation of coverage, role qualifications, vacancies and workload balance. Servant names and personal details are removed before the request leaves this browser.</p>
+              <p>Review coverage, qualifications, vacancies and workload with AI. Names and personal details are removed before sending.</p>
             </div>
             <div className="monthly-smart-ai-actions">
             
@@ -929,7 +929,7 @@ export default function MonthlySmartScheduler({
             <Clock3 size={16}/>
             <div>
               <b>Draft application · no publishing</b>
-              <p>Applying creates any missing service rows as drafts and inserts assignments only into vacant roles. Existing assignments and confirmation states are checked and preserved. The database revalidates the reviewed snapshot before writing. Publishing remains a separate administrator action.</p>
+              <p>Applying creates missing services as drafts and fills vacant roles only. Existing assignments and confirmations are preserved. The database revalidates the plan before saving. Publishing is a separate action.</p>
             </div>
           </div>
           <button
