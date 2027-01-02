@@ -303,3 +303,8 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - Upcoming assignments Option A: remove redundant Your role label, retain role icon and text, separate time and role with semantic border and spacing; preserve request actions and cutoff rules.
 - Published schedules Option C: servant-only focused week selector, compact date ranges, service counts, previous/next controls and existing unified daily timeline; retain monthly view, filters, export and admin calendar. First implementation uses wrapping week controls; visual fidelity, keyboard navigation and responsive checks remain pending.
 - Owner authorized one new Staging-isolated Preview after both refinements and verification. No Production or database changes. Do not deploy until exact-head CI passes; do not duplicate an existing deployment.
+
+
+## 2027-01-02 — Inbox redesign accepted
+
+User accepted all final visual and unread-count verification checks on Staging candidate `2c59b2e76d527d0bb0c530c03f3fd12e8f7c6bb1` (all five CI workflows passed). Freeze Inbox and previously accepted Schedule unless a user-reported regression requires reopening. Shared grouped history drives servant unread counts and card read states; desktop preferences span content and action columns. No merge or Production deployment authorized. Continue with the next menu audit.
