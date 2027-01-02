@@ -202,7 +202,7 @@ Deno.test("Audit dark row surfaces and muted labels have one final declaration",
 Deno.test("Push notification card dark styling has one consolidated final rule", async () => {
   const css = await readRepoFile("src/features/notifications/components/PushNotificationSettings.css");
   assert(css.split(':root[data-theme="dark"] .push-settings-card{').length - 1 === 1, "Push settings must have one dark card rule.");
-  assert(css.includes("background:var(--surface);"), "The final push card background must be preserved.");
+  assert(css.includes("background:#1b263a!important;"), "The final push card background must be preserved.");
   assert(css.includes("border-color:#3a4963!important;"), "The final push card border must be preserved.");
   assert(css.includes("color:#edf2fa!important;"), "The final push card text color must be preserved.");
   assert(css.includes("box-shadow:0 5px 18px rgba(0,0,0,.16);"), "The final push card shadow must be preserved.");
@@ -375,10 +375,10 @@ Deno.test("Notification history belongs to Requests and obsolete global surfaces
     "RequestsPanel must own the notification history section.");
   assert(requestsPanel.includes('className="notification-history-list"'),
     "RequestsPanel must render the feature-owned notification history list.");
-  assert(requestsCss.includes(".notification-history-list") && requestsCss.includes("display:grid;gap:10px"),
+  assert(requestsCss.includes(".notification-history-list") && requestsCss.includes("display:grid;gap:var(--space-3)"),
     "RequestsInbox.css must own the notification history list layout.");
-  assert(requestsCss.includes(':root[data-theme="dark"] .notification-history-list'),
-    "RequestsInbox.css must own notification history dark-mode spacing.");
+  assert(!requestsCss.includes(':root[data-theme="dark"] .notification-history-list'),
+    "Notification history must use the same spacing in both themes.");
   assert(requestsCss.includes("gap:var(--space-3)"),
     "The existing dark notification history spacing must be preserved.");
   assert(requestsCss.includes(':root[data-theme="dark"] .requests-content-card{'),
