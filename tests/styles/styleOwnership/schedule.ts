@@ -480,13 +480,13 @@ Deno.test("Recurring-generation footer foundation has a dedicated Schedule style
   ]);
   assert(footerCss.includes(".generate-footer{display:flex;align-items:end;"), "Recurring-generation footer base layout must live in its dedicated stylesheet.");
   assert(footerCss.includes(".generate-footer label{display:grid;"), "Recurring-generation footer field labels must live with the footer foundation.");
-  assert(footerCss.includes(".generate-footer input,.generate-footer select{min-height:39px;"), "Recurring-generation footer controls must retain their foundational control styling.");
+  assert(footerCss.includes(".generate-footer input,.generate-footer select{min-height:44px;"), "Recurring-generation footer controls must retain their foundational control styling.");
   assert(footerCss.includes("@media(max-width:700px)"), "Recurring-generation footer mobile stacking must stay with its foundation.");
   assert(footerCss.includes(".generate-footer label,.generate-footer input,.generate-footer select,.generate-footer button{width:100%}"), "Mobile generation footer controls must remain full-width.");
   assert(!workspaceCss.includes(".generate-footer{display:flex;align-items:end;"), "Extracted footer foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".generate-footer label{display:grid;gap:5px;"), "Extracted footer label foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes("@media(max-width:700px){.template-options{grid-template-columns:1fr}.generate-footer"), "Extracted footer mobile rules must not remain in the main stylesheet.");
-  assert(workspaceCss.includes(".generate-footer{gap:13px 14px;margin-top:17px;padding:2px 0 5px}"), "Later generation footer spacing refinements must remain in the main cascade.");
+  assert(workspaceCss.includes(".generate-footer{gap:16px;margin-top:16px;padding:0}"), "Later generation footer spacing refinements must remain in the main cascade.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .generate-footer input'), "Later dark-theme generation footer control refinements must remain in the main cascade.");
   const footerIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-RecurringGenerationFooter.css";');
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
@@ -562,10 +562,10 @@ Deno.test("Recurring template selection list and removal controls have a dedicat
     assert(!workspaceCss.includes(declaration), "Extracted template selection declaration must not remain in ScheduleWorkspace.css: " + declaration);
   }
   assert(workspaceCss.includes(':root[data-theme="dark"] .template-delete-btn{'), "The existing dark-theme delete-action override must remain in the main theme cascade.");
-  assert(workspaceCss.includes(".template-location{padding-top:13px;margin-top:13px}"), "Later template location spacing refinement must retain its original position in the main cascade.");
-  assert(workspaceCss.includes(".template-options{row-gap:10px;column-gap:18px;padding:10px 2px 2px}"), "Later template options spacing refinement must remain in the main cascade.");
+  assert(workspaceCss.includes(".template-location{padding-top:16px;margin-top:16px}"), "Later template location spacing refinement must retain its original position in the main cascade.");
+  assert(workspaceCss.includes(".template-options{row-gap:8px;column-gap:16px;padding:8px 0}"), "Later template options spacing refinement must remain in the main cascade.");
   assert(workspaceCss.includes("@media(max-width:700px){.template-options{grid-template-columns:1fr}"), "The 700px single-column template layout must retain its original breakpoint.");
-  assert(workspaceCss.includes(".template-options{grid-template-columns:1fr;gap:7px}"), "The narrow template options layout must remain in the main responsive cascade.");
+  assert(workspaceCss.includes(".template-options{grid-template-columns:1fr;gap:8px}"), "The narrow template options layout must remain in the main responsive cascade.");
   assert(workspaceCss.includes(".template-options{grid-template-columns:minmax(0,1fr)}"), "The later 760px template options sizing override must remain in the main cascade.");
   assert(workspaceCss.includes(".template-location{border-left:3px solid var(--church-band,#64748b);padding-left:11px}"), "Template location groups must retain their church identity accent.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .template-location{border-left-color:var(--church-band,#64748b)}'), "Template location church accents must retain their dark-theme border override.");
