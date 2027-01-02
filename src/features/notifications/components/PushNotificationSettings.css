@@ -5,8 +5,8 @@
 .push-settings-copy b{font-size:13px;color:var(--ink)}
 .push-settings-copy p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
 .push-settings-copy small{font-size:11px;line-height:1.4;color:#93610b}
-.notification-preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:12px}
-.notification-preference-grid label{display:flex;align-items:center;gap:8px;font-size:12px;color:#46536d;font-weight:600}
+.notification-preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space-3);margin-top:var(--space-1)}
+.notification-preference-grid label{display:flex;align-items:center;gap:var(--space-2);font-size:var(--type-body-small);color:var(--text-primary);font-weight:400}
 .notification-preference-grid input{width:16px;height:16px;accent-color:#5145e8;flex:0 0 auto}
 @media(max-width:760px){
   .push-settings-card{grid-template-columns:38px minmax(0,1fr);align-items:start;padding:12px;gap:10px}
@@ -26,7 +26,7 @@
 }
 :root[data-theme="dark"] .notification-preference-grid label{
   color:#e0e7f2!important;
-  font-weight:650;
+  font-weight:400;
 }
 :root[data-theme="dark"] .notification-preference-grid input{
   accent-color:#a99fff;
