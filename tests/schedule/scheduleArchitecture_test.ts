@@ -36,10 +36,10 @@ Deno.test("Schedule feature owns its workspace, actions, and presentation module
 
   assert(sources[3].includes("const filteredUpcoming = filterManualAssignmentSchedulesByServantName(upcoming,servants,draft,servantSearch);") &&
     sources[3].includes("const listedUpcoming = filteredUpcoming.slice(0, visibleLimit);") &&
-    sources[3].includes("Search assigned servant") &&
+    sources[3].includes("Search by servant name") &&
     sources[3].includes("filteredUpcoming.length,current+60"),
     "Manual servant search must filter the complete upcoming list before pagination.");
-  assert(sources[3].includes("setSelected(listedUpcoming.map(s=>s.id))") &&
+  assert(sources[3].includes("setSelected(current=>[...new Set([...current,...listedUpcoming.map(s=>s.id)])])") &&
     sources[3].includes("const services=listedUpcoming.filter(s=>s.location_id===group.id)") &&
     sources[3].includes("current+60") &&
     sources[3].includes("Showing {listedUpcoming.length} of {filteredUpcoming.length}"),
