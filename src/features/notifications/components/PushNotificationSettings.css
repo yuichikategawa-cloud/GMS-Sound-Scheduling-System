@@ -5,7 +5,7 @@
 .push-settings-copy b{font-size:13px;color:var(--ink)}
 .push-settings-copy p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
 .push-settings-copy small{font-size:11px;line-height:1.4;color:#93610b}
-.notification-preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space-3);margin-top:var(--space-1)}
+.notification-preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space-3);margin-top:0}
 .notification-preference-grid label{display:flex;align-items:center;gap:var(--space-2);font-size:var(--type-body-small);color:var(--text-primary);font-weight:400}
 .notification-preference-grid input{width:16px;height:16px;accent-color:#5145e8;flex:0 0 auto}
 @media(max-width:760px){
@@ -38,11 +38,12 @@
   .notification-preference-grid{grid-template-columns:1fr}
 }
 
-.notification-preferences{min-width:0;margin-top:var(--space-2)}
+.notification-preferences{min-width:0;margin-top:0}
 .notification-preferences>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);cursor:pointer;font-size:var(--type-button);color:var(--text-primary);list-style:none}
 .notification-preferences>summary::-webkit-details-marker{display:none}
 .notification-preferences>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);flex:none}
 .notification-preferences[open]>summary::after{transform:rotate(225deg)}
 .notification-preferences>summary:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border)}
-.notification-preferences .notification-preference-grid label{min-height:44px;font-size:var(--type-body-small)}
+.notification-preferences .notification-preference-grid label{min-height:44px;font-size:var(--type-body-small);box-sizing:border-box;padding-block:0;border-bottom:1px solid var(--border-subtle)}
+@media(max-width:700px){.notification-preferences .notification-preference-grid label:last-child{border-bottom:0}}
 .push-settings-card>button{min-height:44px}
