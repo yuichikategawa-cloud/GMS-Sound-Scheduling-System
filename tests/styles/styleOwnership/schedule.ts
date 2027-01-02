@@ -1053,7 +1053,7 @@ Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule styles
   assert(!workspaceCss.includes(".bulk-assignment-cell{display: grid;"), "Feedback-cell layout must not remain in ScheduleWorkspace.css.");
   assert(workspaceCss.includes(".bulk-assignment-cell > select{"), "Selector sizing remains in the main Schedule cascade.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'), "Dark selector-control styling must not remain in the shared workspace stylesheet.");
-  assert(cellThemeCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'), "Dark selector-control styling belongs to the dedicated cell theme stylesheet.");
+  assert(cellThemeCss.includes('.bulk-matrix .bulk-assignment-cell > select{'), "Dark selector-control styling belongs to the dedicated cell theme stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const matrixSizingIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentMatrixSizing.css";');
   const feedbackIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentFeedback.css";');

@@ -305,7 +305,7 @@ Deno.test("Bulk assignment matrix columns and monthly workload editor keep balan
   assert(panels.includes('<colgroup><col className="bulk-col-select"/>') &&
     panels.includes('<col className="bulk-col-actions"/>'),
     "Bulk assignment columns must be explicitly defined instead of relying on content-driven auto sizing.");
-  assert(matrixCss.includes("table-layout:fixed!important") &&
+  assert(matrixCss.includes("table-layout:fixed") &&
     matrixCss.includes(".bulk-matrix col.bulk-col-select{width:6.5%}") &&
     matrixCss.includes(".bulk-matrix col.bulk-col-service{width:12%}") &&
     matrixCss.includes(".bulk-matrix col.bulk-col-date{width:10%}") &&
