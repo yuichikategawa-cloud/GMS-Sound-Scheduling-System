@@ -2,8 +2,6 @@
 .coverage-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2px 0}
 .coverage-heading h2{margin:0;font-size:var(--type-page-title);letter-spacing:-.02em}
 .coverage-heading p{margin:5px 0 0;font-size:var(--type-body-small)}
-.coverage-open-count{display:inline-flex;align-items:center;gap:var(--space-1);flex:none;padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);font-size:var(--type-body-small);font-weight:600;color:var(--text-secondary)}
-.coverage-open-count.pending{background:var(--status-warning-bg);color:var(--status-warning-text)}
 .coverage-case-list{display:grid;gap:13px}
 .coverage-case-card,.coverage-empty-card{border:1px solid var(--border-subtle);border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-card)}
 .coverage-case-card{padding:16px}
