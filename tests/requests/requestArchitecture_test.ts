@@ -63,7 +63,7 @@ Deno.test("Requests workflow orchestration is owned by its feature hook", async 
     "The Requests panel must show the recipient's proposed services and assignments in the exchange card before approval.");
   assert(panel.includes("disabled={!targetIsReviewable}"),
     "Swap approval must be disabled when the source or target assignment is no longer reviewable.");
-  const footer = panel.slice(panel.indexOf('<div className="admin-swap-footer">'), panel.indexOf("Past swap requests"));
+  const footer = panel.slice(panel.indexOf('<div className="admin-swap-footer">'), panel.indexOf("Swap history"));
   assert(footer.includes('className="admin-swap-status"') && footer.includes("onReview(request, false)") && footer.includes(">Decline</button>") && footer.includes('(!groupedOffer || groupedOffer.response_status === "accepted")') && footer.includes("disabled={!targetIsReviewable}"), "Approved compact footer must preserve independent decline and guarded approval.");
   assert(inboxStyles.includes("font-size:var(--type-button);min-height:44px") && inboxStyles.includes(".admin-swap-footer .request-actions .btn.secondary{color:var(--status-danger-text)") && inboxStyles.includes(".admin-swap-status{display:flex;align-items:center;gap:var(--space-2)"), "Approved footer must retain shared typography, spacing, semantic danger and touch target.");
   const responseNoteIndex = panel.indexOf("admin-swap-response-note");
@@ -119,7 +119,7 @@ Deno.test("Requests and Inbox reuse the exchange, history and pagination present
     "The servant and admin exchange sides must share the same stylesheet rule.");
   assert((css.match(/\.grouped-swap-offer\s*\{/g) ?? []).length === 1,
     "Grouped swap offers must have one base card rule, not competing overrides.");
-  assert(offers.includes('<summary>Past offers <span className="grouped-swap-history-count">') &&
+  assert(offers.includes('<summary>Offer history <span className="grouped-swap-history-count">') &&
     offers.includes('className="grouped-swap-history-participants"') && !offers.includes("style={{"),
     "History summary and participant presentation must remain in the feature stylesheet.");
 });
