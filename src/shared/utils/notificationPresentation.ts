@@ -4,5 +4,12 @@ export function formatNotificationBody(body: string, fmtDate: (date: string) => 
     .replace(/^Your assignment for (.+) on (\d{4}-\d{2}-\d{2}) has changed\. Please review your updated schedule\.$/, (_, service, date) => `${service} · ${fmtDate(date)}. Review your schedule.`)
     .replace(/^You have been assigned to (.+) at (\d{4}-\d{2}-\d{2}) \(([^)]+)\)\. Please review and confirm\.$/, (_, service, date, time) => `${service} · ${fmtDate(date)} · ${time}. Review and confirm.`)
     .replace(/^A servant has offered a complete grouped service exchange for (\d{4}-\d{2}-\d{2})\. Open your Inbox to accept the entire offer or decline it\.$/, (_, date) => `${fmtDate(date)}. Accept all services or decline.`)
-    .replace(/^Your published schedule has been updated\. (\d+) service assignment\(s\) are now drafts\. Open GMS to review\.$/, (_, count) => `${count} ${count === "1" ? "assignment is" : "assignments are"} now in draft.`);
+    .replace(/^Your published schedule has been updated\. (\d+) service assignment\(s\) are now drafts\. Open GMS to review\.$/, (_, count) => `${count} ${count === "1" ? "assignment is" : "assignments are"} now in draft.`)
+    .replace(/^Your assignment for (.+) on (\d{4}-\d{2}-\d{2}) has been changed\. Please review the updated schedule\.$/, (_, service, date) => `${service} · ${fmtDate(date)}. Review your schedule.`)
+    .replace(/^The schedule for (.+) at (\d{4}-\d{2}-\d{2}) is now published\. Please review your assignment\.$/, (_, service, date) => `${service} · ${fmtDate(date)}. Review your assignment.`)
+    .replace(/^The schedule for (.+) at (\d{4}-\d{2}-\d{2}) has been moved back to draft and is no longer final\.$/, (_, service, date) => `${service} · ${fmtDate(date)}. Schedule returned to draft.`)
+    .replace(/^Your assignment for (.+) at (\d{4}-\d{2}-\d{2}) has been covered by (.+)\.$/, (_, service, date, name) => `${service} · ${fmtDate(date)}. Covered by ${name}.`)
+    .replace(/^You have been assigned as replacement for (.+) in (.+) at (\d{4}-\d{2}-\d{2})\. Please confirm your assignment\.$/, (_, name, service, date) => `${service} · ${fmtDate(date)}. Replacing ${name}. Please confirm.`)
+    .replace(/^The availability submission deadline is in (\d+) day\(s\)\. Please update your availability if needed\.$/, (_, count) => `Availability deadline in ${count} ${count === "1" ? "day" : "days"}. Update if needed.`)
+    .replace(/^Today is the availability submission deadline\. Please update your availability if needed\.$/, "Availability deadline today. Update if needed.");
 }
