@@ -15,7 +15,9 @@ export function formatNotificationBody(body: string, fmtDate: (date: string) => 
     .replace(/^Your request to remove the administrator-set availability entry for (\d{2} [A-Za-z]{3} \d{4}) was approved\. The availability entry has been removed\.$/, (_, date) => `${date} · Administrator-set availability removed.`)
     .replace(/^Your request to remove the administrator-set availability entry for (\d{2} [A-Za-z]{3} \d{4}) was declined\. The availability entry remains on your schedule\.$/, (_, date) => `${date} · Administrator-set availability remains unchanged.`)
     .replace(/^(\d+) pending assignment\(s\) were automatically confirmed for services tomorrow\.$/, (_, count) => `${count} pending ${count === "1" ? "assignment was" : "assignments were"} auto-confirmed for the following day.`)
-    .replace(/^Your (.+?) assignment for (.+?) at (.+) on (\d{4}-\d{2}-\d{2}) was automatically confirmed at the D-1 checkpoint\.$/, (_, role, service, location, date) => `${service} · ${location} · ${fmtDate(date)} · ${role}. Auto-confirmed one day before service.`);
+    .replace(/^Your (.+?) assignment for (.+?) at (.+) on (\d{4}-\d{2}-\d{2}) was automatically confirmed at the D-1 checkpoint\.$/, (_, role, service, location, date) => `${service} · ${location} · ${fmtDate(date)} · ${role}. Auto-confirmed one day before service.`)
+    .replace(/^(.+) submitted a swap request for (.+) on (\d{4}-\d{2}-\d{2})\.$/, (_, name, service, date) => `${name} · ${service} · ${fmtDate(date)}`)
+    .replace(/^(.+) submitted (Unavailable|Available|Prefer not to serve) for (\d+) dates from (\d{2} [A-Za-z]{3} \d{4}) to (\d{2} [A-Za-z]{3} \d{4})\.$/, (_, name, status, count, start, end) => `${name} · ${status} · ${count} ${count === "1" ? "date" : "dates"} · ${start} – ${end}`);
 }
 
 /** Keep title normalization identical in administrator and servant history. */
