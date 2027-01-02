@@ -116,6 +116,11 @@ export default function ScheduleWorkspace({
     myPublishedSchedules, currentJakartaDate, nextMySchedule, myUpcomingSchedules,
     dailyGroups
   } = workspace;
+  const [returnView, setReturnView] = useState<"calendar" | "overview">("calendar");
+  const openAdminTask = (task: "setup" | "assignments") => {
+    setReturnView(adminScheduleView === "overview" ? "overview" : "calendar");
+    setAdminScheduleView(task);
+  };
   const [selectedWeekKey, setSelectedWeekKey] = useState("");
   const [selectedMonthKey, setSelectedMonthKey] = useState("");
   const [publishedChurch, setPublishedChurch] = useState("");
@@ -191,12 +196,12 @@ export default function ScheduleWorkspace({
                 <button type="button" aria-pressed={adminScheduleView === "overview"} className={adminScheduleView === "overview" ? "selected" : ""} onClick={() => setAdminScheduleView("overview")}><BarChart3 size={16} aria-hidden="true"/> Overview</button>
               </div>
               <div className="schedule-admin-actions">
-                <button type="button" className="btn secondary" onClick={() => setAdminScheduleView("setup")}><ChapelIcon size={20}/> Service setup</button>
-                <button type="button" className="btn primary" onClick={() => setAdminScheduleView("assignments")}><Users size={16} aria-hidden="true"/> Build schedule</button>
+                <button type="button" className="btn secondary" onClick={() => openAdminTask("setup")}><ChapelIcon size={20}/> Service setup</button>
+                <button type="button" className="btn primary" onClick={() => openAdminTask("assignments")}><Users size={16} aria-hidden="true"/> Build schedule</button>
               </div>
             </div>
           ) : (
-            <div className="schedule-admin-back"><button type="button" className="btn secondary" onClick={() => setAdminScheduleView("calendar")}><ChevronLeft size={16} aria-hidden="true"/> Back to schedule</button></div>
+            <div className="schedule-admin-back"><button type="button" className="btn secondary" onClick={() => setAdminScheduleView(returnView)}><ChevronLeft size={16} aria-hidden="true"/> {returnView === "overview" ? "Back to overview" : "Back to schedule"}</button></div>
           )}
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={adminScheduleView} className="schedule-tab-panel-motion" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={GMS_MOTION_TRANSITION}>
