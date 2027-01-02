@@ -687,7 +687,7 @@ export default function MonthlySmartScheduler({
               <b id="monthly-smart-team-heading">Weekly team rotation</b>
               <p>Choose a weekly team pattern for each church. Members serve together when qualified and available.</p>
             </div>
-            <span>{teamPatternWeeks.length} weekly configurations</span>
+            <span>{teamPatternWeeks.length} {teamPatternWeeks.length === 1 ? "church-week" : "church-weeks"}</span>
           </div>
           <div className="monthly-smart-team-week-grid">
             {teamPatternWeeks.map((week) => (
