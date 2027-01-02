@@ -7,6 +7,7 @@ export type ActionDialogState = {
   title: string;
   message: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   danger?: boolean;
   inputLabel?: string;
   requiredText?: string;
@@ -95,7 +96,7 @@ export default function ActionDialog({
         )}
         <div className="modal-actions">
           <button type="button" className="btn secondary" onClick={() => onClose(false)}>
-            Cancel
+            {dialog.cancelLabel ?? "Cancel"}
           </button>
           <button
             type="button"

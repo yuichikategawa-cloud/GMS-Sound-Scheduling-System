@@ -1,3 +1,4 @@
+import ActionDialog from "../../../shared/components/ActionDialog";
 import ChapelIcon from "../../../shared/components/ChapelIcon";
 import { lazy, Suspense, useState } from "react";
 import { AnimatePresence } from "motion/react";
@@ -116,6 +117,7 @@ export default function ScheduleWorkspace({
     myPublishedSchedules, currentJakartaDate, nextMySchedule, myUpcomingSchedules,
     dailyGroups
   } = workspace;
+  const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const [monthlyDirty, setMonthlyDirty] = useState(false);
   const [manualDirty, setManualDirty] = useState(false);
   const [returnView, setReturnView] = useState<"calendar" | "overview">("calendar");
@@ -189,6 +191,7 @@ export default function ScheduleWorkspace({
   return (
     <Suspense fallback={<div className="workspace-loading"><span className="spinner" aria-hidden="true"/>Loading schedule tools…</div>}>
     <>
+      {isAdmin && discardDialogOpen && <ActionDialog dialog={{title:"Leave without saving?",message:"Your unsaved scheduling changes will be discarded.",confirmLabel:"Discard changes",cancelLabel:"Keep editing",danger:true}} inputValue="" onInputChange={()=>{}} onClose={accepted=>{setDiscardDialogOpen(false);if(accepted)setAdminScheduleView(returnView);}}/>}
       {!isAdmin && <MyScheduleSummary publishedSchedules={myPublishedSchedules} currentJakartaDate={currentJakartaDate} upcoming={nextMySchedule} servantId={myServant?.id ?? ""}/>}
       {!isAdmin && <MyUpcomingAssignments items={myUpcomingSchedules} servantId={myServant?.id ?? ""} onRequest={onSubmitServingRequest}/>}
       {isAdmin ? (
@@ -205,7 +208,7 @@ export default function ScheduleWorkspace({
               </div>
             </div>
           ) : (
-            <div className="schedule-admin-back"><button type="button" className="btn secondary" onClick={() => { if (adminScheduleView === "assignments" && (monthlyDirty || manualDirty) && !window.confirm("Leave without saving? Your unsaved assignments will be discarded.")) return; setAdminScheduleView(returnView); }}><ChevronLeft size={16} aria-hidden="true"/> {returnView === "overview" ? "Back to overview" : "Back to schedule"}</button></div>
+            <div className="schedule-admin-back"><button type="button" className="btn secondary" onClick={() => { if (adminScheduleView === "assignments" && (monthlyDirty || manualDirty)) { setDiscardDialogOpen(true); return; } setAdminScheduleView(returnView); }}><ChevronLeft size={16} aria-hidden="true"/> {returnView === "overview" ? "Back to overview" : "Back to schedule"}</button></div>
           )}
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={adminScheduleView} className="schedule-tab-panel-motion" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={GMS_MOTION_TRANSITION}>
