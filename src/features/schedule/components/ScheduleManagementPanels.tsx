@@ -60,7 +60,7 @@ export function AssignmentOverview({schedules,requests,servants,availability,pre
  </section>;
 }
 
-export function BulkAssignmentCenter({schedules,servants,availability,preferences,requests,disabled,onApply,onEditSchedule,onPublishSchedule,onDeleteSchedule,onSwapAssignments}:{schedules:ScheduleView[];servants:Servant[];availability:any[];preferences:any[];requests:any[];disabled:boolean;onApply:(rows:any[])=>Promise<boolean>;onEditSchedule:(schedule:ScheduleView)=>void;onPublishSchedule:(schedule:ScheduleView)=>void;onDeleteSchedule:(schedule:ScheduleView)=>void;onSwapAssignments:(firstAssignmentId:string,secondAssignmentId:string)=>Promise<boolean>}){
+export function BulkAssignmentCenter({schedules,servants,availability,preferences,requests,disabled,onApply,onDirtyChange,onEditSchedule,onPublishSchedule,onDeleteSchedule,onSwapAssignments}:{schedules:ScheduleView[];servants:Servant[];availability:any[];preferences:any[];requests:any[];disabled:boolean;onDirtyChange?:(dirty:boolean)=>void;onApply:(rows:any[])=>Promise<boolean>;onEditSchedule:(schedule:ScheduleView)=>void;onPublishSchedule:(schedule:ScheduleView)=>void;onDeleteSchedule:(schedule:ScheduleView)=>void;onSwapAssignments:(firstAssignmentId:string,secondAssignmentId:string)=>Promise<boolean>}){
  const upcoming=schedules.filter(s=>s.service_date>=today()).sort((a,b)=>a.service_date.localeCompare(b.service_date)||a.start_time.localeCompare(b.start_time));
  const [visibleLimit,setVisibleLimit]=useState(60);
  const [servantSearch,setServantSearch]=useState("");
@@ -97,6 +97,8 @@ export function BulkAssignmentCenter({schedules,servants,availability,preference
   return {current:countAssignedUniqueServingDaysForMonth(assignedDates,target.service_date),projected:countUniqueServingDaysForMonth(projectedDates,target.service_date)};
  };
  const hasPendingRowChanges=(schedule:ScheduleView)=>ROLES.some(role=>(draft[schedule.id]?.[role]??"")!==(schedule.assignments.find(a=>a.role===role)?.servant_id??""));
+ const hasUnsavedChanges=upcoming.some(schedule=>draft[schedule.id]!==undefined&&hasPendingRowChanges(schedule));
+ useEffect(()=>{onDirtyChange?.(hasUnsavedChanges);},[hasUnsavedChanges,onDirtyChange]);
  const getSameDaySwapTarget=(schedule:ScheduleView,role:string,servantId:string)=>{
   const sourceAssignment=schedule.assignments.find(assignment=>assignment.role===role&&!!assignment.id&&!!assignment.servant_id);
   if(!sourceAssignment?.id)return null;

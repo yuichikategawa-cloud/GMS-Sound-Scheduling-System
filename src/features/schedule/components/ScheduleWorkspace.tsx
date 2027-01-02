@@ -116,8 +116,12 @@ export default function ScheduleWorkspace({
     myPublishedSchedules, currentJakartaDate, nextMySchedule, myUpcomingSchedules,
     dailyGroups
   } = workspace;
+  const [monthlyDirty, setMonthlyDirty] = useState(false);
+  const [manualDirty, setManualDirty] = useState(false);
   const [returnView, setReturnView] = useState<"calendar" | "overview">("calendar");
   const openAdminTask = (task: "setup" | "assignments") => {
+    setMonthlyDirty(false);
+    setManualDirty(false);
     setReturnView(adminScheduleView === "overview" ? "overview" : "calendar");
     setAdminScheduleView(task);
   };
@@ -201,7 +205,7 @@ export default function ScheduleWorkspace({
               </div>
             </div>
           ) : (
-            <div className="schedule-admin-back"><button type="button" className="btn secondary" onClick={() => setAdminScheduleView(returnView)}><ChevronLeft size={16} aria-hidden="true"/> {returnView === "overview" ? "Back to overview" : "Back to schedule"}</button></div>
+            <div className="schedule-admin-back"><button type="button" className="btn secondary" onClick={() => { if (adminScheduleView === "assignments" && (monthlyDirty || manualDirty) && !window.confirm("Leave without saving? Your unsaved assignments will be discarded.")) return; setAdminScheduleView(returnView); }}><ChevronLeft size={16} aria-hidden="true"/> {returnView === "overview" ? "Back to overview" : "Back to schedule"}</button></div>
           )}
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={adminScheduleView} className="schedule-tab-panel-motion" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={GMS_MOTION_TRANSITION}>
@@ -212,7 +216,7 @@ export default function ScheduleWorkspace({
             <div className="toolbar assignment-workspace-heading">
               <div><h2>Build schedule</h2></div>
             </div>
-            <MonthlySmartScheduler locations={locations} templates={templates} schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} inputErrors={scheduleGenerationErrors} aiWorkerUrl={aiWorkerUrl} aiAccessToken={aiAccessToken} onApplyPlan={onApplyMonthlyPlan}/>
+            <MonthlySmartScheduler locations={locations} templates={templates} schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} inputErrors={scheduleGenerationErrors} aiWorkerUrl={aiWorkerUrl} aiAccessToken={aiAccessToken} onApplyPlan={onApplyMonthlyPlan} onDirtyChange={setMonthlyDirty}/>
             <details className="assignment-tools-section assignment-tools-manual">
               <summary className="assignment-tools-summary" aria-label="Expand or collapse manual assignment tools">
                 <div>
@@ -222,7 +226,7 @@ export default function ScheduleWorkspace({
                 <ChevronDown size={20} aria-hidden="true"/>
               </summary>
               <div className="assignment-tools-content">
-                <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} disabled={loading} onApply={onApplyBulkAssignments} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule} onSwapAssignments={onSwapAssignments}/>
+                <BulkAssignmentCenter schedules={schedules} servants={servants} availability={availability} preferences={preferences} requests={requests} disabled={loading} onApply={onApplyBulkAssignments} onDirtyChange={setManualDirty} onEditSchedule={onEditSchedule} onPublishSchedule={onPublishSchedule} onDeleteSchedule={onDeleteSchedule} onSwapAssignments={onSwapAssignments}/>
 
               </div>
             </details>

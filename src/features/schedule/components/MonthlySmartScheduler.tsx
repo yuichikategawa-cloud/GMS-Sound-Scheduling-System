@@ -52,6 +52,7 @@ type MonthlySmartSchedulerProps = {
   preferences: ServingPreferenceRecord[];
   requests: ServingRequestRecord[];
   inputErrors: string[];
+  onDirtyChange?: (dirty: boolean) => void;
   onApplyPlan: (input: MonthlyPlanApplyInput) => Promise<boolean>;
   aiWorkerUrl?: string;
   aiAccessToken?: string;
@@ -137,6 +138,7 @@ export default function MonthlySmartScheduler({
   requests,
   inputErrors,
   onApplyPlan,
+  onDirtyChange,
   aiWorkerUrl,
   aiAccessToken,
 }: MonthlySmartSchedulerProps) {
@@ -154,6 +156,7 @@ export default function MonthlySmartScheduler({
   const [error, setError] = useState("");
   const [acknowledgedPreferNot, setAcknowledgedPreferNot] = useState(false);
   const [applying, setApplying] = useState(false);
+  useEffect(() => { onDirtyChange?.(Boolean(preview || specialServices.length || Object.keys(teamPatternOverrides).length || applying)); }, [preview, specialServices, teamPatternOverrides, applying, onDirtyChange]);
   const [aiExplanation, setAiExplanation] = useState("");
   const [aiError, setAiError] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
