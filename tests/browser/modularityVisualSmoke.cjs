@@ -2,7 +2,9 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
+const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
+const browserEngine = process.env.VISUAL_BROWSER_ENGINE || "chromium";
+if (!["chromium", "webkit"].includes(browserEngine)) throw new Error("Unsupported visual browser engine: " + browserEngine);
 const root = process.cwd();
 const artifactDir = process.env.VISUAL_ARTIFACT_DIR || path.join(root, ".artifacts", "modularity-visual");
 fs.mkdirSync(artifactDir, { recursive: true });
@@ -23,7 +25,7 @@ const cssPaths = [
   "src/styles/shared-components.css", "src/styles/dark-theme.css",
   "src/App.css", "src/app/components", "src/shared/components",
   "src/features/schedule/components", "src/features/availability/components",
-  "src/features/servants/components", "src/features/requests/components",
+  "src/features/servants/components", "src/features/requests/components", "src/features/notifications/components",
 ].flatMap((entry) => {
   const fullPath = path.join(root, entry);
   if (entry.endsWith(".css")) return fs.existsSync(fullPath) ? [fullPath] : [];
@@ -60,13 +62,14 @@ const markup = [
   '<section class="servant-kpi-grid"><article class="servant-kpi"><span>Total servants</span><b>42</b></article><article class="servant-kpi"><span>Linked accounts</span><b>36</b></article><article class="servant-kpi"><span>Active this month</span><b>28</b></article><article class="servant-kpi"><span>Needs attention</span><b>2</b></article></section>',
   '<section class="servant-directory-block"><div class="servant-directory-heading"><div><h3>Servant directory</h3><p class="subtle">Search servants and review their qualifications.</p></div><b>42 servants</b></div><div class="servant-filters"><input placeholder="Search name"><select><option>All locations</option></select><select><option>All roles</option></select><select><option>All accounts</option></select></div>',
   '<div class="servant-record-list"><article class="servant-record"><div class="servant-record-heading"><button class="servant-record-summary"><span class="servant-avatar">VQ</span><span class="servant-record-name"><b>Visual QA Servant</b><small>Linked account · GMS Alam Sutera</small></span></button><button class="btn secondary servant-link-trigger">Linked</button></div><div class="servant-record-detail"><div><h4>Personal information</h4><p>Email: qa@example.test</p></div><div><h4>CG information</h4><p>Young Adult</p></div><div><h4>Leadership &amp; account</h4><p>Visual QA Admin</p></div><details class="servant-monthly-serving-limit"><summary class="servant-monthly-serving-limit-summary">Monthly workload</summary><div class="servant-monthly-serving-limit-content"><p>Monthly serving-day soft limit.</p></div></details><details class="servant-role-qualification"><summary class="servant-role-qualification-heading">Church-specific sound role qualifications</summary><div class="servant-role-qualification-content">FOH · Monitor · Assistant</div></details><details class="servant-role-service-eligibility" open><summary class="servant-role-service-eligibility-heading"><div><span class="servant-role-qualification-eyebrow">SMART SCHEDULING</span><h4>Service-specific role eligibility</h4><p>Limit a role to exact services at each church.</p></div><span class="servant-role-service-eligibility-count">Rules not verified</span></summary><div class="servant-role-service-eligibility-content"><p class="servant-service-eligibility-load-error">Existing service rules could not be verified.</p></div></details></div></article></div></section></div></section>',
-  '<section class="visual-screen" data-screen="requests" aria-label="Requests and Inbox visual fixture"><div class="requests-panel"><div class="requests-center-heading"><h2>Requests &amp; Inbox</h2><p class="subtle">Review serving requests and notifications.</p></div><div class="requests-center-tabs"><button class="selected">Requests</button><button>Inbox</button><button>History</button></div>',
+  '<section class="visual-screen" data-screen="requests" aria-label="Requests and Inbox visual fixture"><div class="requests-panel"><div class="requests-center-tabs"><button class="selected" aria-pressed="true"><span class="requests-tab-metric">♧ <span>0</span></span><b>Coverage</b></button><button aria-pressed="false"><span class="requests-tab-metric">⇄ <span>1</span></span><b>Swaps</b></button><button aria-label="Notifications" aria-pressed="false"><span class="requests-tab-metric">♧ <span>12</span></span><b>Alerts</b></button></div>',
   '<section class="requests-content-card"><div class="list-heading"><h3>Servant requests</h3><span>2 pending</span></div><article class="request-row"><div class="request-main"><b>Sunday Service 2 · Swap request</b><small>Visual QA Servant · 29 November 2026</small></div><div class="request-actions"><button class="btn secondary tiny">Decline</button><button class="btn primary tiny">Accept</button></div></article></section>',
-  '<section class="requests-content-card servant-requests-section"><div class="list-heading requests-content-heading"><h3>Swap requests</h3><span>2 pending</span></div><div class="people-list"><article class="request-row"><div class="request-main"><b>Mike Satoshi · Swap request</b><div class="admin-swap-exchange"><div class="admin-swap-side"><span class="admin-swap-side-label">Requester gives · Mike Satoshi</span><div class="admin-swap-service"><strong>Breakfast With God</strong><small>5 January 2027 · GMS Alam Sutera · FOH</small></div></div><div class="admin-swap-direction" aria-hidden="true">⇄</div><div class="admin-swap-side"><span class="admin-swap-side-label">Recipient gives · Michael Jamestong</span><div class="admin-swap-service"><strong>Breakfast With God</strong><small>5 January 2027 · GMS Karawaci · FOH</small></div></div></div></div><div class="admin-swap-footer"><span class="status-chip pending">pending</span><span class="admin-swap-response-note" role="status">Awaiting recipient acceptance</span><div class="request-actions"><button class="btn tiny secondary">Decline request</button></div></div></article><article class="request-row"><div class="request-main"><b>Alex Wong · Swap request</b><div class="admin-swap-exchange"><div class="admin-swap-side"><span class="admin-swap-side-label">Requester gives · Alex Wong</span><div class="admin-swap-service"><strong>Sunday Service</strong><small>12 January 2027 · GMS Alam Sutera · FOH</small></div></div><div class="admin-swap-direction" aria-hidden="true">⇄</div><div class="admin-swap-side"><span class="admin-swap-side-label">Recipient gives · Servant</span><div class="admin-swap-service"><strong>Sunday Service</strong><small>12 January 2027 · GMS Karawaci · FOH</small></div></div></div></div><div class="admin-swap-footer"><span class="status-chip pending">pending</span><span class="admin-swap-response-note admin-swap-response-declined" role="status">Recipient declined this offer</span><div class="request-actions"><button class="btn tiny secondary">Decline request</button></div></div></article></div></section>',
-  '<section class="requests-content-card notification-history-section"><div class="list-heading requests-content-heading"><h2>Notification history</h2></div><nav class="notification-kind-filters" aria-label="Filter notification history"><button class="selected" aria-pressed="true">All <span>24</span></button><button aria-pressed="false">Replacement <span>8</span></button><button aria-pressed="false">Swap <span>16</span></button></nav><nav class="pagination-controls notification-pagination notification-pagination-top" aria-label="Notification history pages"><span class="pagination-summary">Showing 1–10 of 24 notifications</span><div class="pagination-actions"><button type="button" class="btn secondary tiny" disabled>First</button><button type="button" class="btn secondary tiny" disabled>Previous</button><label class="pagination-jump"><span>Page</span><input type="number" value="1" min="1" max="3" aria-label="Jump to page, 1 to 3"><span>of 3</span></label><button type="button" class="btn secondary tiny">Next</button><button type="button" class="btn secondary tiny">Last</button></div></nav></section>',
-  '<section class="servant-inbox"><div class="inbox-intro"><div><h2>Inbox</h2><p class="subtle">Updates about your serving schedule.</p></div><span class="inbox-unread-count">2 unread</span></div><section class="requests-content-card grouped-swap-offers"><div class="list-heading"><h3>Grouped swap offers</h3><span>1 awaiting response</span></div><article class="grouped-swap-offer"><div class="grouped-swap-offer-heading"><b>Swap offer · 2 services</b><span class="status-chip pending">pending</span></div><div class="grouped-swap-exchange"><div class="grouped-swap-side"><b>You receive</b><div class="grouped-swap-service"><strong>Sunday Service</strong><small>5 January 2027 · GMS Alam Sutera</small></div></div><div class="grouped-swap-direction" aria-hidden="true">⇄</div><div class="grouped-swap-side"><b>You give</b><small>GMS Karawaci · 12 January 2027</small><div class="grouped-swap-service"><strong>Breakfast With God</strong><small>12 January 2027 · GMS Karawaci · FOH</small></div></div></div><p class="grouped-swap-exchange-hint">Accept the complete exchange or decline it. Administrator approval is required.</p><div class="grouped-swap-actions"><button class="btn primary">Accept offer</button><button class="btn danger grouped-swap-decline">Decline offer</button></div></article><details class="grouped-swap-history"><summary>Past offers <span class="grouped-swap-history-count">1</span></summary><div class="grouped-swap-history-list"><article class="grouped-swap-history-item"><div><b>Completed · 2 services</b></div><div class="grouped-swap-history-participants"><span>QA Requester</span><span class="grouped-swap-history-exchange" aria-hidden="true">⇄</span><span>QA Recipient</span></div><small class="swap-history-completed">Swap completed · Approved by administrator</small></article></div></details></section><div class="list-heading"><h3>Notification history</h3><span>24 recent</span></div><nav class="servant-inbox-filters" aria-label="Filter Inbox history"><button class="selected" aria-pressed="true">All <span>24</span></button><button aria-pressed="false">Replacement <span>8</span></button><button aria-pressed="false">Swap <span>16</span></button></nav>',
-  '<article class="inbox-item"><div class="inbox-item-icon">↔</div><div class="inbox-item-body"><div class="inbox-item-title"><b>Grouped swap offer</b><span class="inbox-status pending">Pending</span></div><p>Review the complete swap bundle for Sunday, 29 November.</p><small>Just now</small></div></article>',
-  '<article class="inbox-item"><div class="inbox-item-icon">✓</div><div class="inbox-item-body"><div class="inbox-item-title"><b>Schedule published</b><span class="inbox-status approved">Published</span></div><p>Your serving assignment is confirmed for the next weekend.</p><small>Yesterday</small></div></article></section></div></section>',
+  '<section class="requests-content-card servant-requests-section"><div class="list-heading requests-content-heading"><h3>Swap requests</h3></div><div class="people-list"><article class="request-row"><div class="request-main"><b>Mike Satoshi · Swap request</b><div class="admin-swap-exchange"><div class="admin-swap-side"><span class="admin-swap-side-label">Requester gives · Mike Satoshi</span><div class="admin-swap-service"><strong>Breakfast With God</strong><small>5 January 2027 · GMS Alam Sutera · FOH</small></div></div><div class="admin-swap-direction" aria-hidden="true">⇄</div><div class="admin-swap-side"><span class="admin-swap-side-label">Recipient gives · Michael Jamestong</span><div class="admin-swap-service"><strong>Breakfast With God</strong><small>5 January 2027 · GMS Karawaci · FOH</small></div></div></div></div><div class="admin-swap-footer"><div class="admin-swap-status"><span class="admin-swap-response-note" role="status"><svg class="inbox-status-icon" width="16" height="16" aria-hidden="true"></svg>Awaiting recipient</span></div><div class="request-actions"><button class="btn tiny secondary">Decline request</button></div></div></article><article class="request-row"><div class="request-main"><b>Alex Wong · Swap request</b><div class="admin-swap-exchange"><div class="admin-swap-side"><span class="admin-swap-side-label">Requester gives · Alex Wong</span><div class="admin-swap-service"><strong>Sunday Service</strong><small>12 January 2027 · GMS Alam Sutera · FOH</small></div></div><div class="admin-swap-direction" aria-hidden="true">⇄</div><div class="admin-swap-side"><span class="admin-swap-side-label">Recipient gives · Servant</span><div class="admin-swap-service"><strong>Sunday Service</strong><small>12 January 2027 · GMS Karawaci · FOH</small></div></div></div></div><div class="admin-swap-footer"><div class="admin-swap-status"><span class="admin-swap-response-note admin-swap-response-declined" role="status"><svg class="inbox-status-icon" width="16" height="16" aria-hidden="true"></svg>Recipient declined</span></div><div class="request-actions"><button class="btn tiny secondary">Decline request</button></div></div></article></div></section>',
+  '<section class="push-settings-card"><div class="push-settings-icon">♧</div><div class="push-settings-copy"><b>Device notifications</b><p>Receive alerts on your device.</p><small>Device notifications are not available yet.</small></div><details class="notification-preferences" open><summary>Preferences</summary><div class="notification-preference-grid"><label><input type="checkbox" checked>New assignments</label><label><input type="checkbox" checked>Schedule changes</label><label><input type="checkbox" checked>Confirmation reminders</label><label><input type="checkbox" checked>Availability reminders</label><label><input type="checkbox" checked>Swap and replacement updates</label></div></details><button class="btn secondary tiny" disabled>Enable notifications</button></section>',
+  '<section class="requests-content-card notification-history-section"><div class="list-heading requests-content-heading"><h2>Notifications</h2></div><details class="inbox-filter-disclosure" open><summary>Filter <span>All categories</span></summary><nav class="notification-kind-filters" aria-label="Filter notification history"><button class="selected" aria-pressed="true">All <span>24</span></button><button aria-pressed="false">Replacement <span>8</span></button><button aria-pressed="false">Swap <span>16</span></button></nav></details><nav class="pagination-controls notification-pagination notification-pagination-top" aria-label="Notification history pages"><span class="pagination-summary">1–10 of 24</span><div class="pagination-actions"><button type="button" class="btn secondary tiny" disabled aria-label="First page">«</button><button type="button" class="btn secondary tiny" disabled aria-label="Previous page">‹</button><label class="pagination-jump"><span>Page</span><input type="number" value="1" min="1" max="3" aria-label="Jump to page, 1 to 3"><span>of 3</span></label><button type="button" class="btn secondary tiny" aria-label="Next page">›</button><button type="button" class="btn secondary tiny" aria-label="Last page">»</button></div></nav></section>',
+  '<section class="servant-inbox"><div class="inbox-intro"><span class="inbox-unread-count">2 unread</span></div><section class="requests-content-card grouped-swap-offers"><div class="list-heading"><h3>Swap offers</h3><span>1 awaiting response</span></div><article class="grouped-swap-offer"><div class="grouped-swap-offer-heading"><b>Swap offer · 2 services</b><span class="status-chip pending">pending</span></div><div class="grouped-swap-exchange"><div class="grouped-swap-side"><b>You receive</b><div class="grouped-swap-service"><strong>Sunday Service</strong><small>5 January 2027 · GMS Alam Sutera</small></div></div><div class="grouped-swap-direction" aria-hidden="true">⇄</div><div class="grouped-swap-side"><b>You give</b><small>GMS Karawaci · 12 January 2027</small><div class="grouped-swap-service"><strong>Breakfast With God</strong><small>12 January 2027 · GMS Karawaci · FOH</small></div></div></div><p class="grouped-swap-exchange-hint">Accept all services or decline. Swaps require administrator approval.</p><div class="grouped-swap-actions"><button class="btn primary">Accept offer</button><button class="btn danger grouped-swap-decline">Decline offer</button></div></article><details class="grouped-swap-history" open><summary>Offer history <span class="grouped-swap-history-count">1</span></summary><div class="grouped-swap-history-list"><article class="grouped-swap-history-item"><div class="swap-history-heading"><b class="inbox-status rejected">Declined</b><span class="swap-history-count">2 services</span></div><small>By administrator</small><div class="grouped-swap-history-participants"><span>Michael Jamestong</span><span class="grouped-swap-history-exchange" aria-hidden="true">⇄</span><span>Mike Satoshi</span></div></article></div></details></section><div class="list-heading"><h3>Notifications</h3><span>24 recent</span></div><details class="inbox-filter-disclosure" open><summary>Filter <span>All categories</span></summary><nav class="servant-inbox-filters" aria-label="Filter Inbox history"><button class="selected" aria-pressed="true">All <span>24</span></button><button aria-pressed="false">Replacement <span>8</span></button><button aria-pressed="false">Swap <span>16</span></button></nav></details>',
+  '<article class="inbox-item"><div class="inbox-item-icon">↔</div><div class="inbox-item-body"><div class="inbox-item-title"><b>Grouped swap offer</b><span class="inbox-status pending" aria-label="Awaiting administrator approval">Pending approval</span></div><p>Review the complete swap bundle for Sunday, 29 November.</p><small>Just now</small></div></article>',
+  '<article class="inbox-item unread"><div class="inbox-item-icon">✓</div><div class="inbox-item-body"><div class="inbox-item-title"><b>Schedule published</b><span class="inbox-read-state unread">New</span></div><p>5 serving assignments.</p><small>Yesterday</small></div></article></section></div></section>',
   '</main></div>',
   '<nav class="mobile-bottom-nav" aria-label="Mobile navigation"><button class="mobile-nav-item active"><span>Schedule</span></button><button class="mobile-nav-item"><span>Availability</span></button><button class="mobile-nav-item"><span>Requests</span></button><button class="mobile-nav-item"><span>More</span></button></nav></div>'
 ].join("\n");
@@ -84,7 +87,7 @@ const viewports = [
 ];
 const themes = ["light", "dark"];
 async function main() {
-const browser = await chromium.launch({ headless: true });
+const browser = await (browserEngine === "webkit" ? webkit : chromium).launch({ headless: true });
 let checks = 0;
 const failures = [];
 
@@ -96,6 +99,137 @@ try {
     for (const theme of themes) {
       const html = '<!doctype html><html lang="en" data-theme="' + theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GMS modularity visual QA fixture</title><style>' + styles + '\n.visual-screen{display:none}.visual-screen[data-active="true"]{display:block}body{margin:0;font-family:Inter,system-ui,sans-serif}</style></head><body>' + markup + '</body></html>';
       await page.setContent(html, { waitUntil: "domcontentloaded" });
+      // Exercise the approved timeline DOM separately, including larger text.
+      await page.locator("body").evaluate(body => {
+        const fixture = document.createElement("section");
+        fixture.id = "timeline-qa";
+        fixture.style.cssText = "position:fixed;inset:0;overflow:auto;padding:12px;background:var(--surface);z-index:9999";
+        fixture.innerHTML = '<div class="monthly-church-date"><h4><span class="calendar-date-tile"><span>JAN</span><strong>10</strong></span><span class="calendar-date-copy"><strong>Sunday, 10 January</strong><span>2 services</span></span></h4><div class="daily-service-cards">' +
+          ["regular","aog"].map((category,i) => '<article class="daily-service-card category-'+category+'"><div class="calendar-timeline-time"><span>09:00</span><span>11:00</span></div><div class="calendar-timeline-marker" aria-hidden="true"></div><div class="calendar-timeline-content"><div class="daily-service-card-heading"><div><b>Sunday service with a long descriptive name</b><em class="service-category-label">'+category+'</em></div><small class="service-ready">2/2 required roles</small></div><div class="daily-service-role-grid roles-2"><div class="daily-service-role"><span class="serving-role-label">FOH</span><b>Long Servant Name For Responsive Verification</b></div><div class="daily-service-role missing"><span class="serving-role-label">Monitor</span><b>Unassigned</b></div></div></div></article>').join("") + '</div></div>';
+        body.append(fixture);
+      });
+      for (const large of [false,true]) {
+        await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
+        const result = await page.locator("#timeline-qa").evaluate(node=>{
+          const card=node.querySelector(".daily-service-card");
+          const tile=node.querySelector(".calendar-date-tile strong");
+          const time=card.querySelector(".calendar-timeline-time");
+          const content=card.querySelector(".calendar-timeline-content");
+          return {overflow:node.scrollWidth>node.clientWidth+1,cardOverflow:card.scrollWidth>card.clientWidth+1,background:getComputedStyle(card).backgroundColor,tile:getComputedStyle(tile).fontSize,ordered:matchMedia('(max-width:600px)').matches ? time.getBoundingClientRect().bottom<=content.getBoundingClientRect().top && Math.abs(time.getBoundingClientRect().left-content.getBoundingClientRect().left)<=1 : time.getBoundingClientRect().right<=content.getBoundingClientRect().left};
+        });
+        const prefix="timeline "+theme+" "+viewport.name+" large="+large;
+        if(result.overflow||result.cardOverflow) failures.push(prefix+": horizontal overflow");
+        if(result.background!=="rgba(0, 0, 0, 0)") failures.push(prefix+": service row must be flat");
+        if(result.tile!==(large?"36px":"32px")) failures.push(prefix+": date tile must use shared metric token");
+        if(!result.ordered) failures.push(prefix+": time must precede service content");
+        checks++;
+      }
+      await page.locator("html").evaluate(node=>delete node.dataset.largeText);
+      await page.locator("#timeline-qa").evaluate(node=>node.remove());
+      // Published servant calendar: verify actual CSS geometry, not source strings.
+      await page.locator("body").evaluate(body => {
+        const fixture = document.createElement("section");
+        fixture.id = "published-qa";
+        fixture.style.cssText = "position:fixed;inset:0;overflow:auto;padding:12px;background:var(--surface);z-index:9999";
+        const role = name => '<div class="daily-service-role"><span class="serving-role-label">'+name+'</span><b>Long Servant Name</b></div>';
+        fixture.innerHTML = '<section class="published-calendar"><div class="published-filter"><div class="published-filter-fields"><label class="search-field">Servant name<input></label><label>Church<select><option>All locations</option></select></label><label>Service<select><option>All services</option></select></label><label>From<span class="published-date-control" data-empty="true"><span class="published-date-placeholder" aria-hidden="true">Any date</span><input type="date"></span></label><label>To<span class="published-date-control" data-empty="true"><span class="published-date-placeholder" aria-hidden="true">Any date</span><input type="date"></span></label></div></div><section class="monthly-church-content published-timeline has-assistant"><div class="daily-service-cards">'+[true,false].map(assistant=>'<article class="daily-service-card category-regular"><div class="calendar-timeline-time"><span>09:00</span><span>11:00</span></div><div class="calendar-timeline-marker"></div><div class="calendar-timeline-content"><div class="daily-service-card-heading"><div><b>Sunday Service</b></div></div><div class="daily-service-role-grid roles-3">'+role("FOH")+role("Monitor")+(assistant?role("Assistant"):"")+'</div></div></article>').join("")+'</div></section></section>';
+        body.append(fixture);
+      });
+      const dateField = page.locator("#published-qa .published-date-control").first();
+      const dateInput = dateField.locator("input");
+      const datePlaceholder = dateField.locator(".published-date-placeholder");
+      if (!(await datePlaceholder.isVisible()) || await dateInput.inputValue() !== "") failures.push("published empty date must display Any date without setting a value");
+      await dateInput.focus();
+      if (await datePlaceholder.isVisible()) failures.push("published date placeholder must hide on focus");
+      await dateInput.fill("2027-01-15");
+      await dateField.evaluate(node=>node.dataset.empty="false");
+      await dateInput.blur();
+      if (await datePlaceholder.isVisible() || await dateInput.inputValue() !== "2027-01-15") failures.push("published selected date must remain visible");
+      await dateInput.fill("");
+      await dateField.evaluate(node=>node.dataset.empty="true");
+      await dateInput.blur();
+      checks++;
+      for (const large of [false,true]) {
+        await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
+        const result = await page.locator("#published-qa").evaluate(node=>{
+          const timeline=node.querySelector(".published-timeline");
+          const grids=[...node.querySelectorAll(".daily-service-role-grid")];
+          const columns=grid=>getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+          const desktop=timeline.clientWidth>=680&&!document.documentElement.dataset.largeText.includes("true");
+          const aligned=[0,1].every(i=>Math.abs(grids[0].children[i].getBoundingClientRect().left-grids[1].children[i].getBoundingClientRect().left)<1);
+          const heights=[...node.querySelectorAll("input,select")].map(el=>el.getBoundingClientRect().height);
+          const three=columns(grids[0]);
+          timeline.classList.remove("has-assistant");
+          grids.forEach(grid=>grid.classList.replace("roles-3","roles-2"));
+          grids[0].lastElementChild.remove();
+          const two=columns(grids[0]);
+          timeline.classList.add("has-assistant");
+          grids.forEach(grid=>grid.classList.replace("roles-2","roles-3"));
+          const assistant=document.createElement("div");assistant.className="daily-service-role";assistant.innerHTML="<span>Assistant</span><b>Long Servant Name</b>";grids[0].append(assistant);
+          return {desktop,aligned,three,two,minHeight:Math.min(...heights),overflow:node.scrollWidth>node.clientWidth+1};
+        });
+        const prefix="published timeline "+theme+" "+viewport.name+" large="+large;
+        if(result.overflow||!result.aligned||result.minHeight<44||result.three!==(result.desktop?3:1)||result.two!==(result.desktop?2:1)) failures.push(prefix+": "+JSON.stringify(result));
+        checks++;
+      }
+      await page.locator("html").evaluate(node=>delete node.dataset.largeText);
+      if(viewport.name==="390x844"||viewport.name==="1440x900") await page.locator("#published-qa").screenshot({path:path.join(artifactDir,"published-"+theme+"-"+viewport.name+".png"),animations:"disabled"});
+      // Admin coverage and optional draft roles use the same adaptive geometry.
+      await page.locator("#published-qa").evaluate(node=>{
+        const timeline=node.querySelector(".published-timeline");
+        timeline.querySelectorAll(".daily-service-card-heading").forEach((heading,index)=>{
+          const coverage=document.createElement("span");coverage.className="calendar-row-coverage "+(index===0?"is-incomplete":"is-complete");coverage.innerHTML=index===0?'<svg width="16" height="16"></svg><span>1 role unassigned</span>':'<svg width="16" height="16"></svg>';heading.append(coverage);
+        });
+        const header=timeline.querySelector(".monthly-church-date > h4");if(header){const summary=document.createElement("span");summary.className="calendar-coverage-summary is-incomplete";summary.innerHTML='<svg width="16" height="16"></svg><span>1 service incomplete</span>';header.append(summary);}
+        const toolbar=document.createElement("div");toolbar.className="published-toolbar";toolbar.innerHTML='<h2>Published schedules</h2><div class="published-toolbar-actions"><div class="calendar-switch published-view-switch"><button class="selected">Weekly</button><button>Monthly</button></div><button class="btn secondary published-icon-action" aria-label="Filter">F</button><button class="btn secondary published-icon-action" aria-label="Export">E</button><button class="btn secondary">History CSV</button></div>';node.prepend(toolbar);
+        const grids=timeline.querySelectorAll(".daily-service-role-grid");
+        grids[0].children[1].classList.add("missing");grids[0].children[1].querySelector("b").textContent="Unassigned";
+        grids[0].children[2].classList.add("optional");grids[0].children[2].querySelector("span").textContent="Assistant · optional";grids[0].children[2].querySelector("b").textContent="Not assigned";
+      });
+      for(const large of [false,true]){
+        await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
+        const admin=await page.locator("#published-qa").evaluate(node=>{
+          const timeline=node.querySelector(".published-timeline");
+          const grids=[...timeline.querySelectorAll(".daily-service-role-grid")];
+          const desktop=timeline.clientWidth>=680&&document.documentElement.dataset.largeText!=="true";
+          return {overflow:node.scrollWidth>node.clientWidth+1||timeline.scrollWidth>timeline.clientWidth+1,columns:getComputedStyle(grids[0]).gridTemplateColumns.split(" ").length,expected:desktop?3:1,coverage:[...timeline.querySelectorAll(".calendar-row-coverage")].length>0&&[...timeline.querySelectorAll(".calendar-row-coverage")].every(el=>el.getBoundingClientRect().height>0),toolbar:[...node.querySelectorAll(".published-toolbar-actions button")].every(el=>el.getBoundingClientRect().height>=44),aligned:[...timeline.querySelectorAll(".calendar-row-coverage")].every((el,_,all)=>Math.abs(el.getBoundingClientRect().right-all[0].getBoundingClientRect().right)<2),missing:!!timeline.querySelector(".daily-service-role.missing"),optional:!!timeline.querySelector(".daily-service-role.optional")};
+        });
+        if(admin.overflow||admin.columns!==admin.expected||!admin.coverage||!admin.toolbar||!admin.aligned||!admin.missing||!admin.optional) failures.push("admin timeline "+theme+" "+viewport.name+" large="+large+": "+JSON.stringify(admin));
+        checks++;
+      }
+      await page.locator("html").evaluate(node=>delete node.dataset.largeText);
+      if(viewport.name==="390x844"||viewport.name==="1440x900") await page.locator("#published-qa").screenshot({path:path.join(artifactDir,"admin-timeline-"+theme+"-"+viewport.name+".png"),animations:"disabled"});
+      await page.locator("#published-qa").evaluate(node=>node.remove());
+      // Request forms: exercise real stylesheet geometry in Chromium and WebKit.
+      await page.locator("body").evaluate(body=>{
+        const fixture=document.createElement("div");
+        fixture.id="request-dialog-qa";
+        fixture.style.cssText="position:fixed;inset:0;overflow:auto;z-index:9999;background:var(--surface);padding:12px;display:grid;justify-items:center;align-content:start;gap:16px";
+        fixture.innerHTML='<section class="modal-card swap-modal"><div class="modal-head"><div><h2>Request a swap</h2></div><button class="icon-btn" aria-label="Close swap request">×</button></div><div class="swap-dialog-body"><div class="swap-source"><div class="swap-source-primary"><strong>Breakfast With God</strong><small class="swap-service-metadata"><span>06:00–07:00</span><span class="serving-role-label"><svg width="16" height="16" aria-hidden="true"></svg>FOH</span></small></div><div class="swap-source-option swap-source-required"><span class="swap-source-required-mark" aria-hidden="true">✓</span><span class="swap-source-copy"><strong>Service 7</strong><small class="swap-service-metadata"><span>19:00–21:00</span><span class="serving-role-label"><svg width="16" height="16" aria-hidden="true"></svg>FOH</span></small></span></div></div><div class="swap-flow-fields"><label>Church location<select><option>Select local church</option></select></label><label>Service date<select disabled><option>Select a date</option></select></label><label>Servant<select disabled><option>Select a servant</option></select></label></div><label>Note (optional)<textarea></textarea></label></div><div class="modal-actions"><button class="btn secondary">Cancel</button><button class="btn primary" disabled>Send swap offer</button></div></section><section class="modal-card action-dialog"><div class="modal-head"><h2>Request a replacement</h2><button class="icon-btn" aria-label="Close">×</button></div><section class="action-dialog-summary"><div class="action-dialog-summary-head"><span>Your services</span><span>1 service included</span></div><div class="action-dialog-service-row"><div class="action-dialog-service-main"><strong>Breakfast With God</strong></div><div class="action-dialog-service-metadata"><span class="action-dialog-service-time">06:00–07:00</span><span class="action-dialog-role serving-role-label"><svg width="16" height="16" aria-hidden="true"></svg>FOH</span></div></div></section><label class="action-dialog-input">Reason (optional)<textarea rows="3"></textarea></label><div class="modal-actions"><button class="btn secondary">Cancel</button><button class="btn primary">Continue</button></div></section>';
+        body.append(fixture);
+      });
+      for(const large of [false,true]){
+        await page.locator("html").evaluate((node,value)=>node.dataset.largeText=String(value),large);
+        const metrics=await page.locator("#request-dialog-qa").evaluate(node=>{
+          const selects=[...node.querySelectorAll("select")].map(el=>el.getBoundingClientRect().height);
+          const areas=[...node.querySelectorAll("textarea")].map(el=>el.getBoundingClientRect().height);
+          const dialogs=[...node.querySelectorAll(".modal-card")];
+          const center=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
+          const headerDelta=Math.max(...dialogs.map(el=>Math.abs(center(el.querySelector("h2"))-center(el.querySelector(".modal-head button")))));
+          const metadataDelta=Math.max(...Array.from(node.querySelectorAll(".swap-service-metadata,.action-dialog-service-metadata"), metadata=>Math.abs(center(metadata.firstElementChild)-center(metadata.lastElementChild))));
+          const picker=node.querySelector(".swap-modal select"); picker.focus(); const focusStyle=getComputedStyle(picker); const pickerFocusOk=focusStyle.outlineStyle==="solid"&&parseFloat(focusStyle.outlineWidth)>=2&&parseFloat(focusStyle.outlineOffset)<=0;
+          const roleLayoutOk=Array.from(node.querySelectorAll(".swap-service-metadata .serving-role-label")).every(el=>["flex","inline-flex"].includes(getComputedStyle(el).display)&&getComputedStyle(el).flexDirection==="row"&&getComputedStyle(el).whiteSpace==="nowrap");
+          const swap=node.querySelector(".swap-modal"), footer=swap.querySelector(".modal-actions"), body=swap.querySelector(".swap-dialog-body");
+          const footerReachable=footer.getBoundingClientRect().bottom<=swap.getBoundingClientRect().bottom+1&&getComputedStyle(body).overflowY==="auto";
+          return {headerDelta,metadataDelta,pickerFocusOk,roleLayoutOk,footerReachable,minSelect:Math.min(...selects),minArea:Math.min(...areas),overflow:node.scrollWidth>node.clientWidth+1||dialogs.some(el=>el.scrollWidth>el.clientWidth+1)};
+        });
+        if(!metrics.pickerFocusOk||!metrics.roleLayoutOk||!metrics.footerReachable||metrics.headerDelta>2||metrics.metadataDelta>2||metrics.minSelect<44||metrics.minArea<76||metrics.overflow) failures.push("request dialogs "+theme+" "+viewport.name+" large="+large+": "+JSON.stringify(metrics));
+        checks++;
+      }
+      await page.locator("html").evaluate(node=>delete node.dataset.largeText);
+      if(viewport.name==="390x844"||viewport.name==="1440x900") await page.locator("#request-dialog-qa").screenshot({path:path.join(artifactDir,"request-dialogs-"+theme+"-"+viewport.name+".png"),animations:"disabled"});
+      await page.locator("#request-dialog-qa").evaluate(node=>node.remove());
+
       for (const screen of screens) {
         await page.locator(".visual-screen").evaluateAll((nodes, active) => {
           for (const node of nodes) node.dataset.active = String(node.dataset.screen === active);
@@ -185,7 +319,7 @@ try {
             adminSwapResponse: (() => {
               const section = active?.querySelector(".servant-requests-section");
               const footer = section?.querySelector(".admin-swap-footer");
-              const pending = footer?.querySelector(".status-chip.pending");
+              const pending = footer?.querySelector(".inbox-status-icon");
               const note = footer?.querySelector(".admin-swap-response-note");
               const button = footer?.querySelector(".request-actions button");
               const declined = section?.querySelector(".admin-swap-response-declined");
@@ -202,8 +336,10 @@ try {
                 background: noteStyle.backgroundColor,
                 borderWidths: [noteStyle.borderTopWidth, noteStyle.borderRightWidth, noteStyle.borderBottomWidth, noteStyle.borderLeftWidth],
                 padding: [noteStyle.paddingTop, noteStyle.paddingRight, noteStyle.paddingBottom, noteStyle.paddingLeft],
-                pendingTop: pendingRect.top,
-                noteTop: noteRect.top,
+                pendingTop: pendingRect.top + pendingRect.height / 2,
+                noteTop: noteRect.top + noteRect.height / 2,
+                buttonCenter: buttonRect.top + buttonRect.height / 2,
+                duplicateBadge: !!footer.querySelector(".status-chip"),
                 buttonRight: buttonRect.right,
                 footerRight: footerRect.right,
                 declinedColor: getComputedStyle(declined).color,
@@ -213,6 +349,51 @@ try {
           };
         });
         const prefix = screen + "/" + theme + "/" + viewport.name;
+        const inboxSpacing = await page.locator(".requests-panel:visible").evaluateAll(panels => panels.map(panel => {
+          const tabs=panel.querySelector(".requests-center-tabs");
+          const heading=panel.querySelector(".notification-history-section .requests-content-heading");
+          const filter=panel.querySelector(".notification-history-section .inbox-filter-disclosure");
+          const next=tabs?.nextElementSibling;
+          const rect=e=>e.getBoundingClientRect();
+          const buttons=[...panel.querySelectorAll(".requests-center-tabs > button")];
+          const geometry=buttons.map(b=>({width:rect(b).width,height:rect(b).height,labelTop:rect(b.querySelector("b")).top}));
+          return {topMargin:parseFloat(getComputedStyle(panel).marginTop),sectionGap:parseFloat(getComputedStyle(panel).rowGap),tabGap:tabs&&next?rect(next).top-rect(tabs).bottom:null,headingGap:heading&&filter?rect(filter).top-rect(heading).bottom:null,geometry};
+        }));
+        for(const m of inboxSpacing){
+          if(m.topMargin!==0||m.sectionGap!==16||(m.tabGap!==null&&Math.abs(m.tabGap-16)>1)||(m.headingGap!==null&&Math.abs(m.headingGap-12)>1)) failures.push(prefix+": Inbox spacing token regression "+JSON.stringify(m));
+          if(m.geometry.length!==3||m.geometry.some(b=>b.height<44||Math.abs(b.width-m.geometry[0].width)>1||Math.abs(b.height-m.geometry[0].height)>1||Math.abs(b.labelTop-m.geometry[0].labelTop)>1)) failures.push(prefix+": Inbox tab alignment regression "+JSON.stringify(m.geometry));
+        }
+        const pushGeometry = await page.locator(".push-settings-card:visible").evaluateAll(cards => cards.map(card => {
+          const rect = e => e.getBoundingClientRect();
+          const copy = rect(card.querySelector(".push-settings-copy"));
+          const details = rect(card.querySelector(".notification-preferences"));
+          const button = rect(card.querySelector("button"));
+          const summary = rect(card.querySelector("summary"));
+          return { left:details.left-copy.left, right:details.right-button.right, summaryRight:summary.right-details.right, buttonHeight:button.height, summaryHeight:summary.height, ordered:details.top>=copy.bottom-1, mobileButton:button.top>=details.bottom-1 };
+        }));
+        for (const g of pushGeometry) {
+          if (Math.abs(g.left)>1 || Math.abs(g.right)>1 || Math.abs(g.summaryRight)>1 || g.buttonHeight<44 || g.summaryHeight<44 || !g.ordered || (viewport.width<=760 && !g.mobileButton)) failures.push(prefix+": notification preferences grid alignment "+JSON.stringify(g));
+        }
+        const statusGeometry = await page.locator(".swap-history-heading:visible, .inbox-item-title:visible").evaluateAll(rows => rows.flatMap(row => {
+          const status = row.querySelector(".inbox-status");
+          if (!status) return [];
+          const style = getComputedStyle(status), root = getComputedStyle(document.documentElement);
+          const token = status.classList.contains("rejected") ? "--status-danger-text" : status.classList.contains("pending") ? "--status-warning-text" : "--status-success-text";
+          const probe = document.createElement("span"); probe.style.color = root.getPropertyValue(token).trim(); document.body.append(probe);
+          const expected = getComputedStyle(probe).color; probe.remove();
+          const rect = status.getBoundingClientRect(), bounds = row.getBoundingClientRect();
+          return [{ color:style.color, expected, contained:rect.left>=bounds.left-1 && rect.right<=bounds.right+1 }];
+        }));
+        for (const status of statusGeometry) if (!status.contained || status.color !== status.expected) failures.push(prefix + ": semantic status color or containment: " + JSON.stringify(status));
+        const participantGeometry = await page.locator(".grouped-swap-history-participants:visible").evaluateAll(groups => groups.map(group => {
+          const [first, arrow, last] = [...group.children].map(el => el.getBoundingClientRect());
+          const bounds = group.getBoundingClientRect();
+          return { leftGap: arrow.left-first.right, rightGap:last.left-arrow.right, contained:first.left>=bounds.left-1 && last.right<=bounds.right+1 };
+        }));
+        for (const geometry of participantGeometry) {
+          if (!geometry.contained || geometry.leftGap>10 || geometry.rightGap>10 || geometry.leftGap<0 || geometry.rightGap<0) failures.push(prefix + ": swap participants must remain grouped with 8px gaps: " + JSON.stringify(geometry));
+        }
+
         if (metrics.documentWidth > viewport.width + 1) failures.push(prefix + ": document overflow " + metrics.documentWidth + "px > " + viewport.width + "px");
         if (metrics.bodyWidth > viewport.width + 1) failures.push(prefix + ": body overflow " + metrics.bodyWidth + "px > " + viewport.width + "px");
         if (metrics.contentWidth > metrics.contentClientWidth + 1) failures.push(prefix + ": content overflow " + metrics.contentWidth + "px > " + metrics.contentClientWidth + "px");
@@ -236,7 +417,7 @@ try {
         }
         if (screen === "schedule-bulk" && metrics.monthlyDateFontSize !== "18px") failures.push(prefix + ": Monthly church date header must retain its 18px hierarchy");
         if (screen === "schedule-personal") {
-          if (metrics.myDaysNumberFontSize !== "28px") failures.push(prefix + ": My Days number must use the dedicated 28px Schedule metric token at every viewport");
+          if (metrics.myDaysNumberFontSize !== "32px") failures.push(prefix + ": My Days number must use the dedicated 32px Schedule metric token at every viewport");
           if (viewport.width <= 600 && metrics.personalSummaryColumns.split(" ").length !== 1) failures.push(prefix + ": Personal Schedule summary must stack into one mobile column");
         }
         if (screen === "servants") {
@@ -263,14 +444,14 @@ try {
           if (!response) {
             failures.push(prefix + ": admin grouped-swap pending/declined response fixtures must render");
           } else {
-            if (response.text !== "Awaiting recipient acceptance") failures.push(prefix + ": pending response copy must remain concise and clear");
-            if (response.fontSize !== "11px") failures.push(prefix + ": recipient response must use the shared compact type token");
+            if (response.text !== "Awaiting recipient") failures.push(prefix + ": pending response copy must remain concise and clear");
+            if (response.fontSize !== "14px") failures.push(prefix + ": recipient response must use the shared body-small type token");
             if (response.background !== "rgba(0, 0, 0, 0)" || response.borderWidths.some((value) => value !== "0px") || response.padding.some((value) => value !== "0px")) {
               failures.push(prefix + ": recipient response must remain plain inline text without a card surface, border or padding");
             }
             if (response.declinedColor === response.pendingColor) failures.push(prefix + ": declined recipient state must retain its distinct semantic danger text color");
-            if (viewport.width > 760 && Math.abs(response.pendingTop - response.noteTop) > 5) {
-              failures.push(prefix + ": recipient response must align beside the Pending status on desktop");
+            if (response.duplicateBadge || Math.abs(response.pendingTop - response.noteTop) > 1 || (viewport.width > 760 && Math.abs(response.buttonCenter - response.noteTop) > 1)) {
+              failures.push(prefix + ": single status icon and text must align, with action centered on desktop");
             }
             if (response.buttonRight > response.footerRight + 1 || response.buttonRight < response.footerRight - 10) {
               failures.push(prefix + ": Decline request must stay right-aligned within the request footer");

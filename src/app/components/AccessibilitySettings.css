@@ -1,0 +1,16 @@
+.accessibility-settings { width:min(440px,calc(100% - 32px)); max-height:85dvh; overflow:auto; box-sizing:border-box; background:var(--surface); color:var(--text-primary); border:1px solid var(--border-strong); border-radius:var(--radius-panel); padding:var(--space-4); }
+.accessibility-settings::backdrop { background:var(--overlay-scrim); }
+.accessibility-settings h2 { font-size:var(--type-panel-title); }
+.accessibility-settings p,.accessibility-option { font-size:var(--type-body); }
+.accessibility-option { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); min-height:44px; padding:var(--space-3) 0; border-bottom:1px solid var(--border-subtle); }
+.accessibility-option span { min-width:0; display:grid; gap:var(--space-1); }
+.accessibility-option small { font-size:var(--type-body-small); color:var(--text-secondary); }
+.accessibility-option input { flex:none; width:24px; height:24px; accent-color:var(--accent-primary); }
+.accessibility-actions { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-4); }
+.accessibility-actions button { min-height:44px; }
+:root[data-reduce-motion="true"] .my-days-slide { animation:none; }
+:root[data-reduce-motion="true"] .my-days-position-dot { transition:none; }
+
+.display-preferences-trigger { min-width:44px; min-height:44px; }
+.accessibility-settings :is(button,input):focus-visible,.display-preferences-trigger:focus-visible { outline:var(--focus-outline-width) solid var(--focus-border); outline-offset:var(--space-1); }
+.accessibility-option span { overflow-wrap:anywhere; }

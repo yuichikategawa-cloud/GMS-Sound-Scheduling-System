@@ -9,3 +9,4 @@
 :root[data-theme="dark"] .my-days-card strong,
 :root[data-theme="dark"] .my-next-card .my-next-date { color: var(--text-primary); }
 :root[data-theme="dark"] .my-days-card small { color: var(--text-secondary); }
+:root[data-theme="dark"] .my-next-card { border-left-color: var(--church-band, var(--border-strong)); }

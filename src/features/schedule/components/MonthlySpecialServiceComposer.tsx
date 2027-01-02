@@ -139,20 +139,16 @@ export default function MonthlySpecialServiceComposer({
 
   return (
     <section className="monthly-smart-special-service" aria-labelledby="monthly-smart-special-heading">
-      <div className="monthly-smart-special-heading">
-        <div>
-          <b id="monthly-smart-special-heading">Add special / one-off service</b>
-          <p>Add an extra service directly to this monthly plan. It will be included in the preview and saved as a draft when you apply the reviewed plan.</p>
-        </div>
-        <span>Special service</span>
-      </div>
+      <details className="monthly-smart-special-disclosure">
+        <summary id="monthly-smart-special-heading">Add special services</summary>
+        <p className="monthly-smart-special-description">Add one-off services to the plan. Applying it saves them as drafts.</p>
 
       <div className="monthly-smart-special-mode" role="group" aria-label="Special service creation mode">
         <button type="button" className={mode === "single" ? "selected" : ""} aria-pressed={mode === "single"} onClick={() => { setMode("single"); setError(""); }}>
           Single service
         </button>
         <button type="button" className={mode === "lineup" ? "selected" : ""} aria-pressed={mode === "lineup"} onClick={() => { setMode("lineup"); setError(""); }}>
-          Generate full church lineup
+          Copy church lineup
         </button>
       </div>
 
@@ -181,7 +177,7 @@ export default function MonthlySpecialServiceComposer({
               </select>
             </label>
             <label className="monthly-smart-special-name">
-              <span>Special service name prefix</span>
+              <span>Service name prefix</span>
               <input value={serviceName} disabled={disabled} onChange={(event) => setServiceName(event.target.value)} placeholder="e.g. Christmas Service"/>
             </label>
             <div className="monthly-smart-special-lineup-summary">
@@ -199,11 +195,11 @@ export default function MonthlySpecialServiceComposer({
               <input value={serviceName} disabled={disabled} onChange={(event) => setServiceName(event.target.value)} placeholder="e.g. Christmas Service"/>
             </label>
             <label>
-              <span>Starts</span>
+              <span>Start time</span>
               <input type="time" value={startTime} disabled={disabled} onChange={(event) => setStartTime(event.target.value)}/>
             </label>
             <label>
-              <span>Ends</span>
+              <span>End time</span>
               <input type="time" value={endTime} disabled={disabled} onChange={(event) => setEndTime(event.target.value)}/>
             </label>
             <button type="button" className="btn secondary" disabled={disabled} onClick={addSpecialService}>Add service</button>
@@ -212,6 +208,8 @@ export default function MonthlySpecialServiceComposer({
       </div>
 
       {error && <p className="monthly-smart-alert is-blocking" role="alert">{error}</p>}
+
+      </details>
 
       {services.length > 0 && (
         <div className="monthly-smart-special-list" aria-label="Special services added to this plan">

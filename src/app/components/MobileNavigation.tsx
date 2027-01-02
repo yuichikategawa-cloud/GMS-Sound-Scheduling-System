@@ -2,6 +2,7 @@ import "./MobileNavigation.css";
 import { useEffect, useRef } from "react";
 import { lockAppScroll } from "../../shared/appScrollLock";
 import {
+  SlidersHorizontal,
   BarChart3,
   CalendarDays,
   ClipboardCheck,
@@ -27,6 +28,7 @@ type MobileNavigationProps = {
   onToggleMenu: () => void;
   onCloseMenu: () => void;
   onToggleTheme: () => void;
+  onOpenAccessibility: () => void;
   onInstallApp: () => void;
   onSignOut: () => void;
 };
@@ -42,6 +44,7 @@ export default function MobileNavigation({
   onToggleMenu,
   onCloseMenu,
   onToggleTheme,
+  onOpenAccessibility,
   onInstallApp,
   onSignOut
 }: MobileNavigationProps) {
@@ -137,6 +140,7 @@ export default function MobileNavigation({
             onClick={event => event.stopPropagation()}
           >
             <div className="mobile-more-heading" id="mobile-more-heading">More options</div>
+            <button onClick={()=>{triggerRef.current?.focus();onCloseMenu();onOpenAccessibility();}}><SlidersHorizontal size={20}/> Display preferences</button>
             <button onClick={onToggleTheme} aria-pressed={theme === "dark"}>
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
               {theme === "dark" ? "Light mode" : "Dark mode"}

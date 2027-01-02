@@ -1,11 +1,16 @@
 /* Shared Swap dialog shell and form-control foundation. Loaded after the
    main Schedule cascade and before the dialog-specific header/content layers. */
-.swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:14px}
+.swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:var(--space-4);max-height:calc(100dvh - 24px);overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr) auto}
+.swap-dialog-body{display:grid;align-content:start;gap:var(--space-4);min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain}
+.swap-modal>.modal-actions{margin:0;padding-top:var(--space-3);border-top:1px solid var(--border-subtle);background:var(--surface);flex-wrap:wrap}
 
-.swap-modal label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}
+.swap-modal label{display:grid;gap:6px;font-size:var(--type-label);font-weight:600;color:var(--text-primary)}
 
-.swap-modal select,.swap-modal textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit}
+.swap-modal select,.swap-modal textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--border-strong);border-radius:var(--radius-control);padding:var(--space-2);background:var(--surface-control);color:var(--text-primary);font:inherit;font-size:var(--type-body)}
 
+.swap-modal select{appearance:none;-webkit-appearance:none;block-size:46px;min-height:46px;padding-inline-end:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23778090' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
 .swap-modal textarea{min-height:78px;resize:vertical}
+/* Inset focus ring stays complete inside the scrolling body, including WebKit. */
+.swap-modal select:focus,.swap-modal textarea:focus{outline:var(--focus-outline-width) solid var(--focus-border);outline-offset:var(--focus-outline-inset);box-shadow:none;border-color:var(--focus-border)}
 
 @media(max-width:540px){.swap-modal .modal-actions button{flex:1}}

@@ -36,10 +36,10 @@ Deno.test("Schedule feature owns its workspace, actions, and presentation module
 
   assert(sources[3].includes("const filteredUpcoming = filterManualAssignmentSchedulesByServantName(upcoming,servants,draft,servantSearch);") &&
     sources[3].includes("const listedUpcoming = filteredUpcoming.slice(0, visibleLimit);") &&
-    sources[3].includes("Search assigned servant") &&
+    sources[3].includes("Search by servant name") &&
     sources[3].includes("filteredUpcoming.length,current+60"),
     "Manual servant search must filter the complete upcoming list before pagination.");
-  assert(sources[3].includes("setSelected(listedUpcoming.map(s=>s.id))") &&
+  assert(sources[3].includes("setSelected(current=>[...new Set([...current,...listedUpcoming.map(s=>s.id)])])") &&
     sources[3].includes("const services=listedUpcoming.filter(s=>s.location_id===group.id)") &&
     sources[3].includes("current+60") &&
     sources[3].includes("Showing {listedUpcoming.length} of {filteredUpcoming.length}"),
@@ -112,7 +112,7 @@ Deno.test("Published calendar excludes drafts and explains empty published resul
   assert(!workspaceHook.includes("(isAdmin || schedule.status === \"published\")"),
     "Administrator calendar access must not reintroduce unpublished drafts.");
   assert(workspaceUi.includes("No published schedules match these filters.") &&
-    workspaceUi.includes("Draft and unpublished schedules remain available in Assignment management."),
+    workspaceUi.includes("Draft and unpublished schedules are available in Build schedule."),
     "An empty published calendar must explain where draft schedules remain available.");
 });
 
@@ -123,7 +123,7 @@ Deno.test("Bulk assignment review explains empty selection and church-wide delet
   ]);
   assert(panels.includes('const [selectionError,setSelectionError]=useState("");') &&
     panels.includes("Select at least one service before reviewing assignments.") &&
-    panels.includes('disabled={disabled} onClick={()=>{if(!selected.length)'),
+    panels.includes('disabled={disabled||refreshConflicts.length>0} onClick={()=>{if(!selected.length)'),
     "Review assignments must remain actionable when empty and show an explicit selection message.");
   assert(panels.includes("Permanent deletion for one church or all churches requires typing") &&
     !panels.includes("{allChurches&&<small className=\"church-bulk-safety-note\""),
@@ -141,9 +141,12 @@ Deno.test("Monthly Smart Scheduler creates special and one-off services inline",
   ]);
   const setupIndex = workspace.indexOf('adminScheduleView === "setup"');
   const specialServiceIndex = workspace.indexOf("Add special service", setupIndex);
-  const recurringServiceIndex = workspace.indexOf("Add recurring service", setupIndex);
+  const managementPanels = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleManagementPanels.tsx", import.meta.url));
+  const recurringPanel = managementPanels.slice(managementPanels.indexOf("export function GeneratePanel"));
+  assert(recurringPanel.includes("Add recurring service") && recurringPanel.includes("await onAddTemplate("), "Recurring creation must remain available through the validated inline form.");
+  assert(!workspace.includes("onAddRecurringTemplate"), "Do not expose the duplicate legacy prompt workflow.");
   const generatorIndex = workspace.indexOf("<GeneratePanel", setupIndex);
-  assert(setupIndex >= 0 && specialServiceIndex > setupIndex && recurringServiceIndex > setupIndex && generatorIndex > setupIndex,
+  assert(setupIndex >= 0 && specialServiceIndex > setupIndex && generatorIndex > setupIndex,
     "The standalone Service Setup editor and recurring template tools must remain available.");
 
   assert(monthlyScheduler.includes('import MonthlySpecialServiceComposer from "./MonthlySpecialServiceComposer";') &&
@@ -151,11 +154,13 @@ Deno.test("Monthly Smart Scheduler creates special and one-off services inline",
     monthlyScheduler.includes("specialServices,") &&
     monthlyScheduler.includes('expected_status: slot.schedule_id ? "draft" : slot.status === "new_special" ? "new_special" : "new"'),
     "Build Schedule must compose the one-off service editor and pass those services into monthly generation and draft application.");
-  assert(composer.includes("Add special / one-off service") &&
+  assert(composer.includes("Add special services") &&
     composer.includes("Single service") &&
-    composer.includes("Generate full church lineup") &&
+    composer.includes("Copy church lineup") &&
     composer.includes("same name already exists on that date") &&
-    composer.includes("setServices"),
+    composer.includes("setServices") &&
+    composer.includes("current.filter((_, currentIndex) => currentIndex !== index)") &&
+    composer.indexOf("</details>") < composer.indexOf("{services.length > 0 && ("),
     "The inline monthly service editor must support one-off entry, lineup generation, duplicate protection, and removal.");
 
   assert(monthlyScheduler.includes("const containsNewSpecialService") &&
@@ -186,10 +191,18 @@ Deno.test("Weekly and monthly calendar periods group services by church without 
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url)),
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url)),
   ]);
-  assert((workspace.match(/calendarView==="week" \?/g) ?? []).length === 2,
-    "Admin and servant calendars must each provide a weekly branch and a monthly branch.");
-  assert((workspace.match(/<MonthlyChurchOverview groups={section.groups}/g) ?? []).length === 4,
-    "Admin and servant calendars must both use church tabs in their weekly and monthly periods.");
+  assert(workspace.includes('aria-pressed={calendarView==="week"}') && workspace.includes('aria-pressed={calendarView==="month"}') && !workspace.includes('servant-calendar-switch'),
+    "Admin retains weekly and monthly modes; servant calendar uses unified navigation.");
+  assert((workspace.match(/renderPublishedCalendar\(\)/g) ?? []).length === 2 && workspace.includes("services this month") &&
+    workspace.includes('<MonthlyChurchOverview groups={selectedWeek.groups} churchLocations={locations} isAdmin={isAdmin} preferredLocationId={publishedChurch}'),
+    "Admin and servant calendars retain the shared church overview and servant church preference.");
+  assert(display.includes("churchLocations??") && display.includes("a.name.localeCompare(b.name)||a.id.localeCompare(b.id)"), "Published church tabs use stable master-list ordering independent of service order.");
+  assert(workspace.includes('aria-label="Select week"') && workspace.includes('aria-pressed={section.key===selectedWeek?.key}') &&
+    workspace.includes('aria-label="Previous month"') && workspace.includes('aria-label="Next month"') &&
+    workspace.includes('monthWeeks.map(section=>') && !workspace.includes('<h3>{weekRange(selectedWeek.key)}</h3>'),
+    "Servant navigation must be month-scoped and avoid repeating the selected week.");
+  assert((workspace.match(/className="calendar-period-accordion"/g) ?? []).length === 0,
+    "Neither shared calendar view may retain weekly accordions.");
   assert(!workspace.includes("section.groups.map(group => <DailySummary"),
     "Weekly and monthly periods must not introduce nested day-level collapsibles.");
   assert(!workspace.includes('const DailySummary = lazy('),
@@ -209,7 +222,7 @@ Deno.test("Weekly and monthly calendar periods group services by church without 
 
 Deno.test("Service setup uses the requested church-building icon and concise description", async () => {
   const workspace = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace.tsx", import.meta.url));
-  assert(workspace.includes("function ChurchServiceIcon(") && workspace.includes("<ChurchServiceIcon size={20}/> Service setup"),
+  assert(workspace.includes('import ChapelIcon from "../../../shared/components/ChapelIcon";') && workspace.includes("<ChapelIcon size={20}/> Service setup"),
     "Service setup must use the recognizable church-building icon from the approved reference.");
   assert(!workspace.includes("This workspace is separate from servant assignment planning."),
     "The redundant underlined explanatory sentence must be removed.");
@@ -292,7 +305,7 @@ Deno.test("Bulk assignment matrix columns and monthly workload editor keep balan
   assert(panels.includes('<colgroup><col className="bulk-col-select"/>') &&
     panels.includes('<col className="bulk-col-actions"/>'),
     "Bulk assignment columns must be explicitly defined instead of relying on content-driven auto sizing.");
-  assert(matrixCss.includes("table-layout:fixed!important") &&
+  assert(matrixCss.includes("table-layout:fixed") &&
     matrixCss.includes(".bulk-matrix col.bulk-col-select{width:6.5%}") &&
     matrixCss.includes(".bulk-matrix col.bulk-col-service{width:12%}") &&
     matrixCss.includes(".bulk-matrix col.bulk-col-date{width:10%}") &&
@@ -340,16 +353,16 @@ Deno.test("Servant-facing mobile schedule typography is prominent and readable",
 
   assert(styles.includes("@media(max-width:600px)") &&
     myDaysStyles.includes("font-size: var(--type-schedule-metric-prominent)") &&
-    tokens.includes("--type-schedule-metric-prominent: 28px") &&
-    nextServiceStyles.includes("font-size:20px!important") &&
+    tokens.includes("--type-schedule-metric-prominent: 32px") &&
+    nextServiceStyles.includes("font-size: var(--type-card-title)") &&
     upcomingTypography.includes("font-size: var(--type-card-title);") &&
     upcomingTypography.includes("font-size: var(--type-card-title-compact);") &&
     upcomingTypography.includes("font-size: var(--type-body-small);") &&
     tokens.includes("--type-card-title: 18px") &&
-    tokens.includes("--type-card-title-compact: 17px") &&
-    tokens.includes("--type-role-title-compact: 15px") &&
+    tokens.includes("--type-card-title-compact: 18px") &&
+    tokens.includes("--type-role-title-compact: 16px") &&
     roleTypography.includes(".daily-service-role>b{font-size:var(--type-role-title-compact);line-height:1.4"),
-    "Servant Schedule metrics, assignment titles, service names and role labels must use the shared type scale, with a feature-scoped 28px summary metric.");
+    "Servant Schedule metrics, assignment titles, service names and role labels must use the shared type scale, with a feature-scoped 32px summary metric.");
 });
 
 
@@ -363,15 +376,15 @@ Deno.test("Calendar date headers stay distinct and next-service titles are promi
   const dateStyle = styles.slice(styles.lastIndexOf("/* Calendar date headers should read as distinct day markers"));
   assert(monthlyHeaderStyles.includes(".monthly-church-date>h4{") &&
     dateStyle.includes(".daily-card>.daily-head{") &&
-    monthlyHeaderStyles.includes("background:#eef0ff!important") &&
-    monthlyHeaderStyles.includes("border-left:5px solid #7772df!important") &&
-    monthlyHeaderStyles.includes(":root[data-theme=\"dark\"] .monthly-church-date>h4") &&
-    monthlyHeaderStyles.includes("background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important"),
+    monthlyHeaderStyles.includes("background:var(--surface-muted)") &&
+    monthlyHeaderStyles.includes("border-left:4px solid var(--focus-border)") &&
+    !monthlyHeaderStyles.includes(":root[data-theme=\"dark\"] .monthly-church-date>h4") &&
+    monthlyHeaderStyles.includes("background:var(--surface-muted)"),
     "Calendar date headers must have a clearly contrasting treatment in both light and dark themes.");
 
-  assert(nextServiceStyles.includes(".my-next-service>b{\n  font-size:20px!important") &&
-    nextServiceStyles.includes("@media(max-width:600px){\n  .my-next-service>b{\n    font-size:21px!important"),
-    "Next serving service titles must be larger on desktop and slightly larger again on mobile.");
+  assert(nextServiceStyles.includes(".my-next-service-copy>b { font-size: var(--type-card-title)") &&
+    nextServiceStyles.includes("grid-template-columns:minmax(0,1fr)") && nextServiceStyles.includes(".my-next-metadata {") && nextServiceStyles.includes("flex-wrap:wrap") && !nextServiceStyles.includes("!important"),
+    "Next serving titles must use shared card typography and reflow on narrow screens.");
 });
 
 
@@ -382,11 +395,11 @@ Deno.test("Calendar date headers have clear visual hierarchy in both themes", as
   ]);
   assert(monthlyHeaderStyles.includes(".monthly-church-date>h4{") &&
     styles.includes(".daily-card>.daily-head .daily-date,") &&
-    monthlyHeaderStyles.includes("font-size:18px!important;"),
+    monthlyHeaderStyles.includes("font-size:var(--type-card-title);"),
     "Calendar dates must be enlarged and visually prioritized.");
-  assert(monthlyHeaderStyles.includes("color:#f4d58a!important") &&
-    monthlyHeaderStyles.includes("color:#cbd8eb!important"),
-    "Dark-mode date text must use contrasting champagne gold while service counts stay secondary.");
+  assert(monthlyHeaderStyles.includes("color:var(--text-primary)") &&
+    monthlyHeaderStyles.includes("color:var(--text-secondary)"),
+    "Calendar date text must use semantic primary color while service counts stay secondary.");
 });
 
 
@@ -396,11 +409,11 @@ Deno.test("My Next panel church rail and mobile title hierarchy remain explicit"
     Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css", import.meta.url)),
     Deno.readTextFile(new URL("../../src/styles/tokens.css", import.meta.url)),
   ]);
-  assert(panelCss.includes(".my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }") &&
+  assert(panelCss.includes(".my-next-card { border-left: 4px solid var(--church-band, var(--border-strong)); }") &&
     panelCss.includes("@media (max-width: 760px)") &&
     panelCss.includes(".my-next-heading { font-size: var(--type-panel-title-compact); }") &&
-    panelCss.includes(".my-next-date { font-size: var(--type-metric); }") &&
-    tokens.includes("--type-panel-title-compact: 16px") &&
+    panelCss.includes(".my-next-date-tile strong { font-size:var(--type-schedule-metric-prominent)") &&
+    tokens.includes("--type-panel-title-compact: 18px") &&
     tokens.includes("--type-metric: 21px"),
     "My Next panel must retain its restrained church identity rail and responsive shared-token heading/date hierarchy.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card'), "My Next surface remains in the Personal Schedule theme stylesheet.");
@@ -465,29 +478,24 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
     "The personal schedule summary must remain a bounded component.");
   assert(display.includes("getMonthlyServingDayCarouselMonths(publishedSchedules, currentJakartaDate)") &&
     display.includes("countUpcomingUniqueServingDaysForMonth(") &&
-    display.includes("onTouchStart=") && display.includes("onTouchMove=") && display.includes("onTouchEnd=") &&
+    display.includes("onTouchStart=") && display.includes("onTouchEnd=") &&
     display.includes("const deltaY = start.y - touch.clientY") &&
     display.includes("Math.abs(deltaY) < Math.abs(deltaX) * 1.2") &&
-    display.includes("moveMonth(deltaY > 0 ? 1 : -1, true)") &&
+    display.includes("moveMonth(deltaY > 0 ? 1 : -1)") &&
     display.includes("Swipe up for the next month or down for the previous month.") &&
     display.includes("my-days-slide-stage"),
     "The personal summary must use a vertical, direction-aware touch gesture to navigate month slides.");
 
-  assert(summary.includes("my-days-swipe-indicator") && summary.includes("showMonthSwipeIndicator") &&
-    summary.includes("window.clearTimeout(indicatorHideTimer.current)") && summary.includes("window.setTimeout(() =>") &&
-    summary.includes("}, 900);") && summary.includes('event.key === "ArrowUp"') &&
-    summary.includes('event.key === "ArrowDown"') && summary.includes("tabIndex={0}") &&
-    summary.includes('aria-hidden="true"'),
-    "Transient stack dots and keyboard navigation must remain accessible and automatically hide after interaction.");
-
-  assert(summary.includes('className="my-days-desktop-controls"') &&
+  assert(summary.includes("my-days-position") && summary.includes("indicatorStart + 5") &&
+    summary.includes('event.key === "ArrowDown" ? 1 : -1') && summary.includes("tabIndex={0}"),
+    "Month position must be bounded and keyboard direction chronological.");
+  assert(summary.includes('className="my-days-month-controls"') &&
     summary.includes('role="group" aria-label="Browse months"') &&
-    summary.includes('aria-label="Next month"') && summary.includes('aria-label="Previous month"') &&
-    summary.includes("disabled={activeMonthIndex >= availableMonths.length - 1}") &&
-    summary.includes("disabled={activeMonthIndex === 0}"),
-    "Desktop navigation must expose accessible next/previous controls and disable both range boundaries.");
+    summary.includes('aria-label="Previous month" title="Previous month" disabled={activeMonthIndex === 0} onClick={() => moveMonth(-1)}><ChevronUp size={16}') &&
+    summary.includes('aria-label="Next month" title="Next month" disabled={activeMonthIndex >= availableMonths.length - 1} onClick={() => moveMonth(1)}><ChevronDown size={16}'),
+    "Visible controls must use chronological direction and disable range boundaries.");
 
-  assert(summary.includes('className="my-next-card"') && summary.includes("Your role:") &&
+  assert(summary.includes('className="my-next-card"') && summary.includes("<ServingRoleIcon role={role}/>") && summary.includes('role??"Assigned"') && !summary.includes("Your role:") &&
     summary.includes("shortTime(item.start_time)") && summary.includes("shortTime(item.end_time)") &&
     workspace.includes('publishedSchedules={myPublishedSchedules}') &&
     workspace.includes("currentJakartaDate={currentJakartaDate}") && hook.includes("currentJakartaDate, nextMySchedule"),
@@ -495,12 +503,12 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
 
   assert(mobileStyles.includes(".my-days-card {") &&
     mobileStyles.includes("font-size: var(--type-schedule-metric-prominent)") &&
-    carouselStyles.includes("touch-action: pan-x;") &&
-    carouselStyles.includes("grid-template-columns: auto minmax(0, 1fr);") &&
-    carouselStyles.includes("overflow-wrap: break-word;") &&
-    carouselStyles.includes("padding-right: var(--space-6);") &&
-    tokens.includes("--type-schedule-metric-prominent: 28px") && tokens.includes("--space-6: 24px"),
-    "The mobile summary must retain its tokenized 28px metric and 24px text-clearance gutter so the right-side indicator cannot cover the label.");
+    carouselStyles.includes("touch-action:pan-x;") && carouselStyles.includes("touch-action: auto;") &&
+    carouselStyles.includes("grid-template-rows:44px 44px") && carouselStyles.includes("inset:6px") &&
+    carouselStyles.includes("width:3px; height:3px") && carouselStyles.includes("height:12px") &&
+    carouselStyles.includes("overflow-wrap:break-word;") &&
+    tokens.includes("--type-schedule-metric-prominent: 32px") && tokens.includes("--space-6: 24px"),
+    "The summary must retain its 32px metric, compact capsule, 44px controls and nonoverlapping bounded position indicator.");
 
   assert(carouselStyles.includes("var(--motion-duration-panel)") &&
     carouselStyles.includes("var(--motion-ease-standard)") &&
@@ -511,3 +519,45 @@ Deno.test("personal serving-day summary uses an accessible vertical month carous
 });
 
 
+
+Deno.test("Upcoming assignments keeps policy available without a persistent explanatory paragraph", async () => {
+ const source = await Deno.readTextFile("src/features/schedule/components/ScheduleDisplayComponents.tsx");
+ if (!source.includes("<h3>Upcoming assignments</h3>") || !source.includes('<details className="my-upcoming-policy">') || !source.includes('aria-label="Assignment information"') || !source.includes("Assignments are automatically confirmed one calendar day before service.") || !source.includes("Swap and replacement requests close three days before service at 11:59 PM WIB.") || !source.includes("Request window closed · Deadline:")) throw new Error("Upcoming assignment heading, accessible policy disclosure and cutoff information must be preserved.");
+});
+
+Deno.test("Upcoming assignment metadata preserves role and request actions", async () => {
+  const display = await Deno.readTextFile(new URL("../../src/features/schedule/components/ScheduleDisplayComponents.tsx", import.meta.url));
+  const upcoming = display.slice(display.indexOf("export function MyUpcomingAssignments"), display.indexOf("export function MyScheduleSummary"));
+  assert(upcoming.includes('className="my-upcoming-metadata"') && upcoming.includes('<ServingRoleIcon role={own?.role}/>') && !upcoming.includes("Your role:"),
+    "Upcoming metadata must retain role icon and text without redundant wording.");
+  assert(upcoming.includes('onRequest(s,"swap")') && upcoming.includes('onRequest(s,"replacement")') && upcoming.includes('disabled={!requestWindowOpen(s)}'),
+    "Request callbacks and cutoff enforcement must remain intact.");
+});
+
+
+Deno.test("Published calendar retains consistent week labels and accessible navigation", async () => {
+  const [workspace, controls, display, header] = await Promise.all([
+    Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleWorkspace-Controls.css"),
+    Deno.readTextFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
+    Deno.readTextFile("src/app/components/AppHeader.tsx"),
+  ]);
+  assert(workspace.includes("<b>{weekRange(section.key).days}</b><small>{weekRange(section.key).months}</small>") &&
+    workspace.includes("aria-label={weekRange(section.key).label}") &&
+    workspace.includes("aria-pressed={section.key===selectedWeek?.key}"),
+    "All week choices must share date and month anatomy with full accessible labels.");
+  assert(workspace.includes('aria-label="Previous month"') && workspace.includes('aria-label="Next month"') &&
+    workspace.includes("Filter schedule, filters active") && workspace.includes("hidden={!publishedFilterOpen}"),
+    "Calendar navigation and filter disclosure must remain accessible.");
+  assert(controls.includes("grid-template-columns:44px minmax(0,1fr) 44px") &&
+    controls.includes("var(--motion-duration-fast)") && controls.includes("var(--motion-ease-standard)") &&
+    controls.includes("prefers-reduced-motion:no-preference"),
+    "Month controls must retain balanced alignment and shared motion preferences.");
+  assert(display.includes("published-church-overview") && display.includes("preferredLocationId||activeLocationId") &&
+    display.includes("isAdmin&&activeLocation&&churchItems.length>0") && !display.includes("{isAdmin&&<span>{items.length} services"),
+    "Shared church navigation retains selection and shows selected church counts outside tabs for admins.");
+  assert(display.includes("missingRequiredRoles(item)") && display.includes("All roles assigned") && display.includes("roles\"} unassigned") && display.includes("calendar-row-coverage"), "Admin coverage uses required-role assignment semantics and explicit exceptions.");
+  assert(header.includes('schedule: "Schedule"') && !header.includes("GMS • SOUND SERVING") &&
+    header.includes('aria-label="Display preferences"'),
+    "Shared header must remain concise without removing display preferences.");
+});

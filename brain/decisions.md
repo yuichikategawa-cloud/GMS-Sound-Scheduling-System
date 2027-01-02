@@ -233,3 +233,78 @@ Append new decisions with a date. Do not erase or silently rewrite earlier decis
 - **Motion:** reuse shared fast (140ms) and panel (180ms) durations and standard easing where appropriate. Approved illustrative targets: press 100ms at 98% scale; hover/focus about 150ms; selection 200ms; section entrance 160ms with at most 3px movement; expandable details and dialogs 220ms; menus 150ms; mobile selection 200ms; metrics 300ms. These are flexible targets, not new global tokens. Respect reduced motion; no delayed access, gratuitous movement or new dependencies. Sliding indicators only with predictable geometry; wrapping controls retain simple transitions. Preserve keyboard focus and actual save/error semantics.
 - **Additional references (README-level review, not installed):** https://github.com/flohoeller/affectui (components); https://github.com/Nutlope/hallmark (quality gates); https://github.com/emilkowalski/skills (motion); https://github.com/LeoStehlik/no-slop-ui (dashboard/forms); https://github.com/adeline-ai/moodboard-first (art direction); https://github.com/pbakaus/impeccable (critique); https://github.com/anthropics/skills (repeatable workflows); https://github.com/nextlevelbuilder/ui-ux-pro-max-skill (UX); https://github.com/prathameshagrawal/design-anti-slop (structural audit); https://github.com/Leonxlnx/taste-skill (layout/browser review). Adapt patterns to GMS rather than import themes or install skills automatically.
 - **Implementation:** PR #372 AV-01/02 uses solid selected mode and shared tokens, reduced-motion-aware state transitions. Typography regression corrected by testing each control's shared button token directly. Browser QA and exact-head CI remain pending; sliding indicator and section entrance are not implemented. No merge, deployment or database change authorized.
+
+## 2026-12-30 — AV-03 refined form focus approved
+
+- Owner approved option B: shared fast (140ms) easing for border and focus-ring feedback, no translation, scaling or layout movement. Keep focus visible with reduced motion; native controls and checkbox interactions remain intact. PR #373 implements scoped CSS and regression coverage; computed visual QA and CI pending. No deployment or database modification authorized.
+
+
+## 2026-12-31 — Preview isolation and AV-04 record hierarchy
+
+- Owner approved default Preview isolation to Staging and explicitly declined a replacement deployment. Vercel accepted Preview-only Staging URL, active legacy anon key and develop AI Worker URL. VAPID remains unresolved; existing deployments retain their original configuration. Do not mutate data using the old Preview. Production settings and database records remain untouched.
+- Future Preview builds must reject a non-Staging database destination; build guard and verification remain pending. AV-04 first pass uses shared record spacing, typography and semantic status colors; preserve existing row structure and action callbacks. Visual example is illustrative; browser verification remains pending.
+
+
+## 2026-12-31 — Owner-approved destructive action standard
+
+- Across GMS, inline delete/remove/decline actions use restrained semantic danger text or icons, transparent default background and subtle danger tint on hover. Reversible archive and cancel remain neutral; solid danger is reserved for final irreversible confirmation. Use shared theme tokens, minimum 44px targets, visible keyboard focus, shared fast 140ms transitions and reduced-motion support. Preserve permissions, callbacks and existing confirmation semantics.
+- AV-04 applies the standard to the shared Availability delete class; retains existing mobile full-width labeled action until layout verification. No new deployment, merge or database change. Broader cross-feature audit and computed browser QA pending.
+
+
+## 2026-12-31 — AV-05 scalable bulk preview
+
+- Owner approved grouped expandable summary with content-sized nonwrapping desktop status columns and stacked mobile summaries. Use task-first density, shared semantic tokens and native disclosure; group by date or servant according to entry mode. All generated records and all conflicts must remain inspectable; original save callback and conflict gate unchanged. First implementation uses native details and CSS subgrid; summary metrics and conflict filters from illustrative concept remain follow-ups. Verify CI, large fixtures and computed responsive styles before release.
+
+- AV-05 refinement: actual bulk preview generates one selected status per batch; mixed-status mockup was illustrative only. Keep counts derived from rows, add distinct servant/date totals, bounded expandable complete conflict review and container-aware responsive summary. Prior exact-head five CI workflows passed; new head verification pending. No changes to bulk generation or saving.
+
+- Owner approved AV-06 responsive compact rule layout, two informational icons (repeat and calendar range) for recurring restrictions, one meaningful icon for serving preferences, and custom Option 2 Chapel outline as shared church identity direction. Use shared typography, semantic colors, 44px actions, quiet dividers, no new dependencies; retain geographic map pin for geographic meaning. First implementation scopes Chapel to availability eligibility; Service Setup exact icon and broader audit pending. Notes remain inspectable. No scheduling rule changes or deployment.
+
+- AV-06 exact head b1a6f7f7 passed all five CI workflows. Follow-up: independent ten-record serving preference pagination using shared controls, clamp after deletion/filter changes, reset on all three filter actions; preserve complete counts and underlying filtering. New head CI and browser verification pending.
+
+- AV-07 first pass: source audit identified 32px pagination buttons and 34px page input, plus hardcoded conflict warning light/dark colors. Use 44px targets, wrapping page jump, semantic danger colors and shared type/spacing. Browser verification pending; do not claim visual completion from source checks alone.
+
+- Owner-approved Preview isolation build guard: Vite build checks effective VITE_SUPABASE_URL (loadEnv, process environment precedence) when VERCEL_ENV=preview; exact Staging URL required, missing/other URL fails closed. Local and Production builds unchanged. No deployment initiated. Guard does not retroactively protect existing deployments or validate key/VAPID; verify Vercel system environment exposure before new Preview.
+
+- Church icon audit located original local ChurchServiceIcon in ScheduleWorkspace.tsx, with explicit architecture test. Consolidated Service setup to the owner-approved Option 2 shared ChapelIcon already used in Availability; updated exact regression assertion. Existing MapPin in ActionDialog remains pending semantic audit. No navigation behavior changes or deployment.
+
+- SS-01 owner approved refined Option B v3: previous/up, next/down, 32×76 visible capsule within 44×88 control group, individual 44px targets, 16px chevrons, 3×12/3×3 position dots, bounded five-dot window, shared 28px metric. Swipe confined to navigation region to allow normal page scrolling elsewhere; verify real touch behavior and reduced motion in browser. Same active PR to respect single active branch; no deployment or scheduling changes.
+
+- SS-02 refinement: next-serving service rows use shared typography, spacing, semantic surfaces, aligned role metadata and Chapel icon for church identity; retain next-date grouping and role text. Browser verification pending.
+
+- Owner approved inclusive GMS design: balanced default typography (proposed app24/page22/panel20/section18/card18/body16/secondary14/button14/label14/schedule metric32), independent larger text, enhanced contrast, reduced motion preferences; default WCAG 2.2 AA target, 44px controls, 200% text resize and 320px reflow, both themes. Audit shared token consumers before changing global sizes; no local override stacking. Prefer existing browser-local settings persistence before DB changes. Owner approved SS-02 Option B personal schedule pass: date tile, full date and assignment count, Chapel church identity, flat service rows, explicit role, 4px rail. Update obsolete source assertions to enforce new approved design rather than old hardcoded overrides; retain ownership and scheduling assertions. Browser verification pending.
+
+- Accessibility settings initial implementation: native modal accessible from desktop header and mobile More, independent browser-local preferences, shared token overrides for larger text and contrast, reduced-motion token overrides. This is a first pass, not full compliance: audit hardcoded font sizes, non-token motion including NumberFlow, focus restoration, responsive reflow, and default balanced scale before release.
+
+- Owner requested neutral personalization icon for accessibility preferences. Use Lucide SlidersHorizontal and visible Display preferences wording on desktop/mobile and dialog; preserve accessible names and all preference functionality. No new dependency.
+
+- Inclusive balanced default token scale implemented: app24/page22/panel20/section18/card18/body16/secondary14/button14/label14/schedule metric32, compact variants adjusted, light secondary text darkened. NumberFlow observes device and OS reduced motion; carousel CSS disables motion for explicit preference. Legacy fixed sizes and full responsive/contrast audit remain pending; no compliance claim.
+
+- Reconcile source and computed-style typography assertions with approved inclusive scale; preserve all browser matrix, overflow, alignment and ownership checks. Previous visual run produced 24 screenshots but failed old size expectations; fresh verification required.
+
+- SS-03 initial implementation: separate date and service title, Chapel church identity, explicit role emphasis, 44px request actions, wrapping desktop/mobile layout and readable cutoff note. Remove repeated trailing assignment layout overrides from workspace CSS. Preserve request callbacks, cutoff, eligibility and confirmation wording. Visual QA pending.
+
+- Owner approved concise Upcoming assignments heading, count beneath heading and neutral information icon instead of persistent policy paragraph. Implement native collapsed details disclosure, 44px summary, visible focus, in-flow wrapping policy text; retain visible closed-window deadline and all existing rules. No new dependency.
+
+- SS-04 first pass: weekly and monthly calendar date headers use semantic muted surfaces, primary/secondary text, shared card/body type, 4px accent rail, no gradient or local shadow. Monthly header inherits both themes from tokens. Updated legacy visual assertions to require semantic styles, preserve ownership and responsive checks. Category colors and scheduling behavior unchanged. Fresh CI and computed-style review pending.
+
+- Owner approved Option D unified timeline calendar: date tile from personal schedule, separate chronological start/end time column, category markers plus labels, neutral service rows. First pass retains all role grids, coverage, church tabs and conflict warnings; no new interaction or scheduling behavior. Scoped legacy category override is transitional pending cascade consolidation. CI and real browser QA required.
+
+- Owner approved refined role icons (FOH SlidersHorizontal, Monitor Headphones, Assistant Users), neutral 16px Lucide 1.75 stroke, text retained, shared within Servant Schedule. Owner authorized exactly one isolated Preview after full page revamp and verification; no intermediate deployments or Production/DB changes.
+
+- SS-05 first pass: preference token overrides moved to canonical tokens.css, strengthened light focus outline color, replaced display:contents on native assignment disclosure with explicit in-flow layout to retain native semantics. No scheduling changes. Browser focus/reflow checks pending.
+
+- SS-05 follow-up: Display preferences desktop trigger 44px minimum, explicit keyboard focus indicators, mobile More trigger focused before opening native dialog for restoration, Escape routed through controlled close, long preference copy wraps. Actual keyboard/mobile verification pending.
+
+- SS-06: extracted shared ServingRoleIcon component, standardized Chapel stroke at 1.75 and decorative SVG focusability, reused Chapel for Church in action dialog. Verified source admin guards on daily and per-service coverage. No changes to callbacks or permissions.
+
+
+## 2026-12-31 — Owner-approved published calendar and assignment metadata refinement
+
+- Upcoming assignments Option A: remove redundant Your role label, retain role icon and text, separate time and role with semantic border and spacing; preserve request actions and cutoff rules.
+- Published schedules Option C: servant-only focused week selector, compact date ranges, service counts, previous/next controls and existing unified daily timeline; retain monthly view, filters, export and admin calendar. First implementation uses wrapping week controls; visual fidelity, keyboard navigation and responsive checks remain pending.
+- Owner authorized one new Staging-isolated Preview after both refinements and verification. No Production or database changes. Do not deploy until exact-head CI passes; do not duplicate an existing deployment.
+
+
+## 2027-01-02 — Inbox redesign accepted
+
+User accepted all final visual and unread-count verification checks on Staging candidate `2c59b2e76d527d0bb0c530c03f3fd12e8f7c6bb1` (all five CI workflows passed). Freeze Inbox and previously accepted Schedule unless a user-reported regression requires reopening. Shared grouped history drives servant unread counts and card read states; desktop preferences span content and action columns. No merge or Production deployment authorized. Continue with the next menu audit.

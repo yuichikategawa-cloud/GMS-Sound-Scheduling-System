@@ -1,39 +1,29 @@
 /* Push notification settings component styles. Shared controls and preference-form styles remain global. */
-.push-settings-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 15px;margin:0 0 16px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 13px #17243a06}
-.push-settings-icon{width:40px;height:40px;border-radius:11px;background:#efedff;color:#5145e8;display:grid;place-items:center}
-.push-settings-copy{min-width:0;display:grid;gap:4px}
-.push-settings-copy b{font-size:13px;color:var(--ink)}
-.push-settings-copy p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
-.push-settings-copy small{font-size:11px;line-height:1.4;color:#93610b}
-.notification-preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:12px}
-.notification-preference-grid label{display:flex;align-items:center;gap:8px;font-size:12px;color:#46536d;font-weight:600}
-.notification-preference-grid input{width:16px;height:16px;accent-color:#5145e8;flex:0 0 auto}
+.push-settings-card{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:start;gap:var(--space-3);padding:var(--space-4);margin:0 0 var(--space-4);background:var(--surface);border:1px solid var(--border-subtle);border-radius:var(--radius-card);box-shadow:var(--shadow-card);color:var(--text-primary)}
+.push-settings-icon{width:40px;height:40px;border-radius:var(--radius-control);background:var(--accent-soft);color:var(--accent-primary);display:grid;place-items:center}
+.push-settings-copy{min-width:0;display:grid;gap:var(--space-1)}
+.push-settings-copy b{font-size:var(--type-body);color:var(--text-primary)}
+.push-settings-copy p{font-size:var(--type-body-small);line-height:1.5;color:var(--text-secondary);margin:0}
+.push-settings-copy small{font-size:var(--type-body-small);line-height:1.4;color:var(--text-secondary)}
+.notification-preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space-3);margin-top:0}
+.notification-preference-grid label{display:flex;align-items:center;gap:var(--space-2);font-size:var(--type-body-small);color:var(--text-primary);font-weight:400}
+.notification-preference-grid input{width:16px;height:16px;accent-color:var(--accent-primary);flex:0 0 auto}
+.push-settings-card>button{grid-column:3;grid-row:1;min-height:44px}
 @media(max-width:760px){
-  .push-settings-card{grid-template-columns:38px minmax(0,1fr);align-items:start;padding:12px;gap:10px}
-  .push-settings-card>button{grid-column:1/-1;width:100%;min-height:42px}
+  .push-settings-card{grid-template-columns:38px minmax(0,1fr);align-items:start;padding:var(--space-3);gap:var(--space-2)}
+  .push-settings-card>button{grid-column:1/-1;grid-row:3;width:100%;min-height:44px}
   .push-settings-icon{width:36px;height:36px}
-}
-/* One dark-mode surface rule; values match the final pre-cleanup override. */
-:root[data-theme="dark"] .push-settings-card{
-  background:#1b263a!important;
-  border-color:#3a4963!important;
-  color:#edf2fa!important;
-  box-shadow:0 5px 18px rgba(0,0,0,.16);
-}
-:root[data-theme="dark"] .push-settings-copy p,
-:root[data-theme="dark"] .push-settings-copy small{
-  color:#b9c6da!important;
-}
-:root[data-theme="dark"] .notification-preference-grid label{
-  color:#e0e7f2!important;
-  font-weight:650;
-}
-:root[data-theme="dark"] .notification-preference-grid input{
-  accent-color:#a99fff;
-}
-:root[data-theme="dark"] .push-settings-copy b{
-  color:#f2f5fc!important;
 }
 @media(max-width:700px){
   .notification-preference-grid{grid-template-columns:1fr}
 }
+
+.notification-preferences{grid-column:2/-1;grid-row:2;min-width:0;margin-top:0}
+.notification-preferences>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);cursor:pointer;font-size:var(--type-button);color:var(--text-primary);list-style:none}
+.notification-preferences>summary::-webkit-details-marker{display:none}
+.notification-preferences>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);flex:none}
+.notification-preferences[open]>summary::after{transform:rotate(225deg)}
+.notification-preferences>summary:focus-visible{outline:var(--focus-outline-width) solid var(--focus-border)}
+.notification-preferences .notification-preference-grid label{min-height:44px;font-size:var(--type-body-small);box-sizing:border-box;padding-block:0;border-bottom:1px solid var(--border-subtle)}
+@media(max-width:700px){.notification-preferences .notification-preference-grid label:last-child{border-bottom:0}}
+

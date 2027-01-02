@@ -3,7 +3,7 @@
 .my-upcoming-info span,
 .my-upcoming-info small { font-size: var(--type-body-small); line-height: 1.5; }
 .my-upcoming-actions .btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: var(--space-2) var(--space-3);
   font-size: var(--type-button);
 }
@@ -12,3 +12,36 @@
   .my-upcoming-panel-head h3 { font-size: var(--type-panel-title-compact); }
   .my-upcoming-location h4 { font-size: var(--type-section-title); }
 }
+/* SS-03: canonical wrapping layout, no fixed action column or nowrap titles. */
+.my-upcoming-location h4 { display:flex; align-items:center; gap:var(--space-2); }
+.my-upcoming-location h4 svg { flex:none; }
+.my-upcoming-info { min-width:0; display:grid; gap:var(--space-1); overflow-wrap:anywhere; }
+.my-upcoming-info > b { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-2); white-space:normal; }
+.my-upcoming-actions { display:flex; flex-wrap:wrap; gap:var(--space-2); min-width:0; }
+.my-upcoming-actions .btn { white-space:normal; max-width:100%; }
+.my-upcoming-actions .request-cutoff-note { flex:1 0 100%; margin:0; white-space:normal; font-size:var(--type-body-small); overflow-wrap:anywhere; }
+@media (min-width:1024px) {
+ .my-upcoming-item { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--space-4); align-items:center; }
+ .my-upcoming-actions { justify-content:flex-end; }
+ .my-upcoming-actions .request-cutoff-note { text-align:right; }
+}
+@media (max-width:1023px) {
+ .my-upcoming-item { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-3); }
+ .my-upcoming-actions .btn { flex:1 1 140px; }
+}
+
+/* Compact heading with an accessible, in-flow policy disclosure. */
+.my-upcoming-panel-head { position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:0; align-items:start; }
+.my-upcoming-heading-copy { min-width:0; padding-inline-end:56px; min-height:44px; }
+.my-upcoming-policy { min-width:0; }
+.my-upcoming-policy[open] { margin-block-start:var(--space-3); }
+.my-upcoming-policy[open] .my-upcoming-policy-copy { width:100%; box-sizing:border-box; }
+.my-upcoming-policy > summary { position:absolute; inset-block-start:0; inset-inline-end:0; display:grid; place-items:center; list-style:none; width:44px; height:44px; cursor:pointer; color:var(--text-secondary); border-radius:var(--radius-control); }
+.my-upcoming-policy > summary::-webkit-details-marker { display:none; }
+.my-upcoming-policy > summary:focus-visible { outline:2px solid var(--focus-border); outline-offset:2px; }
+.my-upcoming-policy[open] > summary { background:var(--surface-muted); color:var(--text-primary); }
+.my-upcoming-policy-copy { min-width:0; padding:var(--space-3); border:1px solid var(--border-subtle); border-radius:var(--radius-control); background:var(--surface-muted); color:var(--text-primary); font-size:var(--type-body-small); line-height:1.5; }
+.my-upcoming-policy-copy p { margin:var(--space-1) 0 0; }
+
+.my-upcoming-metadata { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); }
+.my-upcoming-metadata > .serving-role-label { display:inline-flex; align-items:center; gap:var(--space-1); border-inline-start:1px solid var(--border-strong); padding-inline-start:var(--space-2); }

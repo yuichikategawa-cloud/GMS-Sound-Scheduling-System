@@ -1,8 +1,11 @@
+import { formatNotificationBody, formatNotificationTitle } from "../../../shared/utils/notificationPresentation";
+import InboxStatusIcon from "./InboxStatusIcon";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, Bell, LifeBuoy, ArrowLeftRight } from "lucide-react";
+import { AlertTriangle, Bell, UsersRound, ArrowLeftRight, ListFilter } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import "./RequestsInbox.css";
+import InboxKindIcon from "./InboxKindIcon";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, Servant, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestRecord } from "../services/requestData";
@@ -11,7 +14,7 @@ import { findCrossLocationAssignmentConflict } from "../services/swapValidation"
 
 type RequestsSection = "coverage" | "swaps" | "notifications";
 
-type NotificationKind = "replacement" | "swap" | "availability" | "other";
+type NotificationKind = "replacement" | "swap" | "availability" | "assignment" | "other";
 type NotificationFilter = "all" | NotificationKind;
 function getNotificationKind(notification:ServingNotificationRecord):NotificationKind{
  const type=String(notification.notification_type??"").toLowerCase();
@@ -19,10 +22,11 @@ function getNotificationKind(notification:ServingNotificationRecord):Notificatio
  if(type.includes("availability") || value.includes("availability") || value.includes("unavailable")) return "availability";
  if(type.includes("replacement") || value.includes("replacement")) return "replacement";
  if(type.includes("swap") || value.includes("swap") || value.includes("swapped")) return "swap";
+ if(type.includes("assignment") || type.includes("schedule") || value.includes("auto-confirmed") || value.includes("automatically confirmed")) return "assignment";
  return "other";
 }
 function getNotificationKindLabel(kind:NotificationKind):string{
- return kind==="replacement"?"Replacement":kind==="swap"?"Swap":kind==="availability"?"Availability":"Other";
+ return kind==="replacement"?"Replacement":kind==="swap"?"Swap":kind==="availability"?"Availability":kind==="assignment"?"Assignment":"Other";
 }
 
 export default function RequestsPanel({
@@ -67,6 +71,7 @@ export default function RequestsPanel({
     availability:notifications.filter(item=>getNotificationKind(item)==="availability").length,
     replacement:notifications.filter(item=>getNotificationKind(item)==="replacement").length,
     swap:notifications.filter(item=>getNotificationKind(item)==="swap").length,
+    assignment:notifications.filter(item=>getNotificationKind(item)==="assignment").length,
     other:notifications.filter(item=>getNotificationKind(item)==="other").length,
   }),[notifications]);
   function changeNotificationFilter(filter:NotificationFilter){
@@ -96,22 +101,16 @@ export default function RequestsPanel({
 
   return (
     <section className="requests-panel">
-      <header className="requests-center-heading">
-        <div>
-          <h2>Requests & notifications</h2>
-          <p className="subtle">Review cover needs, approve swaps and manage servant notifications in one place.</p>
-        </div>
-      </header>
 
-      <div className="requests-center-tabs" role="tablist" aria-label="Requests and notifications">
-        <button type="button" role="tab" aria-selected={section === "coverage"} className={section === "coverage" ? "selected" : ""} onClick={() => setSection("coverage")}>
-          <LifeBuoy size={16} /> Needs cover <span>{pendingCoverage}</span>
+      <div className="requests-center-tabs" role="group" aria-label="Requests and notifications">
+        <button type="button" aria-pressed={section === "coverage"} className={section === "coverage" ? "selected" : ""} onClick={() => setSection("coverage")}>
+          <span className="requests-tab-metric"><UsersRound size={16} strokeWidth={1.75} aria-hidden="true"/> <span>{pendingCoverage}</span></span><b>Coverage</b>
         </button>
-        <button type="button" role="tab" aria-selected={section === "swaps"} className={section === "swaps" ? "selected" : ""} onClick={() => setSection("swaps")}>
-          <AlertTriangle size={16} /> Swap requests <span>{pendingSwaps}</span>
+        <button type="button" aria-pressed={section === "swaps"} className={section === "swaps" ? "selected" : ""} onClick={() => setSection("swaps")}>
+          <span className="requests-tab-metric"><ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true"/> <span>{pendingSwaps}</span></span><b>Swaps</b>
         </button>
-        <button type="button" role="tab" aria-selected={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
-          <Bell size={16} /> Notifications <span>{unreadNotifications}</span>
+        <button type="button" aria-label="Notifications" aria-pressed={section === "notifications"} className={section === "notifications" ? "selected" : ""} onClick={() => setSection("notifications")}>
+          <span className="requests-tab-metric"><Bell size={16} strokeWidth={1.75} aria-hidden="true"/> <span>{unreadNotifications}</span></span><b>Alerts</b>
         </button>
       </div>
 
@@ -121,7 +120,6 @@ export default function RequestsPanel({
         <section className="requests-content-card servant-requests-section">
           <div className="list-heading requests-content-heading">
             <h2>Swap requests</h2>
-            <span>{pendingSwaps} pending</span>
           </div>
           {swaps.length === 0 ? (
             <div className="requests-empty-note">No swap requests yet.</div>
@@ -158,21 +156,19 @@ export default function RequestsPanel({
                 return (
                   <div className="request-row" key={request.id}>
                     <div className="request-main">
-                      <b>{requester?.full_name ?? "Servant"} · swap request</b>
+                      <b>Swap request</b>
                       <div className="admin-swap-exchange">
                         <div className="admin-swap-side"><span className="admin-swap-side-label">Requester gives · {requester?.full_name ?? "Unknown servant"}</span>{sourceRows.map(row=><div className="admin-swap-service" key={row.assignment!.id}><strong>{row.schedule!.service_name}</strong><small>{fmtDate(row.schedule!.service_date)} · {row.schedule!.location_name} · {row.assignment!.role}</small></div>)}</div>
                         <div className="admin-swap-direction" aria-hidden="true"><ArrowLeftRight size={18}/></div>
-                        <div className="admin-swap-side"><span className="admin-swap-side-label">Recipient gives · {servants.find(person => person.id === request.target_servant_id)?.full_name ?? "Unknown servant"}</span>{groupedOffer ? groupedItems.map(item=><div className={`admin-swap-service ${groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? "selected" : ""}`} key={item.id}><strong>{item.schedule?.service_name ?? "Service unavailable"}{groupedOffer.response_status === "accepted" ? groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : " · Not selected" : ""}</strong><small>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name}` : "Unavailable"}{item.assignment ? ` · ${item.assignment.servant_name} · ${item.assignment.role}` : ""}</small></div>) : targetSchedule && targetAssignment ? <div className="admin-swap-service"><strong>{targetSchedule.service_name}</strong><small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetAssignment.servant_name} · {targetAssignment.role}</small></div> : <small role="status">Target assignment unavailable</small>}</div>
+                        <div className="admin-swap-side"><span className="admin-swap-side-label">Recipient gives · {servants.find(person => person.id === request.target_servant_id)?.full_name ?? "Unknown servant"}</span>{groupedOffer ? groupedItems.map(item=><div className={`admin-swap-service ${groupedOffer.response_status === "accepted" && groupedOffer.selected_assignment_ids.includes(item.id) ? "selected" : ""}`} key={item.id}><strong>{item.schedule?.service_name ?? "Service unavailable"}{groupedOffer.response_status === "accepted" ? groupedOffer.selected_assignment_ids.includes(item.id) ? " · Selected" : " · Not selected" : ""}</strong><small>{item.schedule ? `${fmtDate(item.schedule.service_date)} · ${item.schedule.location_name}` : "Unavailable"}{item.assignment ? ` · ${item.assignment.servant_name === servants.find(person => person.id === request.target_servant_id)?.full_name ? "" : `${item.assignment.servant_name} · `}${item.assignment.role}` : ""}</small></div>) : targetSchedule && targetAssignment ? <div className="admin-swap-service"><strong>{targetSchedule.service_name}</strong><small>{fmtDate(targetSchedule.service_date)} · {targetSchedule.location_name} · {targetAssignment.servant_name !== servants.find(person => person.id === request.target_servant_id)?.full_name ? `${targetAssignment.servant_name} · ` : ""}{targetAssignment.role}</small></div> : <small role="status">Target assignment unavailable</small>}</div>
                       </div>
                       {groupedCrossChurchConflict&&<div className="admin-swap-validation" role="alert"><AlertTriangle size={15}/><span>Invalid swap: a servant already has a same-day assignment at {groupedCrossChurchConflict.location_name}. This offer cannot be approved.</span></div>}
                       <div className="admin-swap-footer">
                         <div className="admin-swap-status">
-                        <span className={`status-chip ${request.status}`}>{request.status}</span>
-                        {groupedOffer && groupedOffer.response_status !== "accepted" && (
-                          <span className={`admin-swap-response-note ${groupedOffer.response_status === "declined" ? "admin-swap-response-declined" : ""}`} role="status">
-                            {groupedOffer.response_status === "declined" ? "Recipient declined" : "Awaiting recipient"}
-                          </span>
-                        )}
+                        <span className={`admin-swap-response-note ${groupedOffer?.response_status === "declined" ? "admin-swap-response-declined" : ""}`} role="status">
+                          <InboxStatusIcon state={groupedOffer?.response_status === "declined" ? "declined" : "pending"} />
+                          {groupedOffer && groupedOffer.response_status !== "accepted" ? (groupedOffer.response_status === "declined" ? "Recipient declined" : "Awaiting recipient") : "Awaiting administrator approval"}
+                        </span>
                         </div>
                         {request.status === "pending" && <div className="request-actions">
                           {(!groupedOffer || groupedOffer.response_status === "accepted") && (
@@ -189,7 +185,7 @@ export default function RequestsPanel({
               })}
             </div>
             {pastSwaps.length > 0 && <details className="grouped-swap-history admin-grouped-swap-history">
-              <summary>Past swap requests <span>{pastSwaps.length}</span></summary>
+              <summary>Swap history <span>{pastSwaps.length}</span></summary>
               <div className="people-list">
                 {[...pastSwaps].sort((a,b)=>String(b.created_at??"").localeCompare(String(a.created_at??""))).map(request => {
                   const requester = servants.find(servant => servant.id === request.requester_servant_id);
@@ -197,12 +193,16 @@ export default function RequestsPanel({
                   const snapshot = offer?.transaction_snapshot as any;
                   const source = snapshot?.source_services ?? [];
                   const target = snapshot?.recipient_services ?? [];
+                  const renderHistorySide = (label: string, items: typeof source) => {
+                    const groups = new Map<string, typeof source>();
+                    for (const item of items) { const key = JSON.stringify([item.service_date, item.location_name]); groups.set(key, [...(groups.get(key) ?? []), item]); }
+                    return <section className="admin-swap-side"><span className="admin-swap-side-label">{label}</span>{groups.size ? [...groups.entries()].map(([key, rows]) => <div className="admin-swap-service" key={key}><strong>{rows[0].location_name ?? "Church unavailable"}</strong><small>{rows[0].service_date ? fmtDate(rows[0].service_date) : "Date unavailable"}</small>{rows.map((item: any, index: number) => <small key={index}>{item.service_name} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}{item.role ? ` · ${item.role}` : ""}</small>)}</div>) : <small>Original details unavailable</small>}</section>;
+                  };
                   return <article className="grouped-swap-history-item admin-swap-history-record" key={request.id}>
-                    <b>{requester?.full_name ?? snapshot?.requester_name ?? "Servant"} · {request.status === "approved" ? "Completed" : request.status === "declined" ? "Declined" : request.status}</b>
-                    <small>Requester: {snapshot?.requester_name ?? requester?.full_name ?? "Unknown"} · Recipient: {snapshot?.recipient_name ?? "Unknown"}</small>
-                    <small>Requester originally gave:</small>{source.length ? source.map((item:any,index:number)=><small key={`source-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
-                    <small>Recipient originally gave:</small>{target.length ? target.map((item:any,index:number)=><small key={`target-${index}`}>{item.service_name} · {item.location_name ?? "Church unavailable"} · {item.service_date ? fmtDate(item.service_date) : "Date unavailable"} · {item.start_time && item.end_time ? `${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}` : "Time unavailable"}</small>) : <small>Original details unavailable</small>}
-                    {request.status === "approved" && <small className="swap-history-completed">Exchange completed · Original request preserved</small>}
+                    <div className="swap-history-heading"><b className={`inbox-status ${request.status === "approved" ? "approved" : request.status === "declined" ? "rejected" : "pending"}`}><InboxStatusIcon state={request.status === "approved" ? "approved" : request.status === "declined" ? "declined" : "pending"}/>{request.status === "approved" ? "Completed" : request.status === "declined" ? "Declined" : request.status}</b></div>
+                    <div className="grouped-swap-history-participants" aria-label="Original swap participants"><span>{snapshot?.requester_name ?? requester?.full_name ?? "Unknown"}</span><span className="grouped-swap-history-exchange" aria-hidden="true">⇄</span><span>{snapshot?.recipient_name ?? "Unknown"}</span></div>
+                    <div className="swap-history-sides">{renderHistorySide("Requester gave", source)}{renderHistorySide("Recipient gave", target)}</div>
+                    {request.status === "approved" && <small className="swap-history-completed">Approved by administrator</small>}
                   </article>;
                 })}
               </div>
@@ -216,16 +216,19 @@ export default function RequestsPanel({
         {notificationSettings}
         <section className="requests-content-card notification-history-section">
           <div className="list-heading requests-content-heading">
-            <h2>Notification history</h2>
-            <span>{filteredNotifications.length} of {notifications.length} in the last 30 days</span>
+            <h2>Notifications</h2>
+            <span>Last 30 days</span>
           </div>
-          <nav className="notification-kind-filters" aria-label="Filter notification history">
-            {(["all","availability","replacement","swap","other"] as NotificationFilter[]).map(filter=><button type="button" key={filter} className={notificationFilter===filter?"selected":""} aria-pressed={notificationFilter===filter} onClick={()=>changeNotificationFilter(filter)}>
+          <details className="inbox-filter-disclosure">
+      <summary><ListFilter size={16} strokeWidth={1.75} aria-hidden="true"/> Filter <span>{notificationFilter==="all"?"All categories":getNotificationKindLabel(notificationFilter)}</span></summary>
+      <nav className="notification-kind-filters" aria-label="Filter notification history">
+            {(["all","availability","replacement","swap","assignment","other"] as NotificationFilter[]).map(filter=><button type="button" key={filter} className={notificationFilter===filter?"selected":""} aria-pressed={notificationFilter===filter} onClick={()=>changeNotificationFilter(filter)}>
               {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{notificationCounts[filter]}</span>
             </button>)}
           </nav>
-          {filteredNotifications.length>notificationPageSize&&<PaginationControls className="notification-pagination notification-pagination-top" page={notificationPage} pageCount={notificationPageCount} onPageChange={setNotificationPage} summary={`Showing ${(notificationPage-1)*notificationPageSize+1}–${Math.min(notificationPage*notificationPageSize,filteredNotifications.length)} of ${filteredNotifications.length} notifications`} label="Notification history pages" />}
-          {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No notifications match this filter."}</div> : (
+    </details>
+          {filteredNotifications.length>notificationPageSize&&<PaginationControls className="notification-pagination notification-pagination-top" page={notificationPage} pageCount={notificationPageCount} onPageChange={setNotificationPage} summary={`${(notificationPage-1)*notificationPageSize+1}–${Math.min(notificationPage*notificationPageSize,filteredNotifications.length)} of ${filteredNotifications.length}`} label="Notification history pages" />}
+          {filteredNotifications.length === 0 ? <div className="requests-empty-note">{notifications.length===0?"No notifications in the last 30 days.":"No matching notifications."}</div> : (
             <div className="notification-history-list">
               {visibleNotifications.map(notification => {
                 const linkedRequest = requests.find(request => request.id === notification.request_id);
@@ -235,15 +238,15 @@ export default function RequestsPanel({
                 const replacementSchedule = linkedServices[0]?.schedule ?? notificationSchedule;
                 const replacementSummary = linkedRequest?.request_type === "replacement" || getNotificationKind(notification) === "replacement"
                   ? [
-                      linkedServices.length > 0 ? `Services: ${[...new Set(linkedServices.map(entry => entry.schedule.service_name))].join(" • ")}` : null,
+                      linkedServices.length > 0 ? [...new Set(linkedServices.map(entry => entry.schedule.service_name))].join(", ") : null,
                       (linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name)
-                        ? `Church: ${linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name}` : null,
-                      replacementSchedule?.service_date ? `Replacement date: ${fmtDate(replacementSchedule.service_date)}` : null,
+                        ? `${linkedServices[0]?.schedule.location_name ?? notificationSchedule?.location_name}` : null,
+                      replacementSchedule?.service_date ? fmtDate(replacementSchedule.service_date) : null,
                       linkedRequest?.details?.trim() ? `Reason: ${linkedRequest.details.trim()}` : null,
-                    ].filter(Boolean).join(" · ") || notification.body
-                  : notification.body;
+                    ].filter(Boolean).join(" · ") || formatNotificationBody(notification.body, fmtDate)
+                  : formatNotificationBody(notification.body, fmtDate);
                 return <article
-                className={`inbox-item ${notification.is_read ? "read" : "unread"}`}
+                className={`inbox-item admin-notification-item ${notification.is_read ? "read" : "unread"}`}
                 key={notification.id}
                 role="button"
                 tabIndex={0}
@@ -255,12 +258,13 @@ export default function RequestsPanel({
                   }
                 }}
               >
+                <div className="inbox-item-icon"><InboxKindIcon kind={getNotificationKind(notification)} /></div>
                 <div className="inbox-item-body">
-                  <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${getNotificationKind(notification)}`}>{getNotificationKindLabel(getNotificationKind(notification))}</span></div>
+                  <div className="inbox-item-title"><b>{notification.title === "New servant request" && getNotificationKind(notification) === "replacement" ? "Replacement requested" : notification.title === "New servant request" && getNotificationKind(notification) === "swap" ? "Swap requested" : formatNotificationTitle(notification.title, getNotificationKind(notification))}</b><span className={`admin-notification-state ${notification.is_read ? "read" : "unread"}`} role="img" aria-label={notification.is_read ? "Read" : "Unread"}/></div>
                   <p>{replacementSummary}</p>
                   <small>{fmtDateTime(notification.created_at)}</small>
                 </div>
-                <span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span>
+
               </article>;
               })}
             </div>

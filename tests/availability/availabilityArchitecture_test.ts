@@ -89,7 +89,7 @@ Deno.test("Availability overview presents date records, recurring restrictions, 
     workspace.includes("No recurring restrictions saved.") &&
     workspace.includes("No serving preferences saved."),
     "Each category must have its own accurate empty state.");
-  assert(workspace.includes("paginatedRecurringRules.map(rule=>") && workspace.includes("visiblePreferences.map(rule=>"),
+  assert(workspace.includes("paginatedRecurringRules.map(rule=>") && workspace.includes("paginatedPreferences.map(rule=>"),
     "Saved recurring restrictions and preferences must be rendered from their existing loaded data.");
   assert(styles.includes(".availability-overview-counts") &&
     styles.includes("@media (max-width: 600px)"),
@@ -152,23 +152,10 @@ Deno.test("Serving eligibility is admin-only and is removed from the servant Ava
     "Servant accounts must not receive visible preference records in the overview model.");
 });
 
-Deno.test("Bulk availability preview surfaces retain readable dark-mode contrast", async () => {
-  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
-  for (const selector of [
-    ".bulk-preview-card{",
-    ".bulk-preview-head>b",
-    ".bulk-preview-head>span",
-    ".bulk-preview-list>div",
-    ".bulk-preview-list>div>b",
-    ".bulk-preview-list>div>span",
-    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-card',
-    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-list>div',
-    ':root[data-theme="dark"] .availability-form-panel .bulk-preview-list>div>span',
-  ]) {
-    assert(styles.includes(selector), "Bulk availability preview must explicitly style " + selector + ".");
-  }
+Deno.test("Bulk availability preview uses shared semantic theme tokens", async () => {
+  const styles=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  for(const token of ["var(--surface-muted)","var(--text-primary)","var(--status-success-text)","var(--status-danger-text)","var(--status-warning-text)"]) assert(styles.slice(styles.indexOf(".bulk-preview-card{"),styles.indexOf("/* Shared restrained destructive action")).includes(token), "Preview must use "+token);
 });
-
 
 Deno.test("All Availability delete actions use the consistent red danger treatment", async () => {
   const [workspace, styles] = await Promise.all([
@@ -177,11 +164,15 @@ Deno.test("All Availability delete actions use the consistent red danger treatme
   ]);
   assert((workspace.match(/availability-delete-button/g) ?? []).length >= 3,
     "Date-specific records, recurring restrictions and serving preferences must all use the shared delete action class.");
-  assert(styles.includes(".availability-workspace .availability-delete-button{") &&
-    styles.includes("background:#b42318!important;") &&
-    styles.includes(":root[data-theme=\"dark\"] .availability-workspace .availability-delete-button{") &&
-    styles.includes("background:#982d3d!important;"),
-    "Delete actions must be red and maintain sufficient contrast in both themes.");
+  const rule = styles.match(/\.availability-workspace \.availability-delete-button\{([^}]+)\}/g)?.find(rule => rule.includes("display:inline-flex"));
+  assert(rule?.includes("background:transparent!important;") &&
+    rule.includes("color:var(--status-danger-text)!important;") &&
+    rule.includes("min-width:44px;") && rule.includes("min-height:44px;"),
+    "Inline delete actions must use restrained semantic danger and accessible targets.");
+  assert(styles.includes("background:var(--status-danger-bg)!important;") &&
+    styles.includes(".availability-delete-button:focus-visible") &&
+    styles.includes(".availability-delete-button{transition:none}"),
+    "Delete actions must provide semantic hover, keyboard focus and reduced-motion support.");
 });
 
 
@@ -197,23 +188,12 @@ Deno.test("Availability entry mode switch stays content-sized on mobile", async 
     "Mobile mode labels must remain on one line with touch-sized controls.");
 });
 
-Deno.test("Bulk availability preview renders every affected record as a visible row", async () => {
-  const [workspace, styles] = await Promise.all([
-    readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx"),
-    readRepoFile("src/features/availability/components/AvailabilityWorkspace.css"),
-  ]);
-  assert(workspace.includes('{previewRows.map((r,i)=><div key={i}>') &&
-    workspace.includes('fmtDate(r.service_date)') &&
-    workspace.includes('Confirm and save {previewRows.length} records'),
-    "Every generated person/date/status record must render directly in the preview with the existing confirmation action.");
-  assert(!workspace.includes("groupAvailabilityPreviewRows(previewRows)") &&
-    !workspace.includes('className="bulk-preview-group"'),
-    "The preview must not depend on collapsed detail groups that can hide generated rows.");
-  assert(styles.includes(".bulk-preview-list{") &&
-    styles.includes("max-height:min(42vh,320px)") &&
-    styles.includes("overflow-y:auto;") &&
-    styles.includes(".bulk-preview-list>div{"),
-    "The visible preview rows must use the scrollable, styled preview list.");
+Deno.test("Bulk preview groups preserve all records and conflicts", async () => {
+ const workspace=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+ const styles=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+ assert(workspace.includes("for(const row of previewRows??[])") && workspace.includes("group.push(row)") && workspace.includes("rows.map((r,i)=>") && workspace.includes('className="bulk-preview-group"'), "Every generated record must be inspectable in its group.");
+ assert(workspace.includes("previewConflicts.map") && !workspace.includes("previewConflicts.slice") && workspace.includes("disabled={previewConflicts.length>0} onClick={savePreview}") && workspace.includes("Confirm and save {previewRows.length} records"), "All conflicts and original save gate must remain.");
+ assert(styles.includes("max-height:min(42vh,320px)") && styles.includes("white-space:nowrap") && styles.includes(".bulk-preview-mobile-label{display:inline}"), "Preview must remain scrollable with responsive status labels.");
 });
 
 Deno.test("Recurring restrictions use independent pagination matching date-specific records", async () => {
@@ -251,4 +231,49 @@ Deno.test("Availability navigation and entry mode use semantic controls and redu
   assert(styles.includes("@media(prefers-reduced-motion:reduce)") && styles.includes("transition:none;transform:none"), "Reduced motion must disable control transitions and transforms.");
   const track = styles.split(".availability-form-panel .availability-mode-switch{")[1]?.split("}")[0] ?? "";
   assert(track.includes("width:max-content;") && track.includes("display:inline-flex;") && !track.includes("!important"), "Mode track must use natural sizing without forced overrides.");
+});
+
+Deno.test("Availability form focus uses shared motion without layout movement", async () => {
+  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  const selector = '.availability-workspace :is(.availability-form-panel,.availability-filter) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea)';
+  const transition = styles.split(selector + "{")[1]?.split("}")[0] ?? "";
+  const focus = styles.split(selector + ":focus{")[1]?.split("}")[0] ?? "";
+  assert(transition.includes("border-color var(--motion-duration-fast) var(--motion-ease-standard)") && transition.includes("box-shadow var(--motion-duration-fast) var(--motion-ease-standard)") && !transition.includes("transform"), "Focus transitions must use shared motion without moving fields.");
+  assert(focus.includes("outline:2px solid var(--focus-border)") && focus.includes("var(--focus-ring)"), "Focus must remain visible with shared semantic colors.");
+  assert(styles.includes("@media(prefers-reduced-motion:reduce){\n  " + selector + "{transition:none}"), "Reduced motion must disable form focus transitions.");
+});
+
+Deno.test("Availability record hierarchy uses shared semantic tokens", async () => {
+  const styles = await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+  assert(styles.includes(".availability-date{font-size:var(--type-body-small);font-weight:600;color:var(--text-secondary)"), "Dates should use secondary typography.");
+  assert(styles.includes(".availability-person b{font-size:var(--type-body);font-weight:600}"), "Names should use shared body typography.");
+  assert(styles.includes(".availability-status.prefer_not{color:var(--status-warning-text);background:var(--status-warning-bg)}"), "Prefer not should use semantic warning colors.");
+  assert(!styles.includes(".availability-status.unavailable{background:#492727"), "Dark status should inherit semantic danger colors.");
+});
+
+Deno.test("Bulk preview totals and conflict disclosure remain complete", async () => {
+ const workspace=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+ const styles=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+ assert(workspace.includes("new Set(previewRows.map(r=>r.servant_id)).size") && workspace.includes("new Set(previewRows.map(r=>r.service_date)).size"), "Summary counts must derive from actual generated rows.");
+ assert(workspace.includes("Review all {previewConflicts.length} conflicts") && workspace.includes("previewConflicts.map"), "Conflict disclosure must expose all conflicts.");
+ assert(styles.includes("@container(max-width:480px)") && styles.includes("container-type:inline-size"), "Narrow preview panels must adapt independently of viewport width.");
+});
+
+Deno.test("Recurring and preference records share compact responsive hierarchy", async()=>{
+ const workspace=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+ const css=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+ assert(workspace.includes("availability-rule-record")&&workspace.includes("<Repeat size={14}")&&workspace.includes("<CalendarRange size={14}")&&workspace.includes("<ChapelIcon size={16}"),"Approved semantic icons and shared rule layout must remain.");
+ assert(css.includes("grid-template-columns:minmax(0,1fr) 44px")&&css.includes("min-height:44px"),"Mobile rules must retain action target.");
+});
+
+Deno.test("Serving preferences use independent bounded pagination",async()=>{
+ const workspace=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.tsx");
+ assert(workspace.includes("const preferencePageSize=10;")&&workspace.includes("Math.min(preferencePage,preferencePageCount)")&&workspace.includes("visiblePreferences.slice((currentPreferencePage-1)*preferencePageSize,currentPreferencePage*preferencePageSize)"),"Preference pages must be independently bounded.");
+ assert(workspace.includes("onPageChange={setPreferencePage}")&&(workspace.match(/setPreferencePage\(1\)/g)??[]).length===3,"Preference pagination must reset with all filters.");
+});
+
+Deno.test("Availability pagination keeps touch targets and conflict warning uses semantic colors",async()=>{
+ const css=await readRepoFile("src/features/availability/components/AvailabilityWorkspace.css");
+ assert(css.includes(".availability-record-pagination button{\n  min-height:44px!important;")&&css.includes(".pagination-jump input{min-height:44px"),"Pagination controls must have 44px targets.");
+ assert(css.includes(".bulk-conflict-warning small{color:inherit}")&&!css.includes(':root[data-theme="dark"] .bulk-conflict-warning{'),"Conflict warning must inherit shared semantic colors.");
 });

@@ -173,6 +173,7 @@ Deno.test("People, Servant Information and Member Profile own their presentation
   assert(memberCss.includes(".profile-edit-grid .days-field"), "MemberProfilePanel.css must own the CG days field layout.");
   assert(memberCss.includes(".profile-edit-grid .days-field label"), "MemberProfilePanel.css must own the CG days option layout.");
   assert(memberCss.includes("@media (max-width: 760px)"), "Member Profile must retain its responsive field layout.");
+  assert(!requestsCss.includes("!important"), "RequestsInbox.css must not introduce priority overrides.");
   assertBalancedCss(requestsCss, "RequestsInbox.css");
   assertBalancedCss(servantCss, "ServantInformationPanel.css");
   assertBalancedCss(memberCss, "MemberProfilePanel.css");
@@ -198,13 +199,12 @@ Deno.test("Audit dark row surfaces and muted labels have one final declaration",
   assertBalancedCss(css, "AuditPanel.css");
 });
 
-Deno.test("Push notification card dark styling has one consolidated final rule", async () => {
+Deno.test("Push notification settings use shared semantic surfaces and accessible controls", async () => {
   const css = await readRepoFile("src/features/notifications/components/PushNotificationSettings.css");
-  assert(css.split(':root[data-theme="dark"] .push-settings-card{').length - 1 === 1, "Push settings must have one dark card rule.");
-  assert(css.includes("background:#1b263a!important;"), "The final push card background must be preserved.");
-  assert(css.includes("border-color:#3a4963!important;"), "The final push card border must be preserved.");
-  assert(css.includes("color:#edf2fa!important;"), "The final push card text color must be preserved.");
-  assert(css.includes("box-shadow:0 5px 18px rgba(0,0,0,.16);"), "The final push card shadow must be preserved.");
+  for (const token of ["background:var(--surface)", "border:1px solid var(--border-subtle)", "color:var(--text-primary)", "box-shadow:var(--shadow-card)", "min-height:44px"]) {
+    assert(css.includes(token), "Push settings must retain " + token);
+  }
+  assert(!css.includes("!important"), "Push settings must not use priority overrides.");
   assertBalancedCss(css, "PushNotificationSettings.css");
 });
 
@@ -259,10 +259,10 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
   }
-  assert(requestsCss.includes("background:#1b263a!important;"), "The final request card background must be preserved.");
-  assert(requestsCss.includes("border-bottom:1px solid #3b4b65!important;"), "The final request heading divider must be preserved.");
-  assert(requestsCss.includes("color:#f3f6fc!important;"), "The final request heading contrast must be preserved.");
-  assert(requestsCss.includes("color:#bdcbe0!important;"), "The final muted request text color must be preserved.");
+  assert(requestsCss.includes("background:var(--surface);"), "The final request card background must be preserved.");
+  assert(requestsCss.includes("border-bottom:1px solid var(--border-subtle);"), "The final request heading divider must be preserved.");
+  assert(requestsCss.includes("color:var(--text-primary);"), "The final request heading contrast must be preserved.");
+  assert(requestsCss.includes("color:var(--text-secondary);"), "The final muted request text color must be preserved.");
   const hasGlobalRequestsDarkRule = globalCss.split("{").some(rule => {
     const selector = rule.slice(rule.lastIndexOf("}") + 1);
     return selector.includes(':root[data-theme="dark"]') && [
@@ -280,8 +280,8 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
   }
-  assert(requestsCss.includes("color:#f1f5fb!important"), "Request main heading contrast must be preserved.");
-  assert(requestsCss.includes("background:transparent!important;border-bottom-color:#3b4b65!important"), "Request rows must retain their transparent dark surface.");
+  assert(requestsCss.includes("color:var(--text-primary)"), "Request main heading contrast must be preserved.");
+  assert(requestsCss.includes("background:transparent;border-bottom-color:var(--border-subtle)"), "Request rows must retain their transparent dark surface.");
 
   assertBalancedCss(requestsCss, "RequestsInbox.css");
   assertBalancedCss(globalCss, "src/style.css");
@@ -306,10 +306,10 @@ Deno.test("Requests feature owns its servant inbox dark layout and card treatmen
   ]) {
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
   }
-  assert(requestsCss.includes("background: #202f46 !important;"), "Inbox card surface must be retained.");
+  assert(requestsCss.includes("background:var(--surface-muted);"), "Inbox card surface must be retained.");
   assert(!globalCss.includes(':root[data-theme="dark"] .inbox-item{\\n  background: #202f46 !important;'),
     "The final servant inbox card surface must not remain global.");
-  assert(requestsCss.includes("background: #292744 !important;"), "Unread inbox surface must be retained.");
+  assert(requestsCss.includes("background:var(--surface-muted);border-color:var(--border-strong);") && requestsCss.includes(".inbox-read-state.unread::before"), "Unread inbox must retain a theme-aware surface and explicit unread indicator.");
   assert(!globalCss.includes(':root[data-theme="dark"] .inbox-item.unread{\\n  background: #292744 !important;'),
     "The final unread servant inbox surface must not remain global.");
   assert(requestsCss.includes("@media (max-width: 760px)"), "Mobile inbox layout overrides must be retained.");
@@ -374,11 +374,11 @@ Deno.test("Notification history belongs to Requests and obsolete global surfaces
     "RequestsPanel must own the notification history section.");
   assert(requestsPanel.includes('className="notification-history-list"'),
     "RequestsPanel must render the feature-owned notification history list.");
-  assert(requestsCss.includes(".notification-history-list") && requestsCss.includes("display:grid;gap:10px"),
+  assert(requestsCss.includes(".notification-history-list") && requestsCss.includes("display:grid;gap:var(--space-3)"),
     "RequestsInbox.css must own the notification history list layout.");
-  assert(requestsCss.includes(':root[data-theme="dark"] .notification-history-list'),
-    "RequestsInbox.css must own notification history dark-mode spacing.");
-  assert(requestsCss.includes("gap:12px!important"),
+  assert(!requestsCss.includes(':root[data-theme="dark"] .notification-history-list'),
+    "Notification history must use the same spacing in both themes.");
+  assert(requestsCss.includes("gap:var(--space-3)"),
     "The existing dark notification history spacing must be preserved.");
   assert(requestsCss.includes(':root[data-theme="dark"] .requests-content-card{'),
     "RequestsInbox.css must own the notification history card surface through its shared card class.");
@@ -402,8 +402,8 @@ Deno.test("Notification history belongs to Requests and obsolete global surfaces
   }
   assert(pushSettings.includes('import "./PushNotificationSettings.css";'),
     "PushNotificationSettings must import its feature-owned stylesheet.");
-  assert(pushSettingsCss.includes(':root[data-theme="dark"] .push-settings-card{'),
-    "PushNotificationSettings.css must own its dark card surface.");
+  assert(pushSettingsCss.includes("background:var(--surface)"),
+    "PushNotificationSettings.css must own its semantic card surface.");
 
   assert(statisticsPanel.includes('className="stats-grid stats-grid-wide"'),
     "StatisticsPanel must continue to render its feature-owned metric grid.");

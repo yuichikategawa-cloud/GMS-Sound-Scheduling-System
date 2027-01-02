@@ -1,38 +1,18 @@
+import { formatNotificationBody, formatNotificationTitle } from "../../../shared/utils/notificationPresentation";
+import InboxStatusIcon from "./InboxStatusIcon";
 import { useMemo, useState } from "react";
-import { ClipboardCheck } from "lucide-react";
+import { Inbox, ListFilter } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
 import type { ReactNode } from "react";
 import "./RequestsInbox.css";
+import InboxKindIcon from "./InboxKindIcon";
 import { fmtDate, fmtDateTime } from "../../../shared/formatters";
 import type { ScheduleView, ServingNotificationRecord } from "../../../types";
 import type { ServingRequestReadMarker, ServingRequestRecord } from "../services/requestData";
 import GroupedSwapOffers from "./GroupedSwapOffers";
 import type { GroupedSwapClient } from "../services/groupedSwapOffers";
 
-type NotificationKind = "assignment" | "swap" | "replacement" | "request" | "availability" | "other";
-type HistoryFilter = "all" | NotificationKind;
-
-function getNotificationKind(title: string, body: string, type?: string): NotificationKind {
-  const value = `${title} ${body} ${type ?? ""}`.toLowerCase();
-  if (value.includes("replacement")) return "replacement";
-  if (value.includes("swap") || value.includes("swapped")) return "swap";
-  if (value.includes("availability") || value.includes("unavailable")) return "availability";
-  if (value.includes("request") || value.includes("approved") || value.includes("declined")) return "request";
-  if (value.includes("assignment") || value.includes("serving")) return "assignment";
-  return "other";
-}
-function getNotificationKindLabel(kind: NotificationKind): string {
-  return kind === "replacement" ? "Replacement" : kind === "swap" ? "Swap" : kind === "request" ? "Request" : kind === "availability" ? "Availability" : kind === "assignment" ? "Assignment" : "Other";
-}
-
-type HistoryItem =
-  | { key: string; kind: "notification"; date: string; notification: ServingNotificationRecord; groupedNotifications: ServingNotificationRecord[] }
-  | { key: string; kind: "request"; date: string; request: ServingRequestRecord };
-
-function getHistoryItemKind(item: HistoryItem): NotificationKind {
-  if (item.kind === "request") return item.request.request_type === "swap" ? "swap" : "replacement";
-  return getNotificationKind(item.notification.title, item.notification.body, item.notification.notification_type);
-}
+import { buildInboxHistory, isInboxItemUnread, getNotificationKind, getNotificationKindLabel, getHistoryItemKind, type HistoryFilter } from "./inboxHistory";
 
 export default function ServantInbox({ client, requests, schedules, reads, onRead, notifications, onNotificationRead, notificationSettings, servantId, locationNames, onMessage }: {
   requests: ServingRequestRecord[];
@@ -47,34 +27,10 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
   locationNames: Record<string, string>;
   onMessage: (message: string) => void;
 }) {
-  const unread = notifications.filter(notification => !notification.is_read).length;
   const [historyPage, setHistoryPage] = useState(1);
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const pageSize = 5;
-  const historyItems = useMemo<HistoryItem[]>(() => {
-    const grouped = new Map<string, ServingNotificationRecord[]>();
-    for (const notification of notifications) {
-      const schedule = schedules.find(item => item.id === notification.schedule_id);
-      const kind = getNotificationKind(notification.title, notification.body, notification.notification_type);
-      const isScheduleChange = kind === "assignment" && Boolean(schedule);
-      const minute = notification.created_at.slice(0, 16);
-      const groupKey = isScheduleChange
-        ? `schedule-change:${notification.title}:${schedule!.service_date}:${schedule!.location_id}:${minute}`
-        : `notification:${notification.id}`;
-      grouped.set(groupKey, [...(grouped.get(groupKey) ?? []), notification]);
-    }
-    const notificationItems: HistoryItem[] = [...grouped.entries()].map(([key, items]) => ({
-      key,
-      kind: "notification",
-      date: items[0].created_at,
-      notification: items[0],
-      groupedNotifications: items,
-    }));
-    const requestItems: HistoryItem[] = requests.map(request => ({
-      key: `request:${request.id}`, kind: "request", date: request.reviewed_at ?? request.created_at, request,
-    }));
-    return [...notificationItems, ...requestItems].sort((a, b) => b.date.localeCompare(a.date));
-  }, [notifications, requests, schedules]);
+  const historyItems = useMemo(() => buildInboxHistory(notifications, requests, schedules), [notifications, requests, schedules]);
   const counts = useMemo(() => ({
     all: historyItems.length,
     assignment: historyItems.filter(item => getHistoryItemKind(item) === "assignment").length,
@@ -91,19 +47,22 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
   const selectFilter = (filter: HistoryFilter) => { setHistoryFilter(filter); setHistoryPage(1); };
 
   return <section className="servant-inbox">
-    <div className="inbox-intro"><div><h2>Inbox</h2><p className="subtle">Assignment confirmations, swaps, replacements and requests.</p></div><span className="inbox-unread-count">{unread} unread</span></div>
     {notificationSettings}
     <GroupedSwapOffers client={client} servantId={servantId} schedules={schedules} locationNames={locationNames} onMessage={onMessage}/>
-    <div className="list-heading"><h3>Notification history</h3><span>{filteredItems.length} of {historyItems.length} recent</span></div>
-    <nav className="servant-inbox-filters" aria-label="Filter Inbox history">
+    <div className="list-heading"><h3>Notifications</h3><span>{historyFilter === "all" ? `${historyItems.length} notifications` : `${filteredItems.length} of ${historyItems.length}`}</span></div>
+    <details className="inbox-filter-disclosure">
+      <summary><ListFilter size={16} strokeWidth={1.75} aria-hidden="true"/> Filter <span>{historyFilter==="all"?"All categories":getNotificationKindLabel(historyFilter)}</span></summary>
+      <nav className="servant-inbox-filters" aria-label="Filter Inbox history">
       {(["all","assignment","swap","replacement","request","availability","other"] as HistoryFilter[]).map(filter=><button key={filter} type="button" className={historyFilter===filter?"selected":""} aria-pressed={historyFilter===filter} onClick={()=>selectFilter(filter)}>
         {filter==="all"?"All":getNotificationKindLabel(filter)} <span>{counts[filter]}</span>
       </button>)}
     </nav>
-    {filteredItems.length > pageSize && <PaginationControls className="notification-pagination notification-pagination-top" page={safePage} pageCount={pageCount} onPageChange={setHistoryPage} summary={`Showing ${(safePage-1)*pageSize+1}–${Math.min(safePage*pageSize,filteredItems.length)} of ${filteredItems.length} records`} label="Notification history pages" />}
+    </details>
+    {filteredItems.length > pageSize && <PaginationControls className="notification-pagination notification-pagination-top" page={safePage} pageCount={pageCount} onPageChange={setHistoryPage} summary={`${(safePage-1)*pageSize+1}–${Math.min(safePage*pageSize,filteredItems.length)} of ${filteredItems.length}`} label="Notification history pages" />}
     {visibleItems.map(item => {
       if (item.kind === "notification") {
         const notification = item.notification;
+        const isRead = !isInboxItemUnread(item, reads);
         const kind = getNotificationKind(notification.title, notification.body, notification.notification_type);
         const linkedRequest = notification.request_id
           ? requests.find(request => request.id === notification.request_id)
@@ -121,14 +80,14 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         const notificationBody = linkedRequest?.request_type === "replacement" && linkedServiceNames.length > 0
           ? `Your replacement request for ${linkedServiceNames.join(" • ")} at ${linkedLocation ?? "your church"} on ${linkedDate ? fmtDate(linkedDate) : "the scheduled date"} was ${linkedRequest.status} by the administrator.`
           : item.groupedNotifications.length > 1
-            ? `Your assignments for ${item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "a service").join(" • ")} at ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "your church"} have changed. Please review your updated schedule.`
-            : notification.body;
-        return <article className={`inbox-item ${notification.is_read ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
+            ? `${[...new Set(item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "Service"))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(", ")} · ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "Church unavailable"}.`
+            : formatNotificationBody(notification.body, fmtDate);
+        return <article className={`inbox-item ${isRead ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
           onClick={() => item.groupedNotifications.forEach(entry => onNotificationRead(entry.id))}
           onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
-          <div className="inbox-item-icon"><ClipboardCheck size={19}/></div>
+          <div className="inbox-item-icon"><InboxKindIcon kind={kind} /></div>
           <div className="inbox-item-body">
-            <div className="inbox-item-title"><b>{notification.title}</b><span className={`notification-kind-pill ${kind}`}>{getNotificationKindLabel(kind)}</span><span className={`inbox-status ${notification.is_read ? "approved" : "pending"}`}>{notification.is_read ? "Read" : "New"}</span></div>
+            <div className="inbox-item-title"><b>{formatNotificationTitle(notification.title, kind, item.groupedNotifications.length)}</b><span className={`inbox-read-state ${isRead ? "read" : "unread"}`}>{isRead ? "Read" : "New"}</span></div>
             <p>{notificationBody}</p>{linkedRequest?.request_type === "replacement" && <small><b>Replacement date:</b> {linkedDate ? fmtDate(linkedDate) : "Date unavailable"}</small>}{linkedRequest?.request_type === "replacement" && linkedRequest.details && <small><b>Reason:</b> {linkedRequest.details}</small>}<small>{fmtDateTime(notification.created_at)}</small>
           </div>
         </article>;
@@ -148,24 +107,24 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
       const reviewed = ["approved", "declined", "rejected"].includes(status);
       const approved = status === "approved";
       const wasRequester = request.requester_servant_id === servantId;
-      const isRead = reads.some(marker => marker.request_id === request.id);
+      const isRead = !isInboxItemUnread(item, reads);
       return <article className={`inbox-item ${isRead ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
         onClick={() => onRead(request.id)}
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onRead(request.id); } }}>
-        <div className="inbox-item-icon"><ClipboardCheck size={19}/></div>
+        <div className="inbox-item-icon"><InboxKindIcon kind={request.request_type === "swap" ? "swap" : "replacement"} /></div>
         <div className="inbox-item-body">
-          <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`notification-kind-pill ${request.request_type}`}>{request.request_type === "swap" ? "Swap" : "Replacement"}</span><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Rejected" : "Pending"}</span></div>
-          <p>{reviewed ? approved ? "Your request was approved by the administrator." : wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request." : "Your request is waiting for administrator review."}</p>
-          {replacementDate && <small><b>{request.request_type === "replacement" ? "Replacement date:" : "Service date:"}</b> {fmtDate(replacementDate)}</small>}
-          {churchName && <small><b>Church:</b> {churchName}</small>}
+          <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`} aria-label={reviewed ? approved ? "Approved" : "Declined" : "Awaiting administrator approval"}><InboxStatusIcon state={reviewed ? approved ? "approved" : "declined" : "pending"} />{reviewed ? approved ? "Approved" : "Declined" : "Pending approval"}</span></div>
+          {reviewed && !approved && !wasRequester && <p>Declined by you.</p>}
+          {replacementDate && <small>{fmtDate(replacementDate)}</small>}
+          {churchName && <small>{churchName}</small>}
           {serviceNames.length > 0
-            ? <small><b>Services:</b> {serviceNames.join(" • ")}</small>
-            : schedule && <small><b>Service:</b> {schedule.service_name}</small>}
+            ? <small>{serviceNames.slice().sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(" · ")}</small>
+            : schedule && <small>{schedule.service_name}</small>}
           {!replacementDate && !schedule && <small>Schedule details unavailable</small>}
           {request.details && <small><b>Reason:</b> {request.details}</small>}
         </div>
       </article>;
     })}
-    {filteredItems.length === 0 && <div className="empty-state"><ClipboardCheck size={28}/><b>No matching notifications</b><p>{historyItems.length===0?"You'll be notified when assignments or requests change.":"There are no records in this category."}</p></div>}
+    {filteredItems.length === 0 && <div className="empty-state"><Inbox size={24} strokeWidth={1.75} aria-hidden="true"/><b>{historyItems.length===0?"No notifications yet":"No matching notifications"}</b>{historyItems.length===0&&<p>You’ll be notified when assignments or requests change.</p>}</div>}
   </section>;
 }

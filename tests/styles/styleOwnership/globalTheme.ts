@@ -251,7 +251,7 @@ Deno.test("status chips remain shared by Schedule and Requests", async () => {
   ]);
 
   assert(schedule.includes("status-chip"), "Schedule must retain its published/draft status chip.");
-  assert(requests.includes("status-chip"), "Requests must retain its approval status chip.");
+  assert(requests.includes("admin-swap-response-note") && requests.includes("Awaiting administrator approval") && !requests.includes("status-chip"), "Requests must use a single meaningful inline approval status.");
   assert(sharedCss.includes(".status-chip{"), "The status chip base must remain in shared-components.css.");
   assert(darkCss.includes(':root[data-theme="dark"] .status-chip{'),
     "The shared dark status palette must remain in dark-theme.css.");

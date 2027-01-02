@@ -3,10 +3,11 @@
    generic modal header styling without changing dialog behavior. */
 .swap-modal .modal-head{
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
+  margin: 0;
 }
 
 .swap-modal .modal-head > div{
@@ -15,14 +16,16 @@
 }
 
 .swap-modal .modal-head > button{
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   margin: 0;
-  align-self: flex-start;
+  color: var(--text-secondary);
+  background: transparent;
+  align-self: center;
 }
 
 @media (max-width: 760px){.swap-modal .modal-head{
-    align-items: flex-start;
+    align-items: center;
   }
 }

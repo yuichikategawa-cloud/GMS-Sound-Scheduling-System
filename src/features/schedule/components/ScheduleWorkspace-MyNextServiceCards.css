@@ -1,50 +1,14 @@
-/* Servant-facing assignment cards use service identity, not church identity. */
-.my-next-day-group{display:grid;gap:7px;margin-top:12px}
-.my-next-service{display:grid;gap:3px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--assignment-accent) 45%,var(--line));border-left:4px solid var(--assignment-accent);border-radius:9px;background:color-mix(in srgb,var(--assignment-accent) 9%,#fff)}
-.my-next-service.category-vss{--assignment-accent:#287fb8}
-.my-next-service.category-aog{--assignment-accent:#8062c7}
-.my-next-service.category-regular{--assignment-accent:#39865d}
-.my-next-service.category-special{--assignment-accent:#c18a24}
-.my-next-service>b{font-size:13px;color:var(--ink)}
-.my-next-service>span{font-size:11px;color:var(--muted);line-height:1.45}
-.my-next-service>span strong{color:var(--ink)}
-:root[data-theme="dark"] .my-next-service{background:color-mix(in srgb,var(--assignment-accent) 23%,#17243a);border-color:color-mix(in srgb,var(--assignment-accent) 65%,#40516d)}
-:root[data-theme="dark"] .my-next-service>b,:root[data-theme="dark"] .my-next-service>span strong{color:#f2f6fc}
-:root[data-theme="dark"] .my-next-service>span{color:#c0cbe0}
+/* SS-02: schedule pass rows, semantic separators, readable role and time. */
+.my-next-day-group { display:grid; gap:var(--space-2); margin-top:var(--space-3); min-width:0; }
+.my-next-day-group>.church-identity-label { display:inline-flex; align-items:center; gap:var(--space-2); justify-self:start; font-size:var(--type-body); }
+.my-next-day-group>.church-identity-label svg { flex-shrink:0; }
+.my-next-service { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:var(--space-3); padding:var(--space-3) 0; border-bottom:1px solid var(--border-subtle); min-width:0; }
+.my-next-service:last-child { border-bottom:0; }
+.my-next-service-copy { display:grid; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
+.my-next-service-copy>b { font-size: var(--type-card-title); line-height:1.35; color:var(--text-primary); }
+.my-next-metadata>span,.my-next-role { font-size:var(--type-body); color:var(--text-secondary); line-height:1.5; }
+.my-next-role { display:inline-flex; align-items:center; gap:var(--space-1); overflow-wrap:anywhere; }
+.my-next-role strong { color:var(--text-primary); font-size:var(--type-body); font-weight:500; }
 
-.my-next-service>b{
-  font-size:16px;
-  line-height:1.3;
-}
-.my-next-service>span{
-  font-size:12px;
-}
-
-.my-next-service>b{
-  font-size:17px;
-  line-height:1.3;
-}
-@media(max-width:520px){
-  .my-next-service>b{font-size:16px}
-}
-
-@media(max-width:600px){
-  .my-next-day-group{gap:8px;margin-top:14px}
-  .my-next-day-group>.church-identity-label{font-size:14px!important;padding:6px 10px}
-  .my-next-service{gap:5px;padding:13px 14px}
-  .my-next-service>b{font-size:19px!important;line-height:1.3}
-  .my-next-service>span{font-size:14px!important;line-height:1.45}
-}
-
-/* Service titles in "My next serving schedule" need a stronger hierarchy
-   at every breakpoint, not only on phones. */
-.my-next-service>b{
-  font-size:20px!important;
-  line-height:1.32!important;
-}
-@media(max-width:600px){
-  .my-next-service>b{
-    font-size:21px!important;
-    line-height:1.3!important;
-  }
-}
+.my-next-metadata { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); min-width:0; }
+.my-next-metadata .my-next-role { display:inline-flex; align-items:center; padding-inline-start:var(--space-2); border-inline-start:1px solid var(--border-subtle); text-align:start; }

@@ -1,3 +1,5 @@
+import { countUnreadInboxItems } from "./features/requests/components/inboxHistory";
+import AccessibilitySettings from "./app/components/AccessibilitySettings";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import "./App.css";
@@ -157,6 +159,7 @@ export default function App() {
     try { return window.localStorage.getItem("gms-sound-theme")==="dark"?"dark":"light"; }
     catch { return "light"; }
   });
+  const [accessibilityOpen,setAccessibilityOpen] = useState(false);
   const [modal,setModal] = useState<"schedule"|"person"|null>(null);
   const [editing,setEditing] = useState<ScheduleView|null>(null);
   const [authMode,setAuthMode] = useState<AuthMode>("login");
@@ -672,6 +675,10 @@ export default function App() {
       </section></div>
     : <div className="center-screen"><GmsLoader label="Loading your profile…"/></div>;
 
+  const servantInboxRequests = myServant ? requests.filter(r => r.requester_servant_id === myServant.id) : [];
+  const ownInboxNotifications = notifications.filter(n => n.recipient_user_id === session.user.id);
+  const ownInboxReads = requestReads.filter(r => r.user_id === session.user.id);
+  const servantInboxUnread = isAdmin ? 0 : countUnreadInboxItems(ownInboxNotifications, servantInboxRequests, schedules, ownInboxReads);
   return (
     <AppLayout
       theme={theme}
@@ -679,11 +686,7 @@ export default function App() {
       activeTab={tab}
       isAdmin={isAdmin}
       displayName={profile.display_name || session.user.email || "G"}
-      unreadServantRequestCount={requests.filter(r =>
-        r.requester_servant_id === myServant?.id &&
-        ["approved", "declined", "rejected"].includes(String(r.status).toLowerCase()) &&
-        !requestReads.some(x => x.request_id === r.id && x.user_id === session?.user?.id)
-      ).length + notifications.filter(n => n.recipient_user_id === session?.user?.id && !n.is_read).length}
+      unreadServantRequestCount={servantInboxUnread}
       adminRequestCount={
         requests.filter(r => r.status === "pending").length +
         notifications.filter(n => n.recipient_user_id === session?.user?.id && !n.is_read).length
@@ -693,12 +696,14 @@ export default function App() {
       onSignOut={signOut}
     />}
       header={<AppHeader
+      inboxUnreadCount={!isAdmin && tab === "inbox" ? servantInboxUnread : undefined}
       activeTab={tab}
       isAdmin={isAdmin}
       pwaInstalled={pwaInstalled}
       theme={theme}
       onInstallApp={installGmsApp}
       onToggleTheme={toggleTheme}
+      onOpenAccessibility={()=>setAccessibilityOpen(true)}
       onRefresh={loadData}
     />}
       mobileNavigation={<MobileNavigation
@@ -707,16 +712,18 @@ export default function App() {
       open={mobileNav}
       pwaInstalled={pwaInstalled}
       theme={theme}
-      showInboxBadge={(isAdmin ? (requests.filter(r => r.status === "pending").length + notifications.filter(n => n.recipient_user_id === session?.user?.id && !n.is_read).length) : (requests.filter(r => r.requester_servant_id === myServant?.id && ["approved", "declined", "rejected"].includes(String(r.status).toLowerCase()) && !requestReads.some(x => x.request_id === r.id && x.user_id === session?.user?.id)).length + notifications.filter(n => n.recipient_user_id === session?.user?.id && !n.is_read).length)) > 0}
+      showInboxBadge={(isAdmin ? (requests.filter(r => r.status === "pending").length + notifications.filter(n => n.recipient_user_id === session?.user?.id && !n.is_read).length) : servantInboxUnread) > 0}
       onSelectTab={setTab}
       onToggleMenu={() => setMobileNav(value => !value)}
       onCloseMenu={() => setMobileNav(false)}
       onToggleTheme={toggleTheme}
+      onOpenAccessibility={()=>setAccessibilityOpen(true)}
       onInstallApp={() => { void installGmsApp(); }}
       onSignOut={signOut}
     />}
       overlays={
         <>
+          <AccessibilitySettings open={accessibilityOpen} onClose={()=>setAccessibilityOpen(false)} />
           {actionDialog&&<ActionDialog dialog={actionDialog} inputValue={actionDialogInput} onInputChange={setActionDialogInput} onClose={closeActionDialog}/> }
           <Suspense fallback={<div className="dialog-loading"><GmsLoader label="Loading dialog…"/></div>}>
     {modal==="schedule"&&<ScheduleModal locations={locations} servants={servants.filter(s=>s.active)} availability={availability} preferences={servingPreferences} schedules={schedules} editing={editing} onClose={()=>{setScheduleError("");setModal(null);setEditing(null);}} onSave={scheduleActions.saveSchedule} onSwapAssignments={scheduleActions.swapSameDayAssignments} error={scheduleError}/>}
@@ -739,7 +746,6 @@ export default function App() {
           aiAccessToken={session?.access_token as string | undefined}
           onOpenNewSchedule={()=>{setScheduleError("");setEditing(null);setModal("schedule");}}
           onAddLocation={scheduleActions.addLocation}
-          onAddRecurringTemplate={scheduleActions.addRecurringTemplate}
           onPublishLocation={id=>void scheduleActions.bulkSetLocationStatus(id,"published")}
           onUnpublishLocation={id=>void scheduleActions.bulkSetLocationStatus(id,"draft")}
           onDeleteLocationSchedules={id=>void scheduleActions.deleteAllLocationSchedules(id)}
@@ -754,7 +760,7 @@ export default function App() {
           onExportCsv={scheduleExportActions.exportCsv} onExportScheduleHistory={scheduleExportActions.exportScheduleHistory}
           onSwapAssignments={scheduleActions.swapSameDayAssignments} onSubmitServingRequest={requestActions.submitServingRequest}
           onOpenRequests={(requestId)=>{setFocusedReplacementRequestId(requestId ?? null);setTab("requests");}}
-        />:tab==="servantInfo"?(directoryDataLoading?<div className="workspace-loading"><GmsLoader label="Loading servant directory…"/></div>:<ServantInformationPanel isAdmin={isAdmin} serviceEligibilityReady={dashboardState.serviceEligibilityReady} serviceEligibilityError={dashboardState.serviceEligibilityError} servants={servants} memberDirectory={memberDirectory} accountCandidates={servantAccountCandidates} locations={locations} templates={templates} schedules={schedules} requests={requests} onAdd={()=>setModal("person")} onToggle={servantActions.togglePerson} onSaveLocationRoles={servantActions.saveServantLocationRoles} onSaveServiceEligibility={servantActions.saveServantServiceEligibility} onSaveMonthlyServingDaySoftLimit={servantActions.saveMonthlyServingDaySoftLimit} onLink={servantActions.linkServantAccount} onMerge={servantActions.mergeServantRecords} onDelete={servantActions.deleteServantRecord}/>):tab==="inbox"&&!isAdmin?<ServantInbox client={groupedSwapClient} servantId={myServant?.id??""} locationNames={Object.fromEntries(locations.map(location=>[location.id,location.name]))} onMessage={setMessage} requests={requests.filter(r=>r.requester_servant_id===myServant?.id)} schedules={schedules} reads={requestReads} onRead={requestActions.markRequestRead} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="requests"&&isAdmin?<RequestsPanel client={groupedSwapClient} requests={requests} schedules={schedules} servants={servants} focusedRequestId={focusedReplacementRequestId} coverageContent={<CoverageWorkspace requests={requests} schedules={schedules} servants={servants} availability={availability} preferences={servingPreferences} loading={loading} focusedRequestId={focusedReplacementRequestId} onAssignCover={requestActions.resolveReplacement} onDecline={request=>requestActions.reviewRequest(request,false)}/>} onReview={requestActions.reviewRequest} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="availability"?<AvailabilityWorkspace client={supabase} servants={servants} availability={availability} rules={availabilityRules} preferences={servingPreferences} locations={locations} schedules={schedules} templates={templates} isAdmin={isAdmin} currentUserId={session.user.id} onSave={availabilityActions.saveAvailability} onBulkSave={availabilityActions.saveBulkAvailability} onSaveRule={availabilityActions.saveAvailabilityRule} onSavePreference={availabilityActions.saveServingPreference} onDeletePreference={availabilityActions.deleteServingPreference} onDeleteRule={async(id)=>{const ok=await askAction("Delete recurring restriction?","Future dates generated by this rule will no longer be treated as unavailable. Existing dated availability records will remain unchanged.","Delete rule",true);if(ok)await availabilityActions.deleteAvailabilityRule(id);}} onDelete={availabilityActions.deleteAvailability} onRequestRemoval={availabilityActions.requestAvailabilityRemoval} onReviewRemoval={availabilityActions.reviewAvailabilityRemoval} deadline={availabilityDeadline} onSaveDeadline={availabilityActions.saveDeadline}/>:tab==="statistics"?<StatisticsPanel schedules={statisticsSchedules} servants={servants}/>:tab==="audit"?(auditDataLoading?<div className="workspace-loading"><GmsLoader label="Loading audit history…"/></div>:<AuditPanel logs={auditLogs} onDownload={auditActions.exportAuditHistory}/>):(!isAdmin&&tab==="profile")?<MemberProfilePanel profile={memberProfile} isAdmin={false} directory={[]} onSave={memberProfileActions.saveProfile}/>:null}
+        />:tab==="servantInfo"?(directoryDataLoading?<div className="workspace-loading"><GmsLoader label="Loading servant directory…"/></div>:<ServantInformationPanel isAdmin={isAdmin} serviceEligibilityReady={dashboardState.serviceEligibilityReady} serviceEligibilityError={dashboardState.serviceEligibilityError} servants={servants} memberDirectory={memberDirectory} accountCandidates={servantAccountCandidates} locations={locations} templates={templates} schedules={schedules} requests={requests} onAdd={()=>setModal("person")} onToggle={servantActions.togglePerson} onSaveLocationRoles={servantActions.saveServantLocationRoles} onSaveServiceEligibility={servantActions.saveServantServiceEligibility} onSaveMonthlyServingDaySoftLimit={servantActions.saveMonthlyServingDaySoftLimit} onLink={servantActions.linkServantAccount} onMerge={servantActions.mergeServantRecords} onDelete={servantActions.deleteServantRecord}/>):tab==="inbox"&&!isAdmin?<ServantInbox client={groupedSwapClient} servantId={myServant?.id??""} locationNames={Object.fromEntries(locations.map(location=>[location.id,location.name]))} onMessage={setMessage} requests={servantInboxRequests} schedules={schedules} reads={ownInboxReads} onRead={requestActions.markRequestRead} notifications={ownInboxNotifications} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="requests"&&isAdmin?<RequestsPanel client={groupedSwapClient} requests={requests} schedules={schedules} servants={servants} focusedRequestId={focusedReplacementRequestId} coverageContent={<CoverageWorkspace requests={requests} schedules={schedules} servants={servants} availability={availability} preferences={servingPreferences} loading={loading} focusedRequestId={focusedReplacementRequestId} onAssignCover={requestActions.resolveReplacement} onDecline={request=>requestActions.reviewRequest(request,false)}/>} onReview={requestActions.reviewRequest} notifications={notifications.filter(n=>n.recipient_user_id===session?.user?.id)} notificationSettings={<PushNotificationSettings enabled={pushActions.pushEnabled} busy={pushActions.pushBusy} onEnable={pushActions.enablePushNotifications} onDisable={pushActions.disablePushNotifications} preferences={notificationPrefs} onSavePreferences={notificationActions.saveNotificationPreferences}/>} onNotificationRead={notificationActions.markNotificationRead}/>:tab==="availability"?<AvailabilityWorkspace client={supabase} servants={servants} availability={availability} rules={availabilityRules} preferences={servingPreferences} locations={locations} schedules={schedules} templates={templates} isAdmin={isAdmin} currentUserId={session.user.id} onSave={availabilityActions.saveAvailability} onBulkSave={availabilityActions.saveBulkAvailability} onSaveRule={availabilityActions.saveAvailabilityRule} onSavePreference={availabilityActions.saveServingPreference} onDeletePreference={availabilityActions.deleteServingPreference} onDeleteRule={async(id)=>{const ok=await askAction("Delete recurring restriction?","Future dates generated by this rule will no longer be treated as unavailable. Existing dated availability records will remain unchanged.","Delete rule",true);if(ok)await availabilityActions.deleteAvailabilityRule(id);}} onDelete={availabilityActions.deleteAvailability} onRequestRemoval={availabilityActions.requestAvailabilityRemoval} onReviewRemoval={availabilityActions.reviewAvailabilityRemoval} deadline={availabilityDeadline} onSaveDeadline={availabilityActions.saveDeadline}/>:tab==="statistics"?<StatisticsPanel schedules={statisticsSchedules} servants={servants}/>:tab==="audit"?(auditDataLoading?<div className="workspace-loading"><GmsLoader label="Loading audit history…"/></div>:<AuditPanel logs={auditLogs} onDownload={auditActions.exportAuditHistory}/>):(!isAdmin&&tab==="profile")?<MemberProfilePanel profile={memberProfile} isAdmin={false} directory={[]} onSave={memberProfileActions.saveProfile}/>:null}
         </Suspense>
       </AppLayout>
   );

@@ -1,10 +1,13 @@
-import { CalendarDays, MapPin, X } from "lucide-react";
+import ServingRoleIcon from "./ServingRoleIcon";
+import ChapelIcon from "./ChapelIcon";
+import { CalendarDays, X } from "lucide-react";
 import "./ActionDialog.css";
 
 export type ActionDialogState = {
   title: string;
   message: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   danger?: boolean;
   inputLabel?: string;
   requiredText?: string;
@@ -45,15 +48,15 @@ export default function ActionDialog({
             aria-label="Close"
             onClick={() => onClose(false)}
           >
-            <X />
+            <X size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
-        <p className="subtle action-dialog-message">{dialog.message}</p>
+        {!dialog.summary&&<p className="subtle action-dialog-message">{dialog.message}</p>}
         {dialog.summary && (
           <section className="action-dialog-summary" aria-label="Replacement request summary">
             <div className="action-dialog-summary-head">
-              <span>Request summary</span>
-              <span className="action-dialog-summary-count">{dialog.summary.services.length} services</span>
+              <span>Your services</span>
+              <span className="action-dialog-summary-count">{dialog.summary.services.length} {dialog.summary.services.length === 1 ? "service included" : "services included"}</span>
             </div>
             <div className="action-dialog-summary-meta">
               <div className="action-dialog-summary-meta-item">
@@ -61,40 +64,39 @@ export default function ActionDialog({
                 <div><small>Date</small><strong>{dialog.summary.date}</strong></div>
               </div>
               <div className="action-dialog-summary-meta-item">
-                <span className="action-dialog-summary-icon" aria-hidden="true"><MapPin size={18} strokeWidth={1.8} /></span>
+                <span className="action-dialog-summary-icon" aria-hidden="true"><ChapelIcon size={18} /></span>
                 <div><small>Church</small><strong>{dialog.summary.church}</strong></div>
               </div>
             </div>
             <div className="action-dialog-summary-divider" />
-            <h3>Services included</h3>
             <div className="action-dialog-service-list">
               {dialog.summary.services.map((service, index) => (
                 <div className="action-dialog-service-row" key={`${service.name}-${service.startTime}-${index}`}>
                   <div className="action-dialog-service-main">
                     <strong>{service.name}</strong>
-                    <span className="action-dialog-role">{service.role}</span>
+                    </div>
+                  <div className="action-dialog-service-metadata">
+                    <span className="action-dialog-service-time">{service.startTime}–{service.endTime}</span>
+                    <span className="action-dialog-role serving-role-label"><ServingRoleIcon role={service.role}/>{service.role}</span>
                   </div>
-                  <span className="action-dialog-service-time">{service.startTime}–{service.endTime}</span>
                 </div>
               ))}
             </div>
-            <p className="action-dialog-summary-footnote">All {dialog.summary.services.length} services will be included in this request.</p>
           </section>
         )}
-        {dialog.summary && <p className="action-dialog-input-hint">{dialog.summary.explanation}</p>}
         {dialog.inputLabel && (
           <label className="action-dialog-input">
             {dialog.inputLabel}
-            <input
-              autoFocus
-              value={inputValue}
-              onChange={event => onInputChange(event.target.value)}
-            />
+            {dialog.summary && !dialog.requiredText ? (
+              <textarea autoFocus rows={3} value={inputValue} onChange={event => onInputChange(event.target.value)} />
+            ) : (
+              <input autoFocus value={inputValue} onChange={event => onInputChange(event.target.value)} />
+            )}
           </label>
         )}
         <div className="modal-actions">
           <button type="button" className="btn secondary" onClick={() => onClose(false)}>
-            Cancel
+            {dialog.cancelLabel ?? "Cancel"}
           </button>
           <button
             type="button"

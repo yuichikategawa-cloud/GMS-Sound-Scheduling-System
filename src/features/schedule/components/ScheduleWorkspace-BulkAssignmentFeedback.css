@@ -1,21 +1,21 @@
 /* Bulk Assignment feedback beside servant selectors: layout, status, and theme. */
 .bulk-assignment-cell{
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .assignment-field-feedback{
   display: flex;
   align-items: flex-start;
-  gap: 5px;
+  gap: 4px;
   width: 100%;
   max-width: 100%;
-  padding: 6px 7px;
+  padding: 8px;
   border: 1px solid transparent;
   border-radius: 7px;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--type-body-small);
+  font-weight: 600;
   line-height: 1.35;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -27,46 +27,37 @@
 }
 
 .assignment-field-feedback.blocked{
-  background: #fff1f2;
-  border-color: #fecdd3;
-  color: #9f1239;
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-text);
+  color: var(--status-danger-text);
 }
 
 .assignment-field-feedback.warning{
-  background: #fff7ed;
-  border-color: #fed7aa;
-  color: #9a3412;
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-text);
+  color: var(--status-warning-text);
 }
 
 .assignment-field-feedback.clear{
-  background: #ecfdf3;
-  border-color: #bbf7d0;
+  background: var(--status-success-bg);
+  border-color: var(--status-success-text);
   color: var(--status-success-text);
 }
 
 .role-assignment-field > .assignment-field-feedback{
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 @media (max-width: 760px){
   .assignment-field-feedback{
-    min-width: 150px;
-    font-size: 10px;
+    min-width: 0;
+    font-size: var(--type-body-small);
   }
 }
 
 /* Same-church, same-day non-overlapping assignments are normal and need no amber note. */
 .assignment-field-feedback.warning{
-  margin-top: 5px;
-}
-
-/* Status glyphs remain subordinate to the message text. */
-.assignment-field-feedback svg{
-  width:10px!important;
-  height:10px!important;
-  min-width:10px;
-  flex:0 0 10px!important;
-  margin-top:2px;
+  margin-top: 4px;
 }
 
 /* Keep workload warnings content-sized and aligned beneath the selector. */
@@ -85,26 +76,5 @@
   grid-template-columns:minmax(0,1fr);
 }
 
-.bulk-assignment-cell>.assignment-field-feedback.warning{
-  width:fit-content!important;
-  max-width:100%;
-  justify-self:start;
-  box-sizing:border-box;
-}
 
-/* Dark-theme feedback states retain distinct blocked, warning, and clear cues. */
-:root[data-theme="dark"] .assignment-field-feedback.blocked{
-  background: #492b36 !important;
-  border-color: #784452 !important;
-  color: #ffc6cf !important;
-}
-:root[data-theme="dark"] .assignment-field-feedback.warning{
-  background: #493a25 !important;
-  border-color: #755c37 !important;
-  color: #ffe0a8 !important;
-}
-:root[data-theme="dark"] .assignment-field-feedback.clear{
-  background: #193d34 !important;
-  border-color: #326a58 !important;
-  color: #a9ebcc !important;
-}
+

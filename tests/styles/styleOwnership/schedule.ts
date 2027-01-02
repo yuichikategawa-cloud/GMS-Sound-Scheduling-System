@@ -48,36 +48,18 @@ async function readScheduleStyles() {
   return controlsCss + "\n" + dailyServiceCardsCss + "\n" + dailyServiceCardCategoriesCss + "\n" + bulkAssignmentSelectCss + "\n" + bulkAssignmentCenterCss + "\n" + generationGuidanceCss + "\n" + templatePickerCss + "\n" + templatePickerOptionsCss + "\n" + newTemplateFormCss + "\n" + bulkApplyFooterCss + "\n" + recurringGenerationFooterCss + "\n" + bulkAssignmentMatrixStickyActionsCss + "\n" + bulkAssignmentMatrixResponsiveCss + "\n" + bulkAssignmentGroupResponsiveCss + "\n" + assignmentOverviewCss + "\n" + personalScheduleSummaryCss + "\n" + personalUpcomingCss + "\n" + workspaceCss + "\n" + recurringGenerationPanelCss + "\n" + dailyServiceCardTypographyCss + "\n" + monthlyChurchDateHeaderCss + "\n" + myNextServiceCss + "\n" + personalMyDaysCss + "\n" + personalMyNextPanelCss + "\n" + personalUpcomingThemeCss + "\n" + personalUpcomingAccentsCss + "\n" + personalUpcomingTypographyCss + "\n" + dailyOverviewHeaderCss + "\n" + bulkAssignmentMatrixSizingCss + "\n" + bulkAssignmentMatrixThemeCss + "\n" + bulkAssignmentCellThemeCss + "\n" + swapDialogHeaderCss + "\n" + swapDialogCss + "\n" + templatePickerResponsiveCss + "\n" + dailyServiceCardsResponsiveCss + "\n" + dailyServiceRoleTypographyCss + "\n" + bulkAssignmentFeedbackCss + "\n" + swapDialogFoundationCss + personalScheduleSummaryResponsiveCss + "\n" + workspaceTabsCss + "\n" + bulkAssignmentRowActionsCss + "\n" + churchBulkActionsCss;
 }
 
-Deno.test("Assignment Overview component foundation has dedicated Schedule management stylesheet ownership", async () => {
-  const [overviewCss, workspaceCss, scheduleComponent] = await Promise.all([
-    readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
-  ]);
-
-  const foundationDeclarations = [
-    [".assignment-overview-card{", ".assignment-overview-card{background:#fff;border:1px solid #dfe5f2"],
-    [".assignment-overview-heading{", ".assignment-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px"],
-    [".assignment-overview-heading h2{", ".assignment-overview-heading h2{font-size:var(--type-panel-title);margin:0 0 4px}"],
-    [".assignment-overview-stats{", ".assignment-overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"],
-    [".assignment-overview-locations{", ".assignment-overview-locations{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"],
-    [".assignment-overview-ops{", ".assignment-overview-ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px"],
-    [".assignment-overview-alerts{", ".assignment-overview-alerts{display:grid;gap:7px;margin-top:12px"],
-    [".assignment-workload-detail{", ".assignment-workload-detail{margin-top:13px;border:1px solid #e7ebf3"],
-  ];
-  for (const [selector, declaration] of foundationDeclarations) {
-    assert(overviewCss.includes(declaration), "Assignment Overview foundation must retain " + selector);
-    assert(!workspaceCss.includes(declaration), "Extracted Assignment Overview foundation declaration must not remain in ScheduleWorkspace.css: " + selector);
-  }
-  assert(overviewCss.includes(':root[data-theme="dark"] .assignment-overview-cover-queue{'), "The extracted foundation must retain its original dark-theme cover-queue treatment.");
-  assert(workspaceCss.includes("@media(max-width:760px){.assignment-overview-card{"), "The original responsive refinement must remain in its source cascade position.");
-  assert(!workspaceCss.includes(".assignment-overview-heading h2{"), "Assignment Overview heading typography must not be duplicated in the broad workspace stylesheet.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .assignment-overview-card'), "Later Assignment Overview dark-theme overrides must remain in the main stylesheet.");
-  assert(
-    scheduleComponent.indexOf('import "./ScheduleManagementPanels-AssignmentOverview.css";') < scheduleComponent.indexOf('import "./ScheduleWorkspace.css";'),
-    "Assignment Overview foundation must load before the main workspace stylesheet so later responsive and theme overrides retain precedence.",
-  );
-  assertBalancedCss(overviewCss, "ScheduleManagementPanels-AssignmentOverview.css");
+Deno.test("Assignment Overview has canonical token-based ownership", async () => {
+ const owner = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css");
+ const base = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+ const component = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx");
+ for (const selector of [".assignment-overview-card", ".assignment-overview-heading", ".assignment-overview-stats", ".assignment-overview-locations", ".assignment-overview-ops", ".assignment-overview-alerts", ".assignment-workload-detail", ".assignment-coverage-pill"]) {
+   assert(owner.includes(selector+"{"), "Missing owner: "+selector);
+   assert(!base.includes(selector), "Duplicate base selector: "+selector);
+ }
+ assert(owner.includes("var(--surface)") && owner.includes("var(--type-schedule-metric-prominent)") && owner.includes("var(--status-warning-text)"), "Overview must use shared theme and typography tokens");
+ assert(!owner.includes("!important"), "Overview must not require cascade overrides");
+ assert(component.includes('import "./ScheduleManagementPanels-AssignmentOverview.css";'), "Owner must be imported");
+ assertBalancedCss(owner, "Assignment Overview");
 });
 
 Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule stylesheet", async () => {
@@ -87,14 +69,14 @@ Deno.test("Bulk Assignment mobile matrix overflow has a dedicated Schedule style
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   assert(responsiveCss.includes("@media (max-width: 760px){.bulk-church-group .bulk-matrix-wrap{"), "Grouped matrix mobile overflow must retain its 760px breakpoint.");
-  assert(responsiveCss.includes("max-width: 100% !important;"), "Grouped matrix must fit its mobile container.");
-  assert(responsiveCss.includes("overflow-x: auto !important;"), "Grouped matrix must preserve horizontal scrolling on mobile.");
+  assert(responsiveCss.includes("max-width: 100%;"), "Grouped matrix must fit its mobile container.");
+  assert(responsiveCss.includes("overflow-x: auto;"), "Grouped matrix must preserve horizontal scrolling on mobile.");
   assert(responsiveCss.includes("-webkit-overflow-scrolling: touch;"), "Grouped matrix must preserve touch scrolling momentum.");
   assert(!workspaceCss.includes("@media (max-width: 760px){.bulk-church-group .bulk-matrix-wrap{"), "The extracted mobile overflow rule must not remain duplicated in ScheduleWorkspace.css.");
-  assert(workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "The more-specific church-group matrix minimum width must remain in the main cascade.");
+  assert(!workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "Church-group width must not override the dedicated matrix sizing.");
   const responsiveStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentMatrixResponsive.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(responsiveStylesIndex >= 0 && workspaceStylesIndex > responsiveStylesIndex, "Mobile overflow must load before the main workspace cascade.");
+  assert(workspaceStylesIndex >= 0 && responsiveStylesIndex > workspaceStylesIndex, "Mobile overflow must load after the desktop cascade.");
   assertBalancedCss(responsiveCss, "ScheduleWorkspace-BulkAssignmentMatrixResponsive.css");
 });
 
@@ -125,7 +107,7 @@ Deno.test("Bulk Assignment matrix sizing has a dedicated Schedule stylesheet", a
   ]);
   for (const declaration of [
     ".bulk-matrix{min-width:1010px}",
-    "table-layout:fixed!important",
+    "table-layout:fixed",
     ".bulk-matrix col.bulk-col-select{width:6.5%}",
     ".bulk-matrix col.bulk-col-service{width:12%}",
     ".bulk-matrix col.bulk-col-date{width:10%}",
@@ -141,7 +123,7 @@ Deno.test("Bulk Assignment matrix sizing has a dedicated Schedule stylesheet", a
   assert(!workspaceCss.includes(".bulk-matrix{min-width:1010px}"), "Matrix minimum width must not remain duplicated.");
   assert(!workspaceCss.includes("table-layout:fixed!important"), "Fixed table layout must not remain duplicated.");
   assert(!workspaceCss.includes(".bulk-matrix col.bulk-col-select{width:5.5%}"), "Matrix column sizing must not remain duplicated.");
-  assert(workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "The more-specific church-group minimum width must remain in the main cascade.");
+  assert(!workspaceCss.includes(".bulk-church-group .bulk-matrix{min-width:850px}"), "Church-group width must not override the dedicated matrix sizing.");
   assert(workspaceCss.includes(".bulk-matrix th:last-child,.bulk-matrix td:last-child{background:#fff;box-shadow"), "Sticky Actions-column surface colors and shadows must remain in the main stylesheet.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-matrix th{'), "Dark-theme matrix heading rules must not remain duplicated in the main stylesheet.");
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
@@ -164,10 +146,10 @@ Deno.test("Bulk Assignment matrix dark-theme headings have a dedicated Schedule 
   assert(themeCss.split(lastHeaderRule).length - 1 === 1,
     "The sticky Actions heading must keep one higher-specificity surface override.");
   for (const declaration of [
-    'background: #293951 !important;',
-    'color: #edf3fc !important;',
-    'border-color: #4c607d !important;',
-    'font-weight: 850 !important;',
+    'background: var(--surface-muted);',
+    'color: var(--text-primary);',
+    'border-color: var(--border-strong);',
+    'font-weight: 600;',
   ]) {
     assert(themeCss.includes(declaration), "Dark-theme matrix heading stylesheet must preserve the final computed declaration " + declaration);
   }
@@ -175,9 +157,9 @@ Deno.test("Bulk Assignment matrix dark-theme headings have a dedicated Schedule 
   const stickyHeaderEnd = themeCss.indexOf("}", stickyHeaderStart);
   const stickyHeaderCss = themeCss.slice(stickyHeaderStart, stickyHeaderEnd + 1);
   for (const declaration of [
-    'background: #33445f !important;',
-    'color: #f4f7fc !important;',
-    'border-color: #5b6d88 !important;',
+    'background: var(--surface-control);',
+    'color: var(--text-primary);',
+    'border-color: var(--border-strong);',
   ]) {
     assert(stickyHeaderCss.includes(declaration),
       "The sticky Actions heading must preserve its stronger final surface declaration " + declaration);
@@ -198,13 +180,13 @@ Deno.test("Bulk Assignment matrix cell dark theme has a dedicated Schedule style
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const declaration of [
-    'background: #111c2e !important;',
-    'border-color: #465873 !important;',
-    'color: #f0f4fb !important;',
+    'background: var(--surface-control);',
+    'border-color: var(--border-strong);',
+    'color: var(--text-primary);',
   ]) {
     assert(themeCss.includes(declaration), "Bulk Assignment cell theme stylesheet must preserve " + declaration);
   }
-  assert(themeCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'),
+  assert(themeCss.includes('.bulk-matrix .bulk-assignment-cell > select{'),
     "The native matrix selector must retain its dark-theme surface and text treatment.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'),
     "Bulk Assignment cell dark-theme styling must not remain in ScheduleWorkspace.css.");
@@ -362,7 +344,7 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   assert(scheduleCss.includes(".bulk-apply-footer{"), "ScheduleWorkspace.css must own the bulk action footer base layout.");
   assert(scheduleCss.includes("@media(max-width:700px)"), "ScheduleWorkspace.css must own the bulk action footer mobile layout.");
   assert(scheduleCss.includes("@media (min-width: 701px)"), "ScheduleWorkspace.css must own the desktop generation guidance layout.");
-  assert(scheduleCss.includes(".template-picker-head > .clear-btn{"), "ScheduleWorkspace.css must own the desktop template action controls.");
+  assert(scheduleCss.includes(".template-picker-head > .template-selection-btn{"), "ScheduleWorkspace.css must own the desktop template action controls.");
   for (const selector of [".bulk-apply-footer", ".generate-note", ".template-picker-head"]) {
     assert(!globalCss.includes(selector), "Global styles must not retain Schedule-owned selector " + selector + ".");
   }
@@ -374,7 +356,7 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   assert(scheduleCss.includes(':root[data-theme="dark"] .calendar-switch span'), "Schedule must own its calendar switch label contrast.");
   assert(!globalCss.includes(".calendar-switch"), "Global styles must not retain Schedule calendar switch selectors.");
 
-  assert(scheduleCss.includes(':root[data-theme="dark"] .schedule-workspace-tabs'), "Schedule tabs must own their dark-mode presentation.");
+  assert(scheduleCss.includes("background:var(--surface-muted)") && scheduleCss.includes("color:var(--ink)"), "Schedule navigation must use theme-aware tokens.");
   assert(!globalCss.includes(".church-schedule-heading{"), "Global styles must not retain the Schedule church heading base selector.");
   assert(!globalCss.includes(".church-schedule-group{"), "Global styles must not retain the Schedule church group base selector.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .role-box'), "Schedule role boxes must use feature-owned dark styling.");
@@ -387,7 +369,9 @@ Deno.test("Schedule owns its layout, responsive presentation and dark-mode overr
   });
   assert(!hasGlobalScheduleDailyThemeRule, "Global styles must not retain Schedule daily-overview dark selectors.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-assignment-center'), "Schedule bulk assignment must own its dark-mode presentation.");
-  assert(scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card'), "Schedule assignment overview cards must own their dark-mode presentation.");
+  const overviewOwner = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css");
+  assert(overviewOwner.includes(".assignment-overview-card{background:var(--surface);border:1px solid var(--line)"), "Schedule assignment overview cards must own their theme-aware surface and border.");
+  assert(!overviewOwner.includes(':root[data-theme="dark"]'), "Overview must inherit shared theme tokens rather than duplicate dark declarations.");
   assert(scheduleCss.includes(':root[data-theme="dark"] .my-upcoming-item'), "Personal upcoming schedule cards must own their dark-mode presentation.");
   const scheduleAssignmentTargets = [
     ".schedule-workspace-tabs", ".church-bulk-actions", ".assignment-overview",
@@ -419,15 +403,14 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
     ':root[data-theme="dark"] .assignment-workspace-heading .subtle',
     ':root[data-theme="dark"] .calendar-period',
     ':root[data-theme="dark"] .filter-panel-collapsible > .filter-title',
-    ':root[data-theme="dark"] .assignment-coverage-pill',
     ':root[data-theme="dark"] .bulk-selected-count',
     ':root[data-theme="dark"] .schedule-error',
-    ':root[data-theme="dark"] .assignment-field-feedback.blocked',
-    ':root[data-theme="dark"] .assignment-field-feedback.warning',
-    ':root[data-theme="dark"] .assignment-field-feedback.clear',
+    '.assignment-field-feedback.blocked',
+    '.assignment-field-feedback.warning',
+    '.assignment-field-feedback.clear',
     ':root[data-theme="dark"] .role-assignment-field',
     '.daily-card > .daily-head',
-    '.bulk-group-selection-actions .link-btn',
+    '.bulk-selection-btn',
     '.bulk-church-group > summary',
     ':root[data-theme="dark"] .bulk-apply-footer',
     ':root[data-theme="dark"] .new-template-form',
@@ -454,8 +437,8 @@ Deno.test("Schedule owns its remaining dark-theme and responsive presentation ru
 
   assert(globalRules.includes(':root[data-theme="dark"] .message-banner'),
     "Shared message-banner dark presentation must remain global.");
-  assert(scheduleCss.includes(':root[data-theme="dark"] .bulk-row-action'),
-    "Bulk Assignment row-action dark presentation must remain in its Schedule-owned stylesheet.");
+  assert(scheduleCss.includes('.bulk-row-action{width:44px;height:44px;') && scheduleCss.includes('background:var(--surface-control)'),
+    "Bulk Assignment row actions must use Schedule-owned semantic styling.");
   assert(!darkThemeRules.includes(".bulk-row-action"),
     "The Schedule-only row-action dark theme must not remain in the global dark-theme module.");
   assert(scheduleCss.includes("@media (max-width: 760px)"), "Schedule mobile overrides must retain the 760px breakpoint.");
@@ -497,13 +480,13 @@ Deno.test("Recurring-generation footer foundation has a dedicated Schedule style
   ]);
   assert(footerCss.includes(".generate-footer{display:flex;align-items:end;"), "Recurring-generation footer base layout must live in its dedicated stylesheet.");
   assert(footerCss.includes(".generate-footer label{display:grid;"), "Recurring-generation footer field labels must live with the footer foundation.");
-  assert(footerCss.includes(".generate-footer input,.generate-footer select{min-height:39px;"), "Recurring-generation footer controls must retain their foundational control styling.");
+  assert(footerCss.includes(".generate-footer input,.generate-footer select{min-height:44px;"), "Recurring-generation footer controls must retain their foundational control styling.");
   assert(footerCss.includes("@media(max-width:700px)"), "Recurring-generation footer mobile stacking must stay with its foundation.");
   assert(footerCss.includes(".generate-footer label,.generate-footer input,.generate-footer select,.generate-footer button{width:100%}"), "Mobile generation footer controls must remain full-width.");
   assert(!workspaceCss.includes(".generate-footer{display:flex;align-items:end;"), "Extracted footer foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".generate-footer label{display:grid;gap:5px;"), "Extracted footer label foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes("@media(max-width:700px){.template-options{grid-template-columns:1fr}.generate-footer"), "Extracted footer mobile rules must not remain in the main stylesheet.");
-  assert(workspaceCss.includes(".generate-footer{gap:13px 14px;margin-top:17px;padding:2px 0 5px}"), "Later generation footer spacing refinements must remain in the main cascade.");
+  assert(workspaceCss.includes(".generate-footer{gap:16px;margin-top:16px;padding:0}"), "Later generation footer spacing refinements must remain in the main cascade.");
   assert(workspaceCss.includes(':root[data-theme="dark"] .generate-footer input'), "Later dark-theme generation footer control refinements must remain in the main cascade.");
   const footerIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-RecurringGenerationFooter.css";');
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
@@ -523,16 +506,16 @@ Deno.test("Template picker responsive and theme refinements have a dedicated Sch
     ".template-picker-head{",
     ".template-picker-head > b{",
     ".template-picker-head > span{",
-    ".template-picker-head > .clear-btn{",
+    ".template-picker-head > .template-selection-btn{",
     ".template-picker-head > .template-add-btn{",
   ]) {
     assert(templateCss.includes(selector), "Template picker desktop stylesheet must own " + selector);
   }
   assert(responsiveCss.includes("@media(max-width:520px)"), "Template picker must retain its narrow-phone refinement.");
   assert(responsiveCss.includes("@media(max-width:760px)"), "Template picker must retain its 760px responsive layouts.");
-  assert(responsiveCss.includes(".template-picker-head > .clear-btn:hover:not(:disabled)"), "Template picker clear action must retain its hover treatment.");
-  assert(responsiveCss.includes(".template-picker-head > .clear-btn:disabled"), "Template picker clear action must retain its disabled treatment.");
-  assert(responsiveCss.includes(':root[data-theme="dark"] .template-picker-head > .clear-btn:hover:not(:disabled)'), "Dark-theme clear action hover treatment must remain available.");
+  assert(responsiveCss.includes(".template-picker-head > .template-selection-btn:hover:not(:disabled)"), "Template picker clear action must retain its hover treatment.");
+  assert(responsiveCss.includes(".template-picker-head > .template-selection-btn:disabled"), "Template picker clear action must retain its disabled treatment.");
+  assert(responsiveCss.includes(':root[data-theme="dark"] .template-picker-head > .template-selection-btn:hover:not(:disabled)'), "Dark-theme clear action hover treatment must remain available.");
   assert(responsiveCss.includes(':root[data-theme="dark"] .template-picker-head>span'), "Dark-theme selected-count chip must remain readable.");
   assert(!workspaceCss.includes("/* Desktop: make the template heading and its actions read as one toolbar. */"), "The extracted desktop toolbar block must not remain duplicated in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes("/* Mobile template controls: centered, full-width actions and readable helper copy. */"), "The extracted responsive heading rules must not remain duplicated in ScheduleWorkspace.css.");
@@ -579,13 +562,13 @@ Deno.test("Recurring template selection list and removal controls have a dedicat
     assert(!workspaceCss.includes(declaration), "Extracted template selection declaration must not remain in ScheduleWorkspace.css: " + declaration);
   }
   assert(workspaceCss.includes(':root[data-theme="dark"] .template-delete-btn{'), "The existing dark-theme delete-action override must remain in the main theme cascade.");
-  assert(workspaceCss.includes(".template-location{padding-top:13px;margin-top:13px}"), "Later template location spacing refinement must retain its original position in the main cascade.");
-  assert(workspaceCss.includes(".template-options{row-gap:10px;column-gap:18px;padding:10px 2px 2px}"), "Later template options spacing refinement must remain in the main cascade.");
+  assert(workspaceCss.includes(".template-location{padding-top:16px;margin-top:16px}"), "Later template location spacing refinement must retain its original position in the main cascade.");
+  assert(workspaceCss.includes(".template-options{row-gap:8px;column-gap:16px;padding:8px 0}"), "Later template options spacing refinement must remain in the main cascade.");
   assert(workspaceCss.includes("@media(max-width:700px){.template-options{grid-template-columns:1fr}"), "The 700px single-column template layout must retain its original breakpoint.");
-  assert(workspaceCss.includes(".template-options{grid-template-columns:1fr;gap:7px}"), "The narrow template options layout must remain in the main responsive cascade.");
+  assert(workspaceCss.includes(".template-options{grid-template-columns:1fr;gap:8px}"), "The narrow template options layout must remain in the main responsive cascade.");
   assert(workspaceCss.includes(".template-options{grid-template-columns:minmax(0,1fr)}"), "The later 760px template options sizing override must remain in the main cascade.");
-  assert(workspaceCss.includes(".template-location{border-left:3px solid var(--church-band,#64748b);padding-left:11px}"), "Template location groups must retain their church identity accent.");
-  assert(workspaceCss.includes(':root[data-theme="dark"] .template-location{border-left-color:var(--church-band,#64748b)}'), "Template location church accents must retain their dark-theme border override.");
+  assert(managementPanels.includes('<b><ChapelIcon size={18}/>{location.name}</b>'), "Template location groups must use the shared chapel identity and visible church name.");
+  assert(!workspaceCss.includes(".template-location{border-left:3px") && !workspaceCss.includes(':root[data-theme="dark"] .template-location{border-left-color:'), "Template identity must not depend on decorative theme-specific color bands.");
   assert(managementPanels.includes('className="template-location"') && managementPanels.includes('className="template-options"') && managementPanels.includes('className="template-option-row"') && managementPanels.includes('className="template-delete-btn"'), "The recurring-template management panel must retain the matching selection-list DOM structure.");
   const toolbarIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-TemplatePicker.css";');
   const optionsIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-TemplatePickerOptions.css";');
@@ -767,7 +750,7 @@ Deno.test("Personal schedule summary shell and My Next panel presentation have d
   assert(!workspaceCss.includes("/* Personal Schedule summary:"), "The extracted personal summary foundation must not remain duplicated in ScheduleWorkspace.css.");
   assert(summaryThemeCss.includes(':root[data-theme="dark"] .my-next-card') && summaryThemeCss.includes(':root[data-theme="dark"] .my-days-card'), "Personal Schedule dark-theme surfaces must remain in their dedicated theme owner.");
   assert(displayComponent.includes('className="my-schedule-summary"') && displayComponent.includes('className="my-days-card"') && displayComponent.includes('className="my-next-card"'), "Schedule display components must continue to render the personal summary structure.");
-  assert(displayComponent.includes('className="my-next-date type-heading"') && displayComponent.includes('className="type-heading"'), "Schedule summary display headings must use the shared heading utility.");
+  assert(displayComponent.includes('className="my-next-date-copy"><b className="type-heading"') && displayComponent.includes('className="type-heading"'), "Schedule summary display headings must use the shared heading utility.");
   const summaryStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalScheduleSummary.css";');
   const workspaceStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const panelStylesIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-PersonalMyNextPanel.css";');
@@ -844,7 +827,7 @@ Deno.test("Personal upcoming assignment typography and responsive refinements ha
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalUpcomingAssignmentsDarkTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  for (const selector of [".my-upcoming-info b {", ".my-upcoming-info span,", "@media (max-width: 760px)", ".my-upcoming-actions .btn {", "min-height: 40px;", "font-size: var(--type-button);", ".my-upcoming-panel-head h3 { font-size: var(--type-panel-title-compact); }"]) {
+  for (const selector of [".my-upcoming-info b {", ".my-upcoming-info span,", "@media (max-width: 760px)", ".my-upcoming-actions .btn {", "min-height: 44px;", "font-size: var(--type-button);", ".my-upcoming-panel-head h3 { font-size: var(--type-panel-title-compact); }"]) {
     assert(typographyCss.includes(selector), "Upcoming assignment typography stylesheet must own " + selector);
   }
   assert(typographyCss.includes("font-size: var(--type-card-title);") && typographyCss.includes("font-size: var(--type-card-title-compact);") && typographyCss.includes("font-size: var(--type-body-small);"), "Assignment titles must use the shared card-title scale and supporting metadata the shared body-small scale.");
@@ -899,7 +882,7 @@ Deno.test("My next serving service cards have a dedicated Schedule stylesheet", 
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
     readRepoFile("src/features/schedule/components/ScheduleDisplayComponents.tsx"),
   ]);
-  for (const selector of [".my-next-day-group{", ".my-next-service{", ".my-next-service.category-vss{", ".my-next-service.category-aog{", ".my-next-service.category-regular{", ".my-next-service.category-special{", ':root[data-theme="dark"] .my-next-service{', "@media(max-width:520px){", "@media(max-width:600px){", "font-size:20px!important"]) {
+  for (const selector of [".my-next-day-group {", ".my-next-service {", ".my-next-service-copy>b {", ".my-next-role {", "var(--type-card-title)", "var(--border-subtle)", ".my-next-metadata {", "flex-wrap:wrap", "grid-template-columns:minmax(0,1fr)"]) {
     assert(serviceCss.includes(selector), "My next service stylesheet must own " + selector);
   }
   assert(!workspaceCss.includes(".my-next-service") && !workspaceCss.includes(".my-next-day-group"), "My next service card rules must not remain in the shared workspace stylesheet.");
@@ -907,7 +890,7 @@ Deno.test("My next serving service cards have a dedicated Schedule stylesheet", 
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const serviceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-MyNextServiceCards.css";');
   assert(workspaceIndex >= 0 && serviceIndex > workspaceIndex, "My Next service card refinements must load after the shared Schedule workspace cascade.");
-  assert(serviceCss.indexOf("font-size:13px") < serviceCss.indexOf("font-size:16px") && serviceCss.indexOf("font-size:16px") < serviceCss.indexOf("font-size:17px") && serviceCss.indexOf("font-size:17px") < serviceCss.indexOf("font-size:20px!important"), "Existing service title typography overrides must retain their source order.");
+  assert(!serviceCss.includes("!important") && !serviceCss.includes("#"), "Next service rows must use semantic tokens without legacy override stacking.");
   assertBalancedCss(serviceCss, "ScheduleWorkspace-MyNextServiceCards.css");
 });
 
@@ -946,7 +929,7 @@ Deno.test("Personal My Next panel hierarchy and church identity rail have a dedi
     readRepoFile("src/features/schedule/components/ScheduleWorkspace-PersonalScheduleSummaryTheme.css"),
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
-  for (const selector of [".my-next-heading {", ".my-next-date {", ".my-next-detail {", ".my-next-detail > .church-identity-label {", ".my-next-empty {", ".my-next-card { border-top: 4px solid var(--church-band, var(--border-strong)); }", "@media (max-width: 760px)", ".my-next-heading { font-size: var(--type-panel-title-compact); }"]) {
+  for (const selector of [".my-next-heading {", ".my-next-date {", ".my-next-detail {", ".my-next-detail > .church-identity-label {", ".my-next-empty {", ".my-next-card { border-left: 4px solid var(--church-band, var(--border-strong)); }", "@media (max-width: 760px)", ".my-next-heading { font-size: var(--type-panel-title-compact); }"]) {
     assert(panelCss.includes(selector), "My Next panel stylesheet must own " + selector);
   }
   assert(!panelCss.includes("border-top-width: 5px") && !panelCss.includes("!important"), "The My Next church identity rail must have one canonical 4px treatment.");
@@ -1003,8 +986,8 @@ Deno.test("Daily service-card heading typography uses the shared Schedule type s
     assert(typographyCss.includes(selector), "Daily service-card typography stylesheet must own " + selector);
   }
   assert(typographyCss.includes("font-size:var(--type-card-title)") && typographyCss.includes("font-size:var(--type-card-title-compact)"), "Daily service card titles must use the shared card-title tokens.");
-  assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 17px"), "The established shared card-title type scale must be preserved.");
-  assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:18px!important"), "Daily service card typography must not keep competing legacy font-size overrides.");
+  assert(tokens.includes("--type-card-title: 18px") && tokens.includes("--type-card-title-compact: 18px"), "The established shared card-title type scale must be preserved.");
+  assert(!typographyCss.includes("font-size:16px!important") && !typographyCss.includes("font-size:19px!important"), "Daily service card typography must not keep competing legacy font-size overrides.");
   assert(!workspaceCss.includes("daily-service-card-heading"), "Daily service-card heading typography must not remain in ScheduleWorkspace.css.");
   assert(foundationCss.includes(".daily-service-card-heading>div>b{font-size:13px"), "The base Daily Service card foundation remains in its existing stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
@@ -1023,13 +1006,11 @@ Deno.test("Monthly church date headers have a dedicated presentation stylesheet"
   ]);
   for (const selector of [
     ".monthly-church-date>h4{",
-    ".monthly-church-date>h4 span{",
-    ':root[data-theme="dark"] .monthly-church-date>h4{',
-    ':root[data-theme="dark"] .monthly-church-date>h4 span{',
-    "background:#eef0ff!important",
-    "background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important",
-    "color:#f4d58a!important",
-    "color:#cbd8eb!important",
+    ".monthly-church-date>h4 .calendar-date-copy>span{",
+    "background:var(--surface-muted)",
+    "background:var(--surface-muted)",
+    "color:var(--text-primary)",
+    "color:var(--text-secondary)",
     "@media(max-width:600px){",
   ]) {
     assert(headerCss.includes(selector), "Monthly church date header stylesheet must own " + selector);
@@ -1062,9 +1043,9 @@ Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule styles
     ".assignment-field-feedback.clear{",
     ".assignment-field-feedback svg{",
     ".role-assignment-field > .assignment-field-feedback{",
-    ':root[data-theme="dark"] .assignment-field-feedback.blocked',
-    ':root[data-theme="dark"] .assignment-field-feedback.warning',
-    ':root[data-theme="dark"] .assignment-field-feedback.clear',
+    '.assignment-field-feedback.blocked',
+    '.assignment-field-feedback.warning',
+    '.assignment-field-feedback.clear',
   ]) {
     assert(feedbackCss.includes(selector), "Bulk Assignment feedback stylesheet must own " + selector);
   }
@@ -1072,15 +1053,15 @@ Deno.test("Bulk Assignment feedback presentation has a dedicated Schedule styles
   assert(!workspaceCss.includes(".bulk-assignment-cell{display: grid;"), "Feedback-cell layout must not remain in ScheduleWorkspace.css.");
   assert(workspaceCss.includes(".bulk-assignment-cell > select{"), "Selector sizing remains in the main Schedule cascade.");
   assert(!workspaceCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'), "Dark selector-control styling must not remain in the shared workspace stylesheet.");
-  assert(cellThemeCss.includes(':root[data-theme="dark"] .bulk-assignment-cell > select{'), "Dark selector-control styling belongs to the dedicated cell theme stylesheet.");
+  assert(cellThemeCss.includes('.bulk-matrix .bulk-assignment-cell > select{'), "Dark selector-control styling belongs to the dedicated cell theme stylesheet.");
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
   const matrixSizingIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentMatrixSizing.css";');
   const feedbackIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentFeedback.css";');
   assert(workspaceIndex >= 0 && matrixSizingIndex > workspaceIndex && feedbackIndex > matrixSizingIndex, "Bulk Assignment feedback must load after the main Schedule and matrix sizing cascades.");
   assert(matrixSizingCss.includes(".bulk-matrix td .bulk-assignment-cell{"), "Matrix-specific cell width ownership remains in the matrix sizing stylesheet.");
   assert(matrixSizingCss.includes(".bulk-matrix td .bulk-assignment-cell>.assignment-field-feedback{"), "Matrix-specific feedback width constraints remain in the matrix sizing stylesheet.");
-  assert(feedbackCss.indexOf("flex: 0 0 12px") < feedbackCss.indexOf("flex:0 0 10px!important"), "The original feedback icon refinement order must be preserved.");
-  assert(feedbackCss.indexOf("width:fit-content;") < feedbackCss.indexOf("width:fit-content!important"), "The final warning-chip width override must retain its original precedence.");
+  assert(feedbackCss.includes("flex: 0 0 12px") && !feedbackCss.includes("!important"), "Feedback icons must use one unforced size.");
+  assert(feedbackCss.includes("width:fit-content;"), "Warning feedback must remain content-sized.");
   assertBalancedCss(feedbackCss, "ScheduleWorkspace-BulkAssignmentFeedback.css");
 });
 
@@ -1094,8 +1075,8 @@ Deno.test("Swap dialog shell and form controls have a dedicated Schedule stylesh
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
-    ".swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:14px}",
-    ".swap-modal label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}",
+    ".swap-modal{width:min(560px,calc(100vw - 28px));display:grid;gap:var(--space-4);max-height:calc(100dvh - 24px);overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr) auto}",
+    ".swap-modal label{display:grid;gap:6px;font-size:var(--type-label);font-weight:600;color:var(--text-primary)}",
     ".swap-modal select,.swap-modal textarea{",
     ".swap-modal textarea{min-height:78px;resize:vertical}",
     "@media(max-width:540px){.swap-modal .modal-actions button{flex:1}}",
@@ -1161,27 +1142,27 @@ Deno.test("Bulk Assignment church-group mobile header cascade has a dedicated Sc
     readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
   ]);
   for (const selector of [
-    "@media (max-width: 760px){.bulk-church-group > summary{",
-    "@media (max-width: 760px){.bulk-church-group > summary > span{",
-    "@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{",
-    "@media (max-width: 760px){.bulk-church-group > summary > svg{",
+    ".bulk-church-group > summary{",
+    ".bulk-church-group > summary > span{",
+    ".bulk-church-group > summary > .bulk-group-selection-actions{",
+    ".bulk-church-group > summary > svg{",
   ]) {
     assert(groupResponsiveCss.includes(selector), "Group mobile header stylesheet must retain " + selector);
   }
-  assert(groupResponsiveCss.includes("grid-template-columns: minmax(0, 1fr) 22px !important;"),
+  assert(groupResponsiveCss.includes("grid-template-columns: minmax(0, 1fr) 22px;"),
     "The final narrow-screen header grid must retain its dedicated chevron column.");
-  assert(groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+  assert(groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr));"),
     "The final mobile group actions must retain their two-column grid.");
   assert(!workspaceCss.includes("@media (max-width: 760px){.bulk-church-group > summary{"),
     "The extracted group-header mobile rules must not remain duplicated in ScheduleWorkspace.css.");
   assert(workspaceCss.includes(".bulk-church-group>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:pointer;background:#f8f9fd}"),
     "The desktop group-header foundation must remain in the main Schedule cascade.");
-  assert(workspaceCss.includes("@media(max-width:760px){.assignment-overview-card{"),
+  assert(workspaceCss.includes(".bulk-assignment-summary{padding:15px;align-items:flex-start}"),
     "Unrelated Daily Overview and Bulk Assignment mobile rules must remain in the main cascade.");
   const groupResponsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-BulkAssignmentGroupResponsive.css";');
   const workspaceIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace.css";');
-  assert(groupResponsiveIndex >= 0 && workspaceIndex > groupResponsiveIndex,
-    "Group mobile header rules must load before the main workspace cascade, preserving original precedence.");
+  assert(workspaceIndex >= 0 && groupResponsiveIndex > workspaceIndex,
+    "Group mobile header rules must load after the desktop workspace cascade.");
   assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
 });
 
@@ -1189,21 +1170,21 @@ Deno.test("Bulk Assignment church-group mobile header cascade has a dedicated Sc
 
 Deno.test("Bulk Assignment church-group mobile cascade removes superseded flex declarations", async () => {
   const groupResponsiveCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
-  assert(!groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions{"),
+  assert(!groupResponsiveCss.includes(".bulk-church-group > summary .bulk-group-selection-actions{"),
     "The superseded descendant flex action-container rule must not remain beside the canonical direct-child grid.");
-  assert(!groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary .bulk-group-selection-actions .link-btn{"),
+  assert(!groupResponsiveCss.includes(".bulk-church-group > summary .bulk-group-selection-actions .link-btn{"),
     "The superseded descendant action-button sizing rule must not remain beside the canonical direct-child rule.");
-  assert(!groupResponsiveCss.includes("flex: 0 0 auto !important;"),
+  assert(!groupResponsiveCss.includes("flex: 0 0 auto;"),
     "The superseded SVG flex sizing must not remain after the icon becomes a grid item.");
-  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary{\n    display: grid !important;\n    align-items: center !important;\n  }}"),
+  assert(groupResponsiveCss.includes("display: grid;") && groupResponsiveCss.includes("align-items: center;"),
     "The first summary rule must retain its non-overridden alignment declaration.");
-  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{") &&
-    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+  assert(groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions{") &&
+    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr));"),
     "The canonical two-column action grid must remain.");
-  assert(groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .link-btn{") &&
-    groupResponsiveCss.includes("min-height: 35px !important;"),
+  assert(groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{") &&
+    groupResponsiveCss.includes("min-height: 44px;"),
     "The canonical action-button sizing must remain.");
-  assert(groupResponsiveCss.includes("width: 17px !important;") && groupResponsiveCss.includes("height: 17px !important;"),
+  assert(groupResponsiveCss.includes("width: 17px;") && groupResponsiveCss.includes("height: 17px;"),
     "The canonical chevron grid-item sizing must remain.");
   assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
 });
@@ -1224,7 +1205,7 @@ Deno.test("Daily Service role typography uses the shared type scale", async () =
   ]) {
     assert(roleCss.includes(declaration), "Daily Service role stylesheet must retain " + declaration.slice(0, 70));
   }
-  assert(tokens.includes("--type-role-title-compact: 15px"), "Mobile Daily Service role title size must use a semantic shared token.");
+  assert(tokens.includes("--type-role-title-compact: 16px"), "Mobile Daily Service role title size must use a semantic shared token.");
   assert(!workspaceCss.includes(".daily-service-role"), "Daily Service role typography must have one dedicated owner.");
   assert(workspaceCss.includes("@media(max-width:760px){.calendar-period>h3{"), "The unrelated calendar-period heading refinement must remain in its original cascade.");
   const responsiveIndex = scheduleComponent.indexOf('import "./ScheduleWorkspace-DailyServiceCardsResponsive.css";');
@@ -1233,36 +1214,18 @@ Deno.test("Daily Service role typography uses the shared type scale", async () =
   assertBalancedCss(roleCss, "ScheduleWorkspace-DailyServiceRoleTypography.css");
 });
 
-Deno.test("Schedule workspace navigation tabs have a dedicated stylesheet owner", async () => {
-  const [tabsCss, workspaceCss, scheduleComponent] = await Promise.all([
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
-  ]);
-  for (const declaration of [
-    ".schedule-workspace-tabs{display:grid;",
-    ".schedule-workspace-tabs button{display:flex;",
-    ".schedule-workspace-tabs button.selected{",
-    ".schedule-workspace-tabs button:focus-visible{",
-    ".schedule-workspace-panel[hidden]{display:none!important}",
-    "@media(max-width:760px){.schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;",
-    ':root[data-theme="dark"] .schedule-workspace-tabs{background:#1b2437;',
-    ':root[data-theme="dark"] .schedule-workspace-tabs button{color:#b7c1d5}',
-    ':root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#393b72;',
-    ':root[data-theme="dark"] .schedule-workspace-tabs button{color:#cbd6e8!important}',
-    ':root[data-theme="dark"] .schedule-workspace-tabs button.selected{background:#484582!important;',
-    ".schedule-workspace-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));",
-  ]) {
-    assert(tabsCss.includes(declaration), "Workspace tabs stylesheet must retain " + declaration);
-    assert(!workspaceCss.includes(declaration), "Moved workspace tabs declaration must not remain in ScheduleWorkspace.css: " + declaration);
-  }
-  assert(scheduleComponent.includes('className="schedule-workspace-tabs"') &&
-    scheduleComponent.includes('className="schedule-workspace-panel"'),
-    "The tabs stylesheet must correspond to active navigation and panel markup.");
-  assert(scheduleComponent.indexOf('import "./ScheduleWorkspace-Tabs.css";') >
-    scheduleComponent.indexOf('import "./ScheduleWorkspace.css";'),
-    "Workspace tabs must load after the main stylesheet to retain late responsive and theme precedence.");
-  assertBalancedCss(tabsCss, "ScheduleWorkspace-Tabs.css");
+Deno.test("Schedule workspace navigation has a dedicated token-based owner", async () => {
+ const css = await readRepoFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css");
+ const base = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+ const component = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx");
+ for (const selector of [".schedule-workspace-tabs", ".schedule-admin-navigation", ".schedule-admin-actions", ".schedule-admin-back"]) {
+  assert(css.includes(selector+"{"), "Missing navigation owner: "+selector);
+  assert(!base.includes(selector), "Duplicate navigation owner: "+selector);
+ }
+ assert(css.includes("min-height:44px") && css.includes("var(--surface-raised)") && css.includes("var(--focus-border)"), "Navigation must retain accessible targets, selection and focus");
+ assert(css.includes(".schedule-workspace-panel[hidden]{display:none}"), "Hidden panels must remain hidden");
+ assert(component.includes('import "./ScheduleWorkspace-Tabs.css";'), "Navigation owner must be imported");
+ assertBalancedCss(css, "Schedule navigation");
 });
 
 
@@ -1275,28 +1238,16 @@ Deno.test("Bulk Assignment per-service row actions have a dedicated Schedule sty
     readRepoFile("src/features/schedule/components/ScheduleManagementPanels.tsx"),
   ]);
   for (const selector of [
-    ".bulk-row-actions{display:flex;align-items:center;gap:5px;min-width:108px}",
-    ".bulk-row-action{width:30px;height:30px;",
+    ".bulk-row-action{width:44px;height:44px;",
     ".bulk-row-action:hover{",
     ".bulk-row-action.danger{",
     ".bulk-row-action.danger:hover{",
-    "@media(max-width:760px){.bulk-row-actions{min-width:108px}}",
-    ".bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:142px}",
+    ".bulk-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:142px}",
     "@media(max-width:760px){.bulk-row-actions{min-width:0;flex-wrap:wrap;justify-content:flex-start}}",
   ]) assert(actionsCss.includes(selector), "Row actions stylesheet must retain " + selector);
-  for (const selector of [
-    ':root[data-theme="dark"] .bulk-row-action{',
-    ':root[data-theme="dark"] .bulk-row-action:hover{',
-    ':root[data-theme="dark"] .bulk-row-action.danger{',
-    ':root[data-theme="dark"] .bulk-row-action.danger:hover{',
-  ]) assert(actionsCss.includes(selector), "Schedule row-action stylesheet must own " + selector);
-  assert(!globalDarkCss.includes(".bulk-row-action"),
-    "Schedule-specific row-action dark states must not leak into the shared global theme.");
-  assert(actionsCss.includes("background:#283750!important;") &&
-    actionsCss.includes("background:#364764!important;") &&
-    actionsCss.includes("background:#482d38!important;") &&
-    actionsCss.includes("background:#5b3542!important;"),
-    "Moving row-action dark states must preserve the effective normal, hover, danger, and danger-hover palettes.");
+  assert(!actionsCss.includes("!important") && !actionsCss.includes(':root[data-theme="dark"]'), "Row actions must use shared theme tokens without overrides.");
+  assert(!globalDarkCss.includes(".bulk-row-action"), "Row action styles must remain Schedule-owned.");
+  assert(actionsCss.includes("background:var(--surface-control)") && actionsCss.includes("color:var(--status-danger-text)"), "Normal and destructive actions must use semantic theme colors.");
   assert(!workspaceCss.includes(".bulk-row-actions{"), "Bulk Assignment row-action layout rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-row-action{"), "Bulk Assignment row-action button rules must not remain in ScheduleWorkspace.css.");
   assert(!workspaceCss.includes(".bulk-row-action:hover{") && !workspaceCss.includes(".bulk-row-action.danger{"),
@@ -1328,7 +1279,6 @@ Deno.test("Church-wide schedule actions have a dedicated responsive stylesheet o
   ]);
   for (const selector of [
     ".church-bulk-actions{background:#fff;",
-    ".church-bulk-actions>div:first-child p{",
     ".church-bulk-controls{display:flex;",
     ".church-bulk-controls .church-location-picker{",
     ".church-bulk-controls .church-location-picker select{",
@@ -1341,6 +1291,8 @@ Deno.test("Church-wide schedule actions have a dedicated responsive stylesheet o
   for (const selector of [".church-bulk-actions{", ".church-bulk-controls", ".church-location-picker", ".church-bulk-safety-note{"]) {
     assert(!workspaceCss.includes(selector), "Church-wide action selector must have one dedicated owner: " + selector);
   }
+  assert(!actionsCss.includes(".church-bulk-actions>div:first-child p{"), "Removed duplicate description must not retain obsolete styling.");
+  assert(actionsCss.includes("min-height:44px") && actionsCss.includes("font-size:var(--type-body-small)"), "Church-wide controls must use accessible sizing and shared typography.");
   assert(!/@media\s*\(max-width:\s*720px\)/.test(actionsCss),
     "Superseded 720px flex refinements must not compete with the canonical 760px grid layout.");
   assert(actionsCss.includes(".church-bulk-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}"),
@@ -1450,17 +1402,17 @@ Deno.test("Schedule daily subtitle dark theme retains only its final text color 
 
 Deno.test("Special service cards use one canonical light and dark category palette", async () => {
   const workspaceCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  const lightRuleCount = workspaceCss.match(/^\.daily-service-card\.category-special\{/gm)?.length ?? 0;
-  const darkRuleCount = workspaceCss.match(/:root\[data-theme="dark"\] \.daily-service-card\.category-special\{/g)?.length ?? 0;
+  const lightRuleCount = workspaceCss.match(/^\.daily-service-card\.category-special:not\(:has\(> \.calendar-timeline-time\)\)\{/gm)?.length ?? 0;
+  const darkRuleCount = workspaceCss.match(/:root\[data-theme="dark"\] \.daily-service-card\.category-special:not\(:has\(> \.calendar-timeline-time\)\)\{/g)?.length ?? 0;
 
   assert(lightRuleCount === 1, "Special service cards must have one canonical light-theme category palette.");
   assert(
-    workspaceCss.includes(".daily-service-card.category-special{background:#fff4d8!important;border:1px solid #e5c77e!important;border-left:5px solid #c18a24!important;}"),
+    workspaceCss.includes(".daily-service-card.category-special:not(:has(> .calendar-timeline-time)){background:#fff4d8!important;border:1px solid #e5c77e!important;border-left:5px solid #c18a24!important;}"),
     "The canonical light special-service card palette must remain unchanged.",
   );
   assert(darkRuleCount === 1, "Special service cards must have one canonical dark-theme category palette.");
   assert(
-    workspaceCss.includes(':root[data-theme="dark"] .daily-service-card.category-special{background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}'),
+    workspaceCss.includes(':root[data-theme="dark"] .daily-service-card.category-special:not(:has(> .calendar-timeline-time)){background:#493a20!important;border-color:#8d6b2d!important;border-left-color:#e0b34d!important;}'),
     "The canonical dark special-service card palette must remain unchanged.",
   );
   assert(
@@ -1550,36 +1502,29 @@ Deno.test("Bulk church-group mobile actions rely on the canonical narrow layout"
     "The generic narrow action layout must not duplicate the more-specific church-group mobile layout.",
   );
   assert(
-    groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions{"),
+    groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions{"),
     "The church-group action container must retain its canonical mobile grid layout.",
   );
   assert(
-    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"),
+    groupResponsiveCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr));"),
     "The canonical mobile action container must retain its two-column grid.",
   );
   assert(
-    groupResponsiveCss.includes("@media (max-width: 760px){.bulk-church-group > summary > .bulk-group-selection-actions > .link-btn{"),
+    groupResponsiveCss.includes(".bulk-church-group > summary > .bulk-group-selection-actions > .bulk-selection-btn{"),
     "The church-group action buttons must retain their canonical mobile sizing and alignment.",
   );
   assert(
-    managementPanels.includes("<summary><span><b>{group.name}</b><small>{services.length} services · {selectedHere} selected</small></span><div className=\"bulk-group-selection-actions\">"),
+    managementPanels.includes("<summary><span><b><ChapelIcon size={18}/>{group.name}</b><small>{services.length} services · {selectedHere} selected</small></span><div className=\"bulk-group-selection-actions\">"),
     "Bulk selection actions must remain direct children of the church-group summary.",
   );
   assertBalancedCss(workspaceCss, "ScheduleWorkspace.css");
   assertBalancedCss(groupResponsiveCss, "ScheduleWorkspace-BulkAssignmentGroupResponsive.css");
 });
 
-Deno.test("Assignment overview dark tile surfaces use one canonical rule", async () => {
-  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  assert(
-    !scheduleCss.includes('\n:root[data-theme="dark"] .assignment-overview-ops>div,:root[data-theme="dark"] .assignment-overview-locations>div{'),
-    "The duplicate dark operation/location tile surface rule must not override the canonical grouped tile rule.",
-  );
-  assert(
-    scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-stats>div,:root[data-theme="dark"] .assignment-overview-ops>div,:root[data-theme="dark"] .assignment-overview-locations>div{'),
-    "The canonical dark surface rule must continue to cover stats, operations, and location tiles.",
-  );
-  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+Deno.test("Assignment overview surfaces use shared theme tokens", async () => {
+ const css = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css");
+ assert(css.includes(".assignment-overview-stats>div{background:var(--surface-muted)"), "Metric surface must follow theme");
+ assert(!css.includes(':root[data-theme="dark"]'), "Overview must not duplicate theme tokens");
 });
 
 Deno.test("Monthly church tabs rely on canonical church-accent selected states", async () => {
@@ -1597,48 +1542,24 @@ Deno.test("Monthly church tabs rely on canonical church-accent selected states",
     "Light-theme selected tabs must retain their church-accent treatment.",
   );
   assert(
-    scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
+    scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-overview:not(.published-church-overview) .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
     "Dark-theme selected tabs must retain their final church-accent treatment.",
   );
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
 
-Deno.test("Assignment overview location tiles use the later canonical dark surface rule", async () => {
-  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  assert(
-    !scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations>div,:root[data-theme="dark"] .bulk-preview-list>div{'),
-    "The superseded assignment-overview selector must not remain grouped with the bulk preview surface rule.",
-  );
-  assert(
-    scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-stats>div,:root[data-theme="dark"] .assignment-overview-ops>div,:root[data-theme="dark"] .assignment-overview-locations>div{'),
-    "The canonical dark surface rule must continue to own assignment-overview location tiles.",
-  );
-  assert(
-    scheduleCss.includes(':root[data-theme="dark"] .bulk-preview-list>div{'),
-    "The independent bulk-preview dark surface rule must be preserved.",
-  );
-  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+Deno.test("Assignment overview locations retain neutral surfaces and independent bulk preview styling", async () => {
+ const css = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css");
+ const base = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
+ assert(css.includes("border-bottom:1px solid var(--line)"), "Location rows must use shared separators");
+ assert(!css.includes("--church-band"), "Overview must not use decorative church tiles");
+ assert(base.includes(':root[data-theme="dark"] .bulk-preview-list>div{'), "Independent bulk preview surface must remain");
 });
 
-Deno.test("Assignment overview dark text uses the later dedicated location rules", async () => {
-  const scheduleCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.css");
-  assert(
-    !scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations span,:root[data-theme="dark"] .assignment-overview-ops span'),
-    "The superseded grouped location-span color must not remain.",
-  );
-  assert(
-    !scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations b,:root[data-theme="dark"] .assignment-workload-detail>summary b'),
-    "The superseded grouped location-label color must not remain.",
-  );
-  assert(
-    scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations span{color:#d2dced!important}'),
-    "The dedicated location-span color must remain authoritative.",
-  );
-  assert(
-    scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-locations b{color:#f4f6fc!important}'),
-    "The dedicated location-label color must remain authoritative.",
-  );
-  assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
+Deno.test("Assignment overview location text uses semantic contrast", async () => {
+ const css = await readRepoFile("src/features/schedule/components/ScheduleManagementPanels-AssignmentOverview.css");
+ assert(css.includes(".assignment-overview-location-name{font-weight:600;color:var(--ink)}"), "Location names must use theme-aware text");
+ assert(css.includes(".assignment-overview-locations b{color:var(--ink)"), "Coverage counts must use theme-aware text");
 });
 
 Deno.test("Dark church-tab selected state keeps only its independent inset indicator in the earlier rule", async () => {
@@ -1652,7 +1573,7 @@ Deno.test("Dark church-tab selected state keeps only its independent inset indic
     "The earlier selected-tab background and border must not compete with the later canonical palette.",
   );
   assert(
-    scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
+    scheduleCss.includes(':root[data-theme="dark"] .daily-church-tabs button.selected,:root[data-theme="dark"] .monthly-church-overview:not(.published-church-overview) .monthly-church-tabs button.selected{background:color-mix(in srgb,var(--church-band) 42%,#17243a)!important;border-color:var(--church-band)!important;color:#fff!important}'),
     "The later church-accent selected-tab palette must remain authoritative.",
   );
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
@@ -1666,8 +1587,8 @@ Deno.test("Develop dark surface selector groups retain only their active owners"
     "The earlier bulk-church-group surface declaration must not compete with its later canonical container surface.",
   );
   assert(
-    scheduleCss.includes(':root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .assignment-workload-detail,:root[data-theme="dark"] .template-picker'),
-    "Bulk preview panel, workload detail, and template picker must retain their still-active shared surface rule.",
+    scheduleCss.includes(':root[data-theme="dark"] .bulk-preview-panel,:root[data-theme="dark"] .template-picker'),
+    "Bulk preview panel and template picker must retain their shared surface rule.",
   );
   assert(
     !scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .bulk-church-group,:root[data-theme="dark"] .bulk-preview-list,:root[data-theme="dark"] .swap-source{'),
@@ -1678,8 +1599,8 @@ Deno.test("Develop dark surface selector groups retain only their active owners"
     "Bulk church group, preview list, and swap source must retain their active shared dark surface.",
   );
   assert(
-    scheduleCss.includes(':root[data-theme="dark"] .assignment-overview-card,:root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .bulk-assignment-center{'),
-    "Assignment overview card must remain covered by its later canonical dark surface.",
+    scheduleCss.includes(':root[data-theme="dark"] .calendar-workspace-heading,:root[data-theme="dark"] .church-bulk-actions,:root[data-theme="dark"] .bulk-assignment-center{'),
+    "Unrelated calendar and bulk surfaces must remain.",
   );
   assertBalancedCss(scheduleCss, "ScheduleWorkspace.css");
 });
@@ -1709,24 +1630,13 @@ Deno.test("Schedule workspace stylesheet contains no empty media-query blocks", 
 });
 
 
-Deno.test("Schedule workspace tabs use four desktop columns and two mobile columns", async () => {
-  const [tabsCss, scheduleComponent] = await Promise.all([
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css"),
-    readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx"),
-  ]);
-  assert(
-    tabsCss.includes(".schedule-workspace-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));"),
-    "The four Schedule workspace tabs must use four columns by default.",
-  );
-  assert(
-    tabsCss.includes("@media(max-width:760px){.schedule-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr));"),
-    "The Schedule workspace tabs must switch to two columns on narrow screens.",
-  );
-  assert(
-    (scheduleComponent.match(/role="tab"/g) ?? []).length === 4,
-    "The tab grid must continue to match the four rendered workspace tabs.",
-  );
-  assertBalancedCss(tabsCss, "ScheduleWorkspace-Tabs.css");
+Deno.test("Schedule workspace has two primary views and contextual actions", async () => {
+ const css = await readRepoFile("src/features/schedule/components/ScheduleWorkspace-Tabs.css");
+ const component = await readRepoFile("src/features/schedule/components/ScheduleWorkspace.tsx");
+ assert(css.includes("grid-template-columns:repeat(2,minmax(0,1fr))"), "Two primary views must use two columns");
+ assert((component.match(/aria-pressed=\{adminScheduleView === "(calendar|overview)"\}/g) ?? []).length === 2, "Exactly two primary views");
+ assert(component.includes('className="schedule-admin-actions"') && component.includes("Back to schedule"), "Contextual tasks and return navigation must remain");
+ assertBalancedCss(css, "Schedule navigation");
 });
 
 
@@ -1734,23 +1644,23 @@ Deno.test("Schedule workspace tabs use four desktop columns and two mobile colum
 Deno.test("Monthly church date header keeps one canonical light, dark and mobile rule", async () => {
   const headerCss = await readRepoFile("src/features/schedule/components/ScheduleWorkspace-MonthlyChurchDateHeader.css");
   const lightRules = headerCss.match(/^\.monthly-church-date>h4\s*\{/gm) ?? [];
-  const spanRules = headerCss.match(/^\.monthly-church-date>h4 span\s*\{/gm) ?? [];
+  const spanRules = headerCss.match(/^\.monthly-church-date>h4 \.calendar-date-copy>span\s*\{/gm) ?? [];
   const darkRules = headerCss.match(/^:root\[data-theme="dark"\] \.monthly-church-date>h4\s*\{/gm) ?? [];
   const darkSpanRules = headerCss.match(/^:root\[data-theme="dark"\] \.monthly-church-date>h4 span\s*\{/gm) ?? [];
   const mobileRules = headerCss.match(/^@media\(max-width:600px\)\s*\{/gm) ?? [];
   assert(lightRules.length === 1 && spanRules.length === 1, "Monthly church date header light-theme selectors must each have one canonical rule.");
-  assert(darkRules.length === 1 && darkSpanRules.length === 1, "Monthly church date header dark-theme selectors must each have one canonical rule.");
+  assert(darkRules.length === 0 && darkSpanRules.length === 0, "Monthly church date header must inherit theme tokens without local dark overrides.");
   assert(mobileRules.length === 1, "Monthly church date header mobile refinements must use one canonical breakpoint.");
   for (const declaration of [
-    "background:#eef0ff!important",
-    "font-size:18px!important",
-    "font-weight:850!important",
-    "padding:13px 15px!important",
-    "background:linear-gradient(105deg,#34365f 0%,#293b55 100%)!important",
-    "color:#f4d58a!important",
-    "color:#cbd8eb!important",
-    "line-height:1.4!important",
-    "padding:12px 13px!important",
+    "background:var(--surface-muted)",
+    "font-size:var(--type-card-title)",
+    "font-weight:700",
+    "padding:var(--space-3) var(--space-4)",
+    "background:var(--surface-muted)",
+    "color:var(--text-primary)",
+    "color:var(--text-secondary)",
+    "line-height:1.4",
+    "padding:var(--space-3)",
   ]) {
     assert(headerCss.includes(declaration), "Canonical monthly church date header must retain " + declaration);
   }
