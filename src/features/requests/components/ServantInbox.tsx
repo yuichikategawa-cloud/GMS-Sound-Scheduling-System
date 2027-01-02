@@ -1,3 +1,4 @@
+import InboxStatusIcon from "./InboxStatusIcon";
 import { useMemo, useState } from "react";
 import { Inbox, ListFilter } from "lucide-react";
 import PaginationControls from "../../../shared/components/PaginationControls";
@@ -158,7 +159,7 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onRead(request.id); } }}>
         <div className="inbox-item-icon"><InboxKindIcon kind={request.request_type === "swap" ? "swap" : "replacement"} /></div>
         <div className="inbox-item-body">
-          <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}>{reviewed ? approved ? "Approved" : "Declined" : "Awaiting administrator approval"}</span></div>
+          <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}><InboxStatusIcon state={reviewed ? approved ? "approved" : "declined" : "pending"} />{reviewed ? approved ? "Approved" : "Declined" : "Awaiting administrator approval"}</span></div>
           {reviewed && !approved && <p>{wasRequester ? "Your request was declined by the other servant or administrator." : "You declined this request."}</p>}
           {replacementDate && <small><b>{request.request_type === "replacement" ? "Replacement date:" : "Service date:"}</b> {fmtDate(replacementDate)}</small>}
           {churchName && <small><b>Church:</b> {churchName}</small>}
