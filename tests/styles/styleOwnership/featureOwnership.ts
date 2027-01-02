@@ -173,6 +173,7 @@ Deno.test("People, Servant Information and Member Profile own their presentation
   assert(memberCss.includes(".profile-edit-grid .days-field"), "MemberProfilePanel.css must own the CG days field layout.");
   assert(memberCss.includes(".profile-edit-grid .days-field label"), "MemberProfilePanel.css must own the CG days option layout.");
   assert(memberCss.includes("@media (max-width: 760px)"), "Member Profile must retain its responsive field layout.");
+  assert(!requestsCss.includes("!important"), "RequestsInbox.css must not introduce priority overrides.");
   assertBalancedCss(requestsCss, "RequestsInbox.css");
   assertBalancedCss(servantCss, "ServantInformationPanel.css");
   assertBalancedCss(memberCss, "MemberProfilePanel.css");
@@ -259,7 +260,7 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
   }
-  assert(requestsCss.includes("background:#1b263a!important;"), "The final request card background must be preserved.");
+  assert(requestsCss.includes("background:var(--surface);"), "The final request card background must be preserved.");
   assert(requestsCss.includes("border-bottom:1px solid var(--border-subtle);"), "The final request heading divider must be preserved.");
   assert(requestsCss.includes("color:var(--text-primary);"), "The final request heading contrast must be preserved.");
   assert(requestsCss.includes("color:var(--text-secondary);"), "The final muted request text color must be preserved.");
@@ -281,7 +282,7 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
   }
   assert(requestsCss.includes("color:var(--text-primary)"), "Request main heading contrast must be preserved.");
-  assert(requestsCss.includes("background:transparent!important;border-bottom-color:#3b4b65!important"), "Request rows must retain their transparent dark surface.");
+  assert(requestsCss.includes("background:transparent;border-bottom-color:var(--border-subtle)"), "Request rows must retain their transparent dark surface.");
 
   assertBalancedCss(requestsCss, "RequestsInbox.css");
   assertBalancedCss(globalCss, "src/style.css");
@@ -306,10 +307,10 @@ Deno.test("Requests feature owns its servant inbox dark layout and card treatmen
   ]) {
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
   }
-  assert(requestsCss.includes("background: #202f46 !important;"), "Inbox card surface must be retained.");
+  assert(requestsCss.includes("background:var(--surface-muted);"), "Inbox card surface must be retained.");
   assert(!globalCss.includes(':root[data-theme="dark"] .inbox-item{\\n  background: #202f46 !important;'),
     "The final servant inbox card surface must not remain global.");
-  assert(requestsCss.includes("background:var(--surface-muted)!important;border-color:var(--border-strong)!important;") && requestsCss.includes(".inbox-read-state.unread::before"), "Unread inbox must retain a theme-aware surface and explicit unread indicator.");
+  assert(requestsCss.includes("background:var(--surface-muted);border-color:var(--border-strong);") && requestsCss.includes(".inbox-read-state.unread::before"), "Unread inbox must retain a theme-aware surface and explicit unread indicator.");
   assert(!globalCss.includes(':root[data-theme="dark"] .inbox-item.unread{\\n  background: #292744 !important;'),
     "The final unread servant inbox surface must not remain global.");
   assert(requestsCss.includes("@media (max-width: 760px)"), "Mobile inbox layout overrides must be retained.");
@@ -378,7 +379,7 @@ Deno.test("Notification history belongs to Requests and obsolete global surfaces
     "RequestsInbox.css must own the notification history list layout.");
   assert(requestsCss.includes(':root[data-theme="dark"] .notification-history-list'),
     "RequestsInbox.css must own notification history dark-mode spacing.");
-  assert(requestsCss.includes("gap:12px!important"),
+  assert(requestsCss.includes("gap:var(--space-3)"),
     "The existing dark notification history spacing must be preserved.");
   assert(requestsCss.includes(':root[data-theme="dark"] .requests-content-card{'),
     "RequestsInbox.css must own the notification history card surface through its shared card class.");
