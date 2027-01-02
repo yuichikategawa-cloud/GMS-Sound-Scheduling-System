@@ -126,14 +126,14 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         const notificationBody = linkedRequest?.request_type === "replacement" && linkedServiceNames.length > 0
           ? `Your replacement request for ${linkedServiceNames.join(" • ")} at ${linkedLocation ?? "your church"} on ${linkedDate ? fmtDate(linkedDate) : "the scheduled date"} was ${linkedRequest.status} by the administrator.`
           : item.groupedNotifications.length > 1
-            ? `${[...new Set(item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "Service"))].join(", ")} updated · ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "Church unavailable"}.`
-            : notification.body.replace(/^Your serving schedule has been published with (\d+) service assignment\(s\)\. Open GMS to review all dates, locations and roles\.$/, (_, count) => `${count} new serving ${count === "1" ? "assignment" : "assignments"}.`);
+            ? `${[...new Set(item.groupedNotifications.map(entry => schedules.find(schedule => schedule.id === entry.schedule_id)?.service_name ?? "Service"))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(", ")} · ${schedules.find(schedule => schedule.id === notification.schedule_id)?.location_name ?? "Church unavailable"}.`
+            : notification.body.replace(/^Your swap request for (.+) on (\d{4}-\d{2}-\d{2}) was declined by the administrator\.$/, (_, service, date) => `${service} · ${fmtDate(date)}. Declined by administrator.`).replace(/^Your serving schedule has been published with (\d+) service assignment\(s\)\. Open GMS to review all dates, locations and roles\.$/, (_, count) => `${count} serving ${count === "1" ? "assignment" : "assignments"}.`);
         return <article className={`inbox-item ${notification.is_read ? "read" : "unread"}`} key={item.key} role="button" tabIndex={0}
           onClick={() => item.groupedNotifications.forEach(entry => onNotificationRead(entry.id))}
           onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); item.groupedNotifications.forEach(entry => onNotificationRead(entry.id)); } }}>
           <div className="inbox-item-icon"><InboxKindIcon kind={kind} /></div>
           <div className="inbox-item-body">
-            <div className="inbox-item-title"><b>{notification.title === "Serving schedule published" ? "Schedule published" : notification.title}</b><span className={`inbox-read-state ${notification.is_read ? "read" : "unread"}`}>{notification.is_read ? "Read" : "New"}</span></div>
+            <div className="inbox-item-title"><b>{notification.title === "Serving schedule published" ? "Schedule published" : notification.title === "Assignment automatically confirmed" ? "Assignments confirmed automatically" : notification.title === "Request declined" && kind === "swap" ? "Swap request declined" : notification.title}</b><span className={`inbox-read-state ${notification.is_read ? "read" : "unread"}`}>{notification.is_read ? "Read" : "New"}</span></div>
             <p>{notificationBody}</p>{linkedRequest?.request_type === "replacement" && <small><b>Replacement date:</b> {linkedDate ? fmtDate(linkedDate) : "Date unavailable"}</small>}{linkedRequest?.request_type === "replacement" && linkedRequest.details && <small><b>Reason:</b> {linkedRequest.details}</small>}<small>{fmtDateTime(notification.created_at)}</small>
           </div>
         </article>;
@@ -161,11 +161,11 @@ export default function ServantInbox({ client, requests, schedules, reads, onRea
         <div className="inbox-item-body">
           <div className="inbox-item-title"><b>{request.request_type === "swap" ? "Swap request" : "Replacement request"}</b><span className={`inbox-status ${reviewed ? approved ? "approved" : "rejected" : "pending"}`}><InboxStatusIcon state={reviewed ? approved ? "approved" : "declined" : "pending"} />{reviewed ? approved ? "Approved" : "Declined" : "Awaiting administrator approval"}</span></div>
           {reviewed && !approved && !wasRequester && <p>Declined by you.</p>}
-          {replacementDate && <small><b>{request.request_type === "replacement" ? "Replacement date:" : "Service date:"}</b> {fmtDate(replacementDate)}</small>}
-          {churchName && <small><b>Church:</b> {churchName}</small>}
+          {replacementDate && <small>{fmtDate(replacementDate)}</small>}
+          {churchName && <small>{churchName}</small>}
           {serviceNames.length > 0
-            ? <small><b>Services:</b> {serviceNames.join(" • ")}</small>
-            : schedule && <small><b>Service:</b> {schedule.service_name}</small>}
+            ? <small>{serviceNames.slice().sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(" · ")}</small>
+            : schedule && <small>{schedule.service_name}</small>}
           {!replacementDate && !schedule && <small>Schedule details unavailable</small>}
           {request.details && <small><b>Reason:</b> {request.details}</small>}
         </div>
