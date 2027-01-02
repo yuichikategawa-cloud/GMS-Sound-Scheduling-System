@@ -14,6 +14,8 @@ Deno.test("legacy notification copy preserves facts and unknown messages", () =>
     ["The availability submission deadline is in 1 day(s). Please update your availability if needed.", "Availability deadline in 1 day. Update if needed."],
     ["The availability submission deadline is in 3 day(s). Please update your availability if needed.", "Availability deadline in 3 days. Update if needed."],
     ["The schedule for Service 1 at 2027-01-05 has been moved back to draft and is no longer final.", "Service 1 · [2027-01-05]. Schedule returned to draft."],
+    ["Mike Satoshi submitted a swap request for Breakfast With God on 2027-01-05.", "Mike Satoshi · Breakfast With God · [2027-01-05]"],
+    ["Michael submitted Unavailable for 31 dates from 01 Jan 2027 to 31 Jan 2027.", "Michael · Unavailable · 31 dates · 01 Jan 2027 – 31 Jan 2027"],
     ["Custom message: retain 2026-12-27 and all original details.", "Custom message: retain 2026-12-27 and all original details."],
   ];
   for (const [input, expected] of cases) {
