@@ -112,7 +112,7 @@ Deno.test("Published calendar excludes drafts and explains empty published resul
   assert(!workspaceHook.includes("(isAdmin || schedule.status === \"published\")"),
     "Administrator calendar access must not reintroduce unpublished drafts.");
   assert(workspaceUi.includes("No published schedules match these filters.") &&
-    workspaceUi.includes("Draft and unpublished schedules remain available in Assignment management."),
+    workspaceUi.includes("Draft and unpublished schedules are available in Build schedule."),
     "An empty published calendar must explain where draft schedules remain available.");
 });
 
