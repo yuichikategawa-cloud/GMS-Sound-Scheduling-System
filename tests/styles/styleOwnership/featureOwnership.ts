@@ -309,7 +309,7 @@ Deno.test("Requests feature owns its servant inbox dark layout and card treatmen
   assert(requestsCss.includes("background: #202f46 !important;"), "Inbox card surface must be retained.");
   assert(!globalCss.includes(':root[data-theme="dark"] .inbox-item{\\n  background: #202f46 !important;'),
     "The final servant inbox card surface must not remain global.");
-  assert(requestsCss.includes("background: #292744 !important;"), "Unread inbox surface must be retained.");
+  assert(requestsCss.includes("background:var(--surface-muted)!important;border-color:var(--border-strong)!important;") && requestsCss.includes(".inbox-read-state.unread::before"), "Unread inbox must retain a theme-aware surface and explicit unread indicator.");
   assert(!globalCss.includes(':root[data-theme="dark"] .inbox-item.unread{\\n  background: #292744 !important;'),
     "The final unread servant inbox surface must not remain global.");
   assert(requestsCss.includes("@media (max-width: 760px)"), "Mobile inbox layout overrides must be retained.");
