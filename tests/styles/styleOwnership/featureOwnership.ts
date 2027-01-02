@@ -261,8 +261,8 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
   }
   assert(requestsCss.includes("background:#1b263a!important;"), "The final request card background must be preserved.");
   assert(requestsCss.includes("border-bottom:1px solid #3b4b65!important;"), "The final request heading divider must be preserved.");
-  assert(requestsCss.includes("color:#f3f6fc!important;"), "The final request heading contrast must be preserved.");
-  assert(requestsCss.includes("color:#bdcbe0!important;"), "The final muted request text color must be preserved.");
+  assert(requestsCss.includes("color:var(--text-primary)!important;"), "The final request heading contrast must be preserved.");
+  assert(requestsCss.includes("color:var(--text-secondary)!important;"), "The final muted request text color must be preserved.");
   const hasGlobalRequestsDarkRule = globalCss.split("{").some(rule => {
     const selector = rule.slice(rule.lastIndexOf("}") + 1);
     return selector.includes(':root[data-theme="dark"]') && [
@@ -280,7 +280,7 @@ Deno.test("Requests and Inbox own their dark card and heading presentation", asy
     assert(requestsCss.includes(selector), "RequestsInbox.css must own " + selector);
     assert(!globalCss.includes(selector), "Global style.css must not retain " + selector);
   }
-  assert(requestsCss.includes("color:#f1f5fb!important"), "Request main heading contrast must be preserved.");
+  assert(requestsCss.includes("color:var(--text-primary)!important"), "Request main heading contrast must be preserved.");
   assert(requestsCss.includes("background:transparent!important;border-bottom-color:#3b4b65!important"), "Request rows must retain their transparent dark surface.");
 
   assertBalancedCss(requestsCss, "RequestsInbox.css");
